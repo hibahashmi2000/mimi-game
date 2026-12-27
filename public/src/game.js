@@ -39,13 +39,13 @@ export class Game {
     this.dogs = L.dogs.map(([kind, x, y]) => Object.assign(this.actor(x, y, kind), { asleep: true, stun: 0, why: '', chase: L.pace.dog.chase, pant: 0, wait: 0, wary: 0 }));
     this.startWave(0);
   }
-  // Each wave lays out its treats and prey and wakes its dogs, which get up slowly enough to run from.
+  // Each wave lays out its one kind of catch and wakes its dogs, which get up slowly enough to run from.
   startWave(n) {
     const L = this.level, w = L.waves[n];
     this.wave = n;
-    this.treats = L.treats[n].map(([x, y]) => ({ x, y }));
-    this.left = { treat: this.treats.length, mouse: w.mice, fly: w.flies };
-    this.toSpawn = { mouse: w.mice, fly: w.flies };
+    this.kind = w.kind; this.left = w.n;
+    this.treats = w.kind === 'fish' ? L.treats.map(([x, y]) => ({ x, y })) : [];
+    this.toSpawn = w.kind === 'fish' ? 0 : w.n;
     for (const d of this.dogs) if (d.asleep && w.wake.includes(d.kind)) Object.assign(d, { asleep: false, wait: 3, chase: L.pace.dog.chase });
     while (this.critters.length < L.max && this.spawn());
     this.emit('wave', { n, woke: w.wake.length > 0 });
@@ -82,12 +82,10 @@ export class Game {
     return best;
   }
   spawn() {
-    const { mouse, fly } = this.toSpawn;
-    if (!mouse && !fly) return false;
-    const kind = this.rnd() * (mouse + fly) < fly ? 'fly' : 'mouse', t = this.freeTile();
+    const t = this.toSpawn && this.freeTile();
     if (!t) return false;
-    this.toSpawn[kind]--;
-    this.critters.push(Object.assign(this.actor(t.x, t.y, kind), { breath: this.level.pace.mouse.breath, tired: 0, balk: 0, rest: 0, hue: Math.floor(this.rnd() * 3), age: 0 }));
+    this.toSpawn--;
+    this.critters.push(Object.assign(this.actor(t.x, t.y, this.kind), { breath: this.level.pace.mouse.breath, tired: 0, balk: 0, rest: 0, run: 0, hue: Math.floor(this.rnd() * 3), age: 0 }));
     return true;
   }
   move(e, dt, speed, choose, arrive) {
@@ -115,7 +113,7 @@ export class Game {
     this.contacts();
     if (this.caught) return;
     this.extras(dt);
-    if (this.state === 'play' && !this.left.treat && !this.left.mouse && !this.left.fly) {
+    if (this.state === 'play' && !this.left) {
       if (this.wave + 1 < this.level.waves.length) return this.startWave(this.wave + 1);
       this.state = 'won';
       const quick = this.time <= this.level.par;
@@ -187,10 +185,10 @@ export class Game {
   }
   // a treat is worth a few points and winds back a little yarn
   eat(f) {
-    this.treats.splice(this.treats.indexOf(f), 1); this.left.treat--;
+    this.treats.splice(this.treats.indexOf(f), 1); this.left--;
     this.score += 5; this.yarn = Math.min(YARN_MAX, this.yarn + 2); this.emit('treat', { x: f.x, y: f.y, points: 5 });
   }
-  take(c) { this.critters.splice(this.critters.indexOf(c), 1); this.left[c.kind]--; this.spawnIn = Math.max(this.spawnIn, 1); }
+  take(c) { this.critters.splice(this.critters.indexOf(c), 1); this.left--; this.spawnIn = Math.max(this.spawnIn, 1); }
 
   stepBoxes(dt) {
     const m = this.mimi; this.hidden = false;
@@ -207,6 +205,8 @@ export class Game {
     const { mouse, fly } = this.level.pace;
     c.age += dt;
     if (!c.mv && c.rest > 0) c.rest -= dt;
+    if (c.kind === 'frog') return this.stepFrog(c, dt);
+    if (c.kind === 'dot') return this.stepDot(c, dt);
     if (c.kind === 'fly') {
       this.move(c, dt, fly.speed, () => { if (c.rest > 0) return null; const o = D4.filter(v => inside(c.x + v.x, c.y + v.y)); return o[Math.floor(this.rnd() * o.length)]; }, () => { c.rest = fly.rest; });
       return;
@@ -226,6 +226,32 @@ export class Game {
       if (o.includes(c.dir) && this.rnd() < .7) return c.dir;
       return o[Math.floor(this.rnd() * o.length)];
     }, () => { if (!scared && this.rnd() < .3) c.rest = .6; });
+  }
+  // A frog leaps up to three tiles in a line, clearing yarn and furniture, then has to gather itself.
+  stepFrog(c, dt) {
+    const { speed, sense, rest } = this.level.pace.frog;
+    if (c.mv) {
+      c.p += speed * dt / Math.hypot(c.mv.x, c.mv.y);
+      if (c.p >= 1) { c.x += c.mv.x; c.y += c.mv.y; c.mv = null; c.p = 0; c.rest = rest; c.idle = 1 + this.rnd() * 2; }
+      return;
+    }
+    if (c.rest > 0) return;
+    const scared = !this.hidden && this.gap(c, this.mimi) < sense;
+    if (!scared && (c.idle = (c.idle ?? 1) - dt) > 0) return;
+    const far = this.distances(this.mimi.x, this.mimi.y), leaps = [];
+    for (const v of D4) for (const n of scared ? [3, 2, 1] : [1]) if (this.open(c.x + v.x * n, c.y + v.y * n)) { leaps.push([v, n]); break; }
+    const [v, n] = scared ? leaps.reduce((a, b) => { const at = ([w, k]) => far[key(c.x + w.x * k, c.y + w.y * k)]; return at(b) > at(a) ? b : a; }) : leaps[Math.floor(this.rnd() * leaps.length)];
+    c.dir = v; c.mv = { x: v.x * n, y: v.y * n }; c.p = 0;
+  }
+  // The laser dot zips along the floor, straight under yarn, then holds still for a moment.
+  stepDot(c, dt) {
+    const { speed, rest } = this.level.pace.dot;
+    this.move(c, dt, speed, () => {
+      if (c.rest > 0) return null;
+      if (c.run <= 0) c.run = 4 + Math.floor(this.rnd() * 4);
+      const o = D4.filter(v => this.open(c.x + v.x, c.y + v.y)), on = o.filter(v => v.x !== -c.dir.x || v.y !== -c.dir.y);
+      return o.includes(c.dir) && this.rnd() < .8 ? c.dir : on[Math.floor(this.rnd() * on.length)];
+    }, () => { if (--c.run <= 0) c.rest = rest; });
   }
   stepDog(d, dt) {
     const { speed, chase, rest } = this.level.pace.dog;
@@ -274,7 +300,8 @@ export class Game {
   }
   contacts() {
     const m = this.mimi;
-    for (const c of [...this.critters]) if (c.kind === 'mouse' && this.gap(c, m) < .55) {
+    // butterflies need a loop; frogs and dots can be pounced on only while they are still
+    for (const c of [...this.critters]) if (c.kind !== 'fly' && (c.kind === 'mouse' || !c.mv) && this.gap(c, m) < .55) {
       this.take(c); this.score += 10; this.emit('pounce', { ...this.pos(c), points: 10 });
     }
     for (const d of this.dogs) {

@@ -13,7 +13,11 @@ See README.md for controls and what each file does.
 - The player is Mimi, a real cat: grey tabby with cream patches, green-yellow eyes, pink nose, fluffy tail.
 - Core loop: hold Space to lay yarn, step back onto the trail to close a loop, everything inside is caught.
   Dogs chase Mimi and can be tangled in the yarn.
-- Difficulty is layered: each room has three waves, still treats before moving prey, dogs asleep until their wave.
+- One kind of catch at a time: a wave holds a single kind, and the next, harder kind comes only when it is all caught.
+  Order, easiest first (`KINDS` in `levels.js`): bagged fish, mouse, butterfly, frog, laser dot.
+  At most three kinds a room, so no room gets too long. Later rooms swap easy kinds for harder ones: butterflies unlock in the
+  living room, laser dots in the bedroom, frogs in the garden, and the last room has the three hardest.
+- Difficulty is layered: waves go from easy to hard, dogs asleep until their wave.
   Prey and dogs also get sharper from room to room (`PACE` in `levels.js`). The tests check that neither ever gets easier.
 - Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor
   (a food bowl), never loose fish. The treats are goldfish in knotted plastic bags of water, one bag filling one tile,
@@ -23,12 +27,16 @@ See README.md for controls and what each file does.
   Never copy the characters or art of any reference.
 - Animals are small and chunky, after the grey sitting cat in the user's reference: drawn as pixel maps shown at 2x,
   near-black outline, tiny two-pixel eyes, few tones. Every animal and item keeps that same pixel size and level of detail.
+- Mimi and the dogs sit (facing forward or backward) only when they are still. Walking up or down they stand, with the head
+  clearly bigger than the small body and the legs side by side, with at most a sliver of floor between them. The tail is raised
+  (the bulldog only has a stub).
 - Furniture has the animals' level of detail, never more: drawn at half size and shown at 2x, flat surfaces, three tones,
   and one feature that says what it is (cupboard doors, books, a drawer handle). No wood grain, carving, fine patterns or trim.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
 - Laid yarn is one thin twisted strand, a quarter of a tile wide, running from the ball to Mimi. It is not a wall of blocks.
 - Animals react to the strand: mice won't cross it (Mimi can), the bulldog and dachshund trip on it and snap it, the puppy bites it.
-  Butterflies fly over it. After a trip a dog steps over yarn for two seconds. Mimi keeps the piece of yarn behind her.
+  Butterflies fly over it, frogs leap over it, and the laser dot slips under it. After a trip a dog steps over yarn for two seconds. Mimi keeps the piece of yarn behind her.
+- The laser dot is light, so it alone has a soft glow in place of an outline, and no shadow.
 - Losing a life is a short, gentle scene, not a jolt: a cat's yowl and an arched, bristling Mimi (body smaller than her head),
   then she turns into a pale angel ghost with a halo that floats up while the room and its clock wait, then she blinks back to normal
   (`SCARE`, `GHOST` in `game.js`). Everything stays solid, no see-through fades. No screen shake, fast flicker or buzzer.
