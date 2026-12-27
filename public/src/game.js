@@ -3,7 +3,7 @@ import { LEVELS, W, H } from './levels.js';
 export const DIRS = { up: { x: 0, y: -1, n: 'up' }, down: { x: 0, y: 1, n: 'down' }, left: { x: -1, y: 0, n: 'left' }, right: { x: 1, y: 0, n: 'right' } };
 const D4 = Object.values(DIRS);
 export const YARN_MAX = 24, SWISH_WAIT = 6;
-export const SCARE = .8, GHOST = 1.2; // seconds: a caught Mimi stands frightened, then her ghost floats off
+export const SCARE = .6, GHOST = 1.2; // seconds: a caught Mimi stands frightened, then her ghost floats off
 const MIMI_SPEED = 5.4, DOG_SPEED = { bulldog: 3, dachshund: 3.4, puppy: 3.4 };
 const key = (x, y) => y * W + x;
 const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;

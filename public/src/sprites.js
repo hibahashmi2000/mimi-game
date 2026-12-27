@@ -74,26 +74,23 @@ function mimi(dir, f, sway, mood) {
 }
 export const mimiSprite = (dir, f, sway, mood, k = 2) => memo(`m${dir}${f}${sway}${mood}${k}`, () => big(mimi(dir === 'left' || dir === 'right' ? 'side' : dir, f, sway, mood), dir === 'left', k));
 
-// Caught: back arched high, fur and tail on end, ears flat, yowling. She faces right, or left when flipped.
+// Caught: back arched, fur and tail on end, ears flat, yowling. Her body stays smaller than her head. She faces right, or left when flipped.
 const ARCH = [
-  '.....#..#..#....',
-  '...##l##l##l##..',
-  '..#lllllllllll#.',
-  '.#mlmdmdmdmdmmm#',
-  '.#mmmdmdmdmdmmm#',
-  '#mmmmdmdmdmdmmm#',
-  '#mmmmmdmdmdmmmm#',
-  '#mmmmmmmmmmmmmm#',
-  '#dmmmmm####mmmm#',
-  '#mmmmm#...#mmmm#',
-  '#ddmm#....#ddmm#',
-  '#mmm#.....#mmmm#',
-  '#ddm#.....#mmmm#',
-  '#mmm#.....#mmmm#',
-  '#dd###...#dd##dd#',
-  '#mm#mm#..#mm##mm#',
-  '#ww#ww#..#ww##ww#',
-  '#######..########'], YOWL = [
+  '....#..#......',
+  '...#l##l#.....',
+  '..#llllll##...',
+  '.mmdmdmdmmm#..',
+  '.mmdmdmdmmmm#.',
+  '#mmdmdmdmmmm#.',
+  '#mmmmmmmmmmm#.',
+  '#mmmmmmmmmmm#.',
+  '#dmmm###mmmm#.',
+  '#mmm#..#mmmm#.',
+  '#ddm#..#mmmm#.',
+  '#mm###.#mm#mm#',
+  '#dd#dd##dd#dd#',
+  '#ww#ww##ww#ww#',
+  '##############'], YOWL = [
   '...#######...',
   '###ldldldl###',
   '#pp#mdmdm#pp#',
@@ -104,8 +101,8 @@ const ARCH = [
   '##mww###wwm##',
   '.#cw#pnp#wc#.',
   '..#c#ppp#c#..',
-  '...#######...'], BRISTLE = ['..##..', '.#ll#.', '#lmml#', '.#dd#.', '#mmmm#', '.#dd#.', '#mmmm#', '.#dd#.', '#mmmm#', '.#mmm#'];
-export const scaredSprite = (flip, k = 2) => memo(`scared${flip}${k}`, () => { const r = new Pix(24, 28); r.art(0, 5, BRISTLE, M); r.art(3, 8, ARCH, M); r.art(11, 12, YOWL, M); return big(r, flip, k); });
+  '...#######...'], BRISTLE = ['..##..', '.#ll#.', '#lmml#', '.#dd#.', '#mmmm#', '.#dd#.', '#mmmm#', '.#ddd#', '..#mmm', '...#mm'];
+export const scaredSprite = (flip, k = 2) => memo(`scared${flip}${k}`, () => { const r = new Pix(24, 28); r.art(0, 6, BRISTLE, M); r.art(4, 11, ARCH, M); r.art(11, 13, YOWL, M); return big(r, flip, k); });
 // Her ghost: the sitting pose in pale tones, with a ragged hem for paws, closed eyes and a halo.
 const PALE = { ...M, l: '#ffffff', m: '#e9f2fa', s: '#c3d5e6', d: '#c3d5e6', w: '#ffffff', c: '#dbe8f3', p: '#f3cdd6', n: '#e0a3b4' };
 const HEM = [['.#mmmmmmmmmm#', '.#mm#mmm#mmm#', '..##.###.###.'], ['.#mmmmmmmmmm#', '.#mmm#mmm#mm#', '..###.###.##.']];

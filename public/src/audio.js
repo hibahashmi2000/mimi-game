@@ -18,15 +18,15 @@ export function music(on) {
 function yowl() {
   const at = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), wob = ac.createOscillator(), depth = ac.createGain();
   const glide = (p, points) => points.forEach(([t, v], i) => (i ? p.linearRampToValueAtTime(v, at + t) : p.setValueAtTime(v, at)));
-  hush = at + 2; // the music holds its breath until Mimi is back
-  o.type = 'sawtooth'; glide(o.frequency, [[0, 390], [.1, 520], [.28, 620], [.5, 590], [.75, 500], [1, 360]]);
-  wob.frequency.value = 8; glide(depth.gain, [[0, 0], [.3, 6], [.8, 16]]); wob.connect(depth).connect(o.frequency);
-  glide(g.gain, [[0, 0], [.06, .1], [.25, .2], [.55, .18], [.8, .1], [1, 0]]);
-  for (const [q, vol, points] of [[4, .5, [[0, 700], [.2, 1250], [.55, 1200], [1, 700]]], [5, 1.5, [[0, 1100], [.2, 2100], [.5, 1900], [1, 950]]]]) {
+  hush = at + 1.8; // the music holds its breath until Mimi is back
+  o.type = 'sawtooth'; glide(o.frequency, [[0, 410], [.06, 530], [.17, 620], [.3, 585], [.45, 480], [.6, 360]]);
+  wob.frequency.value = 9; glide(depth.gain, [[0, 0], [.18, 6], [.48, 14]]); wob.connect(depth).connect(o.frequency);
+  glide(g.gain, [[0, 0], [.04, .1], [.14, .2], [.32, .18], [.48, .09], [.6, 0]]);
+  for (const [q, vol, points] of [[4, .5, [[0, 700], [.12, 1250], [.33, 1200], [.6, 700]]], [5, 1.5, [[0, 1100], [.12, 2100], [.3, 1900], [.6, 950]]]]) {
     const f = ac.createBiquadFilter(), v = ac.createGain();
     f.type = 'bandpass'; f.Q.value = q; glide(f.frequency, points); v.gain.value = vol; o.connect(f).connect(v).connect(g);
   }
-  g.connect(out); for (const n of [o, wob]) { n.start(at); n.stop(at + 1); }
+  g.connect(out); for (const n of [o, wob]) { n.start(at); n.stop(at + .6); }
 }
 const seq = (notes, gap, len, vol, type) => notes.forEach((n, i) => tone(hz(n), ac.currentTime + i * gap, len, vol, type));
 const FX = {

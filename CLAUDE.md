@@ -29,8 +29,9 @@ See README.md for controls and what each file does.
 - Laid yarn is one thin twisted strand, a quarter of a tile wide, running from the ball to Mimi. It is not a wall of blocks.
 - Animals react to the strand: mice won't cross it (Mimi can), the bulldog and dachshund trip on it and snap it, the puppy bites it.
   Butterflies fly over it. After a trip a dog steps over yarn for two seconds. Mimi keeps the piece of yarn behind her.
-- Losing a life is a short, gentle scene, not a jolt: a cat's yowl and an arched, bristling Mimi, then her pale ghost with a halo
-  floats up while the room and its clock wait, then she fades back in (`SCARE`, `GHOST` in `game.js`). No screen shake, flicker or buzzer.
+- Losing a life is a short, gentle scene, not a jolt: a cat's yowl and an arched, bristling Mimi (body smaller than her head),
+  then she turns into a pale angel ghost with a halo that floats up while the room and its clock wait, then she blinks back to normal
+  (`SCARE`, `GHOST` in `game.js`). Everything stays solid, no see-through fades. No screen shake, fast flicker or buzzer.
 - One near-black warm outline (`INK`), three tones per material from the palette `C` in `tiles.js`,
   clean shapes instead of speckle or gradients, warm rather than neon colours.
 - Furniture shows its top and its front. Neighbouring blocks join into one counter, table or hedge.

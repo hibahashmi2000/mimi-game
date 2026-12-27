@@ -112,12 +112,11 @@ export class View {
     if (d.asleep) for (const [i, k] of [[0, 2], [1, 3]]) { const t = (now * .5 + i * .5) % 1; digits(this.g, 'z', x + 42 + i * 6, y + 8 - t * 14, '#fff', k); }
     else if (this.game.hidden && !d.stun) digits(this.g, 'z', x + 44, y + 4 + Math.sin(now * 4) * 2, '#fff');
   }
-  // A lost life: Mimi bristles, then fades as her ghost drifts up and thins out.
+  // A lost life: Mimi bristles, then turns into an angel ghost that drifts up. Always solid, so she is easy to see.
   caught(b, put, p, x, y) {
-    const { t, left } = this.game.caught, g = this.g, up = (t - SCARE) / GHOST, body = 1 - Math.max(0, t - SCARE) / .25;
-    if (body > 0) { g.globalAlpha = body; this.shadow(b, p.x, p.y, 34); put(scaredSprite(left), x + (t < .25 ? Math.floor(t * 24) % 2 * 2 : 0), y - (t < .12 ? 4 : 0)); }
-    if (up > 0 && up < 1) { g.globalAlpha = .9 * Math.min(1, up * 5, (1 - up) * 2); put(ghostSprite(Math.floor(up * 6) % 2), x + Math.sin(up * 8) * 3, y - 4 - up * 34); }
-    g.globalAlpha = 1;
+    const { t, left } = this.game.caught, up = (t - SCARE) / GHOST;
+    if (up < 0) { this.shadow(b, p.x, p.y, 30); put(scaredSprite(left), x + (t < .25 ? Math.floor(t * 24) % 2 * 2 : 0), y - (t < .12 ? 4 : 0)); }
+    else if (up < 1) put(ghostSprite(Math.floor(up * 6) % 2), x + Math.sin(up * 8) * 3, y - 4 - up * 34);
   }
   mimi(b, put, m, p, now) {
     const G = this.game, x = Math.round(X(p.x)) - 8, y = Math.round(Y(p.y)) - 21;
@@ -125,11 +124,10 @@ export class View {
     if (G.caught) return this.caught(b, put, p, x, y);
     const near = Math.min(9, ...G.dogs.filter(d => !d.stun && !d.asleep).map(d => G.gap(d, m)));
     const mood = near < 2 || G.safe > 1.2 ? 'puff' : !m.mv && Math.floor(now * 5) % 17 === 0 ? 'blink' : 'calm';
-    if (G.safe > .5) this.g.globalAlpha = Math.min((2.2 - G.safe) * 3, .7 + Math.cos(now * 9) * .2); // back with a new life: fades in, see-through while safe
+    if (G.safe > .5 && Math.floor((2.2 - G.safe) * 6) % 3 === 2) return; // back with a new life: a slow blink while she is safe
     this.shadow(b, p.x, p.y, 22);
     if (G.zoom) for (let i = 1; i < 5; i++) { const c = ['#ea86ac', '#ffd25e', '#8cc63e', '#5cb3d9'][i - 1]; b(x + 21 - m.dir.x * i * 9, y + 30 - m.dir.y * i * 9, 6, 6, LINE); b(x + 22 - m.dir.x * i * 9, y + 31 - m.dir.y * i * 9, 4, 4, c); }
     put(mimiSprite(m.dir.n, m.mv ? Math.floor(m.walk * 2.4) % 4 : 0, [0, 1, 2, 1][Math.floor(now * (near < 4 ? 14 : 4)) % 4], mood), x, y);
-    this.g.globalAlpha = 1;
   }
 }
 
