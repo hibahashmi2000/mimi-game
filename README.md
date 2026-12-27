@@ -28,6 +28,9 @@ No build step and no dependencies. `npm start` serves `public/` at http://localh
 - `public/src/main.js`: input, menus and the game loop.
 - `public/src/audio.js`: sound effects and music.
 
-## Deploy to Vercel
+## Live site
 
-Import the repository with the "Other" preset. Leave the build command empty; Vercel serves `public/`.
+https://mimi-game-alpha.vercel.app
+
+Vercel deploys every push to `main` automatically, with no build step: it serves `public/`.
+Other branches get their own preview link, so test features there before merging to `main`.
