@@ -6,17 +6,17 @@
 // A room has at most three kinds. From room to room, harder kinds take the place of easy ones and PACE makes prey and dogs sharper.
 // max: critters out at once. par: seconds for the speed star.
 export const W = 13, H = 11;
-export const KINDS = ['fish', 'mouse', 'fly', 'frog', 'dot'];
+export const KINDS = ['fish', 'mouse', 'pigeon', 'frog', 'dot'];
 // Speeds are tiles a second (Mimi runs at 5.4), distances are tiles, the rest is seconds.
 // mouse: walk and run speed, how near Mimi must be to scare it, how long it can run, how long it then rests.
-// fly: speed and pause between hops. frog: leap speed, how near Mimi must be to scare it, pause after a leap.
+// pigeon: flying speed and how long it stays down between flights. frog: leap speed, how near Mimi must be to scare it, pause after a leap.
 // dot: speed and how long it holds still. dog: speed multiplier, how far it notices Mimi, chase and rest times.
 const PACE = [
-  { mouse: { walk: 1.1, run: 2.6, sense: 1.6, breath: .6, rest: 2.2 }, fly: { speed: 1.4, rest: 1.2 }, dog: { speed: .7, sight: 4, chase: 4, rest: 4 } },
-  { mouse: { walk: 1.4, run: 3.8, sense: 2.4, breath: .8, rest: 1.8 }, fly: { speed: 1.6, rest: .9 }, dog: { speed: .8, sight: 6, chase: 5, rest: 3.4 } },
-  { mouse: { walk: 1.7, run: 4.6, sense: 3, breath: 1, rest: 1.5 }, fly: { speed: 1.9, rest: .6 }, dot: { speed: 8, rest: .5 }, dog: { speed: .9, sight: 9, chase: 6, rest: 2.8 } },
-  { mouse: { walk: 2, run: 5.2, sense: 3.4, breath: 1.2, rest: 1.3 }, fly: { speed: 2.3, rest: .4 }, frog: { speed: 7, sense: 2.7, rest: .5 }, dog: { speed: 1, sight: 14, chase: 6.5, rest: 2.4 } },
-  { mouse: { walk: 2.2, run: 5.7, sense: 3.8, breath: 1.4, rest: 1.1 }, fly: { speed: 2.6, rest: .25 }, frog: { speed: 7.5, sense: 3, rest: .42 }, dot: { speed: 9, rest: .38 }, dog: { speed: 1.04, sight: 20, chase: 7, rest: 2.2 } },
+  { mouse: { walk: 1.1, run: 2.6, sense: 1.6, breath: .6, rest: 2.2 }, pigeon: { speed: 1.4, rest: 2 }, dog: { speed: .7, sight: 4, chase: 4, rest: 4 } },
+  { mouse: { walk: 1.4, run: 3.8, sense: 2.4, breath: .8, rest: 1.8 }, pigeon: { speed: 1.6, rest: 1.6 }, dog: { speed: .8, sight: 6, chase: 5, rest: 3.4 } },
+  { mouse: { walk: 1.7, run: 4.6, sense: 3, breath: 1, rest: 1.5 }, pigeon: { speed: 1.9, rest: 1.4 }, dot: { speed: 8, rest: .5 }, dog: { speed: .9, sight: 9, chase: 6, rest: 2.8 } },
+  { mouse: { walk: 2, run: 5.2, sense: 3.4, breath: 1.2, rest: 1.3 }, pigeon: { speed: 2.3, rest: 1.2 }, frog: { speed: 7, sense: 2.7, rest: .5 }, dog: { speed: 1, sight: 14, chase: 6.5, rest: 2.4 } },
+  { mouse: { walk: 2.2, run: 5.7, sense: 3.8, breath: 1.4, rest: 1.1 }, pigeon: { speed: 2.6, rest: 1 }, frog: { speed: 7.5, sense: 3, rest: .42 }, dot: { speed: 9, rest: .38 }, dog: { speed: 1.04, sight: 20, chase: 7, rest: 2.2 } },
 ];
 const ROOMS = [
   { name: 'The kitchen', theme: 'kitchen', hero: 'table', max: 2, par: 60, nip: false,
@@ -38,7 +38,7 @@ const ROOMS = [
     waves: [
       { kind: 'fish', tip: 'Grab the fish while the bulldog sleeps. You can hide in the boxes later.' },
       { kind: 'mouse', n: 4, wake: ['bulldog'], tip: 'The bulldog is awake, and these mice run when you come close.' },
-      { kind: 'fly', n: 2, tip: 'New: butterflies! Only a yarn loop can catch them. Hold Space.' }],
+      { kind: 'pigeon', n: 2, tip: 'New: pigeons! Loop them with yarn in the air, or grab them once they land.' }],
     map: ['f  f  1  f  f',
           ' ##  # #  ## ',
           ' #  f   f  # ',
@@ -69,7 +69,7 @@ const ROOMS = [
   { name: 'The garden', theme: 'garden', hero: 'stall', max: 4, par: 90, nip: true,
     waves: [
       { kind: 'mouse', n: 4, wake: ['bulldog'], tip: 'Quick mice! They tire if you keep after them. Watch for the bulldog.' },
-      { kind: 'fly', n: 3, wake: ['puppy'], tip: 'Butterflies! The puppy loves yarn and will bite straight through your trail.' },
+      { kind: 'pigeon', n: 3, wake: ['puppy'], tip: 'Pigeons! The puppy loves yarn and will bite straight through your trail.' },
       { kind: 'frog', n: 3, tip: 'New: frogs! They leap over yarn and hedges. Get them as they land.' }],
     map: ['   1     3   ',
           '  ###   ###  ',
@@ -84,7 +84,7 @@ const ROOMS = [
           '      M      '] },
   { name: 'Everyone is home', theme: 'party', hero: 'tower', max: 5, par: 110, nip: true,
     waves: [
-      { kind: 'fly', n: 4, wake: ['bulldog'], tip: 'Butterflies first. One dog up, two asleep: make the most of it.' },
+      { kind: 'pigeon', n: 4, wake: ['bulldog'], tip: 'Pigeons first. One dog up, two asleep: make the most of it.' },
       { kind: 'frog', n: 4, wake: ['dachshund'], tip: 'The frogs followed you in! Two dogs up: swish if they corner you.' },
       { kind: 'dot', n: 4, wake: ['puppy'], tip: 'Laser dots, and all three dogs! Tangle them in a big loop.' }],
     map: ['2     1     3',

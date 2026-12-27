@@ -192,10 +192,18 @@ export const mouseSprite = (flip, f, tired, k = 2) => memo(`mouse${flip}${f}${ti
   if (tired) { r.px(10, 8, p.m); r.rect(9, 9, 2, 1, p.k); r.rect(14, 4, 1, 2, C.sky[1]); }
   return big(r, flip, k);
 });
-export const flySprite = (hue, f, k = 2) => memo(`fly${hue}${f}${k}`, () => {
-  const A = [['#ffd98a', '#f0983a', '#c4602a'], ['#bfe6f2', '#4fa9d6', '#2a6fa6'], ['#ffd3e0', '#e57fa8', '#a94874']][hue], r = new Pix(16, 16), p = { '#': '#1c1014', l: A[0], m: A[1], d: A[2], k: '#3a2226' };
-  if (f) r.half(4, 3, ['..#.', '.##k', '#mlk', '#mmk', '#dmk', '.#dk', '#mdk', '#dmk', '.##k', '...#'], p); else r.half(1, 3, ['.##..#.', '#mm#..k', '#mlm##k', '#mllmmk', '#dmmmmk', '.#ddmmk', '..#dddk', '.#mlmdk', '.#dmd#k', '..###.#'], p);
-  return big(r, false, k);
+// A plump pigeon: h head, g and v the green and purple sheen on its neck, d wing bars and tail. pose: 'stand', 'peck', or wings 'up' or 'down' in flight.
+const COATS = [{ l: '#c3cad6', m: '#97a1b3', d: '#59627a', h: '#6b7690' }, { l: '#ffffff', m: '#ebe4e0', d: '#b9a9a6', h: '#f7f1ee' }, { l: '#dcae8a', m: '#b57f5c', d: '#7a4b36', h: '#94604a' }];
+const PIGEON = {
+  stand: ['.........####...', '........#hhhh#..', '........#hhkh##.', '........#hhkhyy#', '........#gggg##.', '....#####vvvg#..', '..##lllllmvvm#..', '.#mlllllmmmmm#..', '#ddmdmmdmmmmm#..', '#d##mdmmdmmm#...', '.#..##mmmmm#....', '......#o#o#.....', '......#oo#oo#...', '.......##.##....'],
+  peck: ['................', '................', '................', '................', '................', '....######......', '..##llllll##....', '.#mlllllmmmm#...', '#ddmdmmdmmmmv#..', '#d##mdmmdmmvvg#.', '.#..##mmmmmgghh#', '......#o#o#ghkh#', '......#oo##hhkh#', '.......##.##yy#.'],
+  up: ['..###...........', '.#lld##.........', '.#lllmd#.####...', '..#llmmd#hhhh#..', '..#dllmm#hhkh##.', '...#dlmm#hhkhyy#', '....#dmmmgggg##.', '.####mmmmvvvg#..', '#ddmmmmmmmvm#...', '.#dd#mmmmmm#....', '..##.######.....'],
+  down: ['................', '................', '.........####...', '........#hhhh#..', '........#hhkh##.', '...######hhkhyy#', '.##mmmmmmgggg##.', '#ddmlllmmmvvg#..', '#dd#lllmmmvm#...', '.##dllmmmmm#....', '..#dllmm###.....', '..#dlmm#........', '..#ddm#.........', '...###..........'],
+};
+export const pigeonSprite = (hue, flip, pose, k = 2) => memo(`pigeon${hue}${flip}${pose}${k}`, () => {
+  const r = new Pix(16, 16);
+  r.art(0, 1, PIGEON[pose], { '#': '#1c1420', k: '#1c1420', g: '#4fa58c', v: '#a07cb8', y: '#f0b85a', o: '#e0707a', ...COATS[hue] });
+  return big(r, flip, k);
 });
 // A pond frog, teal so it stands out on grass. f: 0 sitting, 1 mid-leap.
 export const frogSprite = (flip, f, k = 2) => memo(`frog${flip}${f}${k}`, () => {

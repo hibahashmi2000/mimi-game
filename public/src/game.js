@@ -70,11 +70,12 @@ export class Game {
     }
     return d;
   }
+  bare(x, y) { return this.open(x, y) && !this.strung(x, y) && ![...this.boxes, ...this.treats].some(t => t.x === x && t.y === y); }
   freeTile(far = 5) {
     let best = null, bd = -1;
     for (let i = 0; i < 14; i++) {
       const x = Math.floor(this.rnd() * W), y = Math.floor(this.rnd() * H);
-      if (!this.open(x, y) || this.strung(x, y) || this.boxes.some(b => b.x === x && b.y === y) || this.treats.some(f => f.x === x && f.y === y)) continue;
+      if (!this.bare(x, y)) continue;
       const d = Math.abs(x - this.mimi.x) + Math.abs(y - this.mimi.y);
       if (d >= far && this.rnd() < .4) return { x, y };
       if (d > bd) { bd = d; best = { x, y }; }
@@ -202,15 +203,12 @@ export class Game {
     }
   }
   stepCritter(c, dt) {
-    const { mouse, fly } = this.level.pace;
+    const { mouse } = this.level.pace;
     c.age += dt;
     if (!c.mv && c.rest > 0) c.rest -= dt;
     if (c.kind === 'frog') return this.stepFrog(c, dt);
     if (c.kind === 'dot') return this.stepDot(c, dt);
-    if (c.kind === 'fly') {
-      this.move(c, dt, fly.speed, () => { if (c.rest > 0) return null; const o = D4.filter(v => inside(c.x + v.x, c.y + v.y)); return o[Math.floor(this.rnd() * o.length)]; }, () => { c.rest = fly.rest; });
-      return;
-    }
+    if (c.kind === 'pigeon') return this.stepPigeon(c, dt);
     c.balk = Math.max(0, c.balk - dt);
     if (c.tired > 0) { c.tired -= dt; if (!c.mv) return; }
     const scared = !this.hidden && this.gap(c, this.mimi) < mouse.sense && c.tired <= 0;
@@ -226,6 +224,23 @@ export class Game {
       if (o.includes(c.dir) && this.rnd() < .7) return c.dir;
       return o[Math.floor(this.rnd() * o.length)];
     }, () => { if (!scared && this.rnd() < .3) c.rest = .6; });
+  }
+  // A pigeon flies straight over yarn and furniture to a bare patch of floor away from Mimi and in plain sight (a block hides the tile above it), then pecks about there for a while.
+  stepPigeon(c, dt) {
+    const { speed, rest } = this.level.pace.pigeon;
+    if (c.mv) {
+      c.p += speed * dt / Math.hypot(c.mv.x, c.mv.y);
+      if (c.p >= 1) { c.x += c.mv.x; c.y += c.mv.y; c.mv = null; c.p = 0; c.rest = rest; }
+      return;
+    }
+    if (c.rest > 0) return;
+    for (let i = 0; i < 20; i++) { // no spot found: it stays down and looks again on the next step
+      const x = Math.floor(this.rnd() * W), y = Math.floor(this.rnd() * H), far = Math.hypot(x - c.x, y - c.y);
+      if (far < 2.5 || far > 6 || !this.bare(x, y) || this.solid.has(key(x, y + 1)) || Math.hypot(x - this.mimi.x, y - this.mimi.y) < 3) continue;
+      c.mv = { x: x - c.x, y: y - c.y }; c.p = 0;
+      if (c.mv.x) c.dir = c.mv.x < 0 ? DIRS.left : DIRS.right;
+      return;
+    }
   }
   // A frog leaps up to three tiles in a line, clearing yarn and furniture, then has to gather itself.
   stepFrog(c, dt) {
@@ -300,8 +315,8 @@ export class Game {
   }
   contacts() {
     const m = this.mimi;
-    // butterflies need a loop; frogs and dots can be pounced on only while they are still
-    for (const c of [...this.critters]) if (c.kind !== 'fly' && (c.kind === 'mouse' || !c.mv) && this.gap(c, m) < .55) {
+    // pigeons, frogs and dots can be pounced on only while they are down and still; on the move they need a loop
+    for (const c of [...this.critters]) if ((c.kind === 'mouse' || !c.mv) && this.gap(c, m) < .55) {
       this.take(c); this.score += 10; this.emit('pounce', { ...this.pos(c), points: 10 });
     }
     for (const d of this.dogs) {

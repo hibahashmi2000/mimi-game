@@ -20,7 +20,7 @@ One kind at a time: when the last one is caught, the next, harder kind appears.
 |---|---|---|
 | Bagged fish | 1, 2, 3 | Stays still. |
 | Mouse | 1, 2, 3, 4 | Runs from Mimi, tires, and won't cross yarn. |
-| Butterfly | 2, 4, 5 | Flies over everything. Only a yarn loop catches it. |
+| Pigeon | 2, 4, 5 | Flies over yarn and furniture. Loop it with yarn in the air, or walk into it once it lands. |
 | Laser dot | 3, 5 | Too fast to chase and slips under yarn. Pounce while it holds still, or loop it. |
 | Frog | 4, 5 | Leaps over yarn and furniture. Pounce when it lands, or loop it. |
 
@@ -32,7 +32,7 @@ It builds up in two ways, both set in `public/src/levels.js`:
 
 - **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchen has two waves, every other room three.
   Dogs sleep until the wave that wakes them, and a sleeping dog is harmless.
-- **From room to room**, mice walk and run faster and notice Mimi sooner, butterflies rest less, frogs and
+- **From room to room**, mice walk and run faster and notice Mimi sooner, pigeons fly faster and stay down for less time, frogs and
   laser dots pause for less time, and dogs are quicker,
   see further and rest less (`PACE`).
 

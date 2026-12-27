@@ -1,6 +1,6 @@
 import { W, H } from './levels.js';
 import { SCARE, GHOST } from './game.js';
-import { mimiSprite, scaredSprite, ghostSprite, dogSprite, mouseSprite, flySprite, frogSprite, dotSprite, bagSprite, item, strand } from './sprites.js';
+import { mimiSprite, scaredSprite, ghostSprite, dogSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, item, strand } from './sprites.js';
 import { T, UP, INK, C, block, walls, floor, hero } from './tiles.js';
 import { Pix, memo } from './pix.js';
 
@@ -78,7 +78,11 @@ export class View {
         if (c.mv) for (const [t, a] of [[.6, .3], [.3, .6]]) if (c.p > t) { g.globalAlpha = a; put(dotSprite(0), X(p.x - c.mv.x * t), Y(p.y - c.mv.y * t)); g.globalAlpha = 1; }
         if (c.mv || c.rest > .15 || Math.floor(now * 14) % 2) put(dotSprite(c.mv ? 0 : Math.floor(now * 4) % 2), X(p.x), Y(p.y));
       });
-      else add(p.y + 1.5, () => { this.shadow(b, p.x, p.y, 14); put(flySprite(c.hue, Math.floor(now * 9 + c.hue) % 2), X(p.x), Y(p.y) - 10 + Math.sin(now * 5 + c.hue) * 2); });
+      else if (c.mv) add(p.y + H, () => { // above all furniture: it climbs over the first tile and comes down over the last
+        const far = Math.hypot(c.mv.x, c.mv.y), up = Math.min(1, c.p * far, (1 - c.p) * far) * 18;
+        this.shadow(b, p.x, p.y, up > 9 ? 16 : 22); put(pigeonSprite(c.hue, !!flip, Math.floor(now * 9 + c.hue) % 2 ? 'up' : 'down'), X(p.x), Y(p.y) - up);
+      });
+      else add(p.y, () => { this.shadow(b, p.x, p.y, 22); put(pigeonSprite(c.hue, !!flip, c.rest > .4 && Math.floor(now * 4 + c.hue) % 3 === 0 ? 'peck' : 'stand'), X(p.x), Y(p.y)); }); // head up just before it is off again
     }
     for (const d of G.dogs) { const p = G.pos(d); add(p.y + .01, () => this.dog(b, put, d, p, now)); }
     const m = G.mimi, p = G.pos(m); add(G.caught ? H : p.y + .02, () => this.mimi(b, put, m, p, now));
@@ -147,6 +151,6 @@ export function drawTitle(c, now) {
   for (const s of [SHADE, '']) for (const x of [8, 72, 136, 200]) g.drawImage(strand(x > 8 ? 'w' : '', 'e', s, 4), x, 100);
   g.drawImage(item('yarn', 4), 8, 100);
   shade(212, 148, 72); g.drawImage(dogSprite('bulldog', 'down', 'sit', Math.floor(now / 3) % 2 ? 'pant' : 'on', 4), 200, 48);
-  g.drawImage(flySprite(0, Math.floor(now * 6) % 2, 4), 44, 16 + Math.round(Math.sin(now * 2) * 2) * 4);
+  g.drawImage(pigeonSprite(0, true, Math.floor(now * 6) % 2 ? 'up' : 'down', 4), 300 - Math.round((now * 34 + 256) % 460 / 4) * 4, 12);
   g.drawImage(mimiSprite('down', 'sit', [0, 1, 2, 1][wag], Math.floor(now * 6) % 23 === 0 ? 'blink' : 'calm', 4), 122, 28);
 }
