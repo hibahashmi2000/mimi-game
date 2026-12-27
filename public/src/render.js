@@ -68,7 +68,7 @@ export class View {
     for (const [x, y] of L.blocks) add(y, () => put(this.blocks.get(`${x},${y}`), X(x), Y(y) - UP));
     const h = L.hero; add(h.y + h.h - 1, () => put(hero(h.kind), X(h.x), Y(h.y + h.h) - 108));
     for (const f of G.treats) add(f.y - .3, () => { this.shadow(b, f.x, f.y, 32); put(bagSprite((Math.floor(now * 2.5) + f.x + f.y) % 2), X(f.x), Y(f.y)); });
-    for (const x of G.boxes) if (x.back <= 0 && !x.used) add(x.y - .3, () => { this.shadow(b, x.x, x.y, 28); put(item('box'), X(x.x), Y(x.y) + 1); });
+    for (const x of G.boxes) if (x.back <= 0 && !x.used) add(x.y - .3, () => { this.shadow(b, x.x, x.y, 32); put(item('box'), X(x.x), Y(x.y)); });
     for (const k of ['bowl', 'nip']) if (G[k] && (G[k].t > 2 || Math.floor(now * 8) % 2)) add(G[k].y, () => { this.shadow(b, G[k].x, G[k].y, 26); put(item(k), X(G[k].x), Y(G[k].y)); const s = Math.floor(now * 6) % 4; for (const [i, a, c] of [[0, 3, 4], [1, 27, 8], [2, 24, 26], [3, 5, 24]]) if (s === i) { b(X(G[k].x) + a - 2, Y(G[k].y) + c, 5, 1, '#fff'); b(X(G[k].x) + a, Y(G[k].y) + c - 2, 1, 5, '#fff'); } });
     for (const c of G.critters) {
       const p = G.pos(c), flip = c.dir.x < 0 || (c.flip && !c.dir.x); c.flip = flip;
@@ -125,7 +125,11 @@ export class View {
   }
   mimi(b, put, m, p, now) {
     const G = this.game, x = Math.round(X(p.x)) - 8, y = Math.round(Y(p.y)) - 21;
-    if (G.hidden) { this.shadow(b, p.x, p.y, 28); put(item('box'), x + 8, y + 22); this.g.drawImage(mimiSprite('down', 'sit', 1, Math.floor(now * 5) % 17 ? 'calm' : 'blink'), 0, 0, 36, 36, x, y - 1, 36, 36); this.g.drawImage(item('box'), 0, 12, 32, 20, x + 8, y + 34, 32, 20); return; }
+    if (G.hidden) { // in the box: her head sits between its dark inside and its front
+      this.shadow(b, p.x, p.y, 32); put(item('box'), x + 8, y + 21);
+      this.g.drawImage(mimiSprite('down', 'sit', 1, Math.floor(now * 5) % 17 ? 'calm' : 'blink'), 0, 0, 36, 38, x + 1, y - 5, 36, 38);
+      put(item('boxFront'), x + 8, y + 21); return;
+    }
     if (G.caught) return this.caught(b, put, p, x, y);
     const near = Math.min(9, ...G.dogs.filter(d => !d.stun && !d.asleep).map(d => G.gap(d, m)));
     const mood = near < 2 || G.safe > 1.2 ? 'puff' : !m.mv && Math.floor(now * 5) % 17 === 0 ? 'blink' : 'calm';

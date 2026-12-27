@@ -47,7 +47,7 @@ See README.md for controls and what each file does.
 ## Grid rules
 
 - A room is 13 x 11 tiles of 32 px, plus a one-tile wall ring. Rooms are text maps in `public/src/levels.js`.
-- Blocks and critters fill one tile; items sit inside it. Centrepieces are 3 x 3 tiles. Block layouts are left-right symmetrical.
+- Blocks, critters and the cardboard box fill one tile; other items sit inside it. In the box only Mimi's head peeks out. Centrepieces are 3 x 3 tiles. Block layouts are left-right symmetrical.
 - Dogs are drawn bulkier than Mimi.
 - No dead ends: every open tile needs at least two open neighbours, or a dog can trap Mimi. The tests check this.
 

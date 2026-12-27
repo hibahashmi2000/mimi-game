@@ -234,10 +234,30 @@ export const bagSprite = (f, k = 2) => memo(`bag${f}${k}`, () => {
   r.art(3, 7, f ? ['....####..', '...#lloo#.', '.##looooo#', '#oooookoo#', '.##dooood#', '...#dddd#.', '....####..'] : ['....####..', '.#.#lloo#.', '#o#looooo#', '#oooookoo#', '#o#dooood#', '.#.#dddd#.', '....####..'], { '#': INK, l: '#ffc46a', o: '#f08a3c', d: '#c4562a', k: INK });
   return big(r, false, k);
 });
+// An open cardboard box, as big as its tile. The dark inside is where Mimi's head peeks out.
+const CARD = { '#': INK, l: '#efc98c', m: '#d6a05a', s: '#b0783c', o: '#55301f', t: '#fbe8c4' };
+const BOX = [
+  '..############..',
+  '.#oooooooooooo#.',
+  '##oooooooooooo##',
+  '#l#oooooooooo#m#',
+  '#l#oooooooooo#m#',
+  '#ll##########mm#',
+  '.##llllttllll##.',
+  '.#mmmmmttmmmmm#.',
+  '.#mmmmmttmmmmm#.',
+  '.#mmmmmttmmmmm#.',
+  '.#mmmmmmmmmmmm#.',
+  '.#mmmmmmmmmmmm#.',
+  '.#mmmmmmmmmmmm#.',
+  '.#mmmmmmmmmmmm#.',
+  '.#ssssssssssss#.',
+  '.##############.'];
 const ITEMS = {
   bowl: r => r.art(1, 2, ['....######....', '..##olomoo##..', '.#oloomololo#.', '#wooloomoolow#', '#lwwwwwwwwwwd#', '#lmmmmmmmmmmd#', '#lmmmmwwmmmmd#', '.#lmmmwwmmmd#.', '.#lmmmmmmmmd#.', '..#dddddddd#..', '..##########..'], { '#': INK, o: C.oak[2], l: C.sky[0], m: C.sky[1], d: C.sky[2], w: '#fffaf0' }),
   nip: r => r.art(1, 1, ['......##......', '.....#vV#.....', '.....#Vv#.....', '..##.#vV#.##..', '.#ll##Vv##ll#.', '.#mll####lmm#.', '..#mm#ll#mm#..', '.##d#lmmm#d##.', '#ll##mmmm##ll#', '#mlml#mm#lmlm#', '.#mmmd##dmmm#.', '..##d#mm#d##..', '....##mm##....', '.....####.....'], { '#': '#0f2010', l: C.leaf[0], m: C.leaf[1], d: C.leaf[2], v: '#a678c8', V: '#d5b0ec' }),
-  box: r => r.art(0, 2, ['...##########...', '.##oooooooooo##.', '#l#oooooooooo#m#', '#ll##########mm#', '.##llllttllll##.', '..#mmmmttmmmm#..', '..#mmmmttmmmm#..', '..#mmmmmmmmmm#..', '..#mmmmmmmmmm#..', '..#mmmmmmmmmm#..', '..#mmmmmmmmmm#..', '..#ssssssssss#..', '..############..'], { '#': INK, l: '#efc98c', m: '#d6a05a', s: '#b0783c', o: '#55301f', t: '#fbe8c4' }),
+  box: r => r.art(0, 0, BOX, CARD),
+  boxFront: r => r.art(0, 3, BOX.slice(3).map((q, j) => j < 3 ? q.slice(0, 3) + (j < 2 ? '..........' : q.slice(3, 13)) + q.slice(13) : q), CARD), // goes over Mimi, so only her head shows
   heart: r => r.art(1, 2, ['..###....###..', '.#llm#..#mmm#.', '#lwlmm##mmmmm#', '#llmmmmmmmmmd#', '#lmmmmmmmmmmd#', '#mmmmmmmmmmdd#', '.#mmmmmmmmdd#.', '..#mmmmmmdd#..', '...#mmmmdd#...', '....#mmdd#....', '.....#dd#.....', '......##......'], { '#': INK, l: C.red[0], m: C.red[1], d: C.red[2], w: '#ffffff' }),
   clock: r => { r.art(1, 1, ['.##........##.', '#oo########oo#', '#o##......##o#'], { '#': INK, o: C.honey[1] }); r.ell(7.5, 8.5, 6.4, 6.4, INK); r.orb(7.5, 8.5, 5.4, 5.4, C.honey); r.ell(7.5, 8.5, 3.8, 3.8, '#fffaf0'); r.rect(7, 6, 1, 3, INK); r.rect(7, 8, 3, 1, INK); },
   yarn, // the ball: three sets of strands wound over each other
