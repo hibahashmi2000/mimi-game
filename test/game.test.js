@@ -18,7 +18,7 @@ test('a ring encloses its middle and a 2x2 square encloses nothing', () => {
 test('closing a loop catches critters and tangles dogs inside', () => {
   const g = quiet(0);
   g.solid.clear(); Object.assign(g.mimi, { x: 4, y: 4 });
-  const c = Object.assign(g.actor(5, 5, 'fly'), { age: 0 }); g.stepCritter = () => {};
+  const c = Object.assign(g.actor(5, 5, 'pigeon'), { age: 0 }); g.stepCritter = () => {};
   g.critters.push(c); g.left = 2;
   const d = Object.assign(g.actor(5, 5, 'bulldog'), { stun: 0, why: '', wait: 99, chase: 9, pant: 0 }); g.dogs.push(d);
   walk(g, [right, right, down, down, left, left, up, up]);
@@ -146,8 +146,8 @@ test('prey gets harder from room to room and from wave to wave', () => {
     assert.equal(L.treats.length > 0, order[0] === 0, `${L.name} has fish on the map but no fish wave, or the other way round`);
     if (!i) return;
     const P = LEVELS[i - 1], a = P.pace, b = L.pace;
-    for (const [k, f] of [['mouse', 'walk'], ['mouse', 'run'], ['mouse', 'sense'], ['mouse', 'breath'], ['fly', 'speed']]) assert.ok(b[k][f] > a[k][f], `${L.name} ${k} ${f}`);
-    for (const k of ['mouse', 'fly']) assert.ok(b[k].rest < a[k].rest, `${L.name} ${k} rest`);
+    for (const [k, f] of [['mouse', 'walk'], ['mouse', 'run'], ['mouse', 'sense'], ['mouse', 'breath'], ['pigeon', 'speed']]) assert.ok(b[k][f] > a[k][f], `${L.name} ${k} ${f}`);
+    for (const k of ['mouse', 'pigeon']) assert.ok(b[k].rest < a[k].rest, `${L.name} ${k} rest`);
     for (const k of ['frog', 'dot']) { // these come later and may skip a room
       assert.equal(!!b[k], L.waves.some(w => w.kind === k), `${L.name} ${k} pace`);
       const seen = LEVELS.slice(0, i).findLast(R => R.pace[k])?.pace[k];
@@ -319,4 +319,27 @@ test('stars from the five-room version move to the first room of each place, onc
 
 test('every tip fits on one line under the board, so it does not cover Mimi', () => {
   for (const L of LEVELS) for (const w of L.waves) assert.ok(w.tip.length <= 72, `${L.name}: ${w.tip}`);
+});
+
+test('a pigeon needs a loop in the air and can be walked into once it lands on open floor', () => {
+  LEVELS.forEach((L, i) => { if (!L.waves.some(w => w.kind === 'pigeon')) return;
+  const g = quiet(i), c = Object.assign(g.actor(6, 8, 'pigeon'), { rest: 0, age: 0 }); g.critters.push(c); g.left = 2;
+  g.stepCritter(c, 1 / 60); assert.ok(c.mv);
+  const over = g.pos(c); Object.assign(g.mimi, over); g.contacts();
+  assert.equal(g.left, 2); // out of reach overhead
+  Object.assign(g.mimi, { x: 6, y: 10 });
+  let landings = 0;
+  for (let i = 0; i < 6000; i++) { const flying = !!c.mv; g.stepCritter(c, 1 / 60); if (flying && !c.mv) { landings++; assert.ok(g.bare(c.x, c.y) && !g.solid.has((c.y + 1) * W + c.x)); assert.ok(c.rest > 0); } }
+  assert.ok(landings > 10);
+  while (c.mv || c.rest <= 0) g.stepCritter(c, 1 / 60);
+  Object.assign(g.mimi, { x: c.x, y: c.y }); g.contacts();
+  assert.deepEqual([g.left, g.critters.length], [1, 0]);
+  });
+});
+
+test('a loop catches a pigeon flying over it', () => {
+  const g = quiet(1); g.solid.clear(); Object.assign(g.mimi, { x: 4, y: 4 }); g.left = 2; g.stepCritter = () => {};
+  g.critters.push(Object.assign(g.actor(3, 5, 'pigeon'), { mv: { x: 4, y: 0 }, p: .5, rest: 0, age: 0 }));
+  walk(g, [right, right, down, down, left, left, up, up]);
+  assert.deepEqual([g.left, g.critters.length], [1, 0]);
 });

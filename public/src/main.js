@@ -1,7 +1,7 @@
 import { Game, DIRS, YARN_MAX } from './game.js';
 import { LEVELS, DOGS } from './levels.js';
 import { View, drawTitle, VW, VH } from './render.js';
-import { item, mouseSprite, flySprite, frogSprite, dotSprite, bagSprite } from './sprites.js';
+import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite } from './sprites.js';
 import { frame, blanket } from './tiles.js';
 import { play, music, mute, unlock } from './audio.js';
 import { upgrade, isOpen } from './save.js';
@@ -82,7 +82,7 @@ const HELP = () => `<h2>How to play</h2><div class="keys">${(touch
   : [['Arrows or WASD', 'Move'], ['Hold Space', 'Leave a yarn trail'], ['X or Shift', 'Tail swish: nearby dogs sneeze'], ['P and M', 'Pause and mute']]).map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
   <p>Walk back onto your own trail to close the loop. Everything inside is caught, and dogs get tangled. More critters in one loop score far more.</p>
   <p>Mice won't cross your yarn, so you can fence them in. Most dogs trip over it, but that snaps it.</p>
-  <p>You hunt one thing at a time, and each is harder than the last. Fish stay still, mice run, and only a loop can catch butterflies.</p>
+  <p>You hunt one thing at a time, and each is harder than the last. Fish stay still and mice run. Pigeons need a loop in the air, but you can walk into them once they land.</p>
   <p>Every dog thinks differently. The bulldog just walks straight ahead, the puppy charges when it sees you, the dachshund sniffs out your path, the shepherd takes the shortest way, and the collie cuts you off.</p>
   <p>Later rooms add laser dots, to pounce on when they stop, and frogs, which leap over yarn but rest when they land.</p>
   <p>A full food bowl gives back a lost heart. Beat the clock for an extra star.</p>
@@ -94,7 +94,7 @@ function begin(i) {
 }
 // The tray shows what this wave still needs: bagged fish as a number, prey as one picture each.
 const CATCH = {
-  fish: ['bagged fish', () => bagSprite(0)], mouse: ['mice', () => mouseSprite(false, 0, false)], fly: ['butterflies', n => flySprite(n % 3, 0)],
+  fish: ['bagged fish', () => bagSprite(0)], mouse: ['mice', () => mouseSprite(false, 0, false)], pigeon: ['pigeons', n => pigeonSprite(n % 3, false, 'stand')],
   frog: ['frogs', () => frogSprite(false, 0)], dot: ['laser dots', () => dotSprite(1)],
 };
 function slots() {

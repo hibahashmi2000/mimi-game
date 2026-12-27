@@ -14,8 +14,8 @@ See README.md for controls and what each file does.
 - Core loop: hold Space to lay yarn, step back onto the trail to close a loop, everything inside is caught.
   Dogs get in her way or chase her, each breed in its own way, and can be tangled in the yarn.
 - One kind of catch at a time: a wave holds a single kind, and the next, harder kind comes only when it is all caught.
-  Order, easiest first (`KINDS` in `levels.js`): bagged fish, mouse, butterfly, frog, laser dot.
-  At most three kinds a room, so no room gets too long. Later rooms swap easy kinds for harder ones: butterflies unlock in the
+  Order, easiest first (`KINDS` in `levels.js`): bagged fish, mouse, pigeon, frog, laser dot.
+  At most three kinds a room, so no room gets too long. Later rooms swap easy kinds for harder ones: pigeons unlock in the
   living room, laser dots in the bedroom, frogs in the garden, and the party rooms have the three hardest.
 - Dogs differ in how clever they are, after real-life impressions of the breeds (`DOGS` in `levels.js`, one brain each in `game.js`).
   In order: bulldog walks straight and turns only when blocked, puppy charges to where it saw Mimi, dachshund follows her exact path by scent,
@@ -40,7 +40,8 @@ See README.md for controls and what each file does.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
 - Laid yarn is one thin twisted strand, a quarter of a tile wide, running from the ball to Mimi. It is not a wall of blocks.
 - Animals react to the strand: mice won't cross it (Mimi can), the bulldog, dachshund and shepherd trip on it and snap it, the puppy bites it, the collie hops over it.
-  Butterflies fly over it, frogs leap over it, and the laser dot slips under it. After a trip a dog steps over yarn for two seconds. Mimi keeps the piece of yarn behind her.
+  Pigeons fly over it, frogs leap over it, and the laser dot slips under it. After a trip a dog steps over yarn for two seconds. Mimi keeps the piece of yarn behind her.
+- A flying pigeon can only be caught in a yarn loop. It lands on open floor only, never right above a block, which would hide it, and once landed Mimi can also catch it by walking into it.
 - The laser dot is light, so it alone has a soft glow in place of an outline, and no shadow.
 - Losing a life is a short, gentle scene, not a jolt: a cat's yowl and an arched, bristling Mimi (body smaller than her head),
   then she turns into a pale angel ghost with a halo that floats up while the room and its clock wait, then she blinks back to normal
