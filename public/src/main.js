@@ -82,7 +82,7 @@ const HELP = () => `<h2>How to play</h2><div class="keys">${(touch
   <p>Walk back onto your own trail to close the loop. Everything inside is caught, and dogs get tangled. More critters in one loop score far more.</p>
   <p>Mice won't cross your yarn, so you can fence them in. Dogs trip over it, but that snaps it.</p>
   <p>Fish treats wind back some yarn. A golden fish gives back a lost heart. Beat the clock for an extra star.</p>
-  <p>Bump things off blocks to distract the dogs, sit in a box to hide, and grab catnip to bowl dogs over.</p>`;
+  <p>Sit in a box to hide, and grab catnip to bowl dogs over.</p>`;
 function begin(i) {
   game = new Game(i); view.start(game); letGo(); shownLives = -1; mode = 'play'; menu.innerHTML = '';
   $('hud').hidden = $('tray').hidden = $('stage').hidden = false; $('touch').hidden = !touch;

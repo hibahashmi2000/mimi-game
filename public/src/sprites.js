@@ -1,9 +1,7 @@
 // Characters and items, drawn as small pixel maps and shown at double size, so every animal shares one chunky pixel.
 // '#' is the outline and '.' is empty. Characters: 24 x 28 maps, tile spans x 4-20, feet on row 25 (48 x 56 on screen).
-import { Pix, memo } from './pix.js';
+import { Pix, memo, big } from './pix.js';
 import { INK, C } from './tiles.js';
-
-const big = (r, flip, k = 2) => { const s = r.canvas(flip), c = document.createElement('canvas'); c.width = r.w * k; c.height = r.h * k; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(s, 0, 0, c.width, c.height); return c; };
 
 // ---- Mimi: grey tabby, cream face, chest and paws, green eyes ----
 const M = { '#': '#140c12', l: '#c4c3c8', m: '#a8a7ad', s: '#8a8790', d: '#69656f', w: '#fff5e4', c: '#ecd2b4', p: '#e9a3a2', n: '#dd7f86', k: '#140c12', e: '#9cc43a' };
@@ -135,8 +133,7 @@ const ITEMS = {
   fish: r => r.art(2, 6, FISH, { '#': '#16202c', k: '#16202c', l: '#cdeaf2', m: '#66b2d2', d: '#3a7da4', b: '#eef7f5' }),
   gold: r => r.art(2, 6, FISH, { '#': '#2f1708', k: '#2f1708', l: '#fff2b0', m: '#f5b83e', d: '#c97a26', b: '#ffe08a' }),
   nip: r => r.art(1, 1, ['......##......', '.....#vV#.....', '.....#Vv#.....', '..##.#vV#.##..', '.#ll##Vv##ll#.', '.#mll####lmm#.', '..#mm#ll#mm#..', '.##d#lmmm#d##.', '#ll##mmmm##ll#', '#mlml#mm#lmlm#', '.#mmmd##dmmm#.', '..##d#mm#d##..', '....##mm##....', '.....####.....'], { '#': '#0f2010', l: C.leaf[0], m: C.leaf[1], d: C.leaf[2], v: '#a678c8', V: '#d5b0ec' }),
-  box: r => r.art(0, 2, ['...##########...', '.##oooooooooo##.', '#l#oooooooooo#m#', '#ll##########mm#', '.##llllttllll##.', '..#mmmmttmmmm#..', '..#mmmmttmmmm#..', '..#mmmmmmmmmm#..', '..#mxmxmmmmmm#..', '..#mmxmmmmxxm#..', '..#mxxxmmmmmm#..', '..#ssssssssss#..', '..############..'], { '#': INK, l: '#efc98c', m: '#d6a05a', s: '#b0783c', o: '#55301f', t: '#fbe8c4', x: '#8a5426' }),
-  pot: r => r.art(3, 2, ['...##.##..', '..#ll#ml#.', '.#lm#lmm#.', '..#mm#md#.', '.########.', '.#oooOOs#.', '.########.', '..#oOOs#..', '..#oOOs#..', '..#oOss#..', '...####...'], { '#': INK, l: C.leaf[0], m: C.leaf[1], d: C.leaf[2], o: '#f0a070', O: '#d57a4c', s: '#a85534' }),
+  box: r => r.art(0, 2, ['...##########...', '.##oooooooooo##.', '#l#oooooooooo#m#', '#ll##########mm#', '.##llllttllll##.', '..#mmmmttmmmm#..', '..#mmmmttmmmm#..', '..#mmmmmmmmmm#..', '..#mmmmmmmmmm#..', '..#mmmmmmmmmm#..', '..#mmmmmmmmmm#..', '..#ssssssssss#..', '..############..'], { '#': INK, l: '#efc98c', m: '#d6a05a', s: '#b0783c', o: '#55301f', t: '#fbe8c4' }),
   heart: r => r.art(1, 2, ['..###....###..', '.#llm#..#mmm#.', '#lwlmm##mmmmm#', '#llmmmmmmmmmd#', '#lmmmmmmmmmmd#', '#mmmmmmmmmmdd#', '.#mmmmmmmmdd#.', '..#mmmmmmdd#..', '...#mmmmdd#...', '....#mmdd#....', '.....#dd#.....', '......##......'], { '#': INK, l: C.red[0], m: C.red[1], d: C.red[2], w: '#ffffff' }),
   clock: r => { r.art(1, 1, ['.##........##.', '#oo########oo#', '#o##......##o#'], { '#': INK, o: C.honey[1] }); r.ell(7.5, 8.5, 6.4, 6.4, INK); r.orb(7.5, 8.5, 5.4, 5.4, C.honey); r.ell(7.5, 8.5, 3.8, 3.8, '#fffaf0'); r.rect(7, 6, 1, 3, INK); r.rect(7, 8, 3, 1, INK); },
   yarn, // the ball: three sets of strands wound over each other

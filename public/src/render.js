@@ -18,8 +18,8 @@ function room(g, L) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { g.fillStyle = floor(L.theme, x, y); g.fillRect(X(x), Y(y), T, T); }
   g.fillStyle = SHADE; g.beginPath(); // one path, so overlapping shadows don't darken twice
   g.rect(X(0), Y(0), W * T, 6); g.rect(X(0), Y(0) + 6, 4, H * T - 6);
-  for (const [x, y] of L.blocks) { if (!isBlock(L, x, y + 1)) g.rect(X(x) + (isBlock(L, x - 1, y) ? 0 : 3), Y(y) + T, isBlock(L, x - 1, y) ? T : T - 3, 5); if (!isBlock(L, x + 1, y)) g.rect(X(x) + T, Y(y) + 4, 4, T + (isBlock(L, x, y + 1) ? -4 : 1)); }
-  g.rect(X(h.x) + 4, Y(h.y + h.h), h.w * T - 4, 5); g.rect(X(h.x + h.w), Y(h.y) + 20, 4, h.h * T - 15);
+  for (const [x, y] of L.blocks) { const l = isBlock(L, x - 1, y) ? 0 : 4; if (!isBlock(L, x, y + 1)) g.rect(X(x) + l, Y(y) + T, T - l, 6); if (!isBlock(L, x + 1, y)) g.rect(X(x) + T, Y(y) + 4, 4, T + (isBlock(L, x, y + 1) ? -4 : 2)); }
+  g.rect(X(h.x) + 4, Y(h.y + h.h), h.w * T - 4, 6); g.rect(X(h.x + h.w), Y(h.y) + 20, 4, h.h * T - 14);
   g.fill('nonzero');
 }
 
@@ -45,7 +45,6 @@ export class View {
     if (e.points) this.fx.push({ k: 'num', x: X(e.x) + 16, y: Y(e.y) - 10, t: 0, life: 1.1, text: '+' + e.points, c: e.points >= 50 ? '#ffd25e' : '#fff' });
     if (e.type === 'loop') { this.fx.push({ k: 'loop', t: 0, life: .55, area: [...e.area] }); for (let i = 0; i < 6 + e.n * 5; i++) this.bit(e.x, e.y, [C.yarn[1], '#ffd25e', '#fff'][i % 3]); }
     if (e.lost) this.fx.push({ k: 'loose', t: 0, life: .7, tiles: e.lost, ball: e.ball });
-    if (e.type === 'crash') { this.fx.push({ k: 'fall', t: 0, life: 4, x: X(e.x), y: Y(e.y), tx: X(this.game.mimi.x), ty: Y(this.game.mimi.y) }); if (!calm) this.shake = .25; }
     if (e.type === 'swish') this.fx.push({ k: 'ring', t: 0, life: .4 });
     if (e.type === 'hit') { if (!calm) this.shake = .35; for (let i = 0; i < 10; i++) this.bit(this.game.mimi.x, this.game.mimi.y, i % 2 ? '#aeaab4' : '#fbe3c0'); }
     const c = { pounce: '#fff', gold: '#ffd25e', fish: C.sky[0], bonk: '#fff', bite: C.yarn[1], trip: '#ffd25e', box: '#d9a45e' }[e.type];
@@ -71,10 +70,7 @@ export class View {
     for (const f of this.fx) if (f.k === 'loose' && Math.floor(f.t * 12) % 3 < 2) this.strand(put, f.tiles, f.ball);
     this.yarn(put, G);
     const list = [], add = (y, f) => list.push([y, f]);
-    for (const [x, y] of L.blocks) add(y, () => {
-      put(this.blocks.get(`${x},${y}`), X(x), Y(y) - UP);
-      const n = G.knocks.find(n => !n.down && n.x === x && n.y === y); if (n) { b(X(x) + 7, Y(y) + 7, 19, 3, SHADE); put(item('pot'), X(x), Y(y) - 20); }
-    });
+    for (const [x, y] of L.blocks) add(y, () => put(this.blocks.get(`${x},${y}`), X(x), Y(y) - UP));
     const h = L.hero; add(h.y + h.h - 1, () => put(hero(h.kind), X(h.x), Y(h.y + h.h) - 108));
     for (const x of G.boxes) if (x.back <= 0 && !x.used) add(x.y - .3, () => { this.shadow(b, x.x, x.y, 28); put(item('box'), X(x.x), Y(x.y) + 1); });
     const float = Math.round(Math.sin(now * 4) * 2);
@@ -90,7 +86,6 @@ export class View {
     for (const f of this.fx) {
       if (f.k === 'bit') { b(f.x - 1, f.y - 1, 5, 5, LINE); b(f.x, f.y, 3, 3, f.c); }
       if (f.k === 'num') digits(g, f.text, f.x, f.y - f.t * 18, f.c);
-      if (f.k === 'fall') { const t = Math.min(1, f.t * 2.5); if (f.t < 3.3 || Math.floor(now * 10) % 2) { g.save(); g.translate(Math.round(f.x + (f.tx - f.x) * t) + 16, Math.round(f.y + (f.ty - f.y) * t - Math.sin(t * Math.PI) * 18) + 16); g.rotate(Math.round(t * 2) * Math.PI / 4); g.drawImage(item('pot'), -16, -16); g.restore(); } if (f.t < 1) digits(g, '!', f.x + 16, f.y - 34, '#ffd25e', 3); }
       if (f.k === 'ring') { const r = 16 + f.t / f.life * 70; for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283; b(X(p.x) + 16 + Math.cos(a) * r, Y(p.y) + 16 + Math.sin(a) * r * .85, 4, 4, i % 2 ? '#fff' : '#aeaab4'); } }
     }
     this.og.drawImage(this.low, 0, 0, this.out.width, this.out.height);
