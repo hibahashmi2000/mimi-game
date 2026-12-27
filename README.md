@@ -1,7 +1,8 @@
 # Mimi's Yarn Chase
 
 A pixel-art browser game. You are Mimi, a grey tabby. Grab the goldfish in their bags of water, catch mice
-and butterflies by looping yarn around them, and stay away from the dogs.
+and butterflies by looping yarn around them, and stay away from the dogs. Mice won't cross the yarn.
+Dogs trip over it, but that snaps it.
 
 ## Play
 

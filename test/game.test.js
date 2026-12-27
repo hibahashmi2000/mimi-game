@@ -40,6 +40,30 @@ test('yarn runs out', () => {
   assert.ok(g.events.some(e => e.type === 'empty'));
 });
 
+test('mice will not cross the yarn, even when scared', () => {
+  const g = quiet(4); g.solid.clear(); Object.assign(g.mimi, { x: 3, y: 5 });
+  g.trail = [[5, 4], [6, 4], [7, 4], [7, 5], [7, 6], [6, 6], [5, 6]].map(([x, y]) => ({ x, y })); g.laying = true;
+  const c = Object.assign(g.actor(6, 5, 'mouse'), { breath: 1.2, tired: 0, rest: 0, balk: 0, age: 0 }); g.critters.push(c); g.left.mouse = 1;
+  let balked = false;
+  for (let i = 0; i < 600; i++) { g.stepCritter(c, 1 / 60); balked ||= c.balk > 0; assert.ok(!g.strung(c.x + (c.mv?.x || 0), c.y + (c.mv?.y || 0))); }
+  assert.ok(balked);
+  g.trail.push({ x: 5, y: 5 }); // shut in on all four sides
+  if (c.x === 6 && c.y === 5 && !c.mv) { g.stepCritter(c, 1 / 60); assert.equal(c.mv, null); }
+});
+
+test('a dog trips on the yarn and snaps it, then watches its step', () => {
+  const g = quiet(0); g.solid.clear(); Object.assign(g.mimi, { x: 9, y: 5 });
+  g.trail = [4, 5, 6, 7, 8, 9].map(x => ({ x, y: 5 })); g.laying = true;
+  const d = Object.assign(g.actor(5, 4, 'bulldog'), { stun: 0, why: '', wait: 0, chase: 99, pant: 0, wary: 0, mv: down }); g.dogs.push(d);
+  for (let i = 0; i < 30; i++) g.stepDog(d, 1 / 60);
+  assert.equal(d.why, 'trip');
+  assert.deepEqual(g.trail.map(t => t.x), [6, 7, 8, 9]);
+  assert.deepEqual(g.events.find(e => e.type === 'trip').lost.map(t => t.x), [4, 5]);
+  for (let i = 0; i < 400 && d.x < 7; i++) g.stepDog(d, 1 / 60);
+  assert.equal(d.x, 7);
+  assert.equal(g.trail.length, 4);
+});
+
 test('a dog costs one life, then Mimi is safe for a moment', () => {
   const g = new Game(0, rng(3)); Object.assign(g.dogs[0], { x: g.mimi.x, y: g.mimi.y, asleep: false });
   for (let i = 0; i < 30; i++) g.update(1 / 60, { dirs: [] });
