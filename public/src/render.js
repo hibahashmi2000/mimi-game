@@ -111,7 +111,7 @@ export class View {
     this.shadow(b, p.x, p.y, 28);
     if (d.why === 'trip') { const g = this.g; g.save(); g.translate(x + 24, y + 37); g.rotate(d.dir.x < 0 ? -Math.PI / 2 : Math.PI / 2); g.drawImage(dogSprite(d.kind, 'down', 'sit', 'out'), -24, -36); g.restore(); } // flat on its side
     else put(dogSprite(d.kind, d.dir.n, still ? 'sit' : Math.floor(d.walk * 3) % 4, d.asleep ? 'sleep' : d.stun && d.why !== 'proud' && d.why !== 'chew' ? 'out' : d.pant > 0 || d.wait > 0 ? 'pant' : 'on'), x, y);
-    if (d.why === 'yarn') for (const [k, o] of [[21, 1], [36, 3], [42, 0]]) { b(x + 8 + o, y + k, 30, 5, C.yarn[3]); b(x + 9 + o, y + k + 1, 28, 3, C.yarn[1]); for (let i = 0; i < 7; i++) b(x + 11 + o + i * 4, y + k + 1, 2, 1, C.yarn[0]); }
+    if (d.why === 'yarn') for (const [k, o] of [[21, 1], [36, 3], [42, 0]]) { const w = k > 30 && d.kind !== 'bulldog' ? 24 : 30, l = x + 23 - w / 2 + o; b(l, y + k, w, 5, C.yarn[3]); b(l + 1, y + k + 1, w - 2, 3, C.yarn[1]); for (let i = 3; i < w - 2; i += 4) b(l + i, y + k + 1, 2, 1, C.yarn[0]); }
     if (d.why === 'chew') put(item('yarn'), x + 14, y + 27);
     if (d.why === 'yarn' || d.why === 'dizzy' || d.why === 'trip') for (let i = 0; i < 3; i++) { const a = now * 5 + i * 2.1, sx = x + 22 + Math.cos(a) * 17, sy = y + 6 + Math.sin(a) * 4; b(sx - 1, sy - 1, 6, 6, LINE); b(sx, sy, 4, 4, '#ffd25e'); }
     if (d.asleep) for (const [i, k] of [[0, 2], [1, 3]]) { const t = (now * .5 + i * .5) % 1; digits(this.g, 'z', x + 42 + i * 6, y + 8 - t * 14, '#fff', k); }
@@ -125,7 +125,7 @@ export class View {
   }
   mimi(b, put, m, p, now) {
     const G = this.game, x = Math.round(X(p.x)) - 8, y = Math.round(Y(p.y)) - 21;
-    if (G.hidden) { this.shadow(b, p.x, p.y, 28); put(item('box'), x + 8, y + 22); this.g.drawImage(mimiSprite('down', 'sit', 1, Math.floor(now * 5) % 17 ? 'calm' : 'blink'), 0, 0, 36, 34, x, y + 1, 36, 34); this.g.drawImage(item('box'), 0, 12, 32, 20, x + 8, y + 34, 32, 20); return; }
+    if (G.hidden) { this.shadow(b, p.x, p.y, 28); put(item('box'), x + 8, y + 22); this.g.drawImage(mimiSprite('down', 'sit', 1, Math.floor(now * 5) % 17 ? 'calm' : 'blink'), 0, 0, 36, 36, x, y - 1, 36, 36); this.g.drawImage(item('box'), 0, 12, 32, 20, x + 8, y + 34, 32, 20); return; }
     if (G.caught) return this.caught(b, put, p, x, y);
     const near = Math.min(9, ...G.dogs.filter(d => !d.stun && !d.asleep).map(d => G.gap(d, m)));
     const mood = near < 2 || G.safe > 1.2 ? 'puff' : !m.mv && Math.floor(now * 5) % 17 === 0 ? 'blink' : 'calm';

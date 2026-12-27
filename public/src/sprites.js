@@ -12,12 +12,11 @@ const SIT = [...EARS,
   '..#dmemmmemd#.',
   '.##mwwwnwwwm##',
   '...#cwwwwwc#..',
-  '..#mlwwwwwlm#.',
+  '...#lwwwwwl#..',
   '..#ddmwwwmdd#.',
-  '.#mmmwwwwwmmm#',
-  '.#ddmwwwwwmdd#',
-  '.#mm#mw#wm#mm#',
-  '.#sm#ww#ww#ms#',
+  '..#mmwwwwwmm#.',
+  '..#dmwwwwwmd#.',
+  '..#m#ww#ww#m#.',
   '..#s#wc#cw#s#.',
   '...#########..'];
 const BACK = ['..###.....###', '..#ml#####lm#', '..#mlldldllm#', '..#mlmdmdmlm#',
@@ -26,12 +25,11 @@ const BACK = ['..###.....###', '..#ml#####lm#', '..#mlldldllm#', '..#mlmdmdmlm#'
   '..#mmmmmmmmm#.',
   '.##ddmmmmmdd##',
   '...#ssssssss#.'.replace('ssssssss#.', 'sssssss#..'),
-  '..#mlldddllm#.',
+  '...#lldddll#..',
   '..#mmmmmmmmm#.',
-  '.#mmmmdddmmmm#',
-  '.#ddmmmmmmmdd#',
-  '.#mmmmdddmmmm#',
-  '.#ddmmmmmmmdd#',
+  '..#dmmdddmmd#.',
+  '..#mmmmmmmmm#.',
+  '..#dmmdddmmd#.',
   '..#ssmmmmmss#.',
   '...#########..'];
 // Walking down or up she stands: the sitting head on a body narrower than it, legs side by side with a notch between the paws.
@@ -90,10 +88,10 @@ function mimi(dir, step, sway, mood) {
     if (up) tail(); else face(9, y + 5);
     return r;
   }
-  if (puff) r.art(16, 13, PUFF, M); else r.art(17 + sw, 16, TAIL.slice(0, 5), M);
-  r.art(15, 20, ['..#dd#', '.#mm#.', '#mmm#.', '#ss#..', '##....'], M);
-  r.art(4, 9, dir === 'up' ? BACK : SIT, M);
-  if (dir !== 'up') face(9, 14);
+  if (puff) r.art(15, 13, PUFF, M); else r.art(16 + sw, 16, TAIL.slice(0, 5), M);
+  r.art(14, 20, ['..#dd#', '.#mm#.', '#mmm#.', '#ss#..', '##....'], M);
+  r.art(4, 10, dir === 'up' ? BACK : SIT, M);
+  if (dir !== 'up') face(9, 15);
   return r;
 }
 // step: 0-3 while walking, 'sit' when still (facing left or right she stands still instead)
@@ -128,7 +126,7 @@ const ARCH = [
 export const scaredSprite = (flip, k = 2) => memo(`scared${flip}${k}`, () => { const r = new Pix(24, 28); r.art(1, 9, BRISTLE, M); r.art(5, 13, ARCH, M); r.art(11, 13, YOWL, M); return big(r, flip, k); });
 // Her ghost: the sitting pose in pale tones, with a ragged hem for paws, closed eyes and a halo.
 const PALE = { ...M, l: '#ffffff', m: '#e9f2fa', s: '#c3d5e6', d: '#c3d5e6', w: '#ffffff', c: '#dbe8f3', p: '#f3cdd6', n: '#e0a3b4' };
-const HEM = [['.#mmmmmmmmmm#', '.#mm#mmm#mmm#', '..##.###.###.'], ['.#mmmmmmmmmm#', '.#mmm#mmm#mm#', '..###.###.##.']];
+const HEM = [['..#mmmmmmmmm#', '..#mm#mmm#mm#', '...##.###.##.'], ['..#mmmmmmmmm#', '..#m#mmm#mmm#', '...#.###.###.']];
 export const ghostSprite = (f, k = 2) => memo(`ghost${f}${k}`, () => {
   const r = new Pix(24, 28);
   r.art(5, 3, ['..#######..', '.#yyyyyyy#.', '#yy#####yy#', '.#yyyyyyy#.', '..#######..'], { '#': M['#'], y: '#ffd25e' });
@@ -142,11 +140,11 @@ export const ghostSprite = (f, k = 2) => memo(`ghost${f}${k}`, () => {
 const whole = rows => rows.map(q => q + [...q.slice(0, -1)].reverse().join(''));
 const DOGS = {
   bulldog: { eye: 5, ey: 6, neck: 12, pal: { '#': '#1a0c0a', k: '#1a0c0a', W: '#ffffff', l: '#f2b569', a: '#dd9548', s: '#b56b2d', b: '#8f4f2a', w: '#fff5e6', c: '#e6ccb2', r: '#d2483f', y: '#f6c64a' }, art: whole([
-    '..###....', '.#bb#####', '.#bs#llww', '..##laaww', '..#laaaww', '..#akkaww', '..#aWkaww', '.##aaawww', '.#aaawwkk', '.#aawwwwk', '.#sawwkkk', '..#scwwww', '..##rryry', '.#laarrrr', '#laaacwww', '#aaaawwww', '#asaacwww', '#ss#aa#ww', '.#s#ww#cw', '..#######']) },
+    '..###....', '.#bb#####', '.#bs#llww', '..##laaww', '..#laaaww', '..#akkaww', '..#aWkaww', '.##aaawww', '.#aaawwkk', '.#aawwwwk', '.#sawwkkk', '..#scwwww', '..##rryry', '.#laarrrr', '.#laacwww', '.#asacwww', '.#s#aa#ww', '.#s#ww#cw', '..#######']) },
   dachshund: { eye: 6, ey: 5, neck: 12, pal: { '#': '#160a0a', k: '#160a0a', l: '#b06c43', a: '#8d4e2e', s: '#673520', b: '#5a2c1a', w: '#ecba7c', c: '#c98d50', r: '#2fa08a', y: '#f6c64a' }, art: whole([
-    '....#####', '..##lllll', '.#b#laaaa', '#bb#aaaaa', '#bb#awwaa', '#bb#aakaa', '#bb#aakaa', '#bb#aawww', '#bb#swwkk', '#bs#cwwwk', '.#s#scwww', '..###sccc', '...##rrrr', '..#larrry', '..#aaawww', '..#saawww', '..#aaacww', '..#s#aa#a', '..#s#ww#w', '...######']) },
+    '....#####', '..##lllll', '.#b#laaaa', '#bb#aaaaa', '#bb#awwaa', '#bb#aakaa', '#bb#aakaa', '#bb#aawww', '#bb#swwkk', '#bs#cwwwk', '.#s#scwww', '..###sccc', '...##rrrr', '...#arrry', '...#aawww', '...#sacww', '...#s#aa#', '...#s#ww#', '....#####']) },
   puppy: { eye: 6, ey: 5, neck: 11, pal: { '#': '#17101a', k: '#17101a', l: '#ffffff', a: '#fbf1e9', s: '#d8c5bf', b: '#e9a746', B: '#c57f2c', w: '#ffffff', c: '#e4d2ca', r: '#4a72c4', y: '#f6c64a' }, art: whole([
-    '....#####', '..##lllll', '.#b#laaaa', '#bb#aaaaa', '#bb#aaaaa', '#bb#aakaa', '#bb#aakaa', '#bB#aaaaa', '.#B#aaakk', '..##saaak', '...#ssaaa', '...##rrrr', '..#larrry', '..#laaaaa', '..#aaaaaa', '..#saaaaa', '..#s#aa#a', '..#s#ww#w', '...######']) },
+    '....#####', '..##lllll', '.#b#laaaa', '#bb#aaaaa', '#bb#aaaaa', '#bb#aakaa', '#bb#aakaa', '#bB#aaaaa', '.#B#aaakk', '..##saaak', '...#ssaaa', '...##rrrr', '...#arrry', '...#aaaaa', '...#saaaa', '...#s#aa#', '...#s#ww#', '....#####']) },
 };
 // Walking down or up: a body narrower than the head, and two straight legs close together (their width, and where the left one starts).
 const DOG_STAND = {
@@ -178,7 +176,7 @@ function dog(kind, dir, step, mood) {
   }
   if (dir === 'up') {
     r.art(3, top, rows.map((q, i) => (i < neck ? q.replace(/[kwcW]/g, 'a') : i > neck + 1 && i < feet ? q.replace(/[wc]/g, 'a') : q.replace(/y/g, 'r'))), pal);
-    if (pup) { r.rect(12, top + 3, 3, 3, pal.b); r.rect(sit ? 6 : 8, top + 13, sit ? 3 : 2, 3, pal.b); }
+    if (pup) { r.rect(12, top + 3, 3, 3, pal.b); r.rect(sit ? 7 : 8, top + 13, sit ? 3 : 2, sit ? 2 : 3, pal.b); }
     r.rect(8, top + neck - 2, 7, 1, pal.s); const w = [0, 1, 0, -1][f];
     if (bull) r.art(10 + w, sit ? 20 : top + 13, ['###', '#a#', '###'], pal); else r.art(10 + w, sit ? 16 : top + neck - 4, ['.#.', ...Array(sit ? 5 : 7).fill('#a#'), '.#.'].map(q => (pup ? q.replace('a', 'b') : q)), pal);
   } else { r.art(3, top, rows, pal); head(3, top); }
