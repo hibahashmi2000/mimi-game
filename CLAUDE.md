@@ -23,8 +23,9 @@ See README.md for controls and what each file does.
   Never copy the characters or art of any reference.
 - Animals are small and chunky, after the grey sitting cat in the user's reference: drawn as pixel maps shown at 2x,
   near-black outline, tiny two-pixel eyes, few tones. Every animal and item keeps that same pixel size and level of detail.
-- Mimi and the dogs sit (facing forward or backward) only when they are still. Walking up or down they stand on straight legs
-  with floor showing between them, and walking up the tail is raised (the bulldog only has a stub).
+- Mimi and the dogs sit (facing forward or backward) only when they are still. Walking up or down they stand, with the head
+  wider than the body and the legs close together, so only a sliver of floor shows between them. The tail is raised
+  (the bulldog only has a stub).
 - Furniture has the animals' level of detail, never more: drawn at half size and shown at 2x, flat surfaces, three tones,
   and one feature that says what it is (cupboard doors, books, a drawer handle). No wood grain, carving, fine patterns or trim.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).

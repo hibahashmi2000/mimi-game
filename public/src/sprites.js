@@ -34,20 +34,19 @@ const BACK = ['..###.....###', '..#ml#####lm#', '..#mlldldllm#', '..#mlmdmdmlm#'
   '.#ddmmmmmmmdd#',
   '..#ssmmmmmss#.',
   '...#########..'];
-// Walking down or up she stands: the sitting head on a level body, with floor showing between two straight legs.
+// Walking down or up she stands: the sitting head on a body narrower than it, legs close together so only a sliver of floor shows.
 const STAND = [...SIT.slice(0, 9),
-  '..#mmwwwwwmm#.',
-  '..#ddmwwwmdd#.',
-  '..#mmmwwwmmm#.',
-  '..#ddmmmmmdd#.',
-  '..#mm#####mm#.'];
+  '...#########..',
+  '...#mwwwwwm#..',
+  '...#dmwwwmd#..',
+  '...#mmm#mmm#..'];
 const STAND_BACK = [...BACK.slice(0, 8),
   '...#sssssss#..',
-  '..#mllllllmm#.',
-  '..#ddmmmmmdd#.',
-  '..#mmmmmmmmm#.',
-  '..#ddmmmmmdd#.',
-  '..#mm#####mm#.'];
+  '...#mlllllm#..',
+  '...#ddmmmdd#..',
+  '...#mmmmmmm#..',
+  '...#ddmmmdd#..',
+  '...#mmm#mmm#..'];
 const SIDE = [
   '.......###.....###.',
   '.......#pl#####lp#.',
@@ -82,16 +81,15 @@ function mimi(dir, step, sway, mood) {
     return r;
   }
   if (!sit) {
-    const up = dir === 'up', y = 9 - bob;
+    const up = dir === 'up', art = up ? STAND_BACK : STAND, y = 23 - art.length - bob;
     const tail = () => {
-      r.art(puff ? 15 : 16 + sw, y + (up ? -2 : 1), puff ? PUFF : TAIL, M);
-      if (up) r.art(12, y + 5, ['....#dd#', '...#mmm#', '..#ddd#.', '..#mm#..', '.#mmm#..', '.#dd#...', '..##....'], M); // raised from her rump, up beside her head
-      else r.art(15, y + 8, ['.#mm#', '#dd#.', 'mm#..'], M);
+      if (up) { r.art(puff ? 14 : 15 + sw, y - 1, puff ? PUFF : TAIL, M); r.art(11, y + 6, ['....#dd#', '...#mmm#', '..#ddd#.', '.#mmm#..', '.#dd#...', '..##....'], M); } // raised from her rump, up beside her head
+      else { r.art(puff ? 7 : 8 + sw, y - 5, puff ? PUFF : TAIL, M); r.art(7, y - 1, ['.#mmm#.', '#mdmdm#'], M); } // raised behind her head, over the top of her back
     };
     if (!up) tail();
-    r.art(4, y, up ? STAND_BACK : STAND, M);
-    stand(r, [6, 13], y + 14, 2, f, 'm', 'w', M);
-    if (up) tail(); else face(9, 14 - bob);
+    r.art(4, y, art, M);
+    stand(r, [7, 12], y + art.length, 2, f, 'm', 'w', M);
+    if (up) tail(); else face(9, y + 5);
     return r;
   }
   if (puff) r.art(16, 13, PUFF, M); else r.art(17 + sw, 16, TAIL.slice(0, 5), M);
@@ -114,11 +112,11 @@ const DOGS = {
   puppy: { eye: 6, ey: 5, neck: 11, pal: { '#': '#17101a', k: '#17101a', l: '#ffffff', a: '#fbf1e9', s: '#d8c5bf', b: '#e9a746', B: '#c57f2c', w: '#ffffff', c: '#e4d2ca', r: '#4a72c4', y: '#f6c64a' }, art: whole([
     '....#####', '..##lllll', '.#b#laaaa', '#bb#aaaaa', '#bb#aaaaa', '#bb#aakaa', '#bb#aakaa', '#bB#aaaaa', '.#B#aaakk', '..##saaak', '...#ssaaa', '...##rrrr', '..#larrry', '..#laaaaa', '..#aaaaaa', '..#saaaaa', '..#s#aa#a', '..#s#ww#w', '...######']) },
 };
-// Walking down or up: a level body for under the head, with room for two straight legs (their width, and where the left one starts).
+// Walking down or up: a body narrower than the head, and two straight legs close together (their width, and where the left one starts).
 const DOG_STAND = {
-  bulldog: { w: 3, at: 1, body: whole(['..##rryry', '.#larrrrr', '#laaacwww', '#aaaacwww', '#saaaaccc', '.#aaa####']) },
-  dachshund: { w: 2, at: 2, body: whole(['...##rrrr', '..#larrry', '..#aaawww', '..#aaawww', '..#saaccc', '..#aa####']) },
-  puppy: { w: 2, at: 2, body: whole(['...##rrrr', '..#larrry', '..#laaaaa', '..#aaaaaa', '..#saaaaa', '..#aa####']) },
+  bulldog: { w: 4, at: 2, body: whole(['..##rryry', '..#rrrrrr', '..#aacwww', '..#aaacww', '..#saaaa#']) },
+  dachshund: { w: 3, at: 3, body: whole(['...##rrrr', '...#arrry', '...#aawww', '...#aaaww', '...#saaa#']) },
+  puppy: { w: 3, at: 3, body: whole(['...##rrrr', '...#arrry', '...#aaaaa', '...#aaaaa', '...#saaa#']) },
 };
 // Side view: a body behind the same head. Shorter dogs leave out some columns of the belly.
 const DOG_BODY = ['.################.', '#laaaaaaaaaaaaaaa#', '#aaaaaaaaaaaaaaaa#', '#aaaaaaaaaaaaaaaa#', '#saaaawwwwwaaaaaa#', '#sa#aa#####sa#aa#.', '#ww#ww#...#ww#ww#.', '.#####.....#####..'];
@@ -144,9 +142,9 @@ function dog(kind, dir, step, mood) {
   }
   if (dir === 'up') {
     r.art(3, top, rows.map((q, i) => (i < neck ? q.replace(/[kwcW]/g, 'a') : i > neck + 1 && i < feet ? q.replace(/[wc]/g, 'a') : q.replace(/y/g, 'r'))), pal);
-    if (pup) { r.rect(12, top + 3, 3, 3, pal.b); r.rect(6, top + 13, 3, 3, pal.b); }
+    if (pup) { r.rect(12, top + 3, 3, 3, pal.b); r.rect(sit ? 6 : 7, top + 13, 3, 3, pal.b); }
     r.rect(8, top + neck - 2, 7, 1, pal.s); const w = [0, 1, 0, -1][f];
-    if (bull) r.art(10 + w, sit ? 20 : top + 14, ['###', '#a#', '###'], pal); else r.art(10 + w, sit ? 16 : top + neck - 4, ['.#.', ...Array(sit ? 5 : 7).fill('#a#'), '.#.'].map(q => (pup ? q.replace('a', 'b') : q)), pal);
+    if (bull) r.art(10 + w, sit ? 20 : top + 13, ['###', '#a#', '###'], pal); else r.art(10 + w, sit ? 16 : top + neck - 4, ['.#.', ...Array(sit ? 5 : 7).fill('#a#'), '.#.'].map(q => (pup ? q.replace('a', 'b') : q)), pal);
   } else { r.art(3, top, rows, pal); head(3, top); }
   if (!sit) stand(r, [3 + at, 18 - at - wide], top + rows.length, wide, f, 'a', 'w', pal);
   return r;
