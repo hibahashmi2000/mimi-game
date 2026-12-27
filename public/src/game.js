@@ -28,7 +28,7 @@ export function enclosed(loop) {
 export class Game {
   constructor(index, rnd = Math.random) {
     const L = this.level = LEVELS[index];
-    Object.assign(this, { index, rnd, time: 0, score: 0, lives: 3, yarn: YARN_MAX, trail: [], events: [], state: 'play', hits: 0,
+    Object.assign(this, { index, rnd, time: 0, score: 0, lives: 3, yarn: YARN_MAX, trail: [], cut: false, events: [], state: 'play', hits: 0,
       swish: 0, zoom: 0, safe: 0, hidden: false, critters: [], timers: [], gold: null, nip: null, goldIn: 9, nipIn: L.nip ? 18 : Infinity,
       left: { mouse: L.mice, fly: L.flies }, toSpawn: { mouse: L.mice, fly: L.flies }, spawnIn: 0, noise: null });
     this.solid = new Set();
@@ -38,13 +38,14 @@ export class Game {
     this.knocks = L.knocks.map(([x, y]) => ({ x, y, down: false }));
     this.boxes = L.boxes.map(([x, y]) => ({ x, y, back: 0, used: 0 }));
     this.mimi = this.actor(...L.mimi, 'mimi');
-    this.dogs = L.dogs.map(([kind, x, y], i) => Object.assign(this.actor(x, y, kind), { stun: 0, why: '', chase: 7 + i * 2, pant: 0, wait: 2.5 + i * 9 }));
+    this.dogs = L.dogs.map(([kind, x, y], i) => Object.assign(this.actor(x, y, kind), { stun: 0, why: '', chase: 7 + i * 2, pant: 0, wait: 2.5 + i * 9, wary: 0 }));
     while (this.critters.length < L.max && this.spawn());
   }
   actor(x, y, kind) { return { x, y, kind, dir: DIRS.down, mv: null, p: 0, walk: 0 }; }
   pos(e) { return { x: e.x + (e.mv ? e.mv.x * e.p : 0), y: e.y + (e.mv ? e.mv.y * e.p : 0) }; }
   tile(e) { const p = this.pos(e); return { x: Math.round(p.x), y: Math.round(p.y) }; }
   open(x, y) { return inside(x, y) && !this.solid.has(key(x, y)); }
+  strung(x, y) { return this.trail.some(t => t.x === x && t.y === y); }
   emit(type, data = {}) { this.events.push({ type, ...data }); }
   gap(a, b) { const p = this.pos(a), q = this.pos(b); return Math.hypot(p.x - q.x, p.y - q.y); }
 
@@ -64,7 +65,7 @@ export class Game {
     let best = null, bd = -1;
     for (let i = 0; i < 14; i++) {
       const x = Math.floor(this.rnd() * W), y = Math.floor(this.rnd() * H);
-      if (!this.open(x, y) || this.boxes.some(b => b.x === x && b.y === y) || this.fish.some(f => f.x === x && f.y === y)) continue;
+      if (!this.open(x, y) || this.strung(x, y) || this.boxes.some(b => b.x === x && b.y === y) || this.fish.some(f => f.x === x && f.y === y)) continue;
       const d = Math.abs(x - this.mimi.x) + Math.abs(y - this.mimi.y);
       if (d >= far && this.rnd() < .4) return { x, y };
       if (d > bd) { bd = d; best = { x, y }; }
@@ -77,7 +78,7 @@ export class Game {
     const kind = this.rnd() * (mouse + fly) < fly ? 'fly' : 'mouse', t = this.freeTile();
     if (!t) return false;
     this.toSpawn[kind]--;
-    this.critters.push(Object.assign(this.actor(t.x, t.y, kind), { breath: 1.2, tired: 0, rest: 0, hue: Math.floor(this.rnd() * 3), age: 0 }));
+    this.critters.push(Object.assign(this.actor(t.x, t.y, kind), { breath: 1.2, tired: 0, balk: 0, rest: 0, hue: Math.floor(this.rnd() * 3), age: 0 }));
     return true;
   }
   move(e, dt, speed, choose, arrive) {
@@ -119,7 +120,7 @@ export class Game {
       this.swish = SWISH_WAIT; this.emit('swish');
       for (const d of this.dogs) if (this.gap(d, m) < 2.6) { d.stun = Math.max(d.stun, 1.5); d.why ||= 'sneeze'; }
     }
-    if (input.yarn && !this.laying && this.yarn >= 6 && !this.spent) { this.laying = true; this.trail = [{ x: m.x, y: m.y }]; }
+    if (input.yarn && !this.laying && this.yarn >= 6 && !this.spent) { this.laying = true; this.cut = false; this.trail = [{ x: m.x, y: m.y }]; }
     if (!input.yarn) { if (this.laying) this.dropYarn(); this.spent = false; }
     if (!this.laying) this.yarn = Math.min(YARN_MAX, this.yarn + 6 * dt);
     const back = m.mv && (input.tap || input.dirs[0]);
@@ -141,6 +142,11 @@ export class Game {
     this.emit('crash', { x, y });
   }
   dropYarn() { this.laying = false; this.trail = []; }
+  // A dog on the strand breaks it there: Mimi keeps the piece behind her, the rest is lost.
+  snap(d, at, type) {
+    this.emit(type, { x: d.x, y: d.y, lost: this.trail.slice(0, at + 1), ball: !this.cut });
+    this.trail = this.trail.slice(at + 1); this.cut = true;
+  }
   layYarn() {
     if (!this.laying) return;
     const { x, y } = this.mimi, t = this.trail, n = t.length, at = t.findIndex(p => p.x === x && p.y === y);
@@ -184,16 +190,18 @@ export class Game {
       this.move(c, dt, 2.4, () => { if (c.rest > 0) return null; const o = D4.filter(v => inside(c.x + v.x, c.y + v.y)); return o[Math.floor(this.rnd() * o.length)]; }, () => { c.rest = .35; });
       return;
     }
+    c.balk = Math.max(0, c.balk - dt);
     if (c.tired > 0) { c.tired -= dt; if (!c.mv) return; }
     const scared = !this.hidden && this.gap(c, this.mimi) < 3.6 && c.tired <= 0;
     if (scared) { if ((c.breath -= dt) <= 0) { c.tired = 1.2; c.breath = 1.3; } } else c.breath = Math.min(1.3, c.breath + dt * .5);
     this.move(c, dt, scared ? 5.6 : 2, () => {
-      const o = D4.filter(v => this.open(c.x + v.x, c.y + v.y));
+      const ways = D4.filter(v => this.open(c.x + v.x, c.y + v.y)), o = ways.filter(v => !this.strung(c.x + v.x, c.y + v.y)); // mice won't cross yarn
       if (scared) {
-        const d = this.distances(this.mimi.x, this.mimi.y);
-        return o.reduce((a, b) => d[key(c.x + b.x, c.y + b.y)] > d[key(c.x + a.x, c.y + a.y)] ? b : a);
+        const d = this.distances(this.mimi.x, this.mimi.y), far = l => l.reduce((a, b) => !a || d[key(c.x + b.x, c.y + b.y)] > d[key(c.x + a.x, c.y + a.y)] ? b : a, null), v = far(o);
+        if (far(ways) !== v) c.balk = .4;
+        return v;
       }
-      if (c.tired > 0 || c.rest > 0) return null;
+      if (c.tired > 0 || c.rest > 0 || !o.length) return null;
       if (o.includes(c.dir) && this.rnd() < .7) return c.dir;
       return o[Math.floor(this.rnd() * o.length)];
     }, () => { if (!scared && this.rnd() < .3) c.rest = .6; });
@@ -201,12 +209,14 @@ export class Game {
   stepDog(d, dt) {
     if (d.wait > 0) { d.wait -= dt; return; }
     if (d.stun > 0) { if ((d.stun -= dt) <= 0) { d.stun = 0; d.why = ''; } return; }
+    d.wary = Math.max(0, d.wary - dt);
     if (d.pant > 0) { if ((d.pant -= dt) <= 0) d.chase = 6.5; return; }
     if (!d.mv && (d.chase -= dt) <= 0) { d.pant = 2.5; return; }
-    this.move(d, dt, DOG_SPEED[d.kind], () => this.dogStep(d), () => {
-      if (d.kind !== 'puppy') return;
+    this.move(d, dt, DOG_SPEED[d.kind], () => (d.stun ? null : this.dogStep(d)), () => {
       const at = this.trail.findIndex(t => t.x === d.x && t.y === d.y);
-      if (at >= 0 && at < this.trail.length - 1) { this.trail = this.trail.slice(at + 1); d.stun = 2.6; d.why = 'chew'; this.emit('bite', { x: d.x, y: d.y }); }
+      if (at < 0 || at === this.trail.length - 1) return;
+      if (d.kind === 'puppy') { this.snap(d, at, 'bite'); d.stun = 2.6; d.why = 'chew'; }
+      else if (!d.wary) { this.snap(d, at, 'trip'); d.stun = 1.8; d.why = 'trip'; d.wary = 2; } // then it steps over yarn for a moment, so it can't trip on every tile
     });
   }
   dogTarget(d) {

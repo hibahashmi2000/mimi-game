@@ -19,7 +19,9 @@ See README.md for controls and what each file does.
 - Animals are small and chunky, after the grey sitting cat in the user's reference: drawn as pixel maps shown at 2x,
   near-black outline, tiny two-pixel eyes, few tones. Every animal and item keeps that same pixel size and level of detail.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration. Detail goes into the blocks, the animals and the yarn.
-- Laid yarn fills whole tiles, like the ice blocks in Bad Ice Cream. It is still walkable; the first tile is the ball.
+- Laid yarn is one thin twisted strand, a quarter of a tile wide, running from the ball to Mimi. It is not a wall of blocks.
+- Animals react to the strand: mice won't cross it (Mimi can), the bulldog and dachshund trip on it and snap it, the puppy bites it.
+  Butterflies fly over it. After a trip a dog steps over yarn for two seconds. Mimi keeps the piece of yarn behind her.
 - One near-black warm outline (`INK`), three or four tones per material from the palette `C` in `tiles.js`,
   clean shapes instead of speckle or gradients, warm rather than neon colours.
 - Furniture shows its top and its front. Neighbouring blocks join into one counter, table or hedge.

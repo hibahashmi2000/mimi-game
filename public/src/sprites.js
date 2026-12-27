@@ -156,10 +156,23 @@ function yarn(r) {
 }
 export const item = (k, n = 2) => memo(`i${k}${n}`, () => { const r = new Pix(16, 16); ITEMS[k](r); return big(r, false, n); });
 
-// One tile of laid yarn: a wound block that fills the whole grid square, with a shaded front edge.
-export const yarnBlock = (turn, k = 2) => memo(`yb${turn}${k}`, () => {
-  const r = new Pix(16, 16); r.rr(0, 0, 16, 16, Y[3]); strands(r, 1, 1, 14, 14, () => true);
-  r.rect(2, 1, 12, 1, '#ffd0cf'); r.rect(1, 2, 1, 10, Y[0]);
-  for (let y = 12; y < 15; y++) for (let x = 1; x < 15; x++) r.px(x, y, (x + (y > 13 ? 1 : 0)) % 3 ? Y[2] : '#7f1f3a'); r.rect(1, 12, 14, 1, Y[3]);
-  return big(r, turn, k);
+// One tile of laid yarn: a twisted strand a quarter of a tile wide, running from side a to side b ('n', 'e', 's' or 'w').
+// '' stops in the middle of the tile and 'x' is a snapped, curled end. With a shade colour it returns the shadow instead.
+const SIDES = { n: [7.5, -.5], e: [15.5, 7.5], s: [7.5, 15.5], w: [-.5, 7.5] }, MID = [7.5, 7.5];
+export const strand = (a, b, shade = '', k = 2) => memo(`st${a}-${b}${shade}${k}`, () => {
+  const r = new Pix(16, 16), pts = [], q = SIDES[b] || MID, add = (p, c, e) => { for (let i = 0; i <= 40; i++) { const t = i / 40, u = 1 - t; pts.push([0, 1].map(n => u * u * p[n] + 2 * u * t * c[n] + t * t * e[n])); } };
+  const near = p => MID.map((m, n) => m + (p[n] - m) * .625), line = (p, e) => add(p, p.map((v, n) => (v + e[n]) / 2), e);
+  if (SIDES[a] && SIDES[b]) { const p = SIDES[a]; line(p, near(p)); add(near(p), MID, near(q)); line(near(q), q); }
+  else if (a === 'x') { const [x, y] = [q[0] - 7.5, q[1] - 7.5]; add([7.5 - x * .35 + y * .6, 7.5 - y * .35 - x * .6], [7.5 - x * .45, 7.5 - y * .45], [7.5 + x * .3, 7.5 + y * .3]); line([7.5 + x * .3, 7.5 + y * .3], q); }
+  else line(SIDES[a] || MID, q);
+  const run = [0]; for (let i = 1; i < pts.length; i++) run[i] = run[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  const fit = (a && b ? 16 : 8) / run.at(-1); // the twist repeats every 4 pixels, so tiles always meet in step
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    let d = 9, i = 0; pts.forEach((p, n) => { const e = Math.hypot(p[0] - x, p[1] - y); if (e < d) { d = e; i = n; } });
+    if (d > 2.05) continue;
+    if (shade) { r.px(x, y + 2, shade); continue; }
+    const m = pts[Math.max(0, i - 1)], n = pts[Math.min(pts.length - 1, i + 1)], side = Math.sign((n[0] - m[0]) * (y - pts[i][1]) - (n[1] - m[1]) * (x - pts[i][0])) * d;
+    r.px(x, y, d > 1.05 ? Y[3] : [Y[0], Y[0], Y[1], Y[2]][Math.floor(run[i] * fit + side * 2 + 8.01) % 4]);
+  }
+  return big(r, false, k);
 });

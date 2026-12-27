@@ -80,6 +80,7 @@ const HELP = () => `<h2>How to play</h2><div class="keys">${(touch
   ? [['Pad', 'Move'], ['Hold Yarn', 'Leave a trail'], ['Swish', 'Make nearby dogs sneeze']]
   : [['Arrows or WASD', 'Move'], ['Hold Space', 'Leave a yarn trail'], ['X or Shift', 'Tail swish: nearby dogs sneeze'], ['P and M', 'Pause and mute']]).map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
   <p>Walk back onto your own trail to close the loop. Everything inside is caught, and dogs get tangled. More critters in one loop score far more.</p>
+  <p>Mice won't cross your yarn, so you can fence them in. Dogs trip over it, but that snaps it.</p>
   <p>Fish treats wind back some yarn. A golden fish gives back a lost heart. Beat the clock for an extra star.</p>
   <p>Bump things off blocks to distract the dogs, sit in a box to hide, and grab catnip to bowl dogs over.</p>`;
 function begin(i) {
@@ -99,7 +100,7 @@ function finish() {
        <p>${game.score} points, including ${game.bonus} for speed. Your best here is ${save.best[i]}.</p>
        <p>Stars: clear the room, lose no lives${game.hits ? ' (missed)' : ''}, finish within ${game.level.par} seconds${game.time > game.level.par ? ` (took ${Math.round(game.time)})` : ''}.</p>
        <div class="row">${more ? `<button class="go" data-level="${i + 1}">Next room</button>` : ''}<button data-level="${i}">Play again</button><button data-do="home">All rooms</button></div>`
-    : `<h2>The dogs win this time</h2><p>${game.left.mouse + game.left.fly} left to catch. Lure the dogs round a block and tangle them in your yarn.</p>
+    : `<h2>The dogs win this time</h2><p>${game.left.mouse + game.left.fly} left to catch. Run across a dog's path with yarn out and it will trip.</p>
        <div class="row"><button class="go" data-level="${i}">Try again</button><button data-do="home">All rooms</button></div>`); }, 900);
 }
 menu.addEventListener('click', e => {
@@ -127,7 +128,7 @@ function fit() {
 }
 addEventListener('resize', fit);
 
-const SAY = { empty: 'Out of yarn! Let go to wind it back in.', bite: 'The puppy bit through your yarn!', nip: 'Catnip! Bowl the dogs over!', hit: 'Caught! Run!', heal: 'A golden fish! One heart back.' };
+const SAY = { empty: 'Out of yarn! Let go to wind it back in.', bite: 'The puppy bit through your yarn!', trip: 'Tripped! But your yarn snapped.', nip: 'Catnip! Bowl the dogs over!', hit: 'Caught! Run!', heal: 'A golden fish! One heart back.' };
 function hud() {
   if (shownLives !== game.lives) { shownLives = game.lives; [...$('lives').children].forEach((c, i) => c.classList.toggle('off', i >= game.lives)); $('lives').setAttribute('aria-label', `${game.lives} lives`); }
   const { mice, flies } = game.level, gotM = mice - game.left.mouse, gotF = flies - game.left.fly;

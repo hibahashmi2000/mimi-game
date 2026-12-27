@@ -20,7 +20,7 @@ const FX = {
   loop: e => e.n ? seq([72, 76, 79, 84, 88, 91].slice(0, 2 + e.n), .055, .16, .08) : tone(300, ac.currentTime, .15, .06, 'triangle', 420),
   crash: () => { for (let i = 0; i < 5; i++) tone(300 + Math.random() * 1400, ac.currentTime + i * .035, .09, .07, 'sawtooth', 90); },
   swish: () => tone(260, ac.currentTime, .2, .09, 'triangle', 1300), hit: () => tone(700, ac.currentTime, .4, .1, 'sawtooth', 160),
-  bite: () => seq([50, 45], .07, .1, .09), empty: () => seq([64, 59], .08, .12, .05), nip: () => seq([72, 74, 76, 79, 81, 84, 88], .045, .12, .07),
+  trip: () => seq([57, 50, 43], .06, .1, .09), bite: () => seq([50, 45], .07, .1, .09), empty: () => seq([64, 59], .08, .12, .05), nip: () => seq([72, 74, 76, 79, 81, 84, 88], .045, .12, .07),
   bonk: () => tone(180, ac.currentTime, .18, .12, 'square', 70), hide: () => tone(420, ac.currentTime, .1, .05, 'triangle', 240), box: () => tone(160, ac.currentTime, .12, .07, 'sawtooth', 80),
   win: () => seq([72, 76, 79, 84, 79, 84, 88], .1, .25, .08), lose: () => seq([67, 64, 60, 55], .16, .3, .08),
 };

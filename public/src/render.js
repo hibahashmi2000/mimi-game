@@ -1,10 +1,11 @@
 import { W, H } from './levels.js';
-import { mimiSprite, dogSprite, mouseSprite, flySprite, item, yarnBlock } from './sprites.js';
+import { mimiSprite, dogSprite, mouseSprite, flySprite, item, strand } from './sprites.js';
 import { T, UP, INK, C, block, walls, floor, hero } from './tiles.js';
 import { Pix, memo } from './pix.js';
 
 // The room plus one ring of border tiles, so the whole picture is an exact grid.
 export const VW = (W + 2) * T, VH = (H + 2) * T;
+const side = (x, y) => (Math.abs(x) > Math.abs(y) ? (x > 0 ? 'e' : 'w') : y > 0 ? 's' : 'n');
 const LINE = INK, SHADE = 'rgba(42,20,24,.26)', X = x => (x + 1) * T, Y = y => (y + 1) * T;
 
 // Neighbouring blocks join up, so each one needs to know who is beside it. The look repeats left to right.
@@ -39,14 +40,15 @@ export class View {
   }
   // Draw at a whole-number scale, then let the browser shrink it, so every pixel comes out the same size.
   size(n) { if (this.out.width !== VW * n) { this.out.width = VW * n; this.out.height = VH * n; } this.og = this.out.getContext('2d'); this.og.imageSmoothingEnabled = false; }
-  start(game) { this.game = game; this.fx = []; this.shake = 0; this.laid = new Map(); this.bg = document.createElement('canvas'); this.bg.width = VW; this.bg.height = VH; room(this.bg.getContext('2d'), game.level); this.blocks = look(game.level); }
+  start(game) { this.game = game; this.fx = []; this.shake = 0; this.bg = document.createElement('canvas'); this.bg.width = VW; this.bg.height = VH; room(this.bg.getContext('2d'), game.level); this.blocks = look(game.level); }
   event(e, calm) {
     if (e.points) this.fx.push({ k: 'num', x: X(e.x) + 16, y: Y(e.y) - 10, t: 0, life: 1.1, text: '+' + e.points, c: e.points >= 50 ? '#ffd25e' : '#fff' });
     if (e.type === 'loop') { this.fx.push({ k: 'loop', t: 0, life: .55, area: [...e.area] }); for (let i = 0; i < 6 + e.n * 5; i++) this.bit(e.x, e.y, [C.yarn[1], '#ffd25e', '#fff'][i % 3]); }
+    if (e.lost) this.fx.push({ k: 'loose', t: 0, life: .7, tiles: e.lost, ball: e.ball });
     if (e.type === 'crash') { this.fx.push({ k: 'fall', t: 0, life: 4, x: X(e.x), y: Y(e.y), tx: X(this.game.mimi.x), ty: Y(this.game.mimi.y) }); if (!calm) this.shake = .25; }
     if (e.type === 'swish') this.fx.push({ k: 'ring', t: 0, life: .4 });
     if (e.type === 'hit') { if (!calm) this.shake = .35; for (let i = 0; i < 10; i++) this.bit(this.game.mimi.x, this.game.mimi.y, i % 2 ? '#aeaab4' : '#fbe3c0'); }
-    const c = { pounce: '#fff', gold: '#ffd25e', fish: C.sky[0], bonk: '#fff', bite: C.yarn[1], box: '#d9a45e' }[e.type];
+    const c = { pounce: '#fff', gold: '#ffd25e', fish: C.sky[0], bonk: '#fff', bite: C.yarn[1], trip: '#ffd25e', box: '#d9a45e' }[e.type];
     if (c) for (let i = 0; i < (e.type === 'fish' ? 4 : 7); i++) this.bit(e.x, e.y, c);
   }
   bit(x, y, c) { const a = Math.random() * 7; this.fx.push({ k: 'bit', x: X(x) + 16, y: Y(y) + 14, vx: Math.cos(a) * 66, vy: Math.sin(a) * 50 - 40, c, t: 0, life: .5 + Math.random() * .3 }); }
@@ -66,7 +68,8 @@ export class View {
     for (const f of G.fish) { // a block just below would hide the fish, so nudge it up
       const hid = this.blocks.has(`${f.x},${f.y + 1}`), s = Math.floor(now * 2 + f.x * .7 + f.y) % 6 === 0; if (!hid) this.shadow(b, f.x, f.y, 20); put(item('fish'), X(f.x), Y(f.y) - (s ? 1 : 0) - (hid ? 9 : 0));
     }
-    this.yarn(put, G, now);
+    for (const f of this.fx) if (f.k === 'loose' && Math.floor(f.t * 12) % 3 < 2) this.strand(put, f.tiles, f.ball);
+    this.yarn(put, G);
     const list = [], add = (y, f) => list.push([y, f]);
     for (const [x, y] of L.blocks) add(y, () => {
       put(this.blocks.get(`${x},${y}`), X(x), Y(y) - UP);
@@ -78,7 +81,7 @@ export class View {
     for (const k of ['gold', 'nip']) if (G[k] && (G[k].t > 2 || Math.floor(now * 8) % 2)) add(G[k].y, () => { this.shadow(b, G[k].x, G[k].y, 18); put(item(k), X(G[k].x), Y(G[k].y) - 3 + float); const s = Math.floor(now * 6) % 4; for (const [i, a, c] of [[0, 3, 4], [1, 27, 8], [2, 24, 26], [3, 5, 24]]) if (s === i) { b(X(G[k].x) + a - 2, Y(G[k].y) + c, 5, 1, '#fff'); b(X(G[k].x) + a, Y(G[k].y) + c - 2, 1, 5, '#fff'); } });
     for (const c of G.critters) {
       const p = G.pos(c), flip = c.dir.x < 0 || (c.flip && !c.dir.x); c.flip = flip;
-      if (c.kind === 'mouse') add(p.y, () => { this.shadow(b, p.x, p.y, 20); put(mouseSprite(!!flip, c.mv ? Math.floor(c.walk * 5) % 2 : 0, c.tired > 0), X(p.x), Y(p.y)); });
+      if (c.kind === 'mouse') add(p.y, () => { this.shadow(b, p.x, p.y, 20); put(mouseSprite(!!flip, c.mv ? Math.floor(c.walk * 5) % 2 : 0, c.tired > 0), X(p.x), Y(p.y)); if (c.balk) digits(g, '!', X(p.x) + 16, Y(p.y) - 6, '#ffd25e'); });
       else add(p.y + 1.5, () => { this.shadow(b, p.x, p.y, 14); put(flySprite(c.hue, Math.floor(now * 9 + c.hue) % 2), X(p.x), Y(p.y) - 10 + Math.sin(now * 5 + c.hue) * 2); });
     }
     for (const d of G.dogs) { const p = G.pos(d); add(p.y + .01, () => this.dog(b, put, d, p, now)); }
@@ -93,22 +96,29 @@ export class View {
     this.og.drawImage(this.low, 0, 0, this.out.width, this.out.height);
   }
   shadow(b, x, y, w) { this.g.drawImage(blot(w), Math.round(X(x)) + 16 - w / 2, Math.round(Y(y)) + 24); }
-  // Every tile of the trail is a full block of yarn that pops up as it is laid. The first one is the ball itself.
-  yarn(put, G, now) {
-    const laid = new Map();
-    G.trail.forEach(({ x, y }, i) => {
-      const id = y * W + x, t = this.laid.get(id) ?? now, k = Math.min(1, .55 + (now - t) * 5), s = Math.round(T * k / 2) * 2, c = i ? yarnBlock((x + y) % 2 === 1) : item('yarn'); laid.set(id, t);
-      if (s === T) put(c, X(x), Y(y)); else this.g.drawImage(c, X(x) + (T - s) / 2, Y(y) + (T - s) / 2, s, s);
-    });
-    this.laid = laid;
+  // The trail is one thin strand from the ball, or from a snapped end, to wherever Mimi is right now.
+  yarn(put, G) {
+    const t = G.trail; if (!t.length) return;
+    const p = G.pos(G.mimi), z = t[t.length - 1], dx = p.x - z.x, dy = p.y - z.y, off = Math.abs(dx) + Math.abs(dy), out = off ? side(dx, dy) : '';
+    const tiles = [...t]; if (off > .5) tiles.push({ x: z.x + Math.sign(dx), y: z.y + Math.sign(dy) });
+    const back = t[t.length - 2]; // rewinding: Mimi is on her way back over her own yarn
+    if (back && off && side(back.x - z.x, back.y - z.y) === out) tiles.length = t.length - (off > .5 ? 1 : 0);
+    this.strand(put, tiles, !G.cut, tiles.length === t.length && out !== (back ? side(back.x - z.x, back.y - z.y) : '') ? out : '');
+  }
+  strand(put, tiles, ball, out = '') {
+    const parts = tiles.map((t, i) => { const a = tiles[i - 1], b = tiles[i + 1]; return [a ? side(a.x - t.x, a.y - t.y) : ball ? '' : 'x', b ? side(b.x - t.x, b.y - t.y) : out, X(t.x), Y(t.y)]; }).filter(q => q[0] || q[1]).filter(q => q[0] !== 'x' || q[1]);
+    for (const [a, b, x, y] of parts) put(strand(a, b, SHADE), x, y);
+    for (const [a, b, x, y] of parts) put(strand(a, b), x, y);
+    if (ball) put(item('yarn'), X(tiles[0].x), Y(tiles[0].y));
   }
   dog(b, put, d, p, now) {
     const x = X(p.x) - 8 + (d.why === 'sneeze' ? Math.sin(now * 50) : 0), y = Y(p.y) - 21, still = d.stun || d.pant > 0 || d.wait > 0;
     this.shadow(b, p.x, p.y, 28);
-    put(dogSprite(d.kind, d.dir.n, still ? 0 : Math.floor(d.walk * 3) % 4, d.stun && d.why !== 'proud' && d.why !== 'chew' ? 'out' : d.pant > 0 || d.wait > 0 ? 'pant' : 'on'), x, y);
+    if (d.why === 'trip') { const g = this.g; g.save(); g.translate(x + 24, y + 37); g.rotate(d.dir.x < 0 ? -Math.PI / 2 : Math.PI / 2); g.drawImage(dogSprite(d.kind, 'down', 0, 'out'), -24, -36); g.restore(); } // flat on its side
+    else put(dogSprite(d.kind, d.dir.n, still ? 0 : Math.floor(d.walk * 3) % 4, d.stun && d.why !== 'proud' && d.why !== 'chew' ? 'out' : d.pant > 0 || d.wait > 0 ? 'pant' : 'on'), x, y);
     if (d.why === 'yarn') for (const [k, o] of [[21, 1], [36, 3], [42, 0]]) { b(x + 8 + o, y + k, 30, 5, C.yarn[3]); b(x + 9 + o, y + k + 1, 28, 3, C.yarn[1]); for (let i = 0; i < 7; i++) b(x + 11 + o + i * 4, y + k + 1, 2, 1, C.yarn[0]); }
     if (d.why === 'chew') put(item('yarn'), x + 14, y + 27);
-    if (d.why === 'yarn' || d.why === 'dizzy') for (let i = 0; i < 3; i++) { const a = now * 5 + i * 2.1, sx = x + 22 + Math.cos(a) * 17, sy = y + 6 + Math.sin(a) * 4; b(sx - 1, sy - 1, 6, 6, LINE); b(sx, sy, 4, 4, '#ffd25e'); }
+    if (d.why === 'yarn' || d.why === 'dizzy' || d.why === 'trip') for (let i = 0; i < 3; i++) { const a = now * 5 + i * 2.1, sx = x + 22 + Math.cos(a) * 17, sy = y + 6 + Math.sin(a) * 4; b(sx - 1, sy - 1, 6, 6, LINE); b(sx, sy, 4, 4, '#ffd25e'); }
     if (this.game.hidden && !d.stun) digits(this.g, 'z', x + 44, y + 4 + Math.sin(now * 4) * 2, '#fff');
   }
   mimi(b, put, m, p, now) {
@@ -123,7 +133,7 @@ export class View {
   }
 }
 
-// Title picture, 300 x 170. Everything is drawn with one 4 px pixel: Mimi on her yarn, a dog and a passing mouse.
+// Title picture, 300 x 170. Everything is drawn with one 4 px pixel: Mimi on her strand of yarn, a dog and a passing mouse.
 export function drawTitle(c, now) {
   const g = c.getContext('2d'), b = (x, y, w, h, q) => { g.fillStyle = q; g.fillRect(x, y, w, h); }; g.imageSmoothingEnabled = false;
   b(0, 0, 300, 170, '#a9c9b4'); for (let x = 0; x < 300; x += 40) b(x, 0, 20, 104, '#b4d2bd');
@@ -131,8 +141,9 @@ export function drawTitle(c, now) {
   for (let y = 0; y < 2; y++) for (let x = 0; x < 10; x++) b(x * 32 - 8, 116 + y * 32, 32, 32, (x + y) % 2 ? '#efcb98' : '#e4b981');
   const shade = (x, y, w) => b(x, y, w, 8, 'rgba(42,20,24,.26)'), wag = Math.floor(now * 5) % 4;
   g.drawImage(mouseSprite(false, Math.floor(now * 8) % 2, false, 4), Math.round((now * 26) % 460 / 4) * 4 - 80, 60);
+  for (const s of [SHADE, '']) for (const x of [8, 72, 136, 200]) g.drawImage(strand(x > 8 ? 'w' : '', 'e', s, 4), x, 100);
+  g.drawImage(item('yarn', 4), 8, 100);
   shade(212, 148, 72); g.drawImage(dogSprite('bulldog', 'down', 0, Math.floor(now / 3) % 2 ? 'pant' : 'on', 4), 200, 48);
   g.drawImage(flySprite(0, Math.floor(now * 6) % 2, 4), 44, 16 + Math.round(Math.sin(now * 2) * 2) * 4);
-  g.drawImage(item('yarn', 4), 8, 100); g.drawImage(yarnBlock(true, 4), 72, 100); g.drawImage(yarnBlock(false, 4), 136, 100);
   g.drawImage(mimiSprite('down', 0, [0, 1, 2, 1][wag], Math.floor(now * 6) % 23 === 0 ? 'blink' : 'calm', 4), 122, 28);
 }
