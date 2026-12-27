@@ -5,7 +5,7 @@ import { LEVELS, W, H } from '../public/src/levels.js';
 
 const { up, down, left, right } = DIRS;
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
-const quiet = i => { const g = new Game(i, rng(7)); g.dogs = []; g.critters = []; g.spawnIn = 1e9; g.fishIn = 1e9; return g; };
+const quiet = i => { const g = new Game(i, rng(7)); g.dogs = []; g.critters = []; g.spawnIn = 1e9; g.goldIn = 1e9; g.fish = []; return g; };
 const walk = (g, path, yarn = true) => { for (const v of path) { const m = g.mimi, to = [m.x + v.x, m.y + v.y]; for (let i = 0; i < 60 && (m.x !== to[0] || m.y !== to[1] || m.mv); i++) g.update(1 / 60, { dirs: m.mv ? [] : [v], yarn }); } };
 
 test('a ring encloses its middle and a 2x2 square encloses nothing', () => {
@@ -35,7 +35,7 @@ test('stepping back rewinds yarn instead of closing a loop', () => {
 
 test('yarn runs out', () => {
   const g = quiet(0); g.solid.clear(); Object.assign(g.mimi, { x: 0, y: 0 });
-  walk(g, [...Array(14).fill(right), down, ...Array(12).fill(left)]);
+  walk(g, [...Array(12).fill(right), down, ...Array(12).fill(left)]);
   assert.equal(g.laying, false);
   assert.ok(g.events.some(e => e.type === 'empty'));
 });
@@ -46,6 +46,14 @@ test('a dog costs one life, then Mimi is safe for a moment', () => {
   assert.equal(g.lives, 2);
 });
 
+test('a golden fish restores a lost heart but never adds a fourth', () => {
+  for (const [had, want] of [[2, 3], [3, 3]]) {
+    const g = quiet(0); g.lives = had; g.gold = { x: g.mimi.x, y: g.mimi.y, t: 5 };
+    g.update(1 / 60, { dirs: [] });
+    assert.equal(g.lives, want);
+  }
+});
+
 test('every room is fully reachable with no dead ends, and everything starts on open floor', () => {
   LEVELS.forEach((L, i) => {
     const g = new Game(i, rng(5)), d = g.distances(...L.mimi);
@@ -53,6 +61,8 @@ test('every room is fully reachable with no dead ends, and everything starts on 
       assert.ok(d[y * W + x] >= 0, `${L.name} ${x},${y} is cut off`);
       assert.ok(Object.values(DIRS).filter(v => g.open(x + v.x, y + v.y)).length > 1, `${L.name} ${x},${y} is a dead end`);
     }
+    assert.ok(L.map.length === H && L.map.every(r => r.length === W), `${L.name} is off the grid`);
+    for (const [x, y] of L.blocks) assert.ok(L.map[y][W - 1 - x] === '#', `${L.name} is not symmetrical at ${x},${y}`);
     for (const [, x, y] of L.dogs) assert.ok(g.open(x, y));
     for (const [x, y] of L.boxes) assert.ok(g.open(x, y));
     for (const [k, x, y] of L.knocks) assert.ok(!g.open(x, y), `${L.name} ${k} floats`);

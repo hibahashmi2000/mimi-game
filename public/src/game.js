@@ -2,8 +2,8 @@ import { LEVELS, W, H } from './levels.js';
 
 export const DIRS = { up: { x: 0, y: -1, n: 'up' }, down: { x: 0, y: 1, n: 'down' }, left: { x: -1, y: 0, n: 'left' }, right: { x: 1, y: 0, n: 'right' } };
 const D4 = Object.values(DIRS);
-export const YARN_MAX = 24, SWISH_WAIT = 8;
-const MIMI_SPEED = 5.4, DOG_SPEED = { bulldog: 3.2, dachshund: 3.7, puppy: 3.8 };
+export const YARN_MAX = 24, SWISH_WAIT = 6;
+const MIMI_SPEED = 5.4, DOG_SPEED = { bulldog: 3, dachshund: 3.4, puppy: 3.4 };
 const key = (x, y) => y * W + x;
 const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
 
@@ -29,10 +29,12 @@ export class Game {
   constructor(index, rnd = Math.random) {
     const L = this.level = LEVELS[index];
     Object.assign(this, { index, rnd, time: 0, score: 0, lives: 3, yarn: YARN_MAX, trail: [], events: [], state: 'play', hits: 0,
-      swish: 0, zoom: 0, safe: 0, hidden: false, critters: [], timers: [], fish: null, nip: null, fishIn: 9, nipIn: L.nip ? 18 : Infinity,
+      swish: 0, zoom: 0, safe: 0, hidden: false, critters: [], timers: [], gold: null, nip: null, goldIn: 9, nipIn: L.nip ? 18 : Infinity,
       left: { mouse: L.mice, fly: L.flies }, toSpawn: { mouse: L.mice, fly: L.flies }, spawnIn: 0, noise: null });
     this.solid = new Set();
-    for (const [, x, y, w, h] of L.f) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.solid.add(key(x + i, y + j));
+    for (const [x, y] of L.blocks) this.solid.add(key(x, y));
+    for (let j = 0; j < L.hero.h; j++) for (let i = 0; i < L.hero.w; i++) this.solid.add(key(L.hero.x + i, L.hero.y + j));
+    this.fish = L.fish.map(([x, y]) => ({ x, y }));
     this.knocks = L.knocks.map(([type, x, y]) => ({ type, x, y, down: false }));
     this.boxes = L.boxes.map(([x, y]) => ({ x, y, back: 0, used: 0 }));
     this.mimi = this.actor(...L.mimi, 'mimi');
@@ -62,7 +64,7 @@ export class Game {
     let best = null, bd = -1;
     for (let i = 0; i < 14; i++) {
       const x = Math.floor(this.rnd() * W), y = Math.floor(this.rnd() * H);
-      if (!this.open(x, y) || this.boxes.some(b => b.x === x && b.y === y)) continue;
+      if (!this.open(x, y) || this.boxes.some(b => b.x === x && b.y === y) || this.fish.some(f => f.x === x && f.y === y)) continue;
       const d = Math.abs(x - this.mimi.x) + Math.abs(y - this.mimi.y);
       if (d >= far && this.rnd() < .4) return { x, y };
       if (d > bd) { bd = d; best = { x, y }; }
@@ -75,7 +77,7 @@ export class Game {
     const kind = this.rnd() * (mouse + fly) < fly ? 'fly' : 'mouse', t = this.freeTile();
     if (!t) return false;
     this.toSpawn[kind]--;
-    this.critters.push(Object.assign(this.actor(t.x, t.y, kind), { breath: 1.2, tired: 0, hue: Math.floor(this.rnd() * 3), age: 0 }));
+    this.critters.push(Object.assign(this.actor(t.x, t.y, kind), { breath: 1.2, tired: 0, rest: 0, hue: Math.floor(this.rnd() * 3), age: 0 }));
     return true;
   }
   move(e, dt, speed, choose, arrive) {
@@ -177,8 +179,9 @@ export class Game {
   }
   stepCritter(c, dt) {
     c.age += dt;
+    if (!c.mv && c.rest > 0) c.rest -= dt;
     if (c.kind === 'fly') {
-      this.move(c, dt, 1.7, () => { const o = D4.filter(v => inside(c.x + v.x, c.y + v.y)); return o[Math.floor(this.rnd() * o.length)]; });
+      this.move(c, dt, 2.4, () => { if (c.rest > 0) return null; const o = D4.filter(v => inside(c.x + v.x, c.y + v.y)); return o[Math.floor(this.rnd() * o.length)]; }, () => { c.rest = .35; });
       return;
     }
     if (c.tired > 0) { c.tired -= dt; if (!c.mv) return; }
@@ -190,16 +193,16 @@ export class Game {
         const d = this.distances(this.mimi.x, this.mimi.y);
         return o.reduce((a, b) => d[key(c.x + b.x, c.y + b.y)] > d[key(c.x + a.x, c.y + a.y)] ? b : a);
       }
-      if (c.tired > 0) return null;
+      if (c.tired > 0 || c.rest > 0) return null;
       if (o.includes(c.dir) && this.rnd() < .7) return c.dir;
       return o[Math.floor(this.rnd() * o.length)];
-    });
+    }, () => { if (!scared && this.rnd() < .3) c.rest = .6; });
   }
   stepDog(d, dt) {
     if (d.wait > 0) { d.wait -= dt; return; }
     if (d.stun > 0) { if ((d.stun -= dt) <= 0) { d.stun = 0; d.why = ''; } return; }
     if (d.pant > 0) { if ((d.pant -= dt) <= 0) d.chase = 6.5; return; }
-    if (!d.mv && (d.chase -= dt) <= 0) { d.pant = 2.2; return; }
+    if (!d.mv && (d.chase -= dt) <= 0) { d.pant = 2.5; return; }
     this.move(d, dt, DOG_SPEED[d.kind], () => this.dogStep(d), () => {
       if (d.kind !== 'puppy') return;
       const at = this.trail.findIndex(t => t.x === d.x && t.y === d.y);
@@ -239,7 +242,7 @@ export class Game {
       this.take(c); this.score += 10; this.emit('pounce', { ...this.pos(c), points: 10 });
     }
     for (const d of this.dogs) {
-      if (d.stun || this.hidden || this.gap(d, m) > .62) continue;
+      if (d.stun || this.hidden || this.gap(d, m) > .55) continue;
       if (this.zoom) { d.stun = 3; d.why = 'dizzy'; this.score += 30; this.emit('bonk', { ...this.pos(d), points: 30 }); continue; }
       if (this.safe) continue;
       this.lives--; this.hits++; this.safe = 2.2; this.dropYarn(); this.spent = true;
@@ -250,11 +253,16 @@ export class Game {
     }
   }
   extras(dt) {
+    const bite = this.fish.findIndex(f => this.gap(f, this.mimi) < .5);
+    if (bite >= 0) { // a treat is worth a few points and winds back a little yarn
+      const [f] = this.fish.splice(bite, 1);
+      this.score += 5; this.yarn = Math.min(YARN_MAX, this.yarn + 2); this.emit('fish', { x: f.x, y: f.y, points: 5 });
+    }
     if ((this.spawnIn -= dt) <= 0 && this.critters.length < this.level.max) { this.spawn(); this.spawnIn = .7; }
-    for (const [item, wait, every, life] of [['fish', 'fishIn', 13, 6.5], ['nip', 'nipIn', 26, 9]]) {
+    for (const [item, wait, every, life] of [['gold', 'goldIn', 14, 6.5], ['nip', 'nipIn', 26, 9]]) {
       if (this[item]) {
         if (this.gap(this[item], this.mimi) < .6) {
-          if (item === 'fish') { this.score += 50; this.emit('fish', { x: this[item].x, y: this[item].y, points: 50 }); } else { this.zoom = 5; this.emit('nip'); }
+          if (item === 'gold') { this.score += 50; if (this.lives < 3) { this.lives++; this.emit('heal'); } this.emit('gold', { x: this[item].x, y: this[item].y, points: 50 }); } else { this.zoom = 5; this.emit('nip'); }
           this[item] = null;
         } else if ((this[item].t -= dt) <= 0) this[item] = null;
       } else if ((this[wait] -= dt) <= 0) { const t = this.freeTile(4); if (t) this[item] = { ...t, t: life }; this[wait] = every; }

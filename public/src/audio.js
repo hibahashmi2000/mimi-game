@@ -16,7 +16,7 @@ export function music(on) {
 }
 const seq = (notes, gap, len, vol, type) => notes.forEach((n, i) => tone(hz(n), ac.currentTime + i * gap, len, vol, type));
 const FX = {
-  pounce: () => tone(900, ac.currentTime, .12, .08, 'square', 1500), fish: () => seq([76, 81, 88], .06, .14, .07),
+  pounce: () => tone(900, ac.currentTime, .12, .08, 'square', 1500), fish: () => tone(760, ac.currentTime, .07, .05, 'square', 1100), gold: () => seq([76, 81, 88], .06, .14, .07),
   loop: e => e.n ? seq([72, 76, 79, 84, 88, 91].slice(0, 2 + e.n), .055, .16, .08) : tone(300, ac.currentTime, .15, .06, 'triangle', 420),
   crash: () => { for (let i = 0; i < 5; i++) tone(300 + Math.random() * 1400, ac.currentTime + i * .035, .09, .07, 'sawtooth', 90); },
   swish: () => tone(260, ac.currentTime, .2, .09, 'triangle', 1300), hit: () => tone(700, ac.currentTime, .4, .1, 'sawtooth', 160),

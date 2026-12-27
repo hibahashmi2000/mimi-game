@@ -2,6 +2,7 @@ import { Game, DIRS, YARN_MAX } from './game.js';
 import { LEVELS } from './levels.js';
 import { View, drawTitle, VW, VH } from './render.js';
 import { item, mouseSprite, flySprite } from './sprites.js';
+import { frame, blanket } from './tiles.js';
 import { play, music, mute, unlock } from './audio.js';
 
 const $ = id => document.getElementById(id);
@@ -15,19 +16,18 @@ const save = { stars: {}, best: {}, muted: false };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* storage is optional */ }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* storage is optional */ } };
 
-// Pink floral blanket behind everything
-{
-  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
-  const b = (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(x, y, w, h); };
-  b(0, 0, 64, 64, '#f7e0d6');
-  for (const [x, y, k] of [[10, 10, '#ea9a8e'], [42, 26, '#ea9a8e'], [16, 44, '#e88a80']]) { b(x, y + 3, 14, 8, k); b(x + 3, y, 8, 14, k); b(x + 4, y + 4, 6, 6, '#f7c4b8'); b(x + 6, y + 6, 2, 2, '#c75a5e'); b(x + 15, y + 9, 4, 2, '#c9bfb6'); b(x - 4, y + 2, 3, 2, '#c9bfb6'); }
-  for (const [x, y] of [[34, 8], [4, 32], [50, 52], [36, 48], [54, 10]]) { b(x, y + 1, 5, 3, '#f3d06a'); b(x + 1, y, 3, 5, '#f3d06a'); b(x + 2, y + 2, 1, 1, '#c98d2c'); }
-  document.body.style.background = `url(${c.toDataURL()}) 0 0 / 128px`; document.body.style.imageRendering = 'pixelated';
-}
-$('iMouse').getContext('2d').drawImage(mouseSprite(false, 0, false), 0, 0);
-$('iFly').getContext('2d').drawImage(flySprite(1, 0), 0, 0);
-$('iYarn').getContext('2d').drawImage(item('yarn'), 0, 0);
-for (let i = 0; i < 3; i++) { const c = document.createElement('canvas'); c.width = 23; c.height = 22; c.getContext('2d').drawImage(item('heart'), 0, 0); $('lives').append(c); }
+// Interface art: gold frames, the floral blanket behind everything, and icons
+for (const [k, v] of [['btn', 'btn'], ['go', 'go'], ['gold9', 'gold'], ['tray9', 'tray']]) document.documentElement.style.setProperty('--' + k, `url(${frame(v)})`);
+document.body.style.background = `url(${blanket()}) 0 0 / 156px`; document.body.style.imageRendering = 'pixelated';
+const paint = (c, s) => { c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
+const copy = s => paint(document.createElement('canvas'), s);
+const icon = rows => { const c = document.createElement('canvas'); c.width = c.height = 12; const g = c.getContext('2d'); g.fillStyle = '#4d2a12'; rows.forEach((q, y) => [...q].forEach((v, x) => { if (v === 'x') g.fillRect(x, y, 1, 1); })); return c; };
+const ON = ['....x.......', '...xx...x...', '..xxx.x..x..', 'xxxxx..x.x..', 'xxxxx..x.x..', 'xxxxx..x.x..', 'xxxxx..x.x..', '..xxx.x..x..', '...xx...x...', '....x.......'], OFF = ['....x.......', '...xx.......', '..xxx.x...x.', 'xxxxx..x.x..', 'xxxxx...x...', 'xxxxx...x...', 'xxxxx..x.x..', '..xxx.x...x.', '...xx.......', '....x.......'];
+$('pause').append(icon(['', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...']));
+const ARROW = icon(['', '', '.....xx.....', '....xxxx....', '...xxxxxx...', '..xxxxxxxx..', '.xxxxxxxxxx.']);
+[...$('pad').children].forEach((c, i) => { const a = copy(ARROW); a.style.transform = `rotate(${[0, 180, 270, 90][i]}deg)`; c.append(a); });
+paint($('iYarn'), item('yarn')); paint($('iClock'), item('clock'));
+for (let i = 0; i < 3; i++) $('lives').append(copy(item('heart')));
 
 // Input
 const held = [], input = { tap: null, swish: false, yarn: false };
@@ -69,7 +69,7 @@ addEventListener('contextmenu', e => { if (touch) e.preventDefault(); });
 const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 function show(html, home) { menu.className = home ? 'home' : ''; menu.innerHTML = `<div class="card">${html}</div>`; menu.querySelector('.go')?.focus({ preventScroll: true }); }
 function home() {
-  mode = 'menu'; game = null; music(false); $('hud').hidden = $('touch').hidden = $('stage').hidden = true;
+  mode = 'menu'; game = null; music(false); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true;
   const next = Math.min(LEVELS.length - 1, LEVELS.findIndex((_, i) => !save.stars[i]) < 0 ? 0 : LEVELS.findIndex((_, i) => !save.stars[i]));
   show(`<canvas class="scene" id="scene" width="300" height="170" role="img" aria-label="Mimi sitting on the coffee table"></canvas>
     <h1>Mimi's Yarn Chase</h1><p>Loop yarn round the mice. Don't let the dogs catch you.</p>
@@ -80,10 +80,12 @@ const HELP = () => `<h2>How to play</h2><div class="keys">${(touch
   ? [['Pad', 'Move'], ['Hold Yarn', 'Leave a trail'], ['Swish', 'Make nearby dogs sneeze']]
   : [['Arrows or WASD', 'Move'], ['Hold Space', 'Leave a yarn trail'], ['X or Shift', 'Tail swish: nearby dogs sneeze'], ['P and M', 'Pause and mute']]).map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
   <p>Walk back onto your own trail to close the loop. Everything inside is caught, and dogs get tangled. More critters in one loop score far more.</p>
-  <p>Bump things off tables to distract the dogs, sit in a box to hide, and grab catnip to bowl dogs over.</p>`;
+  <p>Fish treats wind back some yarn. A golden fish gives back a lost heart. Beat the clock for an extra star.</p>
+  <p>Bump things off blocks to distract the dogs, sit in a box to hide, and grab catnip to bowl dogs over.</p>`;
 function begin(i) {
   game = new Game(i); view.start(game); letGo(); shownLives = -1; mode = 'play'; menu.innerHTML = '';
-  $('hud').hidden = $('stage').hidden = false; $('touch').hidden = !touch; $('flyBox').hidden = !game.level.flies;
+  $('hud').hidden = $('tray').hidden = $('stage').hidden = false; $('touch').hidden = !touch;
+  $('slots').replaceChildren(...Array.from({ length: game.level.mice }, () => copy(mouseSprite(false, 0, false))), ...Array.from({ length: game.level.flies }, (_, n) => copy(flySprite(n % 3, 0))));
   unlock(); music(true); fit(); toast(touch ? game.level.tip.replace('Hold Space', 'Hold Yarn') : game.level.tip, 6);
 }
 function pause() { mode = 'pause'; letGo(); music(false); show(`<h2>Paused</h2><div class="row"><button class="go" data-do="resume">Keep playing</button><button data-level="${game.index}">Restart</button><button data-do="home">All rooms</button></div>${HELP().replace('<h2>How to play</h2>', '')}`); }
@@ -97,7 +99,7 @@ function finish() {
        <p>${game.score} points, including ${game.bonus} for speed. Your best here is ${save.best[i]}.</p>
        <p>Stars: clear the room, lose no lives${game.hits ? ' (missed)' : ''}, finish within ${game.level.par} seconds${game.time > game.level.par ? ` (took ${Math.round(game.time)})` : ''}.</p>
        <div class="row">${more ? `<button class="go" data-level="${i + 1}">Next room</button>` : ''}<button data-level="${i}">Play again</button><button data-do="home">All rooms</button></div>`
-    : `<h2>The dogs win this time</h2><p>${game.left.mouse + game.left.fly} left to catch. Lure the dogs round a table and tangle them in your yarn.</p>
+    : `<h2>The dogs win this time</h2><p>${game.left.mouse + game.left.fly} left to catch. Lure the dogs round a block and tangle them in your yarn.</p>
        <div class="row"><button class="go" data-level="${i}">Try again</button><button data-do="home">All rooms</button></div>`); }, 900);
 }
 menu.addEventListener('click', e => {
@@ -106,26 +108,37 @@ menu.addEventListener('click', e => {
   ({ home, resume, help: () => show(HELP() + '<button class="go" data-do="home">Got it</button>', true) })[b.dataset.do]?.();
 });
 $('pause').addEventListener('click', () => { if (mode === 'play') pause(); });
-function setMute(v) { save.muted = v; store(); mute(v); $('mute').textContent = v ? 'Sound off' : 'Sound on'; $('mute').setAttribute('aria-pressed', v); }
+function setMute(v) { save.muted = v; store(); mute(v); $('mute').replaceChildren(icon(v ? OFF : ON)); $('mute').setAttribute('aria-pressed', v); }
 $('mute').addEventListener('click', () => { setMute(!save.muted); $('mute').blur(); });
 function toast(t, s = 1.6) { $('toast').textContent = t; $('toast').classList.add('on'); toastUntil = clock + s; }
 
 function fit() {
   if ($('stage').hidden) return;
-  const border = innerWidth > 620 ? 22 : 14, h = innerHeight - 24 - border - $('hud').offsetHeight - ($('touch').hidden ? 0 : $('touch').offsetHeight + 8);
-  const k = Math.max(.6, Math.min((innerWidth - 16 - border) / VW, h / VH)), s = k > 2 ? Math.floor(k * 2) / 2 : k;
-  $('game').style.width = VW * s + 'px'; $('game').style.height = VH * s + 'px'; $('hud').style.maxWidth = $('touch').style.maxWidth = VW * s + border + 'px';
+  const seen = id => ($(id).hidden ? 0 : $(id).offsetHeight + 8), dpr = devicePixelRatio || 1;
+  $('game').style.width = $('game').style.height = '0'; // measure without the board, which could widen a phone's page
+  $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = '';
+  const side = matchMedia('(max-height:480px) and (orientation:landscape)').matches; // panels sit beside the board
+  const { clientWidth, clientHeight } = document.documentElement;
+  const k = Math.max(.5, Math.min((clientWidth - (side ? 376 : 28)) / VW, (clientHeight - (side ? 32 : 40 + seen('hud') + seen('tray') + seen('touch'))) / VH));
+  const whole = Math.floor(k * dpr) / dpr, s = whole / k > .88 ? whole : k; // prefer exact pixels when it costs little size
+  view.size(Math.ceil(s * dpr));
+  $('game').style.width = VW * s + 'px'; $('game').style.height = VH * s + 'px'; $('game').style.imageRendering = 'auto';
+  if (!side) $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = VW * s + 20 + 'px';
 }
 addEventListener('resize', fit);
 
-const SAY = { empty: 'Out of yarn! Let go to wind it back in.', bite: 'The puppy bit through your yarn!', nip: 'Catnip! Bowl the dogs over!', hit: 'Caught! Run!' };
+const SAY = { empty: 'Out of yarn! Let go to wind it back in.', bite: 'The puppy bit through your yarn!', nip: 'Catnip! Bowl the dogs over!', hit: 'Caught! Run!', heal: 'A golden fish! One heart back.' };
 function hud() {
   if (shownLives !== game.lives) { shownLives = game.lives; [...$('lives').children].forEach((c, i) => c.classList.toggle('off', i >= game.lives)); $('lives').setAttribute('aria-label', `${game.lives} lives`); }
-  $('nMouse').textContent = game.left.mouse; $('nFly').textContent = game.left.fly; $('score').textContent = game.score;
+  const { mice, flies } = game.level, gotM = mice - game.left.mouse, gotF = flies - game.left.fly;
+  if ($('slots').dataset.n !== `${gotM} ${gotF}`) { $('slots').dataset.n = `${gotM} ${gotF}`; $('slots').setAttribute('aria-label', `${game.left.mouse} mice and ${game.left.fly} butterflies left`); }
+  [...$('slots').children].forEach((c, i) => c.classList.toggle('got', i < mice ? i < gotM : i - mice < gotF));
+  $('score').textContent = String(game.score).padStart(5, '0');
+  const t = Math.max(0, Math.ceil(game.level.par - game.time)); $('clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; $('time').className = t ? '' : 'late';
   $('yarn').style.width = game.yarn / YARN_MAX * 100 + '%'; $('yarn').className = game.yarn < 6 ? 'low' : '';
   $('bSwish').disabled = false; $('bSwish').style.opacity = game.swish ? .45 : 1;
 }
-function frame(t) {
+function loop(t) {
   const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock += dt;
   if ($('scene')) drawTitle($('scene'), calm ? 0 : clock);
   if (game && mode !== 'menu') {
@@ -143,6 +156,6 @@ function frame(t) {
     view.draw(clock); hud();
     if (clock > toastUntil) $('toast').classList.remove('on');
   }
-  requestAnimationFrame(frame);
+  requestAnimationFrame(loop);
 }
-setMute(save.muted); home(); requestAnimationFrame(frame);
+setMute(save.muted); home(); requestAnimationFrame(loop);

@@ -20,8 +20,10 @@ No build step and no dependencies. `npm start` serves `public/` at http://localh
 ## Layout
 
 - `public/src/game.js`: the rules (movement, yarn loops, dog behaviour). No drawing, so it can be tested.
-- `public/src/levels.js`: rooms, furniture and difficulty. Start here to add a level.
-- `public/src/sprites.js`: all pixel art, drawn in code.
+- `public/src/levels.js`: rooms as 13 x 11 text maps, one character per tile. Start here to add a level.
+- `public/src/pix.js`: the small pixel-drawing toolkit the art is made with.
+- `public/src/sprites.js`: characters and items.
+- `public/src/tiles.js`: blocks, walls, floors, centrepieces and interface frames.
 - `public/src/render.js`: draws the room and characters.
 - `public/src/main.js`: input, menus and the game loop.
 - `public/src/audio.js`: sound effects and music.

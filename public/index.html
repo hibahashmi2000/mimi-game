@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Mimi's Yarn Chase</title>
-<meta name="claude:search" content="A pixel-art arcade maze game starring Mimi, a grey tabby cat. The player catches mice and butterflies by looping a yarn trail around them while dogs give chase, across five rooms. Retro top-down look with a pink floral backdrop. Similar in genre to Bad Ice Cream.">
+<meta name="claude:search" content="A pixel-art arcade maze game starring Mimi, a grey tabby cat. The player catches mice and butterflies by looping a yarn trail around them while dogs give chase, across five rooms. Bright, detailed retro tile art on a pink floral backdrop. Similar in genre to Bad Ice Cream.">
 <meta name="description" content="Loop yarn round mice, dodge the dogs. A pixel-art cat game.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
@@ -15,17 +15,19 @@
 <main>
   <header id="hud" hidden>
     <span id="lives" role="img" aria-label="3 lives"></span>
-    <span class="count"><canvas id="iMouse" width="24" height="20"></canvas><b id="nMouse">0</b></span>
-    <span class="count" id="flyBox"><canvas id="iFly" width="22" height="18"></canvas><b id="nFly">0</b></span>
-    <span class="meter"><canvas id="iYarn" width="23" height="22"></canvas><i><u id="yarn"></u></i></span>
-    <b id="score">0</b>
-    <button id="mute" aria-pressed="false">Sound on</button>
-    <button id="pause">Pause</button>
+    <b id="score">00000</b>
+    <span id="time"><canvas id="iClock" width="32" height="32"></canvas><b id="clock">0:00</b></span>
+    <button id="mute" aria-pressed="false" aria-label="Mute sound"></button>
+    <button id="pause" aria-label="Pause"></button>
   </header>
   <div id="stage">
     <canvas id="game" aria-label="Game board"></canvas>
     <p id="toast" role="status"></p>
   </div>
+  <footer id="tray" hidden>
+    <span id="slots" role="img"></span>
+    <span class="meter" title="Yarn left"><canvas id="iYarn" width="32" height="32"></canvas><i><u id="yarn"></u></i></span>
+  </footer>
   <div id="touch" hidden>
     <div id="pad" aria-label="Move"><i></i><i></i><i></i><i></i></div>
     <div><button id="bSwish">Swish</button><button id="bYarn">Yarn</button></div>
