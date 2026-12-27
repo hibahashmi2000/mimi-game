@@ -74,6 +74,49 @@ function mimi(dir, f, sway, mood) {
 }
 export const mimiSprite = (dir, f, sway, mood, k = 2) => memo(`m${dir}${f}${sway}${mood}${k}`, () => big(mimi(dir === 'left' || dir === 'right' ? 'side' : dir, f, sway, mood), dir === 'left', k));
 
+// Caught: back arched high, fur and tail on end, ears flat, yowling. She faces right, or left when flipped.
+const ARCH = [
+  '.....#..#..#....',
+  '...##l##l##l##..',
+  '..#lllllllllll#.',
+  '.#mlmdmdmdmdmmm#',
+  '.#mmmdmdmdmdmmm#',
+  '#mmmmdmdmdmdmmm#',
+  '#mmmmmdmdmdmmmm#',
+  '#mmmmmmmmmmmmmm#',
+  '#dmmmmm####mmmm#',
+  '#mmmmm#...#mmmm#',
+  '#ddmm#....#ddmm#',
+  '#mmm#.....#mmmm#',
+  '#ddm#.....#mmmm#',
+  '#mmm#.....#mmmm#',
+  '#dd###...#dd##dd#',
+  '#mm#mm#..#mm##mm#',
+  '#ww#ww#..#ww##ww#',
+  '#######..########'], YOWL = [
+  '...#######...',
+  '###ldldldl###',
+  '#pp#mdmdm#pp#',
+  '.##mmmmmmm##.',
+  '.#meemmmeem#.',
+  '##mekmmmekm##',
+  '.#mmwwnwwmm#.',
+  '##mww###wwm##',
+  '.#cw#pnp#wc#.',
+  '..#c#ppp#c#..',
+  '...#######...'], BRISTLE = ['..##..', '.#ll#.', '#lmml#', '.#dd#.', '#mmmm#', '.#dd#.', '#mmmm#', '.#dd#.', '#mmmm#', '.#mmm#'];
+export const scaredSprite = (flip, k = 2) => memo(`scared${flip}${k}`, () => { const r = new Pix(24, 28); r.art(0, 5, BRISTLE, M); r.art(3, 8, ARCH, M); r.art(11, 12, YOWL, M); return big(r, flip, k); });
+// Her ghost: the sitting pose in pale tones, with a ragged hem for paws, closed eyes and a halo.
+const PALE = { ...M, l: '#ffffff', m: '#e9f2fa', s: '#c3d5e6', d: '#c3d5e6', w: '#ffffff', c: '#dbe8f3', p: '#f3cdd6', n: '#e0a3b4' };
+const HEM = [['.#mmmmmmmmmm#', '.#mm#mmm#mmm#', '..##.###.###.'], ['.#mmmmmmmmmm#', '.#mmm#mmm#mm#', '..###.###.##.']];
+export const ghostSprite = (f, k = 2) => memo(`ghost${f}${k}`, () => {
+  const r = new Pix(24, 28);
+  r.art(5, 3, ['..#######..', '.#yyyyyyy#.', '#yy#####yy#', '.#yyyyyyy#.', '..#######..'], { '#': M['#'], y: '#ffd25e' });
+  r.art(4, 9, SIT.slice(0, 13), PALE); r.art(4, 22, HEM[f], PALE);
+  for (const a of [9, 13]) { r.px(a, 14, PALE.m); r.rect(a - 1, 15, 2, 1, M.k); }
+  return big(r, false, k);
+});
+
 // ---- Dogs: left halves up to and including the middle column ----
 // a coat, l lit coat, s shaded coat, b ears, w light fur, c shaded light fur, W eye white, r collar, y tag
 const whole = rows => rows.map(q => q + [...q.slice(0, -1)].reverse().join(''));

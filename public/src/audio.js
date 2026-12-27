@@ -1,4 +1,4 @@
-let ac, out, timer, step = 0, muted = false;
+let ac, out, timer, step = 0, muted = false, hush = 0;
 const LEAD = [76, 0, 79, 0, 81, 79, 76, 0, 74, 0, 76, 79, 76, 0, 0, 0, 72, 0, 76, 0, 79, 76, 74, 0, 71, 0, 74, 76, 74, 0, 0, 0];
 const BASS = [48, 55, 52, 55, 45, 52, 48, 52, 53, 60, 57, 60, 43, 50, 47, 50];
 const hz = n => 440 * 2 ** ((n - 69) / 12);
@@ -12,13 +12,27 @@ export function unlock() { try { ac ??= new AudioContext(); if (!out) { out = ac
 export function mute(v) { muted = v; if (out) out.gain.value = v ? 0 : 1; }
 export function music(on) {
   clearInterval(timer); if (!on || !ac) return;
-  timer = setInterval(() => { const t = ac.currentTime + .03, n = LEAD[step % 32]; if (n) tone(hz(n), t, .13, .022); if (step % 2 === 0) tone(hz(BASS[(step / 2) % 16]), t, .2, .05, 'triangle'); step++; }, 150);
+  timer = setInterval(() => { if (ac.currentTime < hush) return; const t = ac.currentTime + .03, n = LEAD[step % 32]; if (n) tone(hz(n), t, .13, .022); if (step % 2 === 0) tone(hz(BASS[(step / 2) % 16]), t, .2, .05, 'triangle'); step++; }, 150);
+}
+// A cat's yowl, shaped after recordings: the pitch arches up and sags, while two resonances rise as the mouth opens and sink as it shuts.
+function yowl() {
+  const at = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), wob = ac.createOscillator(), depth = ac.createGain();
+  const glide = (p, points) => points.forEach(([t, v], i) => (i ? p.linearRampToValueAtTime(v, at + t) : p.setValueAtTime(v, at)));
+  hush = at + 2; // the music holds its breath until Mimi is back
+  o.type = 'sawtooth'; glide(o.frequency, [[0, 390], [.1, 520], [.28, 620], [.5, 590], [.75, 500], [1, 360]]);
+  wob.frequency.value = 8; glide(depth.gain, [[0, 0], [.3, 6], [.8, 16]]); wob.connect(depth).connect(o.frequency);
+  glide(g.gain, [[0, 0], [.06, .1], [.25, .2], [.55, .18], [.8, .1], [1, 0]]);
+  for (const [q, vol, points] of [[4, .5, [[0, 700], [.2, 1250], [.55, 1200], [1, 700]]], [5, 1.5, [[0, 1100], [.2, 2100], [.5, 1900], [1, 950]]]]) {
+    const f = ac.createBiquadFilter(), v = ac.createGain();
+    f.type = 'bandpass'; f.Q.value = q; glide(f.frequency, points); v.gain.value = vol; o.connect(f).connect(v).connect(g);
+  }
+  g.connect(out); for (const n of [o, wob]) { n.start(at); n.stop(at + 1); }
 }
 const seq = (notes, gap, len, vol, type) => notes.forEach((n, i) => tone(hz(n), ac.currentTime + i * gap, len, vol, type));
 const FX = {
   pounce: () => tone(900, ac.currentTime, .12, .08, 'square', 1500), treat: () => tone(760, ac.currentTime, .07, .05, 'square', 1100), bowl: () => seq([76, 81, 88], .06, .14, .07),
   loop: e => e.n ? seq([72, 76, 79, 84, 88, 91].slice(0, 2 + e.n), .055, .16, .08) : tone(300, ac.currentTime, .15, .06, 'triangle', 420),
-  swish: () => tone(260, ac.currentTime, .2, .09, 'triangle', 1300), hit: () => tone(700, ac.currentTime, .4, .1, 'sawtooth', 160),
+  swish: () => tone(260, ac.currentTime, .2, .09, 'triangle', 1300), hit: yowl, ghost: () => seq([76, 81, 86], .13, .5, .035, 'sine'),
   trip: () => seq([57, 50, 43], .06, .1, .09), bite: () => seq([50, 45], .07, .1, .09), empty: () => seq([64, 59], .08, .12, .05), nip: () => seq([72, 74, 76, 79, 81, 84, 88], .045, .12, .07),
   bonk: () => tone(180, ac.currentTime, .18, .12, 'square', 70), hide: () => tone(420, ac.currentTime, .1, .05, 'triangle', 240), box: () => tone(160, ac.currentTime, .12, .07, 'sawtooth', 80),
   wave: e => { if (e.n) seq([72, 79, 84], .07, .14, .07); if (e.woke) seq([45, 43], .14, .16, .1, 'sawtooth'); },

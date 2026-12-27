@@ -1,5 +1,6 @@
 import { W, H } from './levels.js';
-import { mimiSprite, dogSprite, mouseSprite, flySprite, bagSprite, item, strand } from './sprites.js';
+import { SCARE, GHOST } from './game.js';
+import { mimiSprite, scaredSprite, ghostSprite, dogSprite, mouseSprite, flySprite, bagSprite, item, strand } from './sprites.js';
 import { T, UP, INK, C, block, walls, floor, hero } from './tiles.js';
 import { Pix, memo } from './pix.js';
 
@@ -36,28 +37,25 @@ const blot = w => memo('s' + w, () => { const r = new Pix(w, 8); r.ell(w / 2 - .
 export class View {
   constructor(canvas) {
     this.out = canvas; this.low = document.createElement('canvas'); this.low.width = VW; this.low.height = VH;
-    this.g = this.low.getContext('2d'); this.g.imageSmoothingEnabled = false; this.fx = []; this.shake = 0; this.size(2);
+    this.g = this.low.getContext('2d'); this.g.imageSmoothingEnabled = false; this.fx = []; this.size(2);
   }
   // Draw at a whole-number scale, then let the browser shrink it, so every pixel comes out the same size.
   size(n) { if (this.out.width !== VW * n) { this.out.width = VW * n; this.out.height = VH * n; } this.og = this.out.getContext('2d'); this.og.imageSmoothingEnabled = false; }
-  start(game) { this.game = game; this.fx = []; this.shake = 0; this.bg = document.createElement('canvas'); this.bg.width = VW; this.bg.height = VH; room(this.bg.getContext('2d'), game.level); this.blocks = look(game.level); }
-  event(e, calm) {
+  start(game) { this.game = game; this.fx = []; this.bg = document.createElement('canvas'); this.bg.width = VW; this.bg.height = VH; room(this.bg.getContext('2d'), game.level); this.blocks = look(game.level); }
+  event(e) {
     if (e.points) this.fx.push({ k: 'num', x: X(e.x) + 16, y: Y(e.y) - 10, t: 0, life: 1.1, text: '+' + e.points, c: e.points >= 50 ? '#ffd25e' : '#fff' });
     if (e.type === 'loop') { this.fx.push({ k: 'loop', t: 0, life: .55, area: [...e.area] }); for (let i = 0; i < 6 + e.n * 5; i++) this.bit(e.x, e.y, [C.yarn[1], '#ffd25e', '#fff'][i % 3]); }
     if (e.lost) this.fx.push({ k: 'loose', t: 0, life: .7, tiles: e.lost, ball: e.ball });
     if (e.type === 'swish') this.fx.push({ k: 'ring', t: 0, life: .4 });
-    if (e.type === 'hit') { if (!calm) this.shake = .35; for (let i = 0; i < 10; i++) this.bit(this.game.mimi.x, this.game.mimi.y, i % 2 ? '#aeaab4' : '#fbe3c0'); }
     const c = { pounce: '#fff', bowl: '#ffd25e', treat: C.sky[0], bonk: '#fff', bite: C.yarn[1], trip: '#ffd25e', box: '#d9a45e' }[e.type];
     if (c) for (let i = 0; i < (e.type === 'treat' ? 4 : 7); i++) this.bit(e.x, e.y, c);
   }
   bit(x, y, c) { const a = Math.random() * 7; this.fx.push({ k: 'bit', x: X(x) + 16, y: Y(y) + 14, vx: Math.cos(a) * 66, vy: Math.sin(a) * 50 - 40, c, t: 0, life: .5 + Math.random() * .3 }); }
-  tick(dt) { this.shake = Math.max(0, this.shake - dt); for (const f of this.fx) { f.t += dt; if (f.k === 'bit') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 210 * dt; } } this.fx = this.fx.filter(f => f.t < f.life); }
+  tick(dt) { for (const f of this.fx) { f.t += dt; if (f.k === 'bit') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 210 * dt; } } this.fx = this.fx.filter(f => f.t < f.life); }
 
   draw(now) {
     const { g, game: G } = this, L = G.level, b = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
     const put = (c, x, y) => g.drawImage(c, Math.round(x), Math.round(y));
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    if (this.shake) g.translate(Math.round(Math.sin(now * 70) * 2), Math.round(Math.cos(now * 55)));
     put(this.bg, 0, 0);
     for (const f of this.fx) if (f.k === 'loop') {
       g.globalAlpha = .8 * (1 - f.t / f.life);
@@ -78,7 +76,7 @@ export class View {
       else add(p.y + 1.5, () => { this.shadow(b, p.x, p.y, 14); put(flySprite(c.hue, Math.floor(now * 9 + c.hue) % 2), X(p.x), Y(p.y) - 10 + Math.sin(now * 5 + c.hue) * 2); });
     }
     for (const d of G.dogs) { const p = G.pos(d); add(p.y + .01, () => this.dog(b, put, d, p, now)); }
-    const m = G.mimi, p = G.pos(m); add(p.y + .02, () => this.mimi(b, put, m, p, now));
+    const m = G.mimi, p = G.pos(m); add(G.caught ? H : p.y + .02, () => this.mimi(b, put, m, p, now));
     list.sort((a, c) => a[0] - c[0]).forEach(l => l[1]());
     for (const f of this.fx) {
       if (f.k === 'bit') { b(f.x - 1, f.y - 1, 5, 5, LINE); b(f.x, f.y, 3, 3, f.c); }
@@ -114,15 +112,24 @@ export class View {
     if (d.asleep) for (const [i, k] of [[0, 2], [1, 3]]) { const t = (now * .5 + i * .5) % 1; digits(this.g, 'z', x + 42 + i * 6, y + 8 - t * 14, '#fff', k); }
     else if (this.game.hidden && !d.stun) digits(this.g, 'z', x + 44, y + 4 + Math.sin(now * 4) * 2, '#fff');
   }
+  // A lost life: Mimi bristles, then fades as her ghost drifts up and thins out.
+  caught(b, put, p, x, y) {
+    const { t, left } = this.game.caught, g = this.g, up = (t - SCARE) / GHOST, body = 1 - Math.max(0, t - SCARE) / .25;
+    if (body > 0) { g.globalAlpha = body; this.shadow(b, p.x, p.y, 34); put(scaredSprite(left), x + (t < .25 ? Math.floor(t * 24) % 2 * 2 : 0), y - (t < .12 ? 4 : 0)); }
+    if (up > 0 && up < 1) { g.globalAlpha = .9 * Math.min(1, up * 5, (1 - up) * 2); put(ghostSprite(Math.floor(up * 6) % 2), x + Math.sin(up * 8) * 3, y - 4 - up * 34); }
+    g.globalAlpha = 1;
+  }
   mimi(b, put, m, p, now) {
     const G = this.game, x = Math.round(X(p.x)) - 8, y = Math.round(Y(p.y)) - 21;
     if (G.hidden) { this.shadow(b, p.x, p.y, 28); put(item('box'), x + 8, y + 22); this.g.drawImage(mimiSprite('down', 0, 1, Math.floor(now * 5) % 17 ? 'calm' : 'blink'), 0, 0, 36, 34, x, y + 1, 36, 34); this.g.drawImage(item('box'), 0, 12, 32, 20, x + 8, y + 34, 32, 20); return; }
-    if (G.safe > .5 && Math.floor(now * 12) % 2) return;
+    if (G.caught) return this.caught(b, put, p, x, y);
     const near = Math.min(9, ...G.dogs.filter(d => !d.stun && !d.asleep).map(d => G.gap(d, m)));
     const mood = near < 2 || G.safe > 1.2 ? 'puff' : !m.mv && Math.floor(now * 5) % 17 === 0 ? 'blink' : 'calm';
+    if (G.safe > .5) this.g.globalAlpha = Math.min((2.2 - G.safe) * 3, .7 + Math.cos(now * 9) * .2); // back with a new life: fades in, see-through while safe
     this.shadow(b, p.x, p.y, 22);
     if (G.zoom) for (let i = 1; i < 5; i++) { const c = ['#ea86ac', '#ffd25e', '#8cc63e', '#5cb3d9'][i - 1]; b(x + 21 - m.dir.x * i * 9, y + 30 - m.dir.y * i * 9, 6, 6, LINE); b(x + 22 - m.dir.x * i * 9, y + 31 - m.dir.y * i * 9, 4, 4, c); }
     put(mimiSprite(m.dir.n, m.mv ? Math.floor(m.walk * 2.4) % 4 : 0, [0, 1, 2, 1][Math.floor(now * (near < 4 ? 14 : 4)) % 4], mood), x, y);
+    this.g.globalAlpha = 1;
   }
 }
 

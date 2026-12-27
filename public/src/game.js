@@ -3,6 +3,7 @@ import { LEVELS, W, H } from './levels.js';
 export const DIRS = { up: { x: 0, y: -1, n: 'up' }, down: { x: 0, y: 1, n: 'down' }, left: { x: -1, y: 0, n: 'left' }, right: { x: 1, y: 0, n: 'right' } };
 const D4 = Object.values(DIRS);
 export const YARN_MAX = 24, SWISH_WAIT = 6;
+export const SCARE = .8, GHOST = 1.2; // seconds: a caught Mimi stands frightened, then her ghost floats off
 const MIMI_SPEED = 5.4, DOG_SPEED = { bulldog: 3, dachshund: 3.4, puppy: 3.4 };
 const key = (x, y) => y * W + x;
 const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
@@ -28,7 +29,7 @@ export function enclosed(loop) {
 export class Game {
   constructor(index, rnd = Math.random) {
     const L = this.level = LEVELS[index];
-    Object.assign(this, { index, rnd, time: 0, score: 0, lives: 3, yarn: YARN_MAX, trail: [], cut: false, events: [], state: 'play', hits: 0,
+    Object.assign(this, { index, rnd, time: 0, score: 0, lives: 3, yarn: YARN_MAX, trail: [], cut: false, events: [], state: 'play', hits: 0, caught: null,
       swish: 0, zoom: 0, safe: 0, hidden: false, critters: [], timers: [], bowl: null, nip: null, bowlIn: 14, nipIn: L.nip ? 18 : Infinity, spawnIn: 0 });
     this.solid = new Set();
     for (const [x, y] of L.blocks) this.solid.add(key(x, y));
@@ -104,6 +105,7 @@ export class Game {
   // input: { dirs: held directions, newest first; tap: a direction pressed since the last step; yarn; swish }
   update(dt, input) {
     if (this.state !== 'play') return;
+    if (this.caught) return this.stepCaught(dt, input);
     this.time += dt;
     for (const k of ['swish', 'zoom', 'safe']) this[k] = Math.max(0, this[k] - dt);
     this.stepMimi(dt, input);
@@ -111,6 +113,7 @@ export class Game {
     for (const c of this.critters) this.stepCritter(c, dt);
     for (const d of this.dogs) this.stepDog(d, dt);
     this.contacts();
+    if (this.caught) return;
     this.extras(dt);
     if (this.state === 'play' && !this.left.treat && !this.left.mouse && !this.left.fly) {
       if (this.wave + 1 < this.level.waves.length) return this.startWave(this.wave + 1);
@@ -121,6 +124,15 @@ export class Game {
       this.score += this.bonus;
       this.emit('win');
     }
+  }
+  // The room, its clock included, waits while a lost life plays out. Then Mimi is back where she was, or the room is lost.
+  stepCaught(dt, input) {
+    const c = this.caught, was = c.t;
+    c.t += dt;
+    if (!input.yarn) this.spent = false;
+    if (was < SCARE && c.t >= SCARE) this.emit('ghost');
+    if (c.t < SCARE + GHOST) return;
+    if (this.lives > 0) { this.caught = null; this.emit('back'); } else { this.state = 'lost'; this.emit('lose'); }
   }
   stepMimi(dt, input) {
     const m = this.mimi;
@@ -271,8 +283,8 @@ export class Game {
       if (this.safe) continue;
       this.lives--; this.hits++; this.safe = 2.2; this.dropYarn(); this.spent = true;
       for (const e of this.dogs) { e.stun = Math.max(e.stun, 1.5); e.why ||= 'proud'; }
+      this.caught = { t: 0, left: this.pos(d).x < this.pos(m).x }; // she turns to face the dog
       this.emit('hit');
-      if (this.lives <= 0) { this.state = 'lost'; this.emit('lose'); }
       return;
     }
   }

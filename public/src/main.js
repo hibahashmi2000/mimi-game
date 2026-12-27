@@ -136,7 +136,7 @@ function fit() {
 }
 addEventListener('resize', fit);
 
-const SAY = { empty: 'Out of yarn! Let go to wind it back in.', bite: 'The puppy bit through your yarn!', trip: 'Tripped! But your yarn snapped.', nip: 'Catnip! Bowl the dogs over!', hit: 'Caught! Run!', heal: 'A full bowl! One heart back.' };
+const SAY = { empty: 'Out of yarn! Let go to wind it back in.', bite: 'The puppy bit through your yarn!', trip: 'Tripped! But your yarn snapped.', nip: 'Catnip! Bowl the dogs over!', back: 'Back again! One heart lost. Run!', heal: 'A full bowl! One heart back.' };
 function hud() {
   if (shownLives !== game.lives) { shownLives = game.lives; [...$('lives').children].forEach((c, i) => c.classList.toggle('off', i >= game.lives)); $('lives').setAttribute('aria-label', `${game.lives} lives`); }
   const { mice, flies } = game.level.waves[game.wave], { treat, mouse, fly } = game.left, n = `${treat} ${mouse} ${fly}`;
@@ -159,8 +159,9 @@ function loop(t) {
       const step = { dirs: held, tap: input.tap, yarn: input.yarn, swish: input.swish };
       game.update(dt, step); input.tap = game.mimi.mv && step.tap ? step.tap : null; input.swish = false;
       for (const e of game.events.splice(0)) {
-        view.event(e, calm); play(e);
+        view.event(e); play(e);
         if (e.type === 'wave') { const { tip } = game.level.waves[e.n]; slots(); fit(); toast(touch ? tip.replace(/hold Space/i, m => m.replace('Space', 'Yarn')) : tip, touch && e.n ? 3 : 5); }
+        if (e.type === 'hit') toastUntil = 0; // on a phone the message would cover the ghost
         if (SAY[e.type]) toast(SAY[e.type]);
         if (e.type === 'loop' && e.n > 1) toast(`${e.n} in one loop!`);
       }

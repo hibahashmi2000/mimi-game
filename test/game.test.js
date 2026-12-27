@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game, enclosed, DIRS } from '../public/src/game.js';
+import { Game, enclosed, DIRS, SCARE, GHOST } from '../public/src/game.js';
 import { LEVELS, W, H } from '../public/src/levels.js';
 
 const { up, down, left, right } = DIRS;
@@ -64,10 +64,28 @@ test('a dog trips on the yarn and snaps it, then watches its step', () => {
   assert.equal(g.trail.length, 4);
 });
 
-test('a dog costs one life, then Mimi is safe for a moment', () => {
-  const g = new Game(0, rng(3)); Object.assign(g.dogs[0], { x: g.mimi.x, y: g.mimi.y, asleep: false });
-  for (let i = 0; i < 30; i++) g.update(1 / 60, { dirs: [] });
+const pounced = lives => { const g = new Game(0, rng(3)); g.lives = lives; Object.assign(g.dogs[0], { x: g.mimi.x, y: g.mimi.y, asleep: false }); g.update(1 / 60, { dirs: [] }); return g; };
+const run = (g, s, input = {}) => { for (let i = 0; i < s * 60; i++) g.update(1 / 60, { dirs: [], ...input }); };
+
+test('a dog costs one life: the room waits for the ghost, then Mimi is safe for a moment', () => {
+  const g = pounced(3), { x, y } = g.mimi, { time } = g;
   assert.equal(g.lives, 2);
+  run(g, SCARE + GHOST - .1, { dirs: [up, down, left, right] });
+  assert.ok(g.caught);
+  assert.deepEqual([g.mimi.x, g.mimi.y, g.mimi.mv, g.time], [x, y, null, time]);
+  assert.equal(g.events.filter(e => e.type === 'ghost').length, 1);
+  run(g, .5);
+  assert.deepEqual([g.caught, g.state, g.lives], [null, 'play', 2]);
+  assert.ok(g.safe > 1);
+});
+
+test('losing the last life ends the room only after the ghost has gone', () => {
+  const g = pounced(1);
+  run(g, SCARE + GHOST - .1);
+  assert.equal(g.state, 'play');
+  run(g, .2);
+  assert.equal(g.state, 'lost');
+  assert.ok(g.caught); // she does not come back
 });
 
 test('a full bowl restores a lost heart but never adds a fourth', () => {
