@@ -116,13 +116,13 @@ export class View {
   }
   mimi(b, put, m, p, now) {
     const G = this.game, x = Math.round(X(p.x)) - 8, y = Math.round(Y(p.y)) - 21;
-    if (G.hidden) { this.shadow(b, p.x, p.y, 28); put(item('box'), x + 8, y + 22); this.g.drawImage(mimiSprite('down', 0, 1, Math.floor(now * 5) % 17 ? 'calm' : 'blink'), 0, 0, 36, 34, x, y + 1, 36, 34); this.g.drawImage(item('box'), 0, 12, 32, 20, x + 8, y + 34, 32, 20); return; }
+    if (G.hidden) { this.shadow(b, p.x, p.y, 28); put(item('box'), x + 8, y + 22); this.g.drawImage(mimiSprite('down', 'sit', 1, Math.floor(now * 5) % 17 ? 'calm' : 'blink'), 0, 0, 36, 34, x, y + 1, 36, 34); this.g.drawImage(item('box'), 0, 12, 32, 20, x + 8, y + 34, 32, 20); return; }
     if (G.safe > .5 && Math.floor(now * 12) % 2) return;
     const near = Math.min(9, ...G.dogs.filter(d => !d.stun && !d.asleep).map(d => G.gap(d, m)));
     const mood = near < 2 || G.safe > 1.2 ? 'puff' : !m.mv && Math.floor(now * 5) % 17 === 0 ? 'blink' : 'calm';
     this.shadow(b, p.x, p.y, 22);
     if (G.zoom) for (let i = 1; i < 5; i++) { const c = ['#ea86ac', '#ffd25e', '#8cc63e', '#5cb3d9'][i - 1]; b(x + 21 - m.dir.x * i * 9, y + 30 - m.dir.y * i * 9, 6, 6, LINE); b(x + 22 - m.dir.x * i * 9, y + 31 - m.dir.y * i * 9, 4, 4, c); }
-    put(mimiSprite(m.dir.n, m.mv ? Math.floor(m.walk * 2.4) % 4 : 0, [0, 1, 2, 1][Math.floor(now * (near < 4 ? 14 : 4)) % 4], mood), x, y);
+    put(mimiSprite(m.dir.n, m.mv ? Math.floor(m.walk * 2.4) % 4 : 'sit', [0, 1, 2, 1][Math.floor(now * (near < 4 ? 14 : 4)) % 4], mood), x, y);
   }
 }
 
@@ -138,5 +138,5 @@ export function drawTitle(c, now) {
   g.drawImage(item('yarn', 4), 8, 100);
   shade(212, 148, 72); g.drawImage(dogSprite('bulldog', 'down', 0, Math.floor(now / 3) % 2 ? 'pant' : 'on', 4), 200, 48);
   g.drawImage(flySprite(0, Math.floor(now * 6) % 2, 4), 44, 16 + Math.round(Math.sin(now * 2) * 2) * 4);
-  g.drawImage(mimiSprite('down', 0, [0, 1, 2, 1][wag], Math.floor(now * 6) % 23 === 0 ? 'blink' : 'calm', 4), 122, 28);
+  g.drawImage(mimiSprite('down', 'sit', [0, 1, 2, 1][wag], Math.floor(now * 6) % 23 === 0 ? 'blink' : 'calm', 4), 122, 28);
 }
