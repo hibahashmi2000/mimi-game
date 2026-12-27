@@ -19,9 +19,10 @@ button:disabled{filter:grayscale(.75) opacity(.6);cursor:default}
 #time{display:flex;align-items:center;gap:6px;font-size:26px}#time.late{color:#a88}
 #hud button{width:44px;padding:0;display:grid;place-items:center}
 #hud button canvas{width:24px;height:24px}
-#slots{display:flex;flex-wrap:wrap;gap:0 2px;flex:1}
-#slots canvas{width:32px;height:32px;filter:brightness(0);opacity:.2}
-#slots canvas.got{filter:none;opacity:1}
+#slots{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;flex:1}
+#slots canvas{width:32px;height:32px}#slots #wave{margin-right:8px;color:var(--rose)}#slots #treats{margin-right:8px;min-width:2ch}
+#slots .prey{filter:brightness(0);opacity:.2}
+#slots .prey.got{filter:none;opacity:1}
 .meter{display:flex;align-items:center;gap:4px;width:34%}
 .meter i{flex:1;height:26px;border-width:8px;border-image:var(--tray9) 5 fill/8px}
 .meter u{display:block;height:100%;background:linear-gradient(#fab6bb 0 20%,#e0506a 20% 75%,#a92b4a 75%)}.meter u.low{filter:grayscale(1)}

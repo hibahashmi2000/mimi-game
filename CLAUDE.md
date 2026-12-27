@@ -13,6 +13,10 @@ See README.md for controls and what each file does.
 - The player is Mimi, a real cat: grey tabby with cream patches, green-yellow eyes, pink nose, fluffy tail.
 - Core loop: hold Space to lay yarn, step back onto the trail to close a loop, everything inside is caught.
   Dogs chase Mimi and can be tangled in the yarn.
+- Difficulty is layered: each room has three waves, still treats before moving prey, dogs asleep until their wave.
+  Prey and dogs also get sharper from room to room (`PACE` in `levels.js`). The tests check that neither ever gets easier.
+- Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor
+  (biscuits, a food bowl), never loose fish.
 - Style: cosy cottage pixel art, as in the user's reference pictures (laid dining table, wooden furniture,
   kitchen counters, market stall, hedge maze, small chunky cats). Bad Ice Cream is the reference for play, not looks.
   Never copy the characters or art of any reference.

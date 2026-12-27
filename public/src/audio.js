@@ -16,11 +16,12 @@ export function music(on) {
 }
 const seq = (notes, gap, len, vol, type) => notes.forEach((n, i) => tone(hz(n), ac.currentTime + i * gap, len, vol, type));
 const FX = {
-  pounce: () => tone(900, ac.currentTime, .12, .08, 'square', 1500), fish: () => tone(760, ac.currentTime, .07, .05, 'square', 1100), gold: () => seq([76, 81, 88], .06, .14, .07),
+  pounce: () => tone(900, ac.currentTime, .12, .08, 'square', 1500), treat: () => tone(760, ac.currentTime, .07, .05, 'square', 1100), bowl: () => seq([76, 81, 88], .06, .14, .07),
   loop: e => e.n ? seq([72, 76, 79, 84, 88, 91].slice(0, 2 + e.n), .055, .16, .08) : tone(300, ac.currentTime, .15, .06, 'triangle', 420),
   swish: () => tone(260, ac.currentTime, .2, .09, 'triangle', 1300), hit: () => tone(700, ac.currentTime, .4, .1, 'sawtooth', 160),
   bite: () => seq([50, 45], .07, .1, .09), empty: () => seq([64, 59], .08, .12, .05), nip: () => seq([72, 74, 76, 79, 81, 84, 88], .045, .12, .07),
   bonk: () => tone(180, ac.currentTime, .18, .12, 'square', 70), hide: () => tone(420, ac.currentTime, .1, .05, 'triangle', 240), box: () => tone(160, ac.currentTime, .12, .07, 'sawtooth', 80),
+  wave: e => { if (e.n) seq([72, 79, 84], .07, .14, .07); if (e.woke) seq([45, 43], .14, .16, .1, 'sawtooth'); },
   win: () => seq([72, 76, 79, 84, 79, 84, 88], .1, .25, .08), lose: () => seq([67, 64, 60, 55], .16, .3, .08),
 };
 export function play(e) { if (ac && !muted) FX[e.type]?.(e); }

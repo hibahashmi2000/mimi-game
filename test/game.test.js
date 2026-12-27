@@ -5,7 +5,7 @@ import { LEVELS, W, H } from '../public/src/levels.js';
 
 const { up, down, left, right } = DIRS;
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
-const quiet = i => { const g = new Game(i, rng(7)); g.dogs = []; g.critters = []; g.spawnIn = 1e9; g.goldIn = 1e9; g.fish = []; return g; };
+const quiet = i => { const g = new Game(i, rng(7)); g.dogs = []; g.critters = []; g.treats = []; g.spawnIn = g.bowlIn = 1e9; return g; };
 const walk = (g, path, yarn = true) => { for (const v of path) { const m = g.mimi, to = [m.x + v.x, m.y + v.y]; for (let i = 0; i < 60 && (m.x !== to[0] || m.y !== to[1] || m.mv); i++) g.update(1 / 60, { dirs: m.mv ? [] : [v], yarn }); } };
 
 test('a ring encloses its middle and a 2x2 square encloses nothing', () => {
@@ -41,14 +41,14 @@ test('yarn runs out', () => {
 });
 
 test('a dog costs one life, then Mimi is safe for a moment', () => {
-  const g = new Game(0, rng(3)); Object.assign(g.dogs[0], { x: g.mimi.x, y: g.mimi.y });
+  const g = new Game(0, rng(3)); Object.assign(g.dogs[0], { x: g.mimi.x, y: g.mimi.y, asleep: false });
   for (let i = 0; i < 30; i++) g.update(1 / 60, { dirs: [] });
   assert.equal(g.lives, 2);
 });
 
-test('a golden fish restores a lost heart but never adds a fourth', () => {
+test('a full bowl restores a lost heart but never adds a fourth', () => {
   for (const [had, want] of [[2, 3], [3, 3]]) {
-    const g = quiet(0); g.lives = had; g.gold = { x: g.mimi.x, y: g.mimi.y, t: 5 };
+    const g = quiet(0); g.lives = had; g.bowl = { x: g.mimi.x, y: g.mimi.y, t: 5 };
     g.update(1 / 60, { dirs: [] });
     assert.equal(g.lives, want);
   }
@@ -64,6 +64,48 @@ test('every room is fully reachable with no dead ends, and everything starts on 
     assert.ok(L.map.length === H && L.map.every(r => r.length === W), `${L.name} is off the grid`);
     for (const [x, y] of L.blocks) assert.ok(L.map[y][W - 1 - x] === '#', `${L.name} is not symmetrical at ${x},${y}`);
     for (const [, x, y] of L.dogs) assert.ok(g.open(x, y));
+    for (const [x, y] of L.treats.flat()) { assert.ok(g.open(x, y)); assert.ok(L.map[y][W - 1 - x] === L.map[y][x], `${L.name} biscuits are not symmetrical at ${x},${y}`); }
     for (const [x, y] of L.boxes) assert.ok(g.open(x, y));
+  });
+});
+
+test('the first room opens with still treats only, and its dog sleeps until the second wave', () => {
+  const g = new Game(0, rng(9)), d = g.dogs[0], at = [d.x, d.y];
+  assert.equal(g.critters.length, 0);
+  assert.ok(g.left.treat > 0);
+  for (let i = 0; i < 600; i++) g.update(1 / 60, { dirs: [] });
+  assert.deepEqual([d.asleep, d.x, d.y, g.wave], [true, ...at, 0]);
+  Object.assign(g.mimi, { x: d.x, y: d.y }); g.update(1 / 60, { dirs: [] });
+  assert.equal(g.lives, 3); // a sleeping dog is harmless
+  for (const f of [...g.treats]) g.eat(f);
+  g.update(1 / 60, { dirs: [] });
+  assert.deepEqual([g.wave, d.asleep, g.state], [1, false, 'play']);
+});
+
+test('clearing the last wave wins the room', () => {
+  const g = quiet(4); g.wave = 2; g.left = { treat: 0, mouse: 0, fly: 0 };
+  g.update(1 / 60, { dirs: [] });
+  assert.equal(g.state, 'won');
+});
+
+test('a loop gathers the biscuits inside it', () => {
+  const g = quiet(0); g.solid.clear(); Object.assign(g.mimi, { x: 4, y: 4 });
+  g.treats = [{ x: 5, y: 5 }]; g.left.treat = 2;
+  walk(g, [right, right, down, down, left, left, up, up]);
+  assert.deepEqual([g.treats.length, g.left.treat], [0, 1]);
+});
+
+test('prey and dogs get harder from room to room and from wave to wave', () => {
+  const awake = L => L.waves.map((_, n) => L.waves.slice(0, n + 1).flatMap(w => w.wake).length);
+  const prey = L => L.waves.reduce((n, w) => n + w.mice + w.flies, 0);
+  LEVELS.forEach((L, i) => {
+    assert.equal(awake(L).at(-1), L.dogs.length, `${L.name} has a dog that never wakes`);
+    const last = L.waves.at(-1), first = L.waves[0];
+    assert.ok(last.mice + last.flies > first.mice + first.flies, `${L.name} does not build up`);
+    if (!i) return;
+    const P = LEVELS[i - 1], a = P.pace, b = L.pace;
+    for (const [k, f] of [['mouse', 'walk'], ['mouse', 'run'], ['mouse', 'sense'], ['mouse', 'breath'], ['fly', 'speed'], ['dog', 'speed'], ['dog', 'sight'], ['dog', 'chase']]) assert.ok(b[k][f] > a[k][f], `${L.name} ${k} ${f}`);
+    for (const k of ['mouse', 'fly', 'dog']) assert.ok(b[k].rest < a[k].rest, `${L.name} ${k} rest`);
+    assert.ok(prey(L) > prey(P) && L.dogs.length >= P.dogs.length, `${L.name} is no harder than ${P.name}`);
   });
 });

@@ -1,7 +1,7 @@
 # Mimi's Yarn Chase
 
-A pixel-art browser game. You are Mimi, a grey tabby. Catch mice and butterflies by
-looping yarn around them, and stay away from the dogs.
+A pixel-art browser game. You are Mimi, a grey tabby. Eat the biscuits on the floor, catch mice
+and butterflies by looping yarn around them, and stay away from the dogs.
 
 ## Play
 
@@ -11,6 +11,15 @@ looping yarn around them, and stay away from the dogs.
 | Lay yarn | Hold Space | Hold "Yarn" |
 | Tail swish | X or Shift | "Swish" |
 | Pause / mute | P / M | Buttons at the top |
+
+## Difficulty
+
+It builds up in two ways, both set in `public/src/levels.js`:
+
+- **Within a room**, there are three waves. Biscuits, which stay still, come first. Then come mice and butterflies.
+  Dogs sleep until the wave that wakes them, and a sleeping dog is harmless.
+- **From room to room**, mice walk and run faster and notice Mimi sooner, butterflies rest less, and dogs are quicker,
+  see further and rest less (`PACE`).
 
 ## Run it
 

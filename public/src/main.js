@@ -80,13 +80,21 @@ const HELP = () => `<h2>How to play</h2><div class="keys">${(touch
   ? [['Pad', 'Move'], ['Hold Yarn', 'Leave a trail'], ['Swish', 'Make nearby dogs sneeze']]
   : [['Arrows or WASD', 'Move'], ['Hold Space', 'Leave a yarn trail'], ['X or Shift', 'Tail swish: nearby dogs sneeze'], ['P and M', 'Pause and mute']]).map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
   <p>Walk back onto your own trail to close the loop. Everything inside is caught, and dogs get tangled. More critters in one loop score far more.</p>
-  <p>Fish treats wind back some yarn. A golden fish gives back a lost heart. Beat the clock for an extra star.</p>
+  <p>Each room starts with biscuits to eat, then prey to hunt, and dogs wake up as you go. Biscuits also wind back some yarn.</p>
+  <p>A full food bowl gives back a lost heart. Beat the clock for an extra star.</p>
   <p>Sit in a box to hide, and grab catnip to bowl dogs over.</p>`;
 function begin(i) {
   game = new Game(i); view.start(game); letGo(); shownLives = -1; mode = 'play'; menu.innerHTML = '';
   $('hud').hidden = $('tray').hidden = $('stage').hidden = false; $('touch').hidden = !touch;
-  $('slots').replaceChildren(...Array.from({ length: game.level.mice }, () => copy(mouseSprite(false, 0, false))), ...Array.from({ length: game.level.flies }, (_, n) => copy(flySprite(n % 3, 0))));
-  unlock(); music(true); fit(); toast(touch ? game.level.tip.replace('Hold Space', 'Hold Yarn') : game.level.tip, 6);
+  unlock(); music(true); slots(); fit();
+}
+// The tray shows what this wave still needs: biscuits as a number, prey as one picture each.
+function slots() {
+  const { mice, flies } = game.level.waves[game.wave], text = (t, id) => Object.assign(document.createElement('b'), { textContent: t, id });
+  const prey = s => Object.assign(copy(s), { className: 'prey' });
+  $('slots').replaceChildren(text(`${game.wave + 1}/${game.level.waves.length}`, 'wave'), ...(game.left.treat ? [copy(item('treat')), text('', 'treats')] : []),
+    ...Array.from({ length: mice }, () => prey(mouseSprite(false, 0, false))), ...Array.from({ length: flies }, (_, n) => prey(flySprite(n % 3, 0))));
+  $('slots').dataset.n = '';
 }
 function pause() { mode = 'pause'; letGo(); music(false); show(`<h2>Paused</h2><div class="row"><button class="go" data-do="resume">Keep playing</button><button data-level="${game.index}">Restart</button><button data-do="home">All rooms</button></div>${HELP().replace('<h2>How to play</h2>', '')}`); }
 function resume() { mode = 'play'; menu.innerHTML = ''; music(true); }
@@ -99,7 +107,7 @@ function finish() {
        <p>${game.score} points, including ${game.bonus} for speed. Your best here is ${save.best[i]}.</p>
        <p>Stars: clear the room, lose no lives${game.hits ? ' (missed)' : ''}, finish within ${game.level.par} seconds${game.time > game.level.par ? ` (took ${Math.round(game.time)})` : ''}.</p>
        <div class="row">${more ? `<button class="go" data-level="${i + 1}">Next room</button>` : ''}<button data-level="${i}">Play again</button><button data-do="home">All rooms</button></div>`
-    : `<h2>The dogs win this time</h2><p>${game.left.mouse + game.left.fly} left to catch. Lure the dogs round a block and tangle them in your yarn.</p>
+    : `<h2>The dogs win this time</h2><p>${game.level.waves.length - game.wave === 1 ? 'You reached the last wave.' : `You reached wave ${game.wave + 1} of ${game.level.waves.length}.`} Lure the dogs round a block and tangle them in your yarn.</p>
        <div class="row"><button class="go" data-level="${i}">Try again</button><button data-do="home">All rooms</button></div>`); }, 900);
 }
 menu.addEventListener('click', e => {
@@ -127,12 +135,16 @@ function fit() {
 }
 addEventListener('resize', fit);
 
-const SAY = { empty: 'Out of yarn! Let go to wind it back in.', bite: 'The puppy bit through your yarn!', nip: 'Catnip! Bowl the dogs over!', hit: 'Caught! Run!', heal: 'A golden fish! One heart back.' };
+const SAY = { empty: 'Out of yarn! Let go to wind it back in.', bite: 'The puppy bit through your yarn!', nip: 'Catnip! Bowl the dogs over!', hit: 'Caught! Run!', heal: 'A full bowl! One heart back.' };
 function hud() {
   if (shownLives !== game.lives) { shownLives = game.lives; [...$('lives').children].forEach((c, i) => c.classList.toggle('off', i >= game.lives)); $('lives').setAttribute('aria-label', `${game.lives} lives`); }
-  const { mice, flies } = game.level, gotM = mice - game.left.mouse, gotF = flies - game.left.fly;
-  if ($('slots').dataset.n !== `${gotM} ${gotF}`) { $('slots').dataset.n = `${gotM} ${gotF}`; $('slots').setAttribute('aria-label', `${game.left.mouse} mice and ${game.left.fly} butterflies left`); }
-  [...$('slots').children].forEach((c, i) => c.classList.toggle('got', i < mice ? i < gotM : i - mice < gotF));
+  const { mice, flies } = game.level.waves[game.wave], { treat, mouse, fly } = game.left, n = `${treat} ${mouse} ${fly}`;
+  if ($('slots').dataset.n !== n) {
+    $('slots').dataset.n = n;
+    $('slots').setAttribute('aria-label', `Wave ${game.wave + 1} of ${game.level.waves.length}: ${treat} biscuits, ${mouse} mice and ${fly} butterflies left`);
+    if ($('treats')) $('treats').textContent = treat;
+    [...$('slots').querySelectorAll('.prey')].forEach((c, i) => c.classList.toggle('got', i < mice ? i < mice - mouse : i - mice < flies - fly));
+  }
   $('score').textContent = String(game.score).padStart(5, '0');
   const t = Math.max(0, Math.ceil(game.level.par - game.time)); $('clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; $('time').className = t ? '' : 'late';
   $('yarn').style.width = game.yarn / YARN_MAX * 100 + '%'; $('yarn').className = game.yarn < 6 ? 'low' : '';
@@ -147,6 +159,7 @@ function loop(t) {
       game.update(dt, step); input.tap = game.mimi.mv && step.tap ? step.tap : null; input.swish = false;
       for (const e of game.events.splice(0)) {
         view.event(e, calm); play(e);
+        if (e.type === 'wave') { const { tip } = game.level.waves[e.n]; slots(); fit(); toast(touch ? tip.replace(/hold Space/i, m => m.replace('Space', 'Yarn')) : tip, touch && e.n ? 3 : 5); }
         if (SAY[e.type]) toast(SAY[e.type]);
         if (e.type === 'loop' && e.n > 1) toast(`${e.n} in one loop!`);
       }

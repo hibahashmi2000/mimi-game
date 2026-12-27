@@ -94,6 +94,7 @@ function dog(kind, dir, f, mood) {
     r.art(x, y, art.slice(0, neck), pal);
     if (pup) for (let j = 3; j < 7; j++) for (let i = 9; i < 13; i++) if (r.d[(y + j) * 24 + x + i] === pal.a) r.px(x + i, y + j, pal.b); // patch over one eye
     if (mood === 'out') for (const a of [eye, 16 - eye]) { r.rect(x + a - 1, y + ey - 1, 3, 3, pup && a > 8 ? pal.b : pal.a); for (const [i, j] of [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]) r.px(x + a + i, y + ey + j, line); }
+    if (mood === 'sleep') for (const a of [eye, 16 - eye]) { r.rect(x + a - 1, y + ey - 1, 3, 3, pup && a > 8 ? pal.b : pal.a); r.rect(x + a - 1, y + ey + 1, 3, 1, line); }
     if (mood === 'pant') { const q = y + neck - (pup ? 1 : 2); r.rect(x + 7, q, 3, 3, line); r.rect(x + 8, q, 1, 2, '#f08c8c'); }
   };
   if (dir === 'side') {
@@ -128,10 +129,10 @@ export const flySprite = (hue, f, k = 2) => memo(`fly${hue}${f}${k}`, () => {
   if (f) r.half(4, 3, ['..#.', '.##k', '#mlk', '#mmk', '#dmk', '.#dk', '#mdk', '#dmk', '.##k', '...#'], p); else r.half(1, 3, ['.##..#.', '#mm#..k', '#mlm##k', '#mllmmk', '#dmmmmk', '.#ddmmk', '..#dddk', '.#mlmdk', '.#dmd#k', '..###.#'], p);
   return big(r, false, k);
 });
-const FISH = ['....####.....', '#..#llmm##...', '##lmlmdmkm#..', '.#dmmmdmmm#..', '##.#bbbb##...', '#...####.....'];
 const ITEMS = {
-  fish: r => r.art(2, 6, FISH, { '#': '#16202c', k: '#16202c', l: '#cdeaf2', m: '#66b2d2', d: '#3a7da4', b: '#eef7f5' }),
-  gold: r => r.art(2, 6, FISH, { '#': '#2f1708', k: '#2f1708', l: '#fff2b0', m: '#f5b83e', d: '#c97a26', b: '#ffe08a' }),
+  // biscuits lie in the upper part of the tile, because a block below covers the lower part
+  treat: r => r.art(2, 1, ['...####.....', '..#lllm#....', '..#lmmd#....', '...#dd##....', '.####.#lm##.', '#llm##lmmmd#', '#mmd#.#mmd#.', '.###%%.###%.', '..%%%...%%..'], { '#': INK, l: C.oak[0], m: C.oak[1], d: C.oak[2], '%': 'rgba(42,20,24,.26)' }),
+  bowl: r => r.art(1, 2, ['....######....', '..##olomoo##..', '.#oloomololo#.', '#wooloomoolow#', '#lwwwwwwwwwwd#', '#lmmmmmmmmmmd#', '#lmmmmwwmmmmd#', '.#lmmmwwmmmd#.', '.#lmmmmmmmmd#.', '..#dddddddd#..', '..##########..'], { '#': INK, o: C.oak[2], l: C.sky[0], m: C.sky[1], d: C.sky[2], w: '#fffaf0' }),
   nip: r => r.art(1, 1, ['......##......', '.....#vV#.....', '.....#Vv#.....', '..##.#vV#.##..', '.#ll##Vv##ll#.', '.#mll####lmm#.', '..#mm#ll#mm#..', '.##d#lmmm#d##.', '#ll##mmmm##ll#', '#mlml#mm#lmlm#', '.#mmmd##dmmm#.', '..##d#mm#d##..', '....##mm##....', '.....####.....'], { '#': '#0f2010', l: C.leaf[0], m: C.leaf[1], d: C.leaf[2], v: '#a678c8', V: '#d5b0ec' }),
   box: r => r.art(0, 2, ['...##########...', '.##oooooooooo##.', '#l#oooooooooo#m#', '#ll##########mm#', '.##llllttllll##.', '..#mmmmttmmmm#..', '..#mmmmttmmmm#..', '..#mmmmmmmmmm#..', '..#mmmmmmmmmm#..', '..#mmmmmmmmmm#..', '..#mmmmmmmmmm#..', '..#ssssssssss#..', '..############..'], { '#': INK, l: '#efc98c', m: '#d6a05a', s: '#b0783c', o: '#55301f', t: '#fbe8c4' }),
   heart: r => r.art(1, 2, ['..###....###..', '.#llm#..#mmm#.', '#lwlmm##mmmmm#', '#llmmmmmmmmmd#', '#lmmmmmmmmmmd#', '#mmmmmmmmmmdd#', '.#mmmmmmmmdd#.', '..#mmmmmmdd#..', '...#mmmmdd#...', '....#mmdd#....', '.....#dd#.....', '......##......'], { '#': INK, l: C.red[0], m: C.red[1], d: C.red[2], w: '#ffffff' }),
