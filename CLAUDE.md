@@ -13,13 +13,17 @@ See README.md for controls and what each file does.
 - The player is Mimi, a real cat: grey tabby with cream patches, green-yellow eyes, pink nose, fluffy tail.
 - Core loop: hold Space to lay yarn, step back onto the trail to close a loop, everything inside is caught.
   Dogs chase Mimi and can be tangled in the yarn.
-- Style reference is Bad Ice Cream: bright, detailed, shaded pixel art. Avoid flat surfaces and dull colours.
-  It should feel related to that game, never copy its characters or art.
+- Style: cosy cottage pixel art, as in the user's reference pictures (laid dining table, carved wooden furniture,
+  kitchen counters, market stall, hedge maze, small chunky cats). Bad Ice Cream is the reference for play, not looks.
+  Never copy the characters or art of any reference.
+- One near-black warm outline (`INK`), three or four tones per material from the palette `C` in `tiles.js`,
+  clean shapes instead of speckle or gradients, warm rather than neon colours.
+- Furniture shows its top and its front. Neighbouring blocks join into one counter, table or hedge.
 
 ## Grid rules
 
 - A room is 13 x 11 tiles of 32 px, plus a one-tile wall ring. Rooms are text maps in `public/src/levels.js`.
-- Blocks, items and critters fill one tile. Centrepieces are 3 x 3 tiles. Block layouts are left-right symmetrical.
+- Blocks and critters fill one tile; items sit inside it. Centrepieces are 3 x 3 tiles. Block layouts are left-right symmetrical.
 - Dogs are drawn bulkier than Mimi.
 - No dead ends: every open tile needs at least two open neighbours, or a dog can trap Mimi. The tests check this.
 

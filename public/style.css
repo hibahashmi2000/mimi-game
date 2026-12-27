@@ -1,19 +1,19 @@
-:root{color-scheme:light;--ink:#4d2a12;--paper:#fff6e0;--rose:#f03a62;--gold:#ffc23f}
+:root{color-scheme:light;--ink:#4a2413;--paper:#fdf1de;--rose:#c9483f;--gold:#c39a4c}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;overflow:hidden;color:var(--ink);font:500 17px/1.4 "Pixelify Sans",ui-monospace,monospace;background:#f7e0d6;touch-action:none;user-select:none;-webkit-user-select:none}
+body{margin:0;overflow:hidden;color:var(--ink);font:500 17px/1.4 "Pixelify Sans",ui-monospace,monospace;background:#f6c9a6;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{image-rendering:pixelated;display:block}
 main{width:100%;height:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px}
 button,#hud,#tray,#stage,.card,.meter i,#slots span{border:solid transparent;border-image-repeat:stretch;background:none}
 button{font:inherit;font-weight:700;color:var(--ink);border-width:10px;border-image:var(--btn) 5 fill/10px;padding:0 10px;min-height:44px;cursor:pointer}
 button:hover{filter:brightness(1.07)}
 button:active{transform:translateY(2px)}
-button:focus-visible{outline:3px solid #2f6fd0;outline-offset:1px}
+button:focus-visible{outline:3px solid #2a7cb0;outline-offset:1px}
 button.go{border-image-source:var(--go);color:#fff;font-size:24px;min-height:56px;padding:0 24px}
 button:disabled{filter:grayscale(.75) opacity(.6);cursor:default}
 #hud,#tray{display:flex;align-items:center;gap:14px;width:100%;border-width:10px;border-image:var(--gold9) 5 fill/10px;padding:0 4px}
-#hud{height:58px}#tray{min-height:56px}
+#hud{height:66px}#tray{min-height:56px}
 #lives{display:flex}#lives canvas{width:32px;height:32px;margin-right:-2px}#lives canvas.off{filter:grayscale(1) brightness(1.3);opacity:.4}
 #score{font-size:28px;color:var(--rose);letter-spacing:2px;flex:1}
 #time{display:flex;align-items:center;gap:6px;font-size:26px}#time.late{color:#a88}
@@ -24,7 +24,7 @@ button:disabled{filter:grayscale(.75) opacity(.6);cursor:default}
 #slots canvas.got{filter:none;opacity:1}
 .meter{display:flex;align-items:center;gap:4px;width:34%}
 .meter i{flex:1;height:26px;border-width:8px;border-image:var(--tray9) 5 fill/8px}
-.meter u{display:block;height:100%;background:linear-gradient(#ffb0bd 0 25%,#ff4f74 25% 75%,#c21f50 75%)}.meter u.low{filter:grayscale(1)}
+.meter u{display:block;height:100%;background:linear-gradient(#fab6bb 0 20%,#e0506a 20% 75%,#a92b4a 75%)}.meter u.low{filter:grayscale(1)}
 #stage{position:relative;border-width:10px;border-image:var(--gold9) 5/10px}
 #toast{position:absolute;left:50%;bottom:0;transform:translateX(-50%);margin:0;width:max-content;max-width:94%;border:solid transparent;border-width:10px;border-image:var(--gold9) 5 fill/10px;color:var(--ink);padding:0 8px;text-align:center;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
@@ -37,7 +37,7 @@ button:disabled{filter:grayscale(.75) opacity(.6);cursor:default}
 #pad i.on{border-image-source:var(--go)}
 #touch button{width:88px;height:88px;padding:0;margin-left:6px;font-size:20px;touch-action:none}
 #bYarn{border-image-source:var(--go);color:#fff}
-#menu{position:fixed;inset:0;display:flex;overflow:auto;padding:16px;background:#3d1f38b0;touch-action:pan-y}
+#menu{position:fixed;inset:0;display:flex;overflow:auto;padding:16px;background:#2a1418a8;touch-action:pan-y}
 #menu.home{background:none}
 #menu:empty{display:none}
 .card{margin:auto;width:min(640px,100%);border-width:15px;border-image:var(--gold9) 5 fill/15px;text-align:center;padding:14px}
@@ -48,10 +48,10 @@ button:disabled{filter:grayscale(.75) opacity(.6);cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
 .rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:14px 0 0}
 .rooms button{padding:0 2px;line-height:1.15;font-size:15px}
-.stars{display:block;letter-spacing:2px;color:#c4570a}.stars.big{font-size:44px;line-height:1.1}
+.stars{display:block;letter-spacing:2px;color:#c0702a}.stars.big{font-size:44px;line-height:1.1}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;text-align:left;margin:12px auto;width:fit-content}
 .keys b{white-space:nowrap}
-@media(max-width:620px){main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:52px}#lives canvas{width:24px;height:24px}#score,#time{font-size:19px;letter-spacing:0}#score{min-width:max-content}#time{gap:2px}#time canvas{width:22px;height:22px}#slots canvas{width:22px;height:22px}#toast{bottom:auto;top:2px;font-size:14px;line-height:1.2;width:94%}.card{padding:10px 6px}.scene{width:calc(100% + 16px);margin:-12px -8px 12px}}
+@media(max-width:620px){main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#lives canvas{width:24px;height:24px}#score,#time{font-size:19px;letter-spacing:0}#score{min-width:max-content}#time{gap:2px}#time canvas{width:22px;height:22px}#slots canvas{width:22px;height:22px}#toast{bottom:auto;top:2px;font-size:14px;line-height:1.2;width:94%}.card{padding:10px 6px}.scene{width:calc(100% + 16px);margin:-12px -8px 12px}}
 @media(max-height:480px) and (orientation:landscape){
 #hud,#tray{position:fixed;top:6px;width:176px;height:auto;flex-wrap:wrap;gap:4px 8px;padding:0}#hud{left:6px}#tray{right:6px;min-height:0}
 #lives{flex:1 0 100%}#lives canvas{width:24px;height:24px}#score{font-size:18px;letter-spacing:0}#time{font-size:18px;gap:2px}#time canvas{width:20px;height:20px}#hud button{height:40px;min-height:40px}
@@ -59,5 +59,5 @@ button:disabled{filter:grayscale(.75) opacity(.6);cursor:default}
 #touch{position:fixed;left:0;bottom:6px;padding:0 12px;pointer-events:none}#touch>*{pointer-events:auto}#pad{width:150px;height:150px}#touch button{width:80px;height:80px;margin:0 0 0 4px}
 #toast{bottom:auto;top:0;font-size:14px;line-height:1.2;width:98%}
 #score{flex:1 0 40%}#mute{margin-left:auto}}
-@media(max-height:560px){.scene{max-height:42vh;object-fit:cover}}
+@media(max-height:560px){.scene{max-height:42vh;object-fit:cover;object-position:50% 36%}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}

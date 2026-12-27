@@ -5,7 +5,27 @@ export class Pix {
   rect(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px(x + i, y + j, c); }
   // rectangle with a lit top-left edge and a dark bottom-right edge
   bev(x, y, w, h, [l, m, d]) { this.rect(x, y, w, h, m); this.rect(x, y, w, 1, l); this.rect(x, y, 1, h, l); this.rect(x, y + h - 1, w, 1, d); this.rect(x + w - 1, y, 1, h, d); }
+  // rectangle without its corner pixels
+  rr(x, y, w, h, c) { this.rect(x + 1, y, w - 2, h, c); this.rect(x, y + 1, w, h - 2, c); }
+  // outlined panel: dark rounded outline, light top edge, dark bottom edge
+  box(x, y, w, h, [l, m, d], line) { this.rr(x, y, w, h, line); this.rect(x + 1, y + 1, w - 2, h - 2, m); this.rect(x + 1, y + 1, w - 2, 1, l); this.rect(x + 1, y + h - 2, w - 2, 1, d); }
+  poly(p, c) {
+    const ys = p.map(q => q[1]);
+    for (let y = Math.min(...ys); y <= Math.max(...ys); y++) {
+      const xs = [];
+      p.forEach(([x0, y0], i) => { const [x1, y1] = p[(i + 1) % p.length]; if ((y0 <= y && y1 > y) || (y1 <= y && y0 > y)) xs.push(x0 + (y - y0) / (y1 - y0) * (x1 - x0)); });
+      xs.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.round(xs[i]); x <= Math.round(xs[i + 1]); x++) this.px(x, y, c);
+    }
+  }
+  // the left half of a symmetrical picture, drawn with its mirror image
+  half(x, y, rows, pal) { this.art(x, y, rows.map(r => r + [...r].reverse().join('')), pal); }
   ell(cx, cy, rx, ry, c) { this.blob(cx, cy, rx, ry, [c]); }
+  // ellipse in three clean tones: light rim at the top left, dark rim at the bottom right
+  orb(cx, cy, rx, ry, [l, m, d], k = 1) {
+    const inside = (x, y) => ((x - cx) / (rx + .3)) ** 2 + ((y - cy) / (ry + .3)) ** 2 <= 1;
+    for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) if (inside(x, y)) this.px(x, y, !inside(x + k, y + k * 1.6) ? d : !inside(x - k, y - k) ? l : m);
+  }
   // ellipse shaded in bands, lit from the top left
   blob(cx, cy, rx, ry, ramp) {
     const n = ramp.length;

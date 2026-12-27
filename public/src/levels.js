@@ -1,10 +1,11 @@
 // Every room is a 13 x 11 grid, and everything in it takes up whole tiles.
 //   #  block        H  centrepiece (one rectangle)    f  fish treat    B  cardboard box
 //   M  Mimi         1 bulldog   2 dachshund   3 puppy                  space  open floor
-// knocks: [item, x, y] on top of a block. max: critters out at once. par: seconds for the speed star.
+// knocks: [item, x, y] on top of a block. decor: the same, but fixed in place and only for looks.
+// max: critters out at once. par: seconds for the speed star.
 export const W = 13, H = 11;
 const ROOMS = [
-  { name: 'The kitchen', theme: 'kitchen', hero: 'stove', mice: 6, flies: 0, max: 3, par: 50, nip: false,
+  { name: 'The kitchen', theme: 'kitchen', hero: 'table', mice: 6, flies: 0, max: 3, par: 50, nip: false,
     tip: 'Hold Space to lay yarn, then walk back onto your own trail to close the loop.',
     map: ['fff   1   fff',
           'f ##     ## f',
@@ -17,7 +18,8 @@ const ROOMS = [
           'f ##     ## f',
           'fff   f   fff',
           '      M      '],
-    knocks: [['roses', 3, 1], ['coffee', 9, 1], ['bottle', 6, 7]] },
+    knocks: [['roses', 3, 1], ['coffee', 9, 1], ['bottle', 6, 7]],
+    decor: [['sink', 5, 7], ['hob', 7, 7], ['bread', 3, 8], ['fruit', 9, 8]] },
   { name: 'The living room', theme: 'living', hero: 'chair', mice: 5, flies: 3, max: 4, par: 65, nip: false,
     tip: 'Butterflies fly over furniture. Only a yarn loop can catch them.',
     map: ['  ff  1  ff  ',
@@ -46,7 +48,7 @@ const ROOMS = [
           'ff         ff',
           '      M      '],
     knocks: [['books', 2, 1], ['soap', 10, 1], ['tissue', 4, 7], ['roses', 8, 7]] },
-  { name: 'The garden', theme: 'garden', hero: 'fountain', mice: 6, flies: 4, max: 4, par: 90, nip: true,
+  { name: 'The garden', theme: 'garden', hero: 'stall', mice: 6, flies: 4, max: 4, par: 90, nip: true,
     tip: 'The puppy loves yarn and will bite straight through your trail.',
     map: ['f  1     3  f',
           '  ###   ###  ',
@@ -73,7 +75,8 @@ const ROOMS = [
           ' #    f    # ',
           ' ## ## ## ## ',
           '      M      '],
-    knocks: [['coffee', 4, 1], ['tissue', 8, 1], ['books', 4, 9], ['soap', 8, 9]] },
+    knocks: [['coffee', 4, 1], ['tissue', 8, 1], ['books', 4, 9], ['soap', 8, 9]],
+    decor: [['buns', 1, 1], ['cake', 5, 1], ['buns', 7, 1], ['cheese', 11, 1], ['cheese', 2, 9], ['bread', 5, 9], ['fruit', 7, 9], ['cake', 10, 9]] },
 ];
 const DOG = { 1: 'bulldog', 2: 'dachshund', 3: 'puppy' };
 export const LEVELS = ROOMS.map(r => {
