@@ -85,7 +85,7 @@ const ROOMS = [
   { name: 'Everyone is home', theme: 'party', hero: 'tower', max: 5, par: 110, nip: true,
     waves: [
       { kind: 'fly', n: 4, wake: ['bulldog'], tip: 'Butterflies first. One dog up, two asleep: make the most of it.' },
-      { kind: 'frog', n: 4, wake: ['dachshund'], tip: 'The frogs followed you in! Two dogs up, so swish your tail when they corner you.' },
+      { kind: 'frog', n: 4, wake: ['dachshund'], tip: 'The frogs followed you in! Two dogs up: swish if they corner you.' },
       { kind: 'dot', n: 4, wake: ['puppy'], tip: 'Laser dots, and all three dogs! Tangle them in a big loop.' }],
     map: ['2     1     3',
           ' ## ## ## ## ',
