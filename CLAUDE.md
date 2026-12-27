@@ -13,7 +13,10 @@ See README.md for controls and what each file does.
 - The player is Mimi, a real cat: grey tabby with cream patches, green-yellow eyes, pink nose, fluffy tail.
 - Core loop: hold Space to lay yarn, step back onto the trail to close a loop, everything inside is caught.
   Dogs chase Mimi and can be tangled in the yarn.
-- Difficulty is layered: each room has three waves, still treats before moving prey, dogs asleep until their wave.
+- One kind of catch at a time: a wave holds a single kind, and the next, harder kind comes only when it is all caught.
+  Order, easiest first (`KINDS` in `levels.js`): bagged fish, mouse, butterfly, frog, laser dot.
+  Later rooms unlock more: butterflies in the living room, laser dots in the bedroom, frogs in the garden, everything in the last room.
+- Difficulty is layered: waves go from easy to hard, dogs asleep until their wave.
   Prey and dogs also get sharper from room to room (`PACE` in `levels.js`). The tests check that neither ever gets easier.
 - Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor
   (a food bowl), never loose fish. The treats are goldfish in knotted plastic bags of water, one bag filling one tile,
@@ -28,7 +31,8 @@ See README.md for controls and what each file does.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
 - Laid yarn is one thin twisted strand, a quarter of a tile wide, running from the ball to Mimi. It is not a wall of blocks.
 - Animals react to the strand: mice won't cross it (Mimi can), the bulldog and dachshund trip on it and snap it, the puppy bites it.
-  Butterflies fly over it. After a trip a dog steps over yarn for two seconds. Mimi keeps the piece of yarn behind her.
+  Butterflies fly over it, frogs leap over it, and the laser dot slips under it. After a trip a dog steps over yarn for two seconds. Mimi keeps the piece of yarn behind her.
+- The laser dot is light, so it alone has a soft glow in place of an outline, and no shadow.
 - One near-black warm outline (`INK`), three tones per material from the palette `C` in `tiles.js`,
   clean shapes instead of speckle or gradients, warm rather than neon colours.
 - Furniture shows its top and its front. Neighbouring blocks join into one counter, table or hedge.

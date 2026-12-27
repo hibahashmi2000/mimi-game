@@ -1,5 +1,5 @@
 import { W, H } from './levels.js';
-import { mimiSprite, dogSprite, mouseSprite, flySprite, bagSprite, item, strand } from './sprites.js';
+import { mimiSprite, dogSprite, mouseSprite, flySprite, frogSprite, dotSprite, bagSprite, item, strand } from './sprites.js';
 import { T, UP, INK, C, block, walls, floor, hero } from './tiles.js';
 import { Pix, memo } from './pix.js';
 
@@ -75,6 +75,11 @@ export class View {
     for (const c of G.critters) {
       const p = G.pos(c), flip = c.dir.x < 0 || (c.flip && !c.dir.x); c.flip = flip;
       if (c.kind === 'mouse') add(p.y, () => { this.shadow(b, p.x, p.y, 20); put(mouseSprite(!!flip, c.mv ? Math.floor(c.walk * 5) % 2 : 0, c.tired > 0), X(p.x), Y(p.y)); if (c.balk) digits(g, '!', X(p.x) + 16, Y(p.y) - 6, '#ffd25e'); });
+      else if (c.kind === 'frog') add(p.y + (c.mv ? 1.5 : 0), () => { const up = c.mv ? Math.sin(c.p * Math.PI) * 18 : 0; this.shadow(b, p.x, p.y, up > 9 ? 16 : 22); put(frogSprite(!!flip, c.mv ? 1 : 0), X(p.x), Y(p.y) - up); });
+      else if (c.kind === 'dot') add(p.y - .4, () => { // it stretches into a streak on the move and flickers before it is off again
+        if (c.mv) for (const [t, a] of [[.6, .3], [.3, .6]]) if (c.p > t) { g.globalAlpha = a; put(dotSprite(0), X(p.x - c.mv.x * t), Y(p.y - c.mv.y * t)); g.globalAlpha = 1; }
+        if (c.mv || c.rest > .15 || Math.floor(now * 14) % 2) put(dotSprite(c.mv ? 0 : Math.floor(now * 4) % 2), X(p.x), Y(p.y));
+      });
       else add(p.y + 1.5, () => { this.shadow(b, p.x, p.y, 14); put(flySprite(c.hue, Math.floor(now * 9 + c.hue) % 2), X(p.x), Y(p.y) - 10 + Math.sin(now * 5 + c.hue) * 2); });
     }
     for (const d of G.dogs) { const p = G.pos(d); add(p.y + .01, () => this.dog(b, put, d, p, now)); }

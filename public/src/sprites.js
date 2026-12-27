@@ -129,6 +129,20 @@ export const flySprite = (hue, f, k = 2) => memo(`fly${hue}${f}${k}`, () => {
   if (f) r.half(4, 3, ['..#.', '.##k', '#mlk', '#mmk', '#dmk', '.#dk', '#mdk', '#dmk', '.##k', '...#'], p); else r.half(1, 3, ['.##..#.', '#mm#..k', '#mlm##k', '#mllmmk', '#dmmmmk', '.#ddmmk', '..#dddk', '.#mlmdk', '.#dmd#k', '..###.#'], p);
   return big(r, false, k);
 });
+// A pond frog, teal so it stands out on grass. f: 0 sitting, 1 mid-leap.
+export const frogSprite = (flip, f, k = 2) => memo(`frog${flip}${f}${k}`, () => {
+  const r = new Pix(16, 16), p = { '#': '#10201c', l: C.teal[0], m: C.teal[1], s: C.teal[2], w: '#f4f0c8', c: '#d8d09a', e: '#ffffff', k: '#10201c' };
+  r.art(0, f ? 3 : 4, f
+    ? ['.........###....', '.......##eek#...', '.....##llmkk##..', '...##lllmmmmmm#.', '..#llmmmmmm####.', '.#mmmmmmmmwwww#.', '#mm#smmmmwwww#..', '#ms##ssmm#cc#...', '#s#..####mm#....', '#mm#....#mm#....', '.##......##.....']
+    : ['.........###....', '........#eek#...', '.....###lmkk##..', '....#lllmmmmmm#.', '...#llmmmmm####.', '..#lmmmmmmwwww#.', '.#lm###mmmwwww#.', '.#m#lmm#mmwwc#..', '.#m#mmm#s#mm#...', '..##smm##smm##..', '..#mmmmm##mmm#..', '...#####..###...'], p);
+  return big(r, flip, k);
+});
+// A laser dot: light lying on the floor, so it has a soft glow in place of an outline and casts no shadow
+export const dotSprite = (f, k = 2) => memo(`dot${f}${k}`, () => {
+  const r = new Pix(16, 16), p = { g: 'rgba(255,48,60,.38)', d: '#c8142c', r: '#ff3040', l: '#ff9c94', w: '#fff0ea' };
+  r.half(2, 4, f ? ['...ggg', '.ggggg', '.gggdd', 'gggdrr', 'ggdrlw', 'ggdrww', 'ggdrlw', 'gggdrr', '.gggdd', '.ggggg', '...ggg'] : ['......', '...ggg', '..ggdd', '.ggdrr', '.gdrlw', '.gdrww', '.gdrlw', '.ggdrr', '..ggdd', '...ggg'], p);
+  return big(r, false, k);
+});
 // A goldfish in a knotted plastic bag of water. It fills its whole tile and stands on the floor; only the tail flicks.
 export const bagSprite = (f, k = 2) => memo(`bag${f}${k}`, () => {
   const r = new Pix(16, 16);

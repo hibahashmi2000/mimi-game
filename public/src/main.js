@@ -1,7 +1,7 @@
 import { Game, DIRS, YARN_MAX } from './game.js';
 import { LEVELS } from './levels.js';
 import { View, drawTitle, VW, VH } from './render.js';
-import { item, mouseSprite, flySprite, bagSprite } from './sprites.js';
+import { item, mouseSprite, flySprite, frogSprite, dotSprite, bagSprite } from './sprites.js';
 import { frame, blanket } from './tiles.js';
 import { play, music, mute, unlock } from './audio.js';
 
@@ -81,7 +81,8 @@ const HELP = () => `<h2>How to play</h2><div class="keys">${(touch
   : [['Arrows or WASD', 'Move'], ['Hold Space', 'Leave a yarn trail'], ['X or Shift', 'Tail swish: nearby dogs sneeze'], ['P and M', 'Pause and mute']]).map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
   <p>Walk back onto your own trail to close the loop. Everything inside is caught, and dogs get tangled. More critters in one loop score far more.</p>
   <p>Mice won't cross your yarn, so you can fence them in. Dogs trip over it, but that snaps it.</p>
-  <p>Each room starts with bagged fish to grab, then prey to hunt, and dogs wake up as you go. Each fish also winds back some yarn.</p>
+  <p>You hunt one thing at a time: bagged fish first, then mice, then butterflies, which only a loop can catch. Dogs wake up as you go.</p>
+  <p>Later rooms add laser dots, to pounce on when they stop, and frogs, which leap over yarn but rest when they land.</p>
   <p>A full food bowl gives back a lost heart. Beat the clock for an extra star.</p>
   <p>Sit in a box to hide, and grab catnip to bowl dogs over.</p>`;
 function begin(i) {
@@ -90,11 +91,14 @@ function begin(i) {
   unlock(); music(true); slots(); fit();
 }
 // The tray shows what this wave still needs: bagged fish as a number, prey as one picture each.
+const CATCH = {
+  fish: ['bagged fish', () => bagSprite(0)], mouse: ['mice', () => mouseSprite(false, 0, false)], fly: ['butterflies', n => flySprite(n % 3, 0)],
+  frog: ['frogs', () => frogSprite(false, 0)], dot: ['laser dots', () => dotSprite(1)],
+};
 function slots() {
-  const { mice, flies } = game.level.waves[game.wave], text = (t, id) => Object.assign(document.createElement('b'), { textContent: t, id });
-  const prey = s => Object.assign(copy(s), { className: 'prey' });
-  $('slots').replaceChildren(text(`${game.wave + 1}/${game.level.waves.length}`, 'wave'), ...(game.left.treat ? [copy(bagSprite(0)), text('', 'treats')] : []),
-    ...Array.from({ length: mice }, () => prey(mouseSprite(false, 0, false))), ...Array.from({ length: flies }, (_, n) => prey(flySprite(n % 3, 0))));
+  const { kind, n } = game.level.waves[game.wave], pic = CATCH[kind][1], text = (t, id) => Object.assign(document.createElement('b'), { textContent: t, id });
+  $('slots').replaceChildren(text(`${game.wave + 1}/${game.level.waves.length}`, 'wave'), ...(kind === 'fish' ? [copy(pic(0)), text('', 'treats')]
+    : Array.from({ length: n }, (_, i) => Object.assign(copy(pic(i)), { className: 'prey' }))));
   $('slots').dataset.n = '';
 }
 function pause() { mode = 'pause'; letGo(); music(false); show(`<h2>Paused</h2><div class="row"><button class="go" data-do="resume">Keep playing</button><button data-level="${game.index}">Restart</button><button data-do="home">All rooms</button></div>${HELP().replace('<h2>How to play</h2>', '')}`); }
@@ -139,12 +143,12 @@ addEventListener('resize', fit);
 const SAY = { empty: 'Out of yarn! Let go to wind it back in.', bite: 'The puppy bit through your yarn!', trip: 'Tripped! But your yarn snapped.', nip: 'Catnip! Bowl the dogs over!', hit: 'Caught! Run!', heal: 'A full bowl! One heart back.' };
 function hud() {
   if (shownLives !== game.lives) { shownLives = game.lives; [...$('lives').children].forEach((c, i) => c.classList.toggle('off', i >= game.lives)); $('lives').setAttribute('aria-label', `${game.lives} lives`); }
-  const { mice, flies } = game.level.waves[game.wave], { treat, mouse, fly } = game.left, n = `${treat} ${mouse} ${fly}`;
-  if ($('slots').dataset.n !== n) {
-    $('slots').dataset.n = n;
-    $('slots').setAttribute('aria-label', `Wave ${game.wave + 1} of ${game.level.waves.length}: ${treat} bagged fish, ${mouse} mice and ${fly} butterflies left`);
-    if ($('treats')) $('treats').textContent = treat;
-    [...$('slots').querySelectorAll('.prey')].forEach((c, i) => c.classList.toggle('got', i < mice ? i < mice - mouse : i - mice < flies - fly));
+  const { kind, n } = game.level.waves[game.wave], left = `${game.left}`;
+  if ($('slots').dataset.n !== left) {
+    $('slots').dataset.n = left;
+    $('slots').setAttribute('aria-label', `Wave ${game.wave + 1} of ${game.level.waves.length}: ${left} ${CATCH[kind][0]} left`);
+    if ($('treats')) $('treats').textContent = left;
+    [...$('slots').querySelectorAll('.prey')].forEach((c, i) => c.classList.toggle('got', i < n - game.left));
   }
   $('score').textContent = String(game.score).padStart(5, '0');
   const t = Math.max(0, Math.ceil(game.level.par - game.time)); $('clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; $('time').className = t ? '' : 'late';
