@@ -15,7 +15,8 @@ See README.md for controls and what each file does.
   Dogs chase Mimi and can be tangled in the yarn.
 - One kind of catch at a time: a wave holds a single kind, and the next, harder kind comes only when it is all caught.
   Order, easiest first (`KINDS` in `levels.js`): bagged fish, mouse, butterfly, frog, laser dot.
-  Later rooms unlock more: butterflies in the living room, laser dots in the bedroom, frogs in the garden, everything in the last room.
+  At most three kinds a room, so no room gets too long. Later rooms swap easy kinds for harder ones: butterflies unlock in the
+  living room, laser dots in the bedroom, frogs in the garden, and the last room has the three hardest.
 - Difficulty is layered: waves go from easy to hard, dogs asleep until their wave.
   Prey and dogs also get sharper from room to room (`PACE` in `levels.js`). The tests check that neither ever gets easier.
 - Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor

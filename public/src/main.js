@@ -81,7 +81,7 @@ const HELP = () => `<h2>How to play</h2><div class="keys">${(touch
   : [['Arrows or WASD', 'Move'], ['Hold Space', 'Leave a yarn trail'], ['X or Shift', 'Tail swish: nearby dogs sneeze'], ['P and M', 'Pause and mute']]).map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
   <p>Walk back onto your own trail to close the loop. Everything inside is caught, and dogs get tangled. More critters in one loop score far more.</p>
   <p>Mice won't cross your yarn, so you can fence them in. Dogs trip over it, but that snaps it.</p>
-  <p>You hunt one thing at a time: bagged fish first, then mice, then butterflies, which only a loop can catch. Dogs wake up as you go.</p>
+  <p>You hunt one thing at a time, and each is harder than the last. Fish stay still, mice run, and only a loop can catch butterflies. Dogs wake up as you go.</p>
   <p>Later rooms add laser dots, to pounce on when they stop, and frogs, which leap over yarn but rest when they land.</p>
   <p>A full food bowl gives back a lost heart. Beat the clock for an extra star.</p>
   <p>Sit in a box to hide, and grab catnip to bowl dogs over.</p>`;

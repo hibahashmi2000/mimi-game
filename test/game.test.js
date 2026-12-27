@@ -125,7 +125,9 @@ test('prey and dogs get harder from room to room and from wave to wave', () => {
   LEVELS.forEach((L, i) => {
     assert.equal(awake(L).at(-1), L.dogs.length, `${L.name} has a dog that never wakes`);
     const order = L.waves.map(w => KINDS.indexOf(w.kind));
-    assert.ok(order[0] === 0 && order.every((k, n) => !n || k > order[n - 1]), `${L.name} does not go from easy to hard, one kind a wave`);
+    assert.ok(order.every((k, n) => !n || k > order[n - 1]), `${L.name} does not go from easy to hard, one kind a wave`);
+    assert.ok(order.length <= 3, `${L.name} has more than three kinds`);
+    assert.equal(L.treats.length > 0, order[0] === 0, `${L.name} has fish on the map but no fish wave, or the other way round`);
     if (!i) return;
     const P = LEVELS[i - 1], a = P.pace, b = L.pace;
     for (const [k, f] of [['mouse', 'walk'], ['mouse', 'run'], ['mouse', 'sense'], ['mouse', 'breath'], ['fly', 'speed'], ['dog', 'speed'], ['dog', 'sight'], ['dog', 'chase']]) assert.ok(b[k][f] > a[k][f], `${L.name} ${k} ${f}`);
@@ -135,6 +137,8 @@ test('prey and dogs get harder from room to room and from wave to wave', () => {
       const seen = LEVELS.slice(0, i).findLast(R => R.pace[k])?.pace[k];
       if (b[k] && seen) assert.ok(b[k].speed > seen.speed && b[k].rest < seen.rest, `${L.name} ${k}`);
     }
+    const mix = R => R.waves.reduce((t, w) => t + KINDS.indexOf(w.kind), 0) / R.waves.length;
+    assert.ok(mix(L) > mix(P), `${L.name} has an easier mix than ${P.name}`);
     assert.ok(prey(L) > prey(P) && L.dogs.length >= P.dogs.length, `${L.name} is no harder than ${P.name}`);
   });
 });

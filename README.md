@@ -16,21 +16,21 @@ livelier prey by pouncing or looping yarn around it, and stay away from the dogs
 
 One kind at a time: when the last one is caught, the next, harder kind appears.
 
-| Catch | From | How it behaves |
+| Catch | Rooms | How it behaves |
 |---|---|---|
-| Bagged fish | The kitchen | Stays still. |
-| Mouse | The kitchen | Runs from Mimi, tires, and won't cross yarn. |
-| Butterfly | The living room | Flies over everything. Only a yarn loop catches it. |
-| Laser dot | The bedroom | Too fast to chase and slips under yarn. Pounce while it holds still, or loop it. |
-| Frog | The garden | Leaps over yarn and furniture. Pounce when it lands, or loop it. |
+| Bagged fish | 1, 2, 3 | Stays still. |
+| Mouse | 1, 2, 3, 4 | Runs from Mimi, tires, and won't cross yarn. |
+| Butterfly | 2, 4, 5 | Flies over everything. Only a yarn loop catches it. |
+| Laser dot | 3, 5 | Too fast to chase and slips under yarn. Pounce while it holds still, or loop it. |
+| Frog | 4, 5 | Leaps over yarn and furniture. Pounce when it lands, or loop it. |
 
-The last room has all five.
+A room has at most three kinds, so it stays short. Harder kinds take the place of easy ones in later rooms.
 
 ## Difficulty
 
 It builds up in two ways, both set in `public/src/levels.js`:
 
-- **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchen has two waves, the last room five.
+- **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchen has two waves, every other room three.
   Dogs sleep until the wave that wakes them, and a sleeping dog is harmless.
 - **From room to room**, mice walk and run faster and notice Mimi sooner, butterflies rest less, frogs and
   laser dots pause for less time, and dogs are quicker,
