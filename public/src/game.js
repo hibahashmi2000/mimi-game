@@ -1,10 +1,10 @@
-import { LEVELS, W, H } from './levels.js';
+import { LEVELS, DOGS, W, H } from './levels.js';
 
 export const DIRS = { up: { x: 0, y: -1, n: 'up' }, down: { x: 0, y: 1, n: 'down' }, left: { x: -1, y: 0, n: 'left' }, right: { x: 1, y: 0, n: 'right' } };
 const D4 = Object.values(DIRS);
-export const YARN_MAX = 24, SWISH_WAIT = 6;
+export const YARN_MAX = 24, SWISH_WAIT = 6, SCENT = 10; // seconds until Mimi's trail stops smelling
 export const SCARE = .6, GHOST = 1.2; // seconds: a caught Mimi stands frightened, then her ghost floats off
-const MIMI_SPEED = 5.4, DOG_SPEED = { bulldog: 3, dachshund: 3.4, puppy: 3.4 };
+const MIMI_SPEED = 5.4;
 const key = (x, y) => y * W + x;
 const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
 
@@ -30,25 +30,25 @@ export class Game {
   constructor(index, rnd = Math.random) {
     const L = this.level = LEVELS[index];
     Object.assign(this, { index, rnd, time: 0, score: 0, lives: 3, yarn: YARN_MAX, trail: [], cut: false, events: [], state: 'play', hits: 0, caught: null,
-      swish: 0, zoom: 0, safe: 0, hidden: false, critters: [], timers: [], bowl: null, nip: null, bowlIn: 14, nipIn: L.nip ? 18 : Infinity, spawnIn: 0 });
+      path: [], steps: 0, swish: 0, zoom: 0, safe: 0, hidden: false, critters: [], timers: [], bowl: null, nip: null, bowlIn: 14, nipIn: L.nip ? 18 : Infinity, spawnIn: 0 });
     this.solid = new Set();
     for (const [x, y] of L.blocks) this.solid.add(key(x, y));
     for (let j = 0; j < L.hero.h; j++) for (let i = 0; i < L.hero.w; i++) this.solid.add(key(L.hero.x + i, L.hero.y + j));
     this.boxes = L.boxes.map(([x, y]) => ({ x, y, back: 0, used: 0 }));
     this.mimi = this.actor(...L.mimi, 'mimi');
-    this.dogs = L.dogs.map(([kind, x, y]) => Object.assign(this.actor(x, y, kind), { asleep: true, stun: 0, why: '', chase: L.pace.dog.chase, pant: 0, wait: 0, wary: 0 }));
+    this.dogs = L.dogs.map(([kind, x, y]) => Object.assign(this.actor(x, y, kind), { wait: 3, stun: 0, why: '', chase: DOGS[kind].chase, pant: 0, alert: 0, wary: 0 })); // they stand still at first, so Mimi gets a head start
+    this.freshScent();
     this.startWave(0);
   }
-  // Each wave lays out its one kind of catch and wakes its dogs, which get up slowly enough to run from.
+  // Each wave lays out its one kind of catch.
   startWave(n) {
     const L = this.level, w = L.waves[n];
     this.wave = n;
     this.kind = w.kind; this.left = w.n;
     this.treats = w.kind === 'fish' ? L.treats.map(([x, y]) => ({ x, y })) : [];
     this.toSpawn = w.kind === 'fish' ? 0 : w.n;
-    for (const d of this.dogs) if (d.asleep && w.wake.includes(d.kind)) Object.assign(d, { asleep: false, wait: 3, chase: L.pace.dog.chase });
     while (this.critters.length < L.max && this.spawn());
-    this.emit('wave', { n, woke: w.wake.length > 0 });
+    this.emit('wave', { n });
   }
   actor(x, y, kind) { return { x, y, kind, dir: DIRS.down, mv: null, p: 0, walk: 0 }; }
   pos(e) { return { x: e.x + (e.mv ? e.mv.x * e.p : 0), y: e.y + (e.mv ? e.mv.y * e.p : 0) }; }
@@ -135,7 +135,7 @@ export class Game {
   stepMimi(dt, input) {
     const m = this.mimi;
     if (input.swish && !this.swish) {
-      this.swish = SWISH_WAIT; this.emit('swish');
+      this.swish = SWISH_WAIT; this.emit('swish'); this.freshScent();
       for (const d of this.dogs) if (this.gap(d, m) < 2.6) { d.stun = Math.max(d.stun, 1.5); d.why ||= 'sneeze'; }
     }
     if (input.yarn && !this.laying && this.yarn >= 6 && !this.spent) { this.laying = true; this.cut = false; this.trail = [{ x: m.x, y: m.y }]; }
@@ -151,8 +151,14 @@ export class Game {
       for (const v of want) if (this.open(m.x + v.x, m.y + v.y)) return v;
       if (want[0]) m.dir = want[0];
       return null;
-    }, () => this.layYarn());
+    }, () => { this.leaveScent(); this.layYarn(); });
+    this.path.at(-1).t = this.time; // the tile she is on always smells fresh
+    while (this.time - this.path[0].t > SCENT) this.path.shift();
   }
+  // The tiles Mimi walked, numbered in order, for a dog that follows its nose.
+  leaveScent() { const { x, y } = this.mimi, last = this.path.at(-1); if (!last || last.x !== x || last.y !== y) this.path.push({ x, y, n: ++this.steps, t: this.time }); }
+  // Wipes the trail and starts a new one under Mimi. The skipped number keeps a dog from carrying on where it was.
+  freshScent() { this.path = []; this.steps++; this.leaveScent(); }
   dropYarn() { this.laying = false; this.trail = []; }
   // A dog on the strand breaks it there: Mimi keeps the piece behind her, the rest is lost.
   snap(d, at, type) {
@@ -174,7 +180,7 @@ export class Game {
   }
   closeLoop(loop, area) {
     const hit = e => { const t = this.tile(e); return area.has(key(t.x, t.y)); };
-    const got = this.critters.filter(hit), dogs = this.dogs.filter(d => !d.asleep && hit(d));
+    const got = this.critters.filter(hit), dogs = this.dogs.filter(hit);
     for (const f of this.treats.filter(f => area.has(key(f.x, f.y)))) this.eat(f);
     for (const d of dogs) { d.stun = 5; d.why = 'yarn'; }
     const points = 10 * got.length * (got.length + 1) + 15 * dogs.length;
@@ -195,7 +201,7 @@ export class Game {
     for (const b of this.boxes) {
       if (b.back > 0) { b.back -= dt; continue; }
       if (!m.mv && m.x === b.x && m.y === b.y) {
-        if (!b.used) this.emit('hide');
+        if (!b.used) { this.emit('hide'); this.freshScent(); }
         b.used += dt; this.hidden = true;
       } else if (b.used && this.gap(m, b.at ??= this.actor(b.x, b.y)) < .7) this.hidden = b.used < 3;
       if (b.used > 3 || (b.used && !this.hidden)) { b.used = 0; b.back = 9; this.hidden = false; this.safe = Math.max(this.safe, .5); this.emit('box', b); }
@@ -254,42 +260,83 @@ export class Game {
     }, () => { if (--c.run <= 0) c.rest = rest; });
   }
   stepDog(d, dt) {
-    const { speed, chase, rest } = this.level.pace.dog;
-    if (d.asleep) return;
+    const B = DOGS[d.kind];
     if (d.wait > 0) { d.wait -= dt; return; }
-    if (d.stun > 0) { if ((d.stun -= dt) <= 0) { d.stun = 0; d.why = ''; } return; }
+    if (d.stun > 0) { d.goal = null; d.alert = 0; if ((d.stun -= dt) <= 0) { d.stun = 0; d.why = ''; } return; }
     d.wary = Math.max(0, d.wary - dt);
-    if (d.pant > 0) { if ((d.pant -= dt) <= 0) d.chase = chase; return; }
-    if (!d.mv && (d.chase -= dt) <= 0) { d.pant = rest; return; }
-    this.move(d, dt, DOG_SPEED[d.kind] * speed, () => (d.stun ? null : this.dogStep(d)), () => {
+    if (d.alert > 0) { d.alert -= dt; return; }
+    if (d.pant > 0) { if ((d.pant -= dt) <= 0) d.chase = B.chase; return; }
+    if (B.chase) d.chase -= dt;
+    this.move(d, dt, d.goal ? B.charge : B.speed, () => {
+      if (d.stun || d.alert > 0 || d.pant > 0) return null;
+      if (d.chase <= 0) { d.pant = B.rest; return null; }
+      return this[B.brain](d, D4.filter(v => this.open(d.x + v.x, d.y + v.y)), B);
+    }, () => {
       const at = this.trail.findIndex(t => t.x === d.x && t.y === d.y);
-      if (at < 0 || at === this.trail.length - 1) return;
+      if (at < 0 || at === this.trail.length - 1 || B.hops) return;
       if (d.kind === 'puppy') { this.snap(d, at, 'bite'); d.stun = 2.6; d.why = 'chew'; }
       else if (!d.wary) { this.snap(d, at, 'trip'); d.stun = 1.8; d.why = 'trip'; d.wary = 2; } // then it steps over yarn for a moment, so it can't trip on every tile
     });
   }
-  dogTarget(d) {
-    const m = this.mimi;
-    if (this.hidden || this.distances(m.x, m.y)[key(d.x, d.y)] > this.level.pace.dog.sight) return null;
-    if (d.kind === 'puppy' && this.trail.length > 3) {
-      const near = this.trail.slice(0, -2).reduce((a, t) => { const g = Math.abs(t.x - d.x) + Math.abs(t.y - d.y); return g < a.g ? { ...t, g } : a; }, { g: 5 });
-      if (near.g < 5) return near;
+
+  // ---- Dog brains, simplest first. Each gets the open ways out of the dog's tile and picks one, or null to stay put. ----
+  // Bulldog: straight on until something is in the way, then any way at all. It never looks for Mimi.
+  wander(d, o) { return o.includes(d.dir) ? d.dir : o[Math.floor(this.rnd() * o.length)]; }
+  // Puppy: charges to where it saw Mimi down a clear line, then has forgotten her. Yarn is even better than cats.
+  spot(d, o, B) {
+    if (d.goal) {
+      if (d.x !== d.goal.x || d.y !== d.goal.y) return d.dir;
+      d.goal = null; d.pant = B.rest; return null;
     }
-    if (d.kind === 'dachshund' && this.gap(d, m) > 3) {
+    if (this.trail.length > 3) {
+      const near = this.trail.slice(0, -2).reduce((a, t) => { const g = Math.abs(t.x - d.x) + Math.abs(t.y - d.y); return g < a.g ? { ...t, g } : a; }, { g: 5 });
+      if (near.g < 5) return this.toward(d, o, near) || o[0];
+    }
+    const v = !this.hidden && this.sees(d, this.mimi, B.sight);
+    if (!v) return this.amble(d, o);
+    d.dir = v; d.goal = { x: this.mimi.x, y: this.mimi.y }; d.alert = B.alert; this.emit('spot');
+    return null;
+  }
+  // Dachshund: once it finds Mimi's trail it walks the very same tiles in the same order, however long the way round.
+  sniff(d, o) {
+    const step = t => o.find(v => d.x + v.x === t.x && d.y + v.y === t.y), last = this.path.at(-1);
+    if (this.hidden) { d.nose = null; return this.amble(d, o); }
+    if (d.nose == null) d.nose = this.path.findLast(t => t.x === d.x && t.y === d.y)?.n;
+    const next = this.path.find(t => t.n === d.nose + 1);
+    if (next && step(next)) { d.nose = next.n; return step(next); }
+    if (d.nose === last.n && last.x === d.x && last.y === d.y) return o.includes(this.mimi.mv) ? this.mimi.mv : null; // right behind her
+    const near = this.path.findLast(step);
+    d.nose = near?.n;
+    return near ? step(near) : this.amble(d, o);
+  }
+  // Shepherd: the shortest way to Mimi, wherever she is.
+  chase(d, o, B) { return this.after(d, B) ? this.toward(d, o, this.ahead()) : this.amble(d, o); }
+  // Collie: runs to where Mimi is going, up to four tiles in front of her, to cut her off.
+  herd(d, o, B) {
+    if (!this.after(d, B)) return this.amble(d, o);
+    const m = this.mimi;
+    if (this.gap(d, m) > 3) {
       let t = { x: m.x, y: m.y };
       for (let i = 0; i < 4 && this.open(t.x + m.dir.x, t.y + m.dir.y); i++) t = { x: t.x + m.dir.x, y: t.y + m.dir.y };
-      if (t.x !== d.x || t.y !== d.y) return t;
+      if (t.x !== d.x || t.y !== d.y) return this.toward(d, o, t);
     }
-    return m.mv ? { x: m.x + m.mv.x, y: m.y + m.mv.y } : m;
+    return this.toward(d, o, this.ahead());
   }
-  dogStep(d) {
-    const o = D4.filter(v => this.open(d.x + v.x, d.y + v.y)), t = this.dogTarget(d);
-    if (!t) { // nothing to chase, so amble about without turning back on itself
-      if (o.includes(d.dir) && this.rnd() < .7) return d.dir;
-      const on = o.filter(v => v.x !== -d.dir.x || v.y !== -d.dir.y), pick = on.length ? on : o;
-      return pick[Math.floor(this.rnd() * pick.length)];
-    }
-    if (t.x === d.x && t.y === d.y) return o[0];
+  // Walks about without turning back on itself.
+  amble(d, o) {
+    if (o.includes(d.dir) && this.rnd() < .7) return d.dir;
+    const on = o.filter(v => v.x !== -d.dir.x || v.y !== -d.dir.y), pick = on.length ? on : o;
+    return pick[Math.floor(this.rnd() * pick.length)];
+  }
+  // The way to look from e to t if they share a row or column with nothing in between.
+  sees(e, t, far) {
+    return D4.find(v => { for (let i = 1; i <= far && this.open(e.x + v.x * i, e.y + v.y * i); i++) if (e.x + v.x * i === t.x && e.y + v.y * i === t.y) return true; });
+  }
+  after(d, B) { return !this.hidden && this.distances(this.mimi.x, this.mimi.y)[key(d.x, d.y)] <= B.sight; }
+  ahead() { const m = this.mimi; return m.mv ? { x: m.x + m.mv.x, y: m.y + m.mv.y } : m; }
+  // The first step of the shortest route, round the other dogs if there is a way.
+  toward(d, o, t) {
+    if (t.x === d.x && t.y === d.y) return null;
     const others = new Set(this.dogs.filter(e => e !== d).map(e => key(e.x, e.y)));
     for (const block of [others, null]) {
       const f = this.distances(t.x, t.y, block), at = v => f[key(d.x + v.x, d.y + v.y)];
@@ -305,10 +352,10 @@ export class Game {
       this.take(c); this.score += 10; this.emit('pounce', { ...this.pos(c), points: 10 });
     }
     for (const d of this.dogs) {
-      if (d.asleep || d.wait > 0 || d.stun || this.hidden || this.gap(d, m) > .55) continue;
+      if (d.wait > 0 || d.stun || this.hidden || this.gap(d, m) > .55) continue;
       if (this.zoom) { d.stun = 3; d.why = 'dizzy'; this.score += 30; this.emit('bonk', { ...this.pos(d), points: 30 }); continue; }
       if (this.safe) continue;
-      this.lives--; this.hits++; this.safe = 2.2; this.dropYarn(); this.spent = true;
+      this.lives--; this.hits++; this.safe = 2.2; this.dropYarn(); this.spent = true; this.freshScent();
       for (const e of this.dogs) { e.stun = Math.max(e.stun, 1.5); e.why ||= 'proud'; }
       this.caught = { t: 0, left: this.pos(d).x < this.pos(m).x }; // she turns to face the dog
       this.emit('hit');

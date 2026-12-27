@@ -35,7 +35,8 @@ const FX = {
   swish: () => tone(260, ac.currentTime, .2, .09, 'triangle', 1300), hit: yowl, ghost: () => seq([76, 81, 86], .13, .5, .035, 'sine'),
   trip: () => seq([57, 50, 43], .06, .1, .09), bite: () => seq([50, 45], .07, .1, .09), empty: () => seq([64, 59], .08, .12, .05), nip: () => seq([72, 74, 76, 79, 81, 84, 88], .045, .12, .07),
   bonk: () => tone(180, ac.currentTime, .18, .12, 'square', 70), hide: () => tone(420, ac.currentTime, .1, .05, 'triangle', 240), box: () => tone(160, ac.currentTime, .12, .07, 'sawtooth', 80),
-  wave: e => { if (e.n) seq([72, 79, 84], .07, .14, .07); if (e.woke) seq([45, 43], .14, .16, .1, 'sawtooth'); },
+  wave: e => { if (e.n) seq([72, 79, 84], .07, .14, .07); },
+  spot: () => seq([57, 62], .09, .12, .07), // the puppy's yip
   win: () => seq([72, 76, 79, 84, 79, 84, 88], .1, .25, .08), lose: () => seq([67, 64, 60, 55], .16, .3, .08),
 };
 export function play(e) { if (ac && !muted) FX[e.type]?.(e); }

@@ -54,13 +54,13 @@ button:disabled{filter:grayscale(.75) opacity(.6);cursor:default}
 .stars{display:block;letter-spacing:2px;color:#c0702a}.stars.big{font-size:44px;line-height:1.1}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;text-align:left;margin:12px auto;width:fit-content}
 .keys b{white-space:nowrap}
-@media(max-width:620px){main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#lives canvas{width:24px;height:24px}#score,#time{font-size:19px;letter-spacing:0}#score{min-width:max-content}#time{gap:2px}#time canvas{width:22px;height:22px}#slots canvas{width:22px;height:22px}#toast{bottom:auto;top:2px;font-size:14px;line-height:1.2;width:94%}.card{padding:10px 6px}.scene{width:calc(100% + 16px);margin:-12px -8px 12px}}
+@media(max-width:620px){main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#lives canvas{width:24px;height:24px}#score,#time{font-size:19px;letter-spacing:0}#score{min-width:max-content}#time{gap:2px}#time canvas{width:22px;height:22px}#slots canvas{width:22px;height:22px}#toast{bottom:auto;top:calc(100% + 14px);z-index:1;font-size:14px;line-height:1.2;width:calc(100% + 20px);max-width:none}.card{padding:10px 6px}.scene{width:calc(100% + 16px);margin:-12px -8px 12px}}
 @media(max-height:480px) and (orientation:landscape){
 #hud,#tray{position:fixed;top:6px;width:176px;height:auto;flex-wrap:wrap;gap:4px 8px;padding:0}#hud{left:6px}#tray{right:6px;min-height:0}
 #lives{flex:1 0 100%}#lives canvas{width:24px;height:24px}#score{font-size:18px;letter-spacing:0}#time{font-size:18px;gap:2px}#time canvas{width:20px;height:20px}#hud button{height:40px;min-height:40px}
 #slots{flex:1 0 100%}#slots canvas{width:22px;height:22px}.meter{width:100%}
 #touch{position:fixed;left:0;bottom:6px;padding:0 12px;pointer-events:none}#touch>*{pointer-events:auto}#pad{width:150px;height:150px}#touch button{width:80px;height:80px;margin:0 0 0 4px}
-#toast{bottom:auto;top:0;font-size:14px;line-height:1.2;width:98%}
+#toast{position:fixed;inset:92px 6px auto auto;transform:none;font-size:14px;line-height:1.2;width:176px;max-width:none}
 #score{flex:1 0 40%}#mute{margin-left:auto}}
 @media(max-height:560px){.scene{max-height:42vh;object-fit:cover;object-position:50% 62%}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
