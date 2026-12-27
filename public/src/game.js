@@ -35,7 +35,7 @@ export class Game {
     for (const [x, y] of L.blocks) this.solid.add(key(x, y));
     for (let j = 0; j < L.hero.h; j++) for (let i = 0; i < L.hero.w; i++) this.solid.add(key(L.hero.x + i, L.hero.y + j));
     this.fish = L.fish.map(([x, y]) => ({ x, y }));
-    this.knocks = L.knocks.map(([type, x, y]) => ({ type, x, y, down: false }));
+    this.knocks = L.knocks.map(([x, y]) => ({ x, y, down: false }));
     this.boxes = L.boxes.map(([x, y]) => ({ x, y, back: 0, used: 0 }));
     this.mimi = this.actor(...L.mimi, 'mimi');
     this.dogs = L.dogs.map(([kind, x, y], i) => Object.assign(this.actor(x, y, kind), { stun: 0, why: '', chase: 7 + i * 2, pant: 0, wait: 2.5 + i * 9 }));
@@ -138,7 +138,7 @@ export class Game {
     const k = this.knocks.find(k => !k.down && k.x === x && k.y === y);
     if (!k) return;
     k.down = true; this.score += 5; this.noise = { x: this.mimi.x, y: this.mimi.y, t: 4 };
-    this.emit('crash', { x, y, item: k.type });
+    this.emit('crash', { x, y });
   }
   dropYarn() { this.laying = false; this.trail = []; }
   layYarn() {

@@ -71,7 +71,7 @@ function show(html, home) { menu.className = home ? 'home' : ''; menu.innerHTML 
 function home() {
   mode = 'menu'; game = null; music(false); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true;
   const next = Math.min(LEVELS.length - 1, LEVELS.findIndex((_, i) => !save.stars[i]) < 0 ? 0 : LEVELS.findIndex((_, i) => !save.stars[i]));
-  show(`<canvas class="scene" id="scene" width="300" height="170" role="img" aria-label="Mimi sitting on the coffee table"></canvas>
+  show(`<canvas class="scene" id="scene" width="300" height="170" role="img" aria-label="Mimi sitting on her yarn next to a bulldog"></canvas>
     <h1>Mimi's Yarn Chase</h1><p>Loop yarn round the mice. Don't let the dogs catch you.</p>
     <div class="row"><button class="go" data-level="${next}">Play</button><button data-do="help">How to play</button></div>
     <div class="rooms">${LEVELS.map((L, i) => `<button data-level="${i}" ${i && !save.stars[i - 1] ? 'disabled' : ''}>${L.name}<span class="stars" aria-label="${save.stars[i] || 0} of 3 stars">${starText(save.stars[i] || 0)}</span></button>`).join('')}</div>`, true);

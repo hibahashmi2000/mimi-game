@@ -59,5 +59,5 @@ button:disabled{filter:grayscale(.75) opacity(.6);cursor:default}
 #touch{position:fixed;left:0;bottom:6px;padding:0 12px;pointer-events:none}#touch>*{pointer-events:auto}#pad{width:150px;height:150px}#touch button{width:80px;height:80px;margin:0 0 0 4px}
 #toast{bottom:auto;top:0;font-size:14px;line-height:1.2;width:98%}
 #score{flex:1 0 40%}#mute{margin-left:auto}}
-@media(max-height:560px){.scene{max-height:42vh;object-fit:cover;object-position:50% 36%}}
+@media(max-height:560px){.scene{max-height:42vh;object-fit:cover;object-position:50% 62%}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
