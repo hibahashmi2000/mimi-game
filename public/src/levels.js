@@ -1,5 +1,5 @@
 // Every room is a 13 x 11 grid, and everything in it takes up whole tiles.
-//   #  block        H  centrepiece (one rectangle)    f, g  cat biscuits, first and second wave    B  cardboard box
+//   #  block        H  centrepiece (one rectangle)    f, g  bagged fish, first and second wave    B  cardboard box
 //   M  Mimi         1 bulldog   2 dachshund   3 puppy                  space  open floor
 // Difficulty is layered twice. Inside a room, each wave starts when the last is cleared: still treats come first,
 // then prey, and dogs sleep until the wave that wakes them. From room to room, PACE makes prey and dogs sharper.
@@ -18,10 +18,10 @@ const PACE = [
 const ROOMS = [
   { name: 'The kitchen', theme: 'kitchen', hero: 'table', max: 2, par: 60, nip: false,
     waves: [
-      { tip: 'Eat every biscuit. Shh, the bulldog is asleep.' },
+      { tip: 'Grab every bagged fish. Shh, the bulldog is asleep.' },
       { wake: ['bulldog'], tip: 'The bulldog is up! It is slow, so keep your distance.' },
       { mice: 3, tip: 'Mice! Walk into one, or hold Space to lay yarn and close a loop round it.' }],
-    map: ['ggg   1   ggg',
+    map: ['gg    1    gg',
           'g ##     ## g',
           '  #  g g  #  ',
           '     HHH     ',
@@ -34,10 +34,10 @@ const ROOMS = [
           '      M      '] },
   { name: 'The living room', theme: 'living', hero: 'chair', max: 3, par: 75, nip: false,
     waves: [
-      { tip: 'Eat up while the bulldog sleeps. You can hide in the boxes later.' },
+      { tip: 'Grab the fish while the bulldog sleeps. You can hide in the boxes later.' },
       { mice: 3, wake: ['bulldog'], tip: 'The bulldog is awake, and these mice run when you come close.' },
       { mice: 1, flies: 2, tip: 'Butterflies! Only a yarn loop can catch them. Hold Space.' }],
-    map: ['  gg  1  gg  ',
+    map: ['g  g  1  g  g',
           ' ##  # #  ## ',
           ' #  g   g  # ',
           'f   fHHHf   f',
@@ -53,7 +53,7 @@ const ROOMS = [
       { mice: 2, wake: ['bulldog'], tip: 'The bulldog is already up. Let the dachshund sleep.' },
       { mice: 3, flies: 1, wake: ['dachshund'], tip: 'The dachshund runs ahead to cut you off. Double back!' },
       { mice: 2, flies: 2, tip: 'Last ones! Catch several in one loop for more points.' }],
-    map: ['1 gg     gg 2',
+    map: ['1  gg   gg  2',
           '  #  HHH  #  ',
           ' ##  HHH  ## ',
           '  g  HHH  g  ',

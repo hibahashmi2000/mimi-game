@@ -1,7 +1,7 @@
 import { Game, DIRS, YARN_MAX } from './game.js';
 import { LEVELS } from './levels.js';
 import { View, drawTitle, VW, VH } from './render.js';
-import { item, mouseSprite, flySprite } from './sprites.js';
+import { item, mouseSprite, flySprite, bagSprite } from './sprites.js';
 import { frame, blanket } from './tiles.js';
 import { play, music, mute, unlock } from './audio.js';
 
@@ -80,7 +80,7 @@ const HELP = () => `<h2>How to play</h2><div class="keys">${(touch
   ? [['Pad', 'Move'], ['Hold Yarn', 'Leave a trail'], ['Swish', 'Make nearby dogs sneeze']]
   : [['Arrows or WASD', 'Move'], ['Hold Space', 'Leave a yarn trail'], ['X or Shift', 'Tail swish: nearby dogs sneeze'], ['P and M', 'Pause and mute']]).map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
   <p>Walk back onto your own trail to close the loop. Everything inside is caught, and dogs get tangled. More critters in one loop score far more.</p>
-  <p>Each room starts with biscuits to eat, then prey to hunt, and dogs wake up as you go. Biscuits also wind back some yarn.</p>
+  <p>Each room starts with bagged fish to grab, then prey to hunt, and dogs wake up as you go. Each fish also winds back some yarn.</p>
   <p>A full food bowl gives back a lost heart. Beat the clock for an extra star.</p>
   <p>Sit in a box to hide, and grab catnip to bowl dogs over.</p>`;
 function begin(i) {
@@ -88,11 +88,11 @@ function begin(i) {
   $('hud').hidden = $('tray').hidden = $('stage').hidden = false; $('touch').hidden = !touch;
   unlock(); music(true); slots(); fit();
 }
-// The tray shows what this wave still needs: biscuits as a number, prey as one picture each.
+// The tray shows what this wave still needs: bagged fish as a number, prey as one picture each.
 function slots() {
   const { mice, flies } = game.level.waves[game.wave], text = (t, id) => Object.assign(document.createElement('b'), { textContent: t, id });
   const prey = s => Object.assign(copy(s), { className: 'prey' });
-  $('slots').replaceChildren(text(`${game.wave + 1}/${game.level.waves.length}`, 'wave'), ...(game.left.treat ? [copy(item('treat')), text('', 'treats')] : []),
+  $('slots').replaceChildren(text(`${game.wave + 1}/${game.level.waves.length}`, 'wave'), ...(game.left.treat ? [copy(bagSprite(0)), text('', 'treats')] : []),
     ...Array.from({ length: mice }, () => prey(mouseSprite(false, 0, false))), ...Array.from({ length: flies }, (_, n) => prey(flySprite(n % 3, 0))));
   $('slots').dataset.n = '';
 }
@@ -141,7 +141,7 @@ function hud() {
   const { mice, flies } = game.level.waves[game.wave], { treat, mouse, fly } = game.left, n = `${treat} ${mouse} ${fly}`;
   if ($('slots').dataset.n !== n) {
     $('slots').dataset.n = n;
-    $('slots').setAttribute('aria-label', `Wave ${game.wave + 1} of ${game.level.waves.length}: ${treat} biscuits, ${mouse} mice and ${fly} butterflies left`);
+    $('slots').setAttribute('aria-label', `Wave ${game.wave + 1} of ${game.level.waves.length}: ${treat} bagged fish, ${mouse} mice and ${fly} butterflies left`);
     if ($('treats')) $('treats').textContent = treat;
     [...$('slots').querySelectorAll('.prey')].forEach((c, i) => c.classList.toggle('got', i < mice ? i < mice - mouse : i - mice < flies - fly));
   }

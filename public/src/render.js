@@ -1,5 +1,5 @@
 import { W, H } from './levels.js';
-import { mimiSprite, dogSprite, mouseSprite, flySprite, item, yarnBlock } from './sprites.js';
+import { mimiSprite, dogSprite, mouseSprite, flySprite, bagSprite, item, yarnBlock } from './sprites.js';
 import { T, UP, INK, C, block, walls, floor, hero } from './tiles.js';
 import { Pix, memo } from './pix.js';
 
@@ -45,7 +45,7 @@ export class View {
     if (e.type === 'loop') { this.fx.push({ k: 'loop', t: 0, life: .55, area: [...e.area] }); for (let i = 0; i < 6 + e.n * 5; i++) this.bit(e.x, e.y, [C.yarn[1], '#ffd25e', '#fff'][i % 3]); }
     if (e.type === 'swish') this.fx.push({ k: 'ring', t: 0, life: .4 });
     if (e.type === 'hit') { if (!calm) this.shake = .35; for (let i = 0; i < 10; i++) this.bit(this.game.mimi.x, this.game.mimi.y, i % 2 ? '#aeaab4' : '#fbe3c0'); }
-    const c = { pounce: '#fff', bowl: '#ffd25e', treat: C.oak[0], bonk: '#fff', bite: C.yarn[1], box: '#d9a45e' }[e.type];
+    const c = { pounce: '#fff', bowl: '#ffd25e', treat: C.sky[0], bonk: '#fff', bite: C.yarn[1], box: '#d9a45e' }[e.type];
     if (c) for (let i = 0; i < (e.type === 'treat' ? 4 : 7); i++) this.bit(e.x, e.y, c);
   }
   bit(x, y, c) { const a = Math.random() * 7; this.fx.push({ k: 'bit', x: X(x) + 16, y: Y(y) + 14, vx: Math.cos(a) * 66, vy: Math.sin(a) * 50 - 40, c, t: 0, life: .5 + Math.random() * .3 }); }
@@ -62,11 +62,11 @@ export class View {
       for (const id of f.area) { const x = X(id % W), y = Y(Math.floor(id / W)); b(x, y, T, T, C.yarn[0]); for (let i = 0; i < T; i += 8) { b(x + i, y + i, 8, 3, C.yarn[1]); b(x + T - 8 - i, y + i, 8, 3, '#fff'); } }
       g.globalAlpha = 1;
     }
-    for (const f of G.treats) put(item('treat'), X(f.x), Y(f.y)); // flat on the floor: no bobbing, and the shade is part of the drawing
     this.yarn(put, G, now);
     const list = [], add = (y, f) => list.push([y, f]);
     for (const [x, y] of L.blocks) add(y, () => put(this.blocks.get(`${x},${y}`), X(x), Y(y) - UP));
     const h = L.hero; add(h.y + h.h - 1, () => put(hero(h.kind), X(h.x), Y(h.y + h.h) - 108));
+    for (const f of G.treats) add(f.y - .3, () => { this.shadow(b, f.x, f.y, 32); put(bagSprite((Math.floor(now * 2.5) + f.x + f.y) % 2), X(f.x), Y(f.y)); });
     for (const x of G.boxes) if (x.back <= 0 && !x.used) add(x.y - .3, () => { this.shadow(b, x.x, x.y, 28); put(item('box'), X(x.x), Y(x.y) + 1); });
     for (const k of ['bowl', 'nip']) if (G[k] && (G[k].t > 2 || Math.floor(now * 8) % 2)) add(G[k].y, () => { this.shadow(b, G[k].x, G[k].y, 26); put(item(k), X(G[k].x), Y(G[k].y)); const s = Math.floor(now * 6) % 4; for (const [i, a, c] of [[0, 3, 4], [1, 27, 8], [2, 24, 26], [3, 5, 24]]) if (s === i) { b(X(G[k].x) + a - 2, Y(G[k].y) + c, 5, 1, '#fff'); b(X(G[k].x) + a, Y(G[k].y) + c - 2, 1, 5, '#fff'); } });
     for (const c of G.critters) {

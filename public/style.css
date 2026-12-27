@@ -1,3 +1,5 @@
+/* the pixel font joins "fi" into something that reads as "A"; "font:" shorthands would reset this, hence !important */
+*{font-variant-ligatures:none!important}
 :root{color-scheme:light;--ink:#4a2413;--paper:#fdf1de;--rose:#c9483f;--gold:#c39a4c}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}

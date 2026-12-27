@@ -16,7 +16,8 @@ See README.md for controls and what each file does.
 - Difficulty is layered: each room has three waves, still treats before moving prey, dogs asleep until their wave.
   Prey and dogs also get sharper from room to room (`PACE` in `levels.js`). The tests check that neither ever gets easier.
 - Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor
-  (biscuits, a food bowl), never loose fish.
+  (a food bowl), never loose fish. The treats are goldfish in knotted plastic bags of water, one bag filling one tile,
+  and never on a tile right above a block, which would hide the fish.
 - Style: cosy cottage pixel art, as in the user's reference pictures (laid dining table, wooden furniture,
   kitchen counters, market stall, hedge maze, small chunky cats). Bad Ice Cream is the reference for play, not looks.
   Never copy the characters or art of any reference.

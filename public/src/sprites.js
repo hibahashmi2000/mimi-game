@@ -129,9 +129,30 @@ export const flySprite = (hue, f, k = 2) => memo(`fly${hue}${f}${k}`, () => {
   if (f) r.half(4, 3, ['..#.', '.##k', '#mlk', '#mmk', '#dmk', '.#dk', '#mdk', '#dmk', '.##k', '...#'], p); else r.half(1, 3, ['.##..#.', '#mm#..k', '#mlm##k', '#mllmmk', '#dmmmmk', '.#ddmmk', '..#dddk', '.#mlmdk', '.#dmd#k', '..###.#'], p);
   return big(r, false, k);
 });
+// A goldfish in a knotted plastic bag of water. It fills its whole tile and stands on the floor; only the tail flicks.
+export const bagSprite = (f, k = 2) => memo(`bag${f}${k}`, () => {
+  const r = new Pix(16, 16);
+  r.art(0, 0, [
+    '....###..###....',
+    '....#gg##gg#....',
+    '.....##rr##.....',
+    '.....#gggg#.....',
+    '...##gggggg##...',
+    '..#hggggggggg#..',
+    '.#hgssssssssgg#.',
+    '.#hwwwwwwwwwwg#.',
+    '#hwwwwwwwwwwwwb#',
+    '#hwwwwwwwwwwwwb#',
+    '#wwwwwwwwwwwwwb#',
+    '#wwwwwwwwwwwwwb#',
+    '#wwwwwwwwwwwwbb#',
+    '.#wwwwwwwwwwbb#.',
+    '..#bbbbbbbbbb#..',
+    '...##########...'], { '#': INK, h: '#ffffff', g: '#e6f3f5', s: '#ffffff', w: '#9fdcee', b: C.sky[1], r: C.red[1] });
+  r.art(3, 7, f ? ['....####..', '...#lloo#.', '.##looooo#', '#oooookoo#', '.##dooood#', '...#dddd#.', '....####..'] : ['....####..', '.#.#lloo#.', '#o#looooo#', '#oooookoo#', '#o#dooood#', '.#.#dddd#.', '....####..'], { '#': INK, l: '#ffc46a', o: '#f08a3c', d: '#c4562a', k: INK });
+  return big(r, false, k);
+});
 const ITEMS = {
-  // biscuits lie in the upper part of the tile, because a block below covers the lower part
-  treat: r => r.art(2, 1, ['...####.....', '..#lllm#....', '..#lmmd#....', '...#dd##....', '.####.#lm##.', '#llm##lmmmd#', '#mmd#.#mmd#.', '.###%%.###%.', '..%%%...%%..'], { '#': INK, l: C.oak[0], m: C.oak[1], d: C.oak[2], '%': 'rgba(42,20,24,.26)' }),
   bowl: r => r.art(1, 2, ['....######....', '..##olomoo##..', '.#oloomololo#.', '#wooloomoolow#', '#lwwwwwwwwwwd#', '#lmmmmmmmmmmd#', '#lmmmmwwmmmmd#', '.#lmmmwwmmmd#.', '.#lmmmmmmmmd#.', '..#dddddddd#..', '..##########..'], { '#': INK, o: C.oak[2], l: C.sky[0], m: C.sky[1], d: C.sky[2], w: '#fffaf0' }),
   nip: r => r.art(1, 1, ['......##......', '.....#vV#.....', '.....#Vv#.....', '..##.#vV#.##..', '.#ll##Vv##ll#.', '.#mll####lmm#.', '..#mm#ll#mm#..', '.##d#lmmm#d##.', '#ll##mmmm##ll#', '#mlml#mm#lmlm#', '.#mmmd##dmmm#.', '..##d#mm#d##..', '....##mm##....', '.....####.....'], { '#': '#0f2010', l: C.leaf[0], m: C.leaf[1], d: C.leaf[2], v: '#a678c8', V: '#d5b0ec' }),
   box: r => r.art(0, 2, ['...##########...', '.##oooooooooo##.', '#l#oooooooooo#m#', '#ll##########mm#', '.##llllttllll##.', '..#mmmmttmmmm#..', '..#mmmmttmmmm#..', '..#mmmmmmmmmm#..', '..#mmmmmmmmmm#..', '..#mmmmmmmmmm#..', '..#mmmmmmmmmm#..', '..#ssssssssss#..', '..############..'], { '#': INK, l: '#efc98c', m: '#d6a05a', s: '#b0783c', o: '#55301f', t: '#fbe8c4' }),

@@ -64,7 +64,7 @@ test('every room is fully reachable with no dead ends, and everything starts on 
     assert.ok(L.map.length === H && L.map.every(r => r.length === W), `${L.name} is off the grid`);
     for (const [x, y] of L.blocks) assert.ok(L.map[y][W - 1 - x] === '#', `${L.name} is not symmetrical at ${x},${y}`);
     for (const [, x, y] of L.dogs) assert.ok(g.open(x, y));
-    for (const [x, y] of L.treats.flat()) { assert.ok(g.open(x, y)); assert.ok(L.map[y][W - 1 - x] === L.map[y][x], `${L.name} biscuits are not symmetrical at ${x},${y}`); }
+    for (const [x, y] of L.treats.flat()) { assert.ok(g.open(x, y)); assert.ok(L.map[y][W - 1 - x] === L.map[y][x], `${L.name} fish are not symmetrical at ${x},${y}`); assert.ok(L.map[y + 1]?.[x] !== '#', `${L.name} fish at ${x},${y} is hidden by a block`); }
     for (const [x, y] of L.boxes) assert.ok(g.open(x, y));
   });
 });
@@ -88,7 +88,7 @@ test('clearing the last wave wins the room', () => {
   assert.equal(g.state, 'won');
 });
 
-test('a loop gathers the biscuits inside it', () => {
+test('a loop gathers the fish inside it', () => {
   const g = quiet(0); g.solid.clear(); Object.assign(g.mimi, { x: 4, y: 4 });
   g.treats = [{ x: 5, y: 5 }]; g.left.treat = 2;
   walk(g, [right, right, down, down, left, left, up, up]);
