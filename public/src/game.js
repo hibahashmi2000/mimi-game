@@ -30,12 +30,11 @@ export class Game {
     const L = this.level = LEVELS[index];
     Object.assign(this, { index, rnd, time: 0, score: 0, lives: 3, yarn: YARN_MAX, trail: [], events: [], state: 'play', hits: 0,
       swish: 0, zoom: 0, safe: 0, hidden: false, critters: [], timers: [], gold: null, nip: null, goldIn: 9, nipIn: L.nip ? 18 : Infinity,
-      left: { mouse: L.mice, fly: L.flies }, toSpawn: { mouse: L.mice, fly: L.flies }, spawnIn: 0, noise: null });
+      left: { mouse: L.mice, fly: L.flies }, toSpawn: { mouse: L.mice, fly: L.flies }, spawnIn: 0 });
     this.solid = new Set();
     for (const [x, y] of L.blocks) this.solid.add(key(x, y));
     for (let j = 0; j < L.hero.h; j++) for (let i = 0; i < L.hero.w; i++) this.solid.add(key(L.hero.x + i, L.hero.y + j));
     this.fish = L.fish.map(([x, y]) => ({ x, y }));
-    this.knocks = L.knocks.map(([x, y]) => ({ x, y, down: false }));
     this.boxes = L.boxes.map(([x, y]) => ({ x, y, back: 0, used: 0 }));
     this.mimi = this.actor(...L.mimi, 'mimi');
     this.dogs = L.dogs.map(([kind, x, y], i) => Object.assign(this.actor(x, y, kind), { stun: 0, why: '', chase: 7 + i * 2, pant: 0, wait: 2.5 + i * 9 }));
@@ -97,7 +96,6 @@ export class Game {
     if (this.state !== 'play') return;
     this.time += dt;
     for (const k of ['swish', 'zoom', 'safe']) this[k] = Math.max(0, this[k] - dt);
-    if (this.noise && (this.noise.t -= dt) <= 0) this.noise = null;
     this.stepMimi(dt, input);
     this.stepBoxes(dt);
     for (const c of this.critters) this.stepCritter(c, dt);
@@ -130,15 +128,9 @@ export class Game {
       const want = input.tap ? [input.tap, ...input.dirs] : input.dirs;
       input.tap = null;
       for (const v of want) if (this.open(m.x + v.x, m.y + v.y)) return v;
-      if (want[0]) { m.dir = want[0]; this.bump(m.x + m.dir.x, m.y + m.dir.y); }
+      if (want[0]) m.dir = want[0];
       return null;
     }, () => this.layYarn());
-  }
-  bump(x, y) {
-    const k = this.knocks.find(k => !k.down && k.x === x && k.y === y);
-    if (!k) return;
-    k.down = true; this.score += 5; this.noise = { x: this.mimi.x, y: this.mimi.y, t: 4 };
-    this.emit('crash', { x, y });
   }
   dropYarn() { this.laying = false; this.trail = []; }
   layYarn() {
@@ -211,7 +203,6 @@ export class Game {
   }
   dogTarget(d) {
     const m = this.mimi;
-    if (this.noise) return this.noise;
     if (this.hidden) return null;
     if (d.kind === 'puppy' && this.trail.length > 3) {
       const near = this.trail.slice(0, -2).reduce((a, t) => { const g = Math.abs(t.x - d.x) + Math.abs(t.y - d.y); return g < a.g ? { ...t, g } : a; }, { g: 5 });
@@ -227,7 +218,7 @@ export class Game {
   dogStep(d) {
     const o = D4.filter(v => this.open(d.x + v.x, d.y + v.y)), t = this.dogTarget(d);
     if (!t) return o[Math.floor(this.rnd() * o.length)];
-    if (t.x === d.x && t.y === d.y) return this.noise ? null : o[0];
+    if (t.x === d.x && t.y === d.y) return o[0];
     const others = new Set(this.dogs.filter(e => e !== d).map(e => key(e.x, e.y)));
     for (const block of [others, null]) {
       const f = this.distances(t.x, t.y, block), at = v => f[key(d.x + v.x, d.y + v.y)];

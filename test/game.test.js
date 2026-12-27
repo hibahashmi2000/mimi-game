@@ -65,6 +65,5 @@ test('every room is fully reachable with no dead ends, and everything starts on 
     for (const [x, y] of L.blocks) assert.ok(L.map[y][W - 1 - x] === '#', `${L.name} is not symmetrical at ${x},${y}`);
     for (const [, x, y] of L.dogs) assert.ok(g.open(x, y));
     for (const [x, y] of L.boxes) assert.ok(g.open(x, y));
-    for (const [x, y] of L.knocks) assert.ok(!g.open(x, y), `${L.name} pot at ${x},${y} floats`);
   });
 });

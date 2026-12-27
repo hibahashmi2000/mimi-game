@@ -7,15 +7,6 @@ export class Pix {
   rr(x, y, w, h, c) { this.rect(x + 1, y, w - 2, h, c); this.rect(x, y + 1, w, h - 2, c); }
   // outlined panel: dark rounded outline, light top edge, dark bottom edge
   box(x, y, w, h, [l, m, d], line) { this.rr(x, y, w, h, line); this.rect(x + 1, y + 1, w - 2, h - 2, m); this.rect(x + 1, y + 1, w - 2, 1, l); this.rect(x + 1, y + h - 2, w - 2, 1, d); }
-  poly(p, c) {
-    const ys = p.map(q => q[1]);
-    for (let y = Math.min(...ys); y <= Math.max(...ys); y++) {
-      const xs = [];
-      p.forEach(([x0, y0], i) => { const [x1, y1] = p[(i + 1) % p.length]; if ((y0 <= y && y1 > y) || (y1 <= y && y0 > y)) xs.push(x0 + (y - y0) / (y1 - y0) * (x1 - x0)); });
-      xs.sort((a, b) => a - b);
-      for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.round(xs[i]); x <= Math.round(xs[i + 1]); x++) this.px(x, y, c);
-    }
-  }
   // the left half of a symmetrical picture, drawn with its mirror image
   half(x, y, rows, pal) { this.art(x, y, rows.map(r => r + [...r].reverse().join('')), pal); }
   ell(cx, cy, rx, ry, c) { this.blob(cx, cy, rx, ry, [c]); }
@@ -34,10 +25,11 @@ export class Pix {
       this.px(x, y, ramp[Math.max(0, Math.min(n - 1, Math.floor(t * n)))]);
     }
   }
-  line(x0, y0, x1, y1, c, t = 1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; if (t > 1) this.rect(Math.round(x - t / 2), Math.round(y - t / 2), t, t, c); else this.px(x, y, c); } }
   paint(f) { this.only = true; f(); this.only = false; }
   art(x, y, rows, pal) { rows.forEach((r, j) => [...r].forEach((c, i) => { if (pal[c]) this.px(x + i, y + j, pal[c]); })); }
   canvas(flip) { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; const g = c.getContext('2d'); this.d.forEach((v, i) => { if (v) { const x = i % this.w; g.fillStyle = v; g.fillRect(flip ? this.w - 1 - x : x, Math.floor(i / this.w), 1, 1); } }); return c; }
 }
+// a drawing shown at double size (or k times), so its pixels stay chunky
+export const big = (r, flip, k = 2) => { const s = r.canvas(flip), c = document.createElement('canvas'); c.width = r.w * k; c.height = r.h * k; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(s, 0, 0, c.width, c.height); return c; };
 const cache = new Map();
 export const memo = (k, f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
