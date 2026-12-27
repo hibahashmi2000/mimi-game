@@ -88,8 +88,8 @@ function mimi(dir, step, sway, mood) {
     if (up) tail(); else face(9, y + 5);
     return r;
   }
-  if (puff) r.art(15, 13, PUFF, M); else r.art(16 + sw, 16, TAIL.slice(0, 5), M);
-  r.art(14, 20, ['..#dd#', '.#mm#.', '#mmm#.', '#ss#..', '##....'], M);
+  if (puff) r.art(16, 13, PUFF, M); else r.art(17 + sw, 17, TAIL.slice(0, 4), M);
+  r.art(15, 20, ['..#dd#', '.#mm#.', '#mmm#.', '#ss#..', '##....'], M);
   r.art(4, 10, dir === 'up' ? BACK : SIT, M);
   if (dir !== 'up') face(9, 15);
   return r;
