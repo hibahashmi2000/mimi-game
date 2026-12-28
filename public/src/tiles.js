@@ -141,7 +141,7 @@ const FACE = { '#': UI.line, m: '#b9b6bd', d: '#8a8790', w: '#fff5e4', p: '#e9a3
 const SIGN = {
   cat: [13, 11, r => r.art(0, 0, ['.##.......##.', '.#m#.....#m#.', '.#mm#####mm#.', '.#mmmmmmmmm#.', '##mm#mmm#mm##', '.#mm#mmm#mm#.', '##mwwwpwwwm##', '.#wwwwwwwww#.', '..#wwwwwww#..', '...#######...'], { '#': UI.line, m: '#b9b6bd', w: '#fff5ea', p: '#e58ba0' })],
   happy: [17, 13, r => r.art(0, 0, ['..###.......###..', '..#m##.....##m#..', '..#pm#######mp#..', '..#mmmmdmdmmmm#..', '.#mmmmmdmdmmmmm#.', '.#mmmmmmmmmmmmm#.', '.#mmm#mmmmm#mmm#.', '##mm#m#mmm#m#mm##', '.#mwwwwwpwwwwwm#.', '##bbww#www#wwbb##', '.#wwwww###wwwww#.', '..#wwwwwwwwwww#..', '...###########...'], FACE)],
-  sad: [17, 13, r => r.art(0, 0, ['..###.......###..', '..#m##.....##m#..', '..#pm#######mp#..', '..#mmmmdmdmmmm#..', '.#mmmm#mmm#mmmm#.', '.#mm##mmmmm##mm#.', '.#mmmmmmmmmmmmm#.', '##mm##mmmmm##mm##', '.#mm##wwpww##mm#.', '##wwwwwwwwwwtww##', '.#wwwww###wtttw#.', '..#www#www#wtw#..', '...###########...'], FACE)],
+  sad: [17, 13, r => r.art(0, 0, ['..###.......###..', '..#m##.....##m#..', '..#pm#######mp#..', '..#mmmmdmdmmmm#..', '.#mmmm#mmm#mmmm#.', '.#mm##mmmmm##mm#.', '.#mmmmmmmmmmmmm#.', '##mm##mmmmm##mm##', '.#mm##wwpww##mm#.', '##wwwwwwwwwwtww##', '.#wwwww###wtttw#.', '..#www#www#ttt#..', '...###########...'], FACE)],
   star: [14, 13, r => star(r, ['#ffe9a3', '#f8c95a', '#dd9a3a'])], nostar: [14, 13, r => star(r, [UI.btn[0], UI.btn[1], UI.btn[1]], UI.edge[2])],
   lock: [14, 16, r => { r.rr(3, 0, 8, 10, UI.line); r.rr(4, 1, 6, 9, '#fff'); r.rect(6, 3, 2, 5, UI.line); r.rr(0, 6, 14, 10, UI.line); r.rect(1, 7, 12, 8, UI.edge[0]); r.rect(1, 14, 12, 1, UI.edge[1]); r.rect(6, 9, 2, 4, UI.line); }],
 };
