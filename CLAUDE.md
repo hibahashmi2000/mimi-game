@@ -35,7 +35,6 @@ See README.md for controls and what each file does.
   Never copy the characters or art of any reference.
 - Animals are small and chunky, after the grey sitting cat in the user's reference: drawn as pixel maps shown at 2x,
   near-black outline, tiny two-pixel eyes, few tones. Every animal and item keeps that same pixel size and level of detail.
-  Only on the title screen is Mimi drawn larger and finer (`PORTRAIT` in `sprites.js`), with one yarn ball and a passing mouse: no dogs or other prey there.
 - Mimi and the dogs sit (facing forward or backward) only when they are still, on a body no wider than the head. Walking up or down they stand, with the head
   clearly bigger than the small body and the legs side by side, with at most a sliver of floor between them. The tail is raised
   (the bulldog only has a stub).
@@ -70,7 +69,7 @@ See README.md for controls and what each file does.
 - Colours are dusty blue and cocoa brown, neutral and calm. Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige, and no pink theme. Frames and signs are pixel art.
 - The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
 - No captions or messages over a room while it is played.
-- Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures. Pause is a small panel with a plain list.
+- Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures. The title screen shows only Mimi and one yarn ball, the same drawings as in the rooms scaled up, never a finer redrawn Mimi. Pause is a small panel with a plain list.
 - The panels after a room, won or lost, look the same and stay short: Mimi's face under the title (happy if it was won, one tear if it was lost), stars if it was won, total score and best score in two rows, two buttons. No explaining text.
 - Of two buttons side by side, the main one is on the right (Next room, Try again, Next).
 - Buttons in one list or row are all the same size. The main one differs by colour only.
