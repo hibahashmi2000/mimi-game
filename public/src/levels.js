@@ -8,11 +8,11 @@
 export const W = 13, H = 11;
 export const KINDS = ['fish', 'mouse', 'pigeon', 'frog', 'dot'];
 // The dogs, from the simplest brain to the cleverest. What each brain does is in game.js.
-// Speeds are tiles a second (Mimi runs at 5.4), sight is tiles, the rest is seconds. To make a dog easier, lengthen its rest first.
+// Speeds are tiles a second (Mimi runs at 5.4), sight is tiles, the rest is seconds. To make a dog easier, lengthen its rest first, if it has one.
 // tear: how long yarn holds it up, and tears: how much goes at once, if more than the ball in front. The bulldog can't break yarn, so yarn is a wall to it.
 export const DOGS = {
   bulldog: { brain: 'wander', speed: 2.4 },
-  puppy: { brain: 'spot', speed: 2.4, charge: 4.6, sight: 7, alert: .4, rest: 1.2, tear: .4, chew: 1.5 },
+  puppy: { brain: 'spot', speed: 2.4, charge: 4.6, sight: 7, alert: .4, tear: .4, chew: 1.5 },
   dachshund: { brain: 'sniff', speed: 3.3, tear: .5 },
   shepherd: { brain: 'chase', speed: 3.4, sight: 14, chase: 6, rest: 2, tear: .8, tears: 'row' },
   collie: { brain: 'herd', speed: 3.5, sight: 20, chase: 5, rest: 2, hops: true, tear: .6, tears: 'around' },
