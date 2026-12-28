@@ -18,7 +18,7 @@ export class Game {
     for (let j = 0; j < L.hero.h; j++) for (let i = 0; i < L.hero.w; i++) this.solid.add(key(L.hero.x + i, L.hero.y + j));
     this.boxes = L.boxes.map(([x, y]) => ({ x, y, back: 0, used: 0 }));
     this.mimi = this.actor(...L.mimi, 'mimi');
-    this.dogs = L.dogs.map(([kind, x, y]) => Object.assign(this.actor(x, y, kind), { wait: 3, stun: 0, why: '', chase: DOGS[kind].chase, pant: 0, alert: 0, wary: 0, dig: null, hop: null })); // they stand still at first, so Mimi gets a head start
+    this.dogs = L.dogs.map(([kind, x, y]) => Object.assign(this.actor(x, y, kind), { wait: 0, stun: 0, why: '', chase: DOGS[kind].chase, pant: 0, alert: 0, wary: 0, dig: null, hop: null })); // only the scenes in How to play make a dog wait
     this.freshScent();
     this.startWave(0);
   }
@@ -315,12 +315,12 @@ export class Game {
   // It picks one, or null to stay put. Picking a way with yarn in it means: get rid of that yarn.
   // Bulldog: straight on until something is in the way, yarn too, then any way at all. It never looks for Mimi.
   wander(d, o) { return o.includes(d.dir) ? d.dir : o[Math.floor(this.rnd() * o.length)]; }
-  // Puppy: sees Mimi down a clear line and charges, straight through any yarn, until something is in the way, wherever she has gone.
+  // Puppy: sees Mimi down a clear line and charges, straight through any yarn, until something is in the way, wherever she has gone. Then it looks for her again at once.
   // Otherwise yarn is even better than cats, until it has just had some.
   spot(d, o, B, ways) {
     if (d.charging) {
       if (ways.includes(d.dir)) return d.dir;
-      d.charging = false; d.pant = B.rest; return null;
+      d.charging = false;
     }
     if (!d.wary) {
       const near = this.balls.reduce((a, b) => { const g = Math.abs(b.x - d.x) + Math.abs(b.y - d.y); return g < a.g ? { x: b.x, y: b.y, g } : a; }, { g: 5 });

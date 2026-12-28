@@ -66,13 +66,11 @@ test('every room is fully reachable with no dead ends, and everything starts on 
   });
 });
 
-test('every dog is up from the start, but stands still for three seconds and well away from Mimi', () => {
+test('every dog gets going at once, but starts well away from Mimi', () => {
   LEVELS.forEach((L, i) => {
-    const g = new Game(i, rng(9)), far = g.distances(...L.mimi), at = g.dogs.map(d => [d.x, d.y]);
-    for (const [x, y] of at) assert.ok(far[y * W + x] >= 6, `${L.name} has a dog ${far[y * W + x]} steps from Mimi`);
-    run(g, 2.8);
-    assert.deepEqual(g.dogs.map(d => [d.x, d.y, d.mv]), at.map(q => [...q, null]));
-    run(g, 1);
+    const g = new Game(i, rng(9)), far = g.distances(...L.mimi);
+    for (const { x, y } of g.dogs) assert.ok(far[y * W + x] >= 6, `${L.name} has a dog ${far[y * W + x]} steps from Mimi`);
+    run(g, .1);
     assert.ok(g.dogs.every(d => d.mv || d.alert > 0), `${L.name} has a dog that does not get going`);
   });
 });
@@ -176,15 +174,19 @@ test('bulldogs get into the middle of their rooms instead of circling the edge',
   }));
 });
 
-test('the puppy charges to the end of the line where it saw Mimi, then has to catch its breath', () => {
+test('the puppy charges to the end of the line where it saw Mimi, then goes on without a rest', () => {
   const [g, d] = pen('puppy', 2, 5, { x: 6, y: 5 }); g.solid.add(5 * W + 11);
   g.stepDog(d, 1 / 60);
   assert.ok(d.alert > 0 && !d.mv); // a warning first
   assert.ok(g.events.some(e => e.type === 'spot'));
   Object.assign(g.mimi, { x: 6, y: 9 }); // she steps out of the way, and it runs on past
   const seen = paws(g, d, 2.5);
-  assert.deepEqual(seen, [2, 3, 4, 5, 6, 7, 8, 9, 10].map(x => [x, 5]));
-  assert.ok(d.pant > 0);
+  assert.deepEqual(seen.slice(0, 9), [2, 3, 4, 5, 6, 7, 8, 9, 10].map(x => [x, 5]));
+  assert.ok(!d.charging && !d.pant && d.mv);
+  // blocked right where it sees her another way, it barks and is off again
+  const [h, e] = pen('puppy', 10, 5, { x: 10, y: 9 }); h.solid.add(5 * W + 11); Object.assign(e, { dir: right, charging: true });
+  h.stepDog(e, 1 / 60);
+  assert.ok(e.charging && e.alert > 0 && e.dir === down);
 });
 
 test('the puppy does not see Mimi round a corner, past furniture, too far off or in a box', () => {
