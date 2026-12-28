@@ -33,12 +33,12 @@ Each breed has its own brain, from the simplest to the cleverest.
 | Dog | Brain | How to beat it |
 |---|---|---|
 | Bulldog | Walks straight until it bumps into something, then turns any way. Never looks for Mimi. | Stay out of its line. |
-| Puppy | When it sees Mimi down a clear row or column, charges straight on until something is in the way, then pants. | Step round a corner, or distract it with yarn. |
+| Puppy | When it sees Mimi down a clear row or column, charges straight on until something is in the way, then looks for her again at once. | Step round a corner, or distract it with yarn. |
 | Dachshund | Finds Mimi's scent and follows her path, skipping any loops in it. | Swish or hide in a box to wipe the scent, or outrun it: scent fades after 10 seconds. |
 | German shepherd | Takes the shortest way to Mimi, with rests. | Trip it with yarn, or hide. |
 | Border collie | Runs to where Mimi is going, with rests, and hops over yarn. | Double back, or close a loop round it. |
 
-A closed loop, a swish and catnip work on every dog. All dogs are up from the start, but stand still for the first three seconds.
+A closed loop, a swish and catnip work on every dog. All dogs are up and moving from the start.
 
 ## Rooms
 
@@ -59,7 +59,7 @@ All of it is set in `public/src/levels.js`:
 - **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchens have two waves, every other room three.
 - **From room to room**, there is more prey and it gets sharper (`PACE`): mice run faster and notice Mimi sooner, pigeons fly faster and stay down for less time,
   frogs and laser dots pause for less time.
-- **From place to place**, the dogs get cleverer (`DOGS`). To make a dog easier, lengthen its `rest` first, then lower its `speed`.
+- **From place to place**, the dogs get cleverer (`DOGS`). To make a dog easier, lengthen its `rest` first (only the shepherd and the collie have one), then lower its `speed`.
 
 ## Run it
 

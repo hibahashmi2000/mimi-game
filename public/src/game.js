@@ -36,7 +36,7 @@ export class Game {
     for (let j = 0; j < L.hero.h; j++) for (let i = 0; i < L.hero.w; i++) this.solid.add(key(L.hero.x + i, L.hero.y + j));
     this.boxes = L.boxes.map(([x, y]) => ({ x, y, back: 0, used: 0 }));
     this.mimi = this.actor(...L.mimi, 'mimi');
-    this.dogs = L.dogs.map(([kind, x, y]) => Object.assign(this.actor(x, y, kind), { wait: 3, stun: 0, why: '', chase: DOGS[kind].chase, pant: 0, alert: 0, wary: 0 })); // they stand still at first, so Mimi gets a head start
+    this.dogs = L.dogs.map(([kind, x, y]) => Object.assign(this.actor(x, y, kind), { stun: 0, why: '', chase: DOGS[kind].chase, pant: 0, alert: 0, wary: 0 }));
     this.freshScent();
     this.startWave(0);
   }
@@ -276,7 +276,6 @@ export class Game {
   }
   stepDog(d, dt) {
     const B = DOGS[d.kind];
-    if (d.wait > 0) { d.wait -= dt; return; }
     if (d.stun > 0) { d.charging = false; d.alert = 0; if ((d.stun -= dt) <= 0) { d.stun = 0; d.why = ''; } return; }
     d.wary = Math.max(0, d.wary - dt);
     if (d.alert > 0) { d.alert -= dt; return; }
@@ -297,11 +296,11 @@ export class Game {
   // ---- Dog brains, simplest first. Each gets the open ways out of the dog's tile and picks one, or null to stay put. ----
   // Bulldog: straight on until something is in the way, then any way at all. It never looks for Mimi.
   wander(d, o) { return o.includes(d.dir) ? d.dir : o[Math.floor(this.rnd() * o.length)]; }
-  // Puppy: sees Mimi down a clear line and charges until something is in the way, wherever she has gone. Yarn is even better than cats.
+  // Puppy: sees Mimi down a clear line and charges until something is in the way, wherever she has gone, then looks for her again at once. Yarn is even better than cats.
   spot(d, o, B) {
     if (d.charging) {
       if (o.includes(d.dir)) return d.dir;
-      d.charging = false; d.pant = B.rest; return null;
+      d.charging = false;
     }
     if (this.trail.length > 3) {
       const near = this.trail.slice(0, -2).reduce((a, t) => { const g = Math.abs(t.x - d.x) + Math.abs(t.y - d.y); return g < a.g ? { ...t, g } : a; }, { g: 5 });
@@ -368,7 +367,7 @@ export class Game {
       this.take(c); this.score += 10; this.emit('pounce', { ...this.pos(c), points: 10 });
     }
     for (const d of this.dogs) {
-      if (d.wait > 0 || d.stun || this.hidden || this.gap(d, m) > .55) continue;
+      if (d.stun || this.hidden || this.gap(d, m) > .55) continue;
       if (this.zoom) { d.stun = 3; d.why = 'dizzy'; this.score += 30; this.emit('bonk', { ...this.pos(d), points: 30 }); continue; }
       if (this.safe) continue;
       this.lives--; this.hits++; this.safe = 2.2; this.dropYarn(); this.spent = true; this.freshScent();

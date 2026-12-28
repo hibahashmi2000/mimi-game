@@ -8,10 +8,10 @@
 export const W = 13, H = 11;
 export const KINDS = ['fish', 'mouse', 'pigeon', 'frog', 'dot'];
 // The dogs, from the simplest brain to the cleverest. What each brain does is in game.js.
-// Speeds are tiles a second (Mimi runs at 5.4), sight is tiles, the rest is seconds. To make a dog easier, lengthen its rest first.
+// Speeds are tiles a second (Mimi runs at 5.4), sight is tiles, the rest is seconds. To make a dog easier, lengthen its rest first, if it has one.
 export const DOGS = {
   bulldog: { brain: 'wander', speed: 2.4 },
-  puppy: { brain: 'spot', speed: 2.4, charge: 4.6, sight: 7, alert: .4, rest: 1.2 },
+  puppy: { brain: 'spot', speed: 2.4, charge: 4.6, sight: 7, alert: .4 },
   dachshund: { brain: 'sniff', speed: 3.3 },
   shepherd: { brain: 'chase', speed: 3.4, sight: 14, chase: 6, rest: 2 },
   collie: { brain: 'herd', speed: 3.5, sight: 20, chase: 5, rest: 2, hops: true },
@@ -82,7 +82,7 @@ const ROOMS = [
   { name: 'Living room 2', theme: 'living', hero: 'chair', max: 3, par: 80, nip: false,
     waves: [
       { kind: 'fish', tip: 'Two puppies! Stay out of long straight lines, or hide in a box.' },
-      { kind: 'mouse', n: 4, tip: 'Mice! A puppy needs a breather after each charge.' },
+      { kind: 'mouse', n: 4, tip: 'Mice! After a charge, a puppy looks for you again at once.' },
       { kind: 'pigeon', n: 3, tip: "Pigeons! Lay your loop where the puppies can't see it." }],
     map: ['2     f     2',
           ' # ##   ## # ',
