@@ -193,6 +193,77 @@ function dog(kind, dir, step, mood) {
 }
 export const dogSprite = (kind, dir, step, mood, k = 2) => memo(`d${kind}${dir}${step}${mood}${k}`, () => big(dog(kind, dir === 'left' || dir === 'right' ? 'side' : dir, step, mood), dir === 'left', k));
 
+// ---- Mimi on the title screen only: the same cat with twice the pixels each way. The left half, mirrored, and her tail ----
+const PORTRAIT = [
+  '..##...........',
+  '.#ll#..........',
+  '.#lpl##........',
+  '.#lppll##......',
+  '.#lppplll######',
+  '.#mlpplldllllld',
+  '.#mllllldllllld',
+  '#mmlllllddlllld',
+  '#mmmmmmmmdmmmmd',
+  '#mmmmmmmmmmmmmm',
+  '#ddmmm###mmmmmm',
+  '#mmmm#eee#mmmmm',
+  '#ddm#eeeee#mmmw',
+  '#mmm#eeeee#mmww',
+  '#dmm#eeeee#mwww',
+  '#mmmm#eee#wwwnn',
+  '.#mmwwwwwwwwwwn',
+  '.#mwwwwwwww#ww#',
+  '..#cwwwwwwww##w',
+  '...##cwwwwwwwww',
+  '.....##########',
+  '....#lmcwwwwwww',
+  '...#lmmmwwwwwww',
+  '...#lddmwwwwwww',
+  '..#lmmmmcwwwwww',
+  '..#lddmmmwwwwww',
+  '..#mmmmmmcwwwww',
+  '..#mdddmm#wwwww',
+  '..#mmmmmm#lwww#',
+  '..#mdddmm#lwww#',
+  '..#mmmmmm#lwww#',
+  '..#smmmmm#wwww#',
+  '..#ssmmm##wwww#',
+  '..##wwww#wwwww#',
+  '...#wcwc#wcwcw#',
+  '...############'];
+const PLUME = [
+  '...####...',
+  '..#llll#..',
+  '.#llllll#.',
+  '.#lllllml#',
+  '.#ddlllmm#',
+  '.#mdddddd#',
+  '.#mmmmddd#',
+  '.#mmmmmmm#',
+  '.#dddmmmm#',
+  '..#dddddd#',
+  '..#mmmddd#',
+  '.#mmmmmm#.',
+  '.#ddmmmm#.',
+  '#mdddddd#.',
+  '#mmmmddd#.',
+  '#mmmmmmm#.',
+  '#dddmmm#..',
+  '#mdddd#...',
+  '#mmmm#....',
+  '#####.....'];
+export const portraitSprite = (look, sway, blink) => memo(`portrait${look}${sway}${blink}`, () => { // look: -1 left, 0 ahead, 1 right
+  const r = new Pix(46, 36);
+  for (const y of [15, 18]) r.rect(0, y, 36, 1, M['#']); // whiskers, behind her head and tail
+  PLUME.forEach((row, j) => r.art(31 + (j < 7 ? sway : j < 13 ? sway >> 1 : 0), 14 + j, [row], M));
+  r.half(3, 0, PORTRAIT, M);
+  for (const x of [8, 23]) { // eyes, 5 wide
+    if (blink) { r.rect(x - 1, 10, 7, 5, M.m); r.rect(x, 15, 5, 1, M.m); r.rect(x, 14, 5, 1, M['#']); r.px(x - 1, 13, M['#']); r.px(x + 5, 13, M['#']); }
+    else { r.rect(x + 1 + look, 12, 3, 3, M['#']); r.px(x + 1 + look, 12, '#fff'); }
+  }
+  return big(r, false, 1);
+});
+
 // ---- Critters and items: 16 x 16 maps, centred on their tile ----
 export const mouseSprite = (flip, f, tired, k = 2) => memo(`mouse${flip}${f}${tired}${k}`, () => {
   const r = new Pix(16, 16), p = { '#': '#1c1014', l: '#ffffff', m: '#f1e6de', s: '#cdb8ae', p: '#eda3a6', n: '#dd7f86', k: '#1c1014', t: '#c7656f' };

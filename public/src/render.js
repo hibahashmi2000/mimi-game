@@ -1,6 +1,6 @@
 import { W, H, DOGS } from './levels.js';
 import { SCARE, GHOST } from './game.js';
-import { mimiSprite, scaredSprite, ghostSprite, dogSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, item } from './sprites.js';
+import { mimiSprite, portraitSprite, scaredSprite, ghostSprite, dogSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, item } from './sprites.js';
 import { T, UP, INK, C, UI, block, walls, floor, hero, roundShade } from './tiles.js';
 import { Pix, memo } from './pix.js';
 
@@ -142,10 +142,9 @@ export function drawTitle(c, now, w, h) {
   b(0, 0, w, F, UI.page[0]); for (let x = mid % 24 - 24; x < w; x += 24) b(x, 0, 12, F, UI.page[1]);
   b(0, F - 7, w, 7, UI.line); b(0, F - 6, w, 5, UI.paper); b(0, F - 2, w, 1, UI.edge[1]);
   for (let y = 0; y < 3; y++) for (let x = -1; x < w / 16 + 1; x++) b(x * 16 + mid % 16 - 8, F + y * 16, 16, 16, (x + y) % 2 ? UI.floor[0] : UI.floor[1]);
-  const shade = (x, y, a) => b(x, y, a, 3, SHADE), yarn = mid - 40;
+  const shade = (x, y, a) => b(x, y, a, 3, SHADE);
   const run = Math.round((now * 24 + mid * .3) % (w + 120)) - 40; shade(run + 3, F + 3, 10); g.drawImage(mouseSprite(false, Math.floor(now * 8) % 2, false, 1), run, F - 9);
-  for (const x of w > 130 ? [yarn - 16, yarn] : [yarn]) { shade(x + 1, F + 13, 14); g.drawImage(item('yarn', 1), x, F - 1); }
-  shade(mid - 9, F + 14, 17); g.drawImage(mimiSprite('down', 'sit', [0, 1, 2, 1][Math.floor(now * 5) % 4], Math.floor(now * 6) % 23 === 0 ? 'blink' : 'calm', 1), mid - 12, F - 11);
-  shade(mid + 20, F + 14, 18); g.drawImage(dogSprite('bulldog', 'down', 'sit', Math.floor(now / 3) % 2 ? 'pant' : 'on', 1), mid + 17, F - 11);
-  if (w > 170) { shade(mid - 72, F + 13, 12); g.drawImage(pigeonSprite(0, false, Math.floor(now * 3) % 5 < 2 ? 'peck' : 'stand', 1), mid - 74, F); }
+  shade(mid - 40, F + 13, 14); g.drawImage(item('yarn', 1), mid - 41, F - 1);
+  const look = run + 8 < mid - 18 ? -1 : run > w || run + 8 < mid + 18 ? 0 : 1; // her eyes follow the mouse
+  shade(mid - 14, F + 14, 33); g.drawImage(portraitSprite(look, [0, 1, 2, 1][Math.floor(now * 3) % 4], Math.floor(now * 6) % 23 === 0), mid - 18, F - 20);
 }

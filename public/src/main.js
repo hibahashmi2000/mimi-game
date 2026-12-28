@@ -95,7 +95,7 @@ function show(kind, html) { scene = null; menu.className = kind; menu.innerHTML 
 function leave() { mode = 'menu'; game = null; music(false); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true; }
 function title() {
   leave();
-  show('title', `<canvas id="room" role="img" aria-label="Mimi sitting by her yarn, next to a bulldog"></canvas>
+  show('title', `<canvas id="room" role="img" aria-label="Mimi sitting by her ball of yarn, watching a mouse run past"></canvas>
     <h1>Mimi’s <span>Yarn Chase</span></h1><div class="list"><button class="go" data-do="levels">Play</button><button data-do="help">How to play</button></div>`);
 }
 function levels() {
