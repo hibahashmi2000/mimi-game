@@ -1,7 +1,7 @@
 # Mimi's Yarn Chase
 
 A pixel-art browser game. You are Mimi, a grey tabby. Grab the goldfish in their bags of water, then hunt
-livelier prey by touching it, and stay away from the dogs. Rows of yarn balls cut off the prey and hold up the dogs, but not for long.
+livelier prey by touching it, and stay away from the dogs. Rows of yarn balls stop mice and the bulldog, but the cleverer dogs get through.
 
 ## Play
 
@@ -17,14 +17,14 @@ livelier prey by touching it, and stay away from the dogs. Rows of yarn balls cu
 One tap rolls a row of yarn balls straight ahead until something stops it. The row blocks the way, for Mimi too. Tap again while facing it to roll it back.
 There are 16 balls. When they are all out, the oldest roll home by themselves.
 
-Yarn never catches anything by itself: use it to cut off a mouse or hold up a dog, then touch the prey to catch it.
+Yarn never catches anything by itself: use it to cut off a mouse or keep a dog away, then touch the prey to catch it.
 
 Every dog runs for a few seconds, then stops to pant. It can still catch Mimi if she walks into it.
 
 | Dog | What it does about yarn |
 |---|---|
-| Bulldog | Shoves straight through, which takes a moment. |
-| Dachshund | The clever one: goes round it or tears through, whichever is quicker. Tears twice as fast as the bulldog shoves. |
+| Bulldog | Can't break it, so it has to go round. With no way round, it wanders about on its own side. |
+| Dachshund | The clever one: goes round it or tears through, whichever is quicker. |
 | Puppy | Stops to chew the nearest ball. |
 
 ## What Mimi catches

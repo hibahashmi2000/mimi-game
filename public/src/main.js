@@ -80,7 +80,7 @@ const HELP = () => `<h2>How to play</h2><div class="keys">${(touch
   : [['Arrows or WASD', 'Move'], ['Space', 'Roll out a row of yarn, or roll it back'], ['X or Shift', 'Tail swish: nearby dogs sneeze'], ['P and M', 'Pause and mute']]).map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
   <p>A row rolls straight ahead until something stops it, and blocks the way for everyone, Mimi too. Face it and tap again to roll it back.</p>
   <p>Mimi catches prey by touching it. Use yarn to cut off a mouse's way out, then walk into it.</p>
-  <p>The bulldog shoves through yarn, the clever dachshund goes round or tears through, whichever is quicker, and the puppy stops to chew it.</p>
+  <p>Yarn stops the bulldog, the clever dachshund goes round or tears through, whichever is quicker, and the puppy stops to chew it.</p>
   <p>You hunt one thing at a time, and each is harder than the last. Fish stay still and mice run. Pigeons can be walked into once they land. Dogs wake up as you go.</p>
   <p>Later rooms add laser dots, to pounce on when they stop, and frogs, which leap over yarn but rest when they land.</p>
   <p>A full food bowl gives back a lost heart. Beat the clock for an extra star.</p>
@@ -112,7 +112,7 @@ function finish() {
        <p>${game.score} points, including ${game.bonus} for speed. Your best here is ${save.best[i]}.</p>
        <p>Stars: clear the room, lose no lives${game.hits ? ' (missed)' : ''}, finish within ${game.level.par} seconds${game.time > game.level.par ? ` (took ${Math.round(game.time)})` : ''}.</p>
        <div class="row">${more ? `<button class="go" data-level="${i + 1}">Next room</button>` : ''}<button data-level="${i}">Play again</button><button data-do="home">All rooms</button></div>`
-    : `<h2>The dogs win this time</h2><p>${game.level.waves.length - game.wave === 1 ? 'You reached the last wave.' : `You reached wave ${game.wave + 1} of ${game.level.waves.length}.`} Put a row of yarn between you and a dog to slow it down.</p>
+    : `<h2>The dogs win this time</h2><p>${game.level.waves.length - game.wave === 1 ? 'You reached the last wave.' : `You reached wave ${game.wave + 1} of ${game.level.waves.length}.`} A row of yarn stops the bulldog and holds up the other dogs.</p>
        <div class="row"><button class="go" data-level="${i}">Try again</button><button data-do="home">All rooms</button></div>`); }, 900);
 }
 menu.addEventListener('click', e => {

@@ -4,7 +4,7 @@ export const DIRS = { up: { x: 0, y: -1, n: 'up' }, down: { x: 0, y: 1, n: 'down
 const D4 = Object.values(DIRS);
 export const YARN_MAX = 16, SWISH_WAIT = 6; // balls of yarn that can be out at once
 const ROLL = .035; // seconds between one ball of a row and the next
-const DIG = { bulldog: 1.5, dachshund: .8, puppy: .4 }, CHEW = 2.6; // seconds a dog needs to get a ball out of its way, and a puppy's chew after that
+const DIG = { dachshund: .8, puppy: .4 }, CHEW = 2.6; // seconds a dog needs to break a ball, and a puppy's chew after that. The bulldog can't.
 export const SCARE = .6, GHOST = 1.2; // seconds: a caught Mimi stands frightened, then her ghost floats off
 const MIMI_SPEED = 5.4, DOG_SPEED = { bulldog: 3, dachshund: 3.4, puppy: 3.4 };
 const key = (x, y) => y * W + x;
@@ -281,7 +281,7 @@ export class Game {
       return null;
     });
   }
-  // Yarn in a dog's way: the bulldog shoves the ball aside, the dachshund tears it apart and the puppy sits down to chew it.
+  // Yarn in a dog's way: the dachshund tears it apart and the puppy sits down to chew it. The bulldog never gets here.
   stepDig(d, dt) {
     const b = this.ball(d.dig.x, d.dig.y);
     if (b && (d.dig.t -= dt) > 0) return;
@@ -307,22 +307,23 @@ export class Game {
   }
   dogStep(d) {
     const ways = D4.filter(v => this.open(d.x + v.x, d.y + v.y)), clear = ways.filter(v => this.clear(d.x + v.x, d.y + v.y)), t = this.dogTarget(d);
-    if (!t) { // nothing to chase, so amble about without turning back on itself, and leave yarn alone
-      const o = clear.length ? clear : ways;
+    const amble = () => { // nothing to chase, so it strolls without turning back on itself, and leaves yarn alone
+      const o = clear.length || !DIG[d.kind] ? clear : ways; // a bulldog with yarn on every side just sits there
       if (o.includes(d.dir) && this.rnd() < .7) return d.dir;
       const on = o.filter(v => v.x !== -d.dir.x || v.y !== -d.dir.y), pick = on.length ? on : o;
       return pick[Math.floor(this.rnd() * pick.length)];
-    }
+    };
+    if (!t) return amble();
     if (t.x === d.x && t.y === d.y) return clear[0];
     const others = new Set(this.dogs.filter(e => e !== d).map(e => key(e.x, e.y)));
-    // the bulldog and the puppy never look for a way round yarn; the clever dachshund works out which is quicker, going round or tearing through
-    const toll = d.kind === 'dachshund' ? Math.round(DIG.dachshund * DOG_SPEED.dachshund * this.level.pace.dog.speed) : 0;
-    for (const block of [others, null]) {
+    // yarn is a wall to the bulldog; the clever dachshund works out which is quicker, going round or tearing through; the puppy goes straight at it
+    const wool = DIG[d.kind] ? [] : this.wool, toll = d.kind === 'dachshund' ? Math.round(DIG.dachshund * DOG_SPEED.dachshund * this.level.pace.dog.speed) : 0;
+    for (const block of [new Set([...others, ...wool]), new Set(wool)]) {
       const f = this.distances(t.x, t.y, block, toll), at = v => f[key(d.x + v.x, d.y + v.y)];
-      const ok = ways.filter(v => at(v) >= 0 && !block?.has(key(d.x + v.x, d.y + v.y)));
+      const ok = ways.filter(v => at(v) >= 0 && !block.has(key(d.x + v.x, d.y + v.y)));
       if (ok.length) return ok.reduce((a, b) => at(b) < at(a) ? b : a);
     }
-    return null;
+    return amble(); // a bulldog shut off by yarn
   }
   contacts() {
     const m = this.mimi;

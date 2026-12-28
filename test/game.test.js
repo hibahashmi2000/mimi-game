@@ -74,7 +74,7 @@ test('mice cannot get past yarn, even when scared', () => {
   assert.ok(balked);
 });
 
-test('the bulldog shoves through yarn, the dachshund goes round or tears through, whichever is quicker', () => {
+test('yarn is a wall to the bulldog, while the dachshund goes round or tears through, whichever is quicker', () => {
   const cross = (kind, wall) => {
     const g = empty(4, 9, 5); g.mimi.dir = right; put(g, ...wall); const d = dog(g, kind, 5, 5);
     for (let i = 0; i < 1200 && d.x < 8; i++) { const was = g.balls.length; g.stepDog(d, 1 / 60); assert.ok(!g.ball(d.x, d.y)); assert.ok(was - g.balls.length <= 1); }
@@ -82,23 +82,20 @@ test('the bulldog shoves through yarn, the dachshund goes round or tears through
     return wall.length - g.balls.length;
   };
   const one = [[7, 5]], row = [3, 4, 5, 6, 7].map(y => [7, y]), whole = Array.from({ length: H }, (_, y) => [7, y]);
-  assert.equal(cross('bulldog', one), 1);
+  assert.equal(cross('bulldog', one), 0);
+  assert.equal(cross('bulldog', row), 0);
   assert.equal(cross('dachshund', one), 0);
   assert.equal(cross('dachshund', row), 1);
   assert.equal(cross('dachshund', whole), 1);
 });
 
-test('the dachshund gets through yarn faster than the bulldog', () => {
-  const time = kind => { const g = empty(4, 9, 5), d = dog(g, kind, 6, 5); put(g, ...Array.from({ length: H }, (_, y) => [7, y])); let n = 0; while (g.balls.length === H && n++ < 600) g.stepDog(d, 1 / 60); return n; };
-  assert.ok(time('dachshund') < time('bulldog'));
-});
-
-test('a shoving bulldog is held up for a moment', () => {
-  const g = empty(4, 9, 5), d = dog(g, 'bulldog', 6, 5); put(g, [7, 5]);
-  for (let i = 0; i < 60; i++) g.stepDog(d, 1 / 60);
-  assert.deepEqual([d.x, g.balls.length, !!d.dig], [6, 1, true]);
-  for (let i = 0; i < 60; i++) g.stepDog(d, 1 / 60);
-  assert.equal(g.balls.length, 0);
+test('a bulldog shut off by yarn wanders on its own side, and sits still when boxed in', () => {
+  const g = empty(4, 9, 5), d = dog(g, 'bulldog', 5, 5), seen = new Set(); put(g, ...Array.from({ length: H }, (_, y) => [7, y]));
+  for (let i = 0; i < 3600; i++) { g.stepDog(d, 1 / 60); assert.ok(d.x < 7); seen.add(d.y * W + d.x); }
+  assert.ok(seen.size > 8); assert.equal(g.balls.length, H);
+  Object.assign(d, { x: 0, y: 0, mv: null, p: 0 }); g.balls = []; put(g, [1, 0], [0, 1]);
+  for (let i = 0; i < 600; i++) g.stepDog(d, 1 / 60);
+  assert.deepEqual([d.x, d.y, g.balls.length], [0, 0, 2]);
 });
 
 test('the puppy leaves Mimi for the nearest ball and sits down to chew it', () => {

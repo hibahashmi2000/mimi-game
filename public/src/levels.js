@@ -22,7 +22,7 @@ const ROOMS = [
   { name: 'The kitchen', theme: 'kitchen', hero: 'table', max: 2, par: 60, nip: false,
     waves: [
       { kind: 'fish', tip: 'Grab every bagged fish. Shh, the bulldog is asleep.' },
-      { kind: 'mouse', n: 3, wake: ['bulldog'], tip: 'Mice! Walk into one to catch it. Tap Space to block its way with yarn.' }],
+      { kind: 'mouse', n: 3, wake: ['bulldog'], tip: 'Touch the mice to catch them. Tap Space: yarn stops mice and the bulldog.' }],
     map: ['ff    1    ff',
           'f ##     ## f',
           '  #  f f  #  ',
