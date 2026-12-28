@@ -11,12 +11,13 @@ const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
 export class Game {
   constructor(index, rnd = Math.random, L = LEVELS[index]) {
     this.level = L;
-    Object.assign(this, { index, rnd, time: 0, score: 0, lives: 3, balls: [], roll: null, events: [], state: 'play', hits: 0, caught: null,
+    Object.assign(this, { index, rnd, time: 0, score: 0, lives: 3, roll: null, events: [], state: 'play', hits: 0, caught: null,
       path: [], steps: 0, swish: 0, zoom: 0, safe: 0, hidden: false, critters: [], timers: [], bowl: null, nip: null, bowlIn: 14, nipIn: L.nip ? 18 : Infinity, spawnIn: 0 });
     this.solid = new Set();
     for (const [x, y] of L.blocks) this.solid.add(key(x, y));
     for (let j = 0; j < L.hero.h; j++) for (let i = 0; i < L.hero.w; i++) this.solid.add(key(L.hero.x + i, L.hero.y + j));
     this.boxes = L.boxes.map(([x, y]) => ({ x, y, back: 0, used: 0 }));
+    this.balls = (L.yarn || []).map(([x, y]) => ({ x, y, at: -1 })); // laid before the room starts, so they don't hop
     this.mimi = this.actor(...L.mimi, 'mimi');
     this.dogs = L.dogs.map(([kind, x, y]) => Object.assign(this.actor(x, y, kind), { wait: 0, stun: 0, why: '', chase: DOGS[kind].chase, pant: 0, alert: 0, wary: 0, dig: null, hop: null })); // only the scenes in How to play make a dog wait
     this.freshScent();
@@ -182,7 +183,7 @@ export class Game {
   // a treat is worth a few points
   eat(f) {
     this.treats.splice(this.treats.indexOf(f), 1); this.left--;
-    this.score += 5; this.emit('treat', { x: f.x, y: f.y, points: 5 });
+    this.score += 5; this.emit('treat', { x: f.x, y: f.y });
   }
   take(c) { this.critters.splice(this.critters.indexOf(c), 1); this.left--; this.spawnIn = Math.max(this.spawnIn, 1); }
 
@@ -407,11 +408,11 @@ export class Game {
     const m = this.mimi;
     // pigeons, frogs and dots can be pounced on only while they are down and still
     for (const c of [...this.critters]) if ((c.kind === 'mouse' || !c.mv) && this.gap(c, m) < .55) {
-      this.take(c); this.score += 10; this.emit('pounce', { ...this.pos(c), points: 10 });
+      this.take(c); this.score += 10; this.emit('pounce', this.pos(c));
     }
     for (const d of this.dogs) {
       if (d.wait > 0 || d.stun || this.hidden || this.gap(d, m) > .55) continue;
-      if (this.zoom) { d.stun = 3; d.why = 'dizzy'; this.score += 30; this.emit('bonk', { ...this.pos(d), points: 30 }); continue; }
+      if (this.zoom) { d.stun = 3; d.why = 'dizzy'; this.score += 30; this.emit('bonk', this.pos(d)); continue; }
       if (this.safe) continue;
       this.lives--; this.hits++; this.safe = 2.2; this.roll = null; this.freshScent();
       for (const e of this.dogs) { e.stun = Math.max(e.stun, 1.5); e.why ||= 'proud'; }
@@ -427,7 +428,7 @@ export class Game {
     for (const [item, wait, every, life] of [['bowl', 'bowlIn', 18, 8], ['nip', 'nipIn', 26, 9]]) {
       if (this[item]) {
         if (this.gap(this[item], this.mimi) < .6) {
-          if (item === 'bowl') { this.score += 50; if (this.lives < 3) { this.lives++; this.emit('heal'); } this.emit('bowl', { x: this[item].x, y: this[item].y, points: 50 }); } else { this.zoom = 5; this.emit('nip'); }
+          if (item === 'bowl') { this.score += 50; if (this.lives < 3) { this.lives++; this.emit('heal'); } this.emit('bowl', { x: this[item].x, y: this[item].y }); } else { this.zoom = 5; this.emit('nip'); }
           this[item] = null;
         } else if ((this[item].t -= dt) <= 0) this[item] = null;
       } else if ((this[wait] -= dt) <= 0) { const t = this.freeTile(4); if (t) this[item] = { ...t, t: life }; this[wait] = every; }
