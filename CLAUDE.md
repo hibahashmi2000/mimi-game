@@ -25,6 +25,8 @@ See README.md for controls and what each file does.
   German shepherd takes the shortest way, border collie cuts her off.
 - Ten rooms, two for each place. As in Bad Ice Cream, a new dog comes alone, and the next room has one dog more.
   One breed a room until the shepherd; at most two dogs a room, because cleverer dogs count for more.
+- The first four rooms (kitchens and living rooms) are kept open, with at most 14 blocks, so yarn has room to roll and is what stops the dogs.
+  Later rooms are fuller. The tests check this.
 - No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi, and the two cleverest rest between chases. The puppy never rests, but barks before each charge.
 - Waves go from easy to hard, and prey gets sharper from room to room (`PACE` in `levels.js`). The tests check that it never gets easier.
 - Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor
@@ -64,7 +66,7 @@ See README.md for controls and what each file does.
 
 - Colours are dusty blue and cocoa brown, neutral and calm. Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige, and no pink theme. Frames and signs are pixel art.
 - The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
-- No captions or messages over a room while it is played.
+- No captions or messages over a room while it is played, and no "+5" when Mimi catches something: points show only in the score in the corner.
 - Title screen, then Choose a room, then the room: separate screens. Pause is a small panel with a plain list.
 - The panels after a room, won or lost, look the same and stay short: Mimi's face under the title (happy if it was won, one tear if it was lost), stars if it was won, total score and best score in two rows, two buttons. No explaining text.
 - Of two buttons side by side, the main one is on the right (Next room, Try again, Next).

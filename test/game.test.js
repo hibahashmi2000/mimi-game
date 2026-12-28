@@ -66,6 +66,16 @@ test('every room is fully reachable with no dead ends, and everything starts on 
   });
 });
 
+test('the kitchens and living rooms are kept open, so yarn has room to roll', () => {
+  LEVELS.forEach((L, i) => assert.equal(L.blocks.length <= 14, i < 4, `${L.name} has ${L.blocks.length} blocks`));
+});
+
+test('a fish scores 5 and prey 10', () => {
+  const g = quiet(0), { x, y } = g.mimi; g.left = 9;
+  g.treats = [{ x, y }]; g.update(1 / 60, { dirs: [] }); assert.equal(g.score, 5);
+  prey(g, 'mouse', x, y); g.update(1 / 60, { dirs: [] }); assert.equal(g.score, 15);
+});
+
 test('every dog gets going at once, but starts well away from Mimi', () => {
   LEVELS.forEach((L, i) => {
     const g = new Game(i, rng(9)), far = g.distances(...L.mimi);
