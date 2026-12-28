@@ -19,7 +19,8 @@ function room(g, L) {
   g.fillStyle = SHADE; g.beginPath(); // one path, so overlapping shadows don't darken twice
   g.rect(X(0), Y(0), W * T, 6); g.rect(X(0), Y(0) + 6, 4, H * T - 6);
   for (const [x, y] of L.blocks) { const l = isBlock(L, x - 1, y) ? 0 : 4; if (!isBlock(L, x, y + 1)) g.rect(X(x) + l, Y(y) + T, T - l, 6); if (!isBlock(L, x + 1, y)) g.rect(X(x) + T, Y(y) + 4, 4, T + (isBlock(L, x, y + 1) ? -4 : 2)); }
-  g.rect(X(h.x) + 4, Y(h.y + h.h), h.w * T - 4, 6); g.rect(X(h.x + h.w), Y(h.y) + 20, 4, h.h * T - 14);
+  // the centrepiece's shadow lies under it too, and shows between its legs
+  g.rect(X(h.x) + 4, Y(h.y + h.h) - 22, h.w * T - 4, 28); g.rect(X(h.x + h.w), Y(h.y) + 20, 4, h.h * T - 14);
   g.fill('nonzero');
 }
 
@@ -146,5 +147,5 @@ export function drawTitle(c, now, w, h) {
 export function roomPicture(L) {
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 128; c.height = 128;
   for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = floor(L.theme, x, y); g.fillRect(x * T, y * T, T, T); }
-  g.fillStyle = SHADE; g.fillRect(20, 116, 92, 6); g.fillRect(112, 30, 4, 92); g.drawImage(hero(L.hero.kind), 16, 8); return c;
+  g.fillStyle = SHADE; g.fillRect(20, 94, 92, 28); g.fillRect(112, 30, 4, 92); g.drawImage(hero(L.hero.kind), 16, 8); return c;
 }
