@@ -19,7 +19,7 @@ There are 16 balls. When they are all out, the oldest roll home by themselves.
 
 Yarn never catches anything by itself: use it to cut off a mouse or keep a dog away, then touch the prey to catch it.
 
-Every dog runs for a few seconds, then stops to pant. It can still catch Mimi if she walks into it.
+The bulldog never rests. The dachshund and the puppy run for a few seconds, then stop to pant, but still catch Mimi if she walks into them.
 
 | Dog | What it does about yarn |
 |---|---|
@@ -49,7 +49,7 @@ It builds up in two ways, both set in `public/src/levels.js`:
   Dogs sleep until the wave that wakes them, and a sleeping dog is harmless.
 - **From room to room**, mice walk and run faster and notice Mimi sooner, pigeons fly faster and stay down for less time, frogs and
   laser dots pause for less time, and dogs are quicker,
-  see further and rest less (`PACE`).
+  see further and, apart from the bulldog, which never rests, rest less (`PACE`).
 
 ## Run it
 

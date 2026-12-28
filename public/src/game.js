@@ -271,7 +271,7 @@ export class Game {
     d.wary = Math.max(0, d.wary - dt);
     if (d.dig) return this.stepDig(d, dt);
     if (d.pant > 0) { if ((d.pant -= dt) <= 0) d.chase = chase; return; }
-    d.chase -= dt;
+    if (d.kind !== 'bulldog') d.chase -= dt; // the bulldog never tires
     if (!d.mv && d.chase <= 0) { d.pant = rest; return; } // out of breath: it finishes its step, then sits and pants
     this.move(d, dt, DOG_SPEED[d.kind] * speed, () => {
       if (d.chase <= 0) return null;

@@ -39,6 +39,7 @@ See README.md for controls and what each file does.
   A ball lands with one small hop and then lies still.
 - Animals react to yarn: mice can't get past it, the bulldog can't break it and wanders if there is no way round, the clever dachshund goes round or quickly tears through, whichever is faster,
   and the puppy leaves Mimi for the nearest ball and sits down to chew it. Pigeons fly over it, frogs leap over it, and the laser dot slips between the balls.
+- The bulldog never rests; yarn is what stops it. The dachshund and the puppy, which get through yarn, stop to pant between chases.
 - A flying pigeon can't be caught. It lands on open floor only, never right above a block, which would hide it, and once landed Mimi can catch it by walking into it.
 - The laser dot is light, so it alone has a soft glow in place of an outline, and no shadow.
 - Losing a life is a short, gentle scene, not a jolt: a cat's yowl and an arched, bristling Mimi (body smaller than her head),

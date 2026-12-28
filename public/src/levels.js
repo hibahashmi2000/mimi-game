@@ -10,7 +10,7 @@ export const KINDS = ['fish', 'mouse', 'pigeon', 'frog', 'dot'];
 // Speeds are tiles a second (Mimi runs at 5.4), distances are tiles, the rest is seconds.
 // mouse: walk and run speed, how near Mimi must be to scare it, how long it can run, how long it then rests.
 // pigeon: flying speed and how long it stays down between flights. frog: leap speed, how near Mimi must be to scare it, pause after a leap.
-// dot: speed and how long it holds still. dog: speed multiplier, how far it notices Mimi, chase and rest times.
+// dot: speed and how long it holds still. dog: speed multiplier, how far it notices Mimi, chase and rest times (the bulldog never rests).
 const PACE = [
   { mouse: { walk: 1.1, run: 2.6, sense: 1.6, breath: .6, rest: 2.2 }, pigeon: { speed: 1.4, rest: 2 }, dog: { speed: .7, sight: 4, chase: 4, rest: 4 } },
   { mouse: { walk: 1.4, run: 3.8, sense: 2.4, breath: .8, rest: 1.8 }, pigeon: { speed: 1.6, rest: 1.6 }, dog: { speed: .8, sight: 6, chase: 5, rest: 3.4 } },
