@@ -1,6 +1,6 @@
 import { W, H, DOGS } from './levels.js';
 import { SCARE, GHOST } from './game.js';
-import { mimiSprite, portraitSprite, scaredSprite, ghostSprite, dogSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite, item } from './sprites.js';
+import { mimiSprite, portraitSprite, scaredSprite, ghostSprite, dogSprite, moundSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite, item } from './sprites.js';
 import { T, UP, INK, C, UI, block, walls, floor, hero, roundShade } from './tiles.js';
 import { Pix, memo } from './pix.js';
 
@@ -51,9 +51,9 @@ export class View {
   start(game) { this.game = game; this.fx = []; this.bg = document.createElement('canvas'); this.bg.width = VW; this.bg.height = VH; room(this.bg.getContext('2d'), game.level); this.blocks = look(game.level); }
   event(e) {
     if (e.type === 'home') e.balls.forEach((q, i) => this.fx.push({ k: 'home', x: q.x, y: q.y, t: -.02 * i, life: .22 }));
-    if (['burst', 'rip', 'smash', 'bite'].includes(e.type)) for (const q of e.balls) for (let i = 0; i < 7; i++) this.bit(q.x, q.y, C.yarn[i % 3]);
+    if (['burst', 'rip', 'smash', 'scratch'].includes(e.type)) for (const q of e.balls) for (let i = 0; i < (e.type === 'scratch' ? 3 : 7); i++) this.bit(q.x, q.y, C.yarn[i % 3]);
     if (e.type === 'swish') this.fx.push({ k: 'ring', t: 0, life: .4 });
-    const c = { pounce: '#fff', bowl: '#ffd25e', treat: C.sky[0], bonk: '#fff', box: '#d9a45e' }[e.type];
+    const c = { pounce: '#fff', bowl: '#ffd25e', treat: C.sky[0], bonk: '#fff', box: '#d9a45e', dive: '#95683f', pop: '#95683f' }[e.type];
     if (c) for (let i = 0; i < (e.type === 'treat' ? 4 : 7); i++) this.bit(e.x, e.y, c);
   }
   bit(x, y, c) { const a = Math.random() * 7; this.fx.push({ k: 'bit', x: X(x) + 16, y: Y(y) + 14, vx: Math.cos(a) * 66, vy: Math.sin(a) * 50 - 40, c, t: 0, life: .5 + Math.random() * .3 }); }
@@ -87,7 +87,7 @@ export class View {
       });
       else add(p.y, () => { this.shadow(b, p.x, p.y, 22); put(pigeonSprite(c.hue, !!flip, !c.mv && c.rest > .2 && Math.floor(now * 4 + c.hue) % 3 ? 'peck' : 'stand'), X(p.x), Y(p.y)); });
     }
-    for (const d of G.dogs) { const p = G.pos(d); add(p.y + .01, () => this.dog(b, put, d, p, now)); }
+    for (const d of G.dogs) { const p = G.pos(d); add(p.y + (d.under ? .03 : .01), () => this.dog(b, put, d, p, now)); } // the bump shows in front of Mimi, so she can see it come up under her
     const m = G.mimi, p = G.pos(m); add(G.caught ? H : p.y + .02, () => this.mimi(b, put, m, p, now));
     list.sort((a, c) => a[0] - c[0]).forEach(l => l[1]());
     for (const f of this.fx) {
@@ -97,20 +97,26 @@ export class View {
     this.og.drawImage(this.low, ...this.crop, 0, 0, this.out.width, this.out.height);
   }
   shadow(b, x, y, w) { this.g.drawImage(blot(w), Math.round(X(x)) + 16 - w / 2, Math.round(Y(y)) + 24); }
-  // How high a dog that hops over yarn is: up while it crosses a tile with yarn on it.
+  // How high a dog is off the floor: the poodle while it crosses a tile with yarn on it, and the terrier, a little, at every step.
   hop(d) {
-    if (!DOGS[d.kind].hops || !d.mv) return 0;
+    if (!d.mv) return 0;
+    if (d.kind === 'terrier') return Math.sin(d.p * Math.PI) * 7;
+    if (!DOGS[d.kind].jump) return 0;
     const G = this.game, from = G.ball(d.x, d.y), to = G.ball(d.x + d.mv.x, d.y + d.mv.y), a = d.p * Math.PI;
-    return 10 * (from && to ? 1 - .8 * Math.sin(a) : from ? Math.cos(a / 2) : to ? Math.sin(a / 2) : 0);
+    return 14 * (from ? Math.cos(a / 2) : to ? Math.sin(a / 2) : 0);
   }
   dog(b, put, d, p, now) {
-    const x = X(p.x) - 8 + (d.why === 'sneeze' ? Math.sin(now * 50) : 0), y = Y(p.y) - 21 - this.hop(d), dig = d.dig && DOGS[d.kind].tears !== 'around', still = (!d.mv && !dig) || d.stun || d.pant > 0 || d.wait > 0;
-    this.shadow(b, p.x, p.y, 28);
-    put(dogSprite(d.kind, d.dir.n, still ? 'sit' : Math.floor(dig ? now * 8 : d.walk * 3) % 4, d.stun && d.why !== 'proud' && d.why !== 'chew' ? 'out' : d.pant > 0 || d.wait > 0 ? 'pant' : 'on'), x, y);
-    if (d.why === 'chew') put(item('yarn'), x + 14, y + 27);
+    const B = DOGS[d.kind], u = d.under, digs = d.dig && !B.tears, still = (!d.mv && !digs && !u) || d.stun || d.wait > 0;
+    const x = X(p.x) - 8 + (d.why === 'sneeze' ? Math.sin(now * 50) : 0), y = Y(p.y) - 21 - this.hop(d);
+    const mound = () => put(moundSprite(Math.floor(now * (u.at === 'run' ? 7 : 12)) % 2), X(p.x) + (u.at === 'up' ? Math.floor(now * 16) % 2 * 2 - 1 : 0), Y(p.y) + 4);
+    if (this.game.below(d)) { mound(); if (u.at === 'up') mark(this.g, '!', x + 24, y - 6, '#ffd25e', 3); return; }
+    if (!u) this.shadow(b, p.x, p.y, 28);
+    const s = dogSprite(d.kind, d.dir.n, still ? 'sit' : Math.floor(digs || u ? now * 8 : d.walk * 3) % 4, d.stun && d.why !== 'proud' ? 'out' : d.chasing ? 'scent' : 'on');
+    if (u) { const sunk = Math.round((1 - u.t / B.down) * 20) * 2, h = Math.max(0, 46 - sunk); if (h) this.g.drawImage(s, 0, 0, s.width, h, Math.round(x), Math.round(y) + sunk, s.width, h); mound(); return; } // it sinks behind the earth it throws up
+    put(s, x, y);
     if (d.why === 'dizzy') for (let i = 0; i < 3; i++) { const a = now * 5 + i * 2.1, sx = x + 22 + Math.cos(a) * 17, sy = y + 6 + Math.sin(a) * 4; b(sx - 1, sy - 1, 6, 6, LINE); b(sx, sy, 4, 4, '#ffd25e'); }
-    if (d.alert > 0 || (d.dig && DOGS[d.kind].tears)) mark(this.g, '!', x + 24, y - 4, '#ffd25e', 3);
-    else if (this.game.hidden && !d.stun && d.wait <= 0) mark(this.g, '?', x + 44, y + 4 + Math.sin(now * 4) * 2, '#fff', 3);
+    if (d.alert > 0 || (d.dig && B.tears)) mark(this.g, '!', x + 24, y - 4, '#ffd25e', 3);
+    else if (!d.stun && d.wait <= 0 && (this.game.hidden || (d.pause > 0 && d.kind === 'shepherd'))) mark(this.g, '?', x + 44, y + 4 + Math.sin(now * 4) * 2, '#fff', 3);
   }
   // A lost life: Mimi bristles, then turns into an angel ghost that drifts up. Always solid, so she is easy to see.
   caught(b, put, p, x, y) {
@@ -122,7 +128,7 @@ export class View {
     const G = this.game, x = Math.round(X(p.x)) - 8, y = Math.round(Y(p.y)) - 21;
     if (G.hidden) { this.shadow(b, p.x, p.y, 28); put(item('box'), x + 8, y + 22); this.g.drawImage(mimiSprite('down', 'sit', 1, Math.floor(now * 5) % 17 ? 'calm' : 'blink'), 0, 0, 36, 36, x, y - 1, 36, 36); this.g.drawImage(item('box'), 0, 12, 32, 20, x + 8, y + 34, 32, 20); return; }
     if (G.caught) return this.caught(b, put, p, x, y);
-    const near = Math.min(9, ...G.dogs.filter(d => !d.stun).map(d => G.gap(d, m)));
+    const near = Math.min(9, ...G.dogs.filter(d => !d.stun && d.under?.at !== 'run').map(d => G.gap(d, m)));
     const mood = near < 2 || G.safe > 1.2 ? 'puff' : !m.mv && Math.floor(now * 5) % 17 === 0 ? 'blink' : 'calm';
     if (G.safe > .5 && Math.floor((2.2 - G.safe) * 6) % 3 === 2) return; // back with a new life: a slow blink while she is safe
     this.shadow(b, p.x, p.y, 22);

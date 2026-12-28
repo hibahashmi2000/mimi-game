@@ -1,29 +1,38 @@
 // Every room is a 13 x 11 grid, and everything in it takes up whole tiles.
 //   #  block        H  centrepiece (one 3 x 3 square)    f  a still catch  B  cardboard box
-//   M  Mimi         1 to 5  a dog, in the order of DOGS               space  open floor
+//   M  Mimi         1 to 9, a, b  a dog, by its key in DOGS          space  open floor
 //   o  a ball of yarn that is there from the start, just like one Mimi rolled out
 // Difficulty comes from two sides. Inside a room, each wave holds one kind of catch and starts when the last is cleared.
 // Kinds come in the order of KINDS, easiest first, at most three a room. From room to room there is more prey, and harder kinds.
-// The dogs do it by breed: each place has two rooms, the first with one new, cleverer dog, the second with one dog more.
+// The dogs do it by breed: each place has two rooms, the first with one new dog, the second with one dog more.
 // max: critters out at once. par: seconds for the speed star.
 export const W = 13, H = 11;
 export const KINDS = ['fish', 'bell', 'chick', 'pigeon', 'frog', 'dot', 'mouse'];
 export const STILL = ['fish', 'bell']; // these never move: a wave of them fills every f on the map
-// The dogs, from the simplest brain to the cleverest. What each brain does is in game.js.
-// Speeds are tiles a second (Mimi runs at 5.4), sight is tiles, the rest is seconds. To make a dog easier, lengthen its rest first, if it has one.
-// tear: how long yarn holds it up, and tears: how much goes at once, if more than the ball in front. The bulldog can't break yarn, so yarn is a wall to it.
+export const MIMI = 5; // tiles a second
+// The dogs, after the enemies of Bad Ice Cream. What each brain does is in game.js. key: its letter on a room's map.
+// speed, charge, chase, jump and tunnel are shares of Mimi's speed, the rest is seconds.
+// tear: how long yarn holds it up, digs: in how many goes, tears: how much goes at once, if more than the ball in front.
+// A dog without tear can't break yarn. pause: how long it stands still after breaking yarn, or after running into something.
 export const DOGS = {
-  bulldog: { brain: 'wander', speed: 2.4 },
-  puppy: { brain: 'spot', speed: 2.4, charge: 4.6, sight: 7, alert: .4, tear: .4, chew: 1.5 },
-  dachshund: { brain: 'sniff', speed: 3.3, tear: .5 },
-  shepherd: { brain: 'chase', speed: 3.4, sight: 14, chase: 6, rest: 2, tear: .8, tears: 'row' },
-  collie: { brain: 'herd', speed: 3.5, sight: 20, chase: 5, rest: 2, hops: true, tear: .6, tears: 'around' },
+  bulldog: { key: '1', brain: 'patrol', speed: .85 },
+  puppy: { key: '2', brain: 'wander', speed: .6 },
+  pug: { key: '6', brain: 'chase', speed: .65 },
+  dalmatian: { key: '7', brain: 'chase', speed: .9 },
+  dachshund: { key: '3', brain: 'barge', speed: .6, tear: 1.5, digs: 3 },
+  shepherd: { key: '4', brain: 'chase', speed: .7, tear: 1, tears: 'around', pause: 1 },
+  collie: { key: '5', brain: 'barge', speed: .85, tear: 1.5, tears: 'row', pause: .5 },
+  beagle: { key: '8', brain: 'moods', speed: .6, chase: .9, mood: 6 }, // mood: how long it wanders, and then how long it chases
+  greyhound: { key: '9', brain: 'spot', speed: .7, charge: 1.5, alert: .4, pause: .45 },
+  poodle: { key: 'a', brain: 'leap', speed: .5, jump: 1.25 },
+  // down: digging in, up: the warning before it comes out, again: until it can dig once more, sat: Mimi still for this long is found right where she is
+  terrier: { key: 'b', brain: 'burrow', speed: .65, tunnel: .7, down: .6, up: .8, again: 2, sat: 1.5 },
 };
-// Speeds and seconds as above, distances are tiles. Each kind of prey is as hard as one of the fruits in Bad Ice Cream, and the same in every room.
+// Speeds are tiles a second, distances are tiles, the rest is seconds. Each kind of prey is as hard as one of the fruits in Bad Ice Cream, and the same in every room.
 export const PACE = {
   chick: { speed: 1.5 }, // strawberry
   pigeon: { speed: 1.8, rest: 4.5 }, // pineapple. rest: how long until it wants to flutter over something again
-  frog: { speed: 7.2, rest: .12, sense: 2.8 }, // kiwi. speed of a hop, pause after each hop of its flight, how near Mimi must be to scare it
+  frog: { speed: 7, rest: .14, sense: 2.8 }, // kiwi. speed of a hop, pause after each hop of its flight, how near Mimi must be to scare it
   dot: { rest: 2.4 }, // cherry. rest: how long it holds still
   mouse: { speed: 1.9, sense: 3.1 }, // pear. This is its walk: it always runs exactly as fast as Mimi, so only yarn or a corner stops it
 };
@@ -187,6 +196,7 @@ const ROOMS = [
           '     # #     ',
           '      M      '] },
 ];
+const BREED = Object.fromEntries(Object.entries(DOGS).map(([kind, d]) => [d.key, kind]));
 export const LEVELS = ROOMS.map(r => {
   const L = { ...r, blocks: [], yarn: [], treats: [], boxes: [], dogs: [], hero: null };
   const h = [];
@@ -197,10 +207,15 @@ export const LEVELS = ROOMS.map(r => {
     if (c === 'f') L.treats.push([x, y]);
     if (c === 'B') L.boxes.push([x, y]);
     if (c === 'M') L.mimi = [x, y];
-    if (c > 0) L.dogs.push([Object.keys(DOGS)[c - 1], x, y]);
+    if (BREED[c]) L.dogs.push([BREED[c], x, y]);
   }));
   L.waves = r.waves.map(w => ({ n: L.treats.length, ...w })); // a still wave uses every f on the map
   const [x, y] = h[0], [a, b] = h.at(-1);
   L.hero = { kind: r.hero, x, y, w: a - x + 1, h: b - y + 1 };
   return L;
 });
+// The same room with other dogs, to try a breed out: they start where its own dogs do, then on the other side of the room.
+export const swapDogs = (L, kinds) => {
+  const spots = L.dogs.flatMap(([, x, y]) => [[x, y], [W - 1 - x, y]]).filter(([x, y], i, l) => l.findIndex(q => q[0] === x && q[1] === y) === i);
+  return { ...L, dogs: kinds.map((kind, i) => [kind, ...spots[i % spots.length]]) };
+};
