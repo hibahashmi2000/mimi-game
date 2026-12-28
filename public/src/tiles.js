@@ -9,7 +9,7 @@ export const C = {
   gold: ['#ecca80', '#c99f50', '#96702f'], walnut: ['#c98a58', '#9c5f36', '#74401f'], pine: ['#fbd9a8', '#eab77c', '#cb8c55'], oak: ['#f9c48a', '#e59a55', '#bd6a33'],
   sage: ['#b4c396', '#8fa178', '#647859'], cream: ['#fffaf0', '#fbe9d9', '#e5cbb9'], red: ['#f5a28d', '#dc5f4e', '#ab3530'],
   leaf: ['#8cc63e', '#539524', '#37771d', '#235c18'], navy: ['#7f9bd6', '#4c69b4', '#354a8c'], teal: ['#46c79a', '#259a75', '#1c7363'],
-  sky: ['#bfe6f2', '#5cb3d9', '#2a7cb0'], yarn: ['#fab6bb', '#e0506a', '#a92b4a', '#611a2e'], honey: ['#ffe08a', '#f6b843', '#cf7f2a'],
+  stone: ['#ece3d3', '#c9bdac', '#96897b'], sky: ['#bfe6f2', '#5cb3d9', '#2a7cb0'], yarn: ['#fab6bb', '#e0506a', '#a92b4a', '#611a2e'], honey: ['#ffe08a', '#f6b843', '#cf7f2a'],
 };
 const DARK = '#3a1a12';
 
@@ -53,9 +53,13 @@ const BLOCK = {
   garden: m => joined(m, { top: HEDGE, rim: m.full ? null : [C.leaf[0], C.leaf[1]], front: HEDGE_FRONT, pal: { l: m.full ? '#468a20' : C.leaf[0], m: m.full ? C.leaf[2] : C.leaf[1], s: C.leaf[2], d: C.leaf[3] } }),
   party: m => joined(m, { top: [...CHECK, ...CHECK], front: CLOTH_FRONT, pal: { '#': INK, w: '#fff4ea', p: '#f2ab9b', r: '#dc6a5a', R: '#c4574c', k: DARK } }),
 };
-function armchair() {
-  const r = new Pix(16, 22);
-  r.half(0, 0, ['...#####', '..#lllll', '..#mmmmm', '..#mmmmm', '..#mmmmm', '..#mmmmm', '..#mmmmm', '..#mmmmm', '.##sssss', '#ll#ssss', '#mm#####', '#mm#llll', '#mm#mmmm', '#mm#mmmm', '#mm#ssss', '#mm#####', '#mm#ssss', '#mm#ssss', '#mm#ssss', '#ss#ssss', '########', '.##.....'], tones(C.walnut));
+function armchair() { // the couch's little brother: arched back, rolled arms, one deep seat
+  const r = new Pix(16, 22), W = C.navy;
+  for (const x of [1, 11]) { r.rect(x, 18, 4, 4, INK); r.rect(x + 1, 18, 2, 3, C.gold[1]); r.rect(x + 2, 18, 1, 3, C.gold[2]); }
+  r.box(2, 16, 12, 4, C.gold, INK);
+  r.soft(1, 0, 14, 15, 5, W, INK); r.soft(3, 3, 10, 9, 3, W, INK);
+  r.soft(3, 9, 10, 9, 2, W, INK); r.rect(4, 14, 8, 1, INK); r.rect(4, 15, 8, 2, W[2]);
+  for (const x of [0, 12]) r.soft(x, 7, 4, 12, 2, W, INK);
   return r;
 }
 export const block = (theme, m, v) => memo(`b${theme}${+!!m.n}${+!!m.e}${+!!m.s}${+!!m.w}${+!!m.full}${v % 2}`, () => big(BLOCK[theme](m, v)));
@@ -82,40 +86,81 @@ export function walls(g, theme, w, h) {
 const FLOOR = { kitchen: ['#f6ead0', '#efdfbe'], living: ['#efcb98', '#e7be86'], bedroom: ['#b3cfc7', '#a7c5bd'], garden: ['#94cf52', '#8ac549'], party: ['#c6d0a6', '#bbc698'] };
 export const floor = (theme, x, y) => FLOOR[theme][(x + y) % 2];
 
-// ---- Centrepieces: 48 x 54 maps standing on 3 x 3 tiles, built from a few outlined panels ----
+// ---- Centrepieces: 48 x 54 maps (the couch is 52 wide) standing on 3 x 3 tiles, built from outlined panels ----
+// Soft things (cushions, pillows, quilts) have round corners, and wooden ones have curved tops and turned legs, so none looks like a crate.
+const arch = (x, y, steps) => { const d = Math.abs(x - 23.5), i = steps.findIndex(n => d < n); return y + (i < 0 ? steps.length : i); }; // a gently curved top edge: how far from the middle each step down comes
+const leg = (r, x, y, W) => r.art(x, y, ['#######', '#lmmms#', '#lmmms#', '.#sss#.', '.#lms#.', '.#lms#.', '.#lms#.', '.#lms#.', '..###..'], tones(W)); // turned wooden foot
+const pillow = (r, cx, cy, a, ramp) => r.form((x, y) => { // a square cushion, turned a little, with its corners drawn out
+  const p = x - cx, q = y - cy, u = Math.abs(p * Math.cos(a) + q * Math.sin(a)), v = Math.abs(q * Math.cos(a) - p * Math.sin(a));
+  return u <= 5.4 + v * v / 50 && v <= 5.4 + u * u / 50 && u + v < 10.6;
+}, ramp, INK);
+const CLOTH = [['#fffaf0', '#f2ab9b', '#dc6a5a'], ['#e5cbb9', '#d98d7e', '#b9493f']]; // gingham: the top of the table, then the side that hangs down
+const basin = (x, y, k = 0) => Math.abs((x - 23.5) / (24 - k)) ** 2.5 + Math.abs((y - 30) / (17.6 - k)) ** 2.5 <= 1; // the fountain's rim, or k pixels inside it
 const HERO = {
-  table(r) { // dining table with a runner
-    const p = (...a) => r.box(...a, INK);
-    r.rect(5, 42, 38, 11, DARK); p(3, 40, 7, 14, C.pine); p(38, 40, 7, 14, C.pine);
-    p(0, 3, 48, 34, C.pine); p(0, 36, 48, 8, C.pine.slice(1).concat(C.pine[2]));
-    r.rect(15, 4, 18, 42, INK); r.rect(16, 4, 16, 41, C.cream[1]); r.rect(18, 4, 1, 41, C.red[1]); r.rect(29, 4, 1, 41, C.red[1]);
-    r.rect(16, 36, 16, 1, C.cream[2]); r.rect(16, 43, 16, 2, C.red[1]);
+  table(r) { // gingham cloth with a wavy hem, and four chairs tucked in
+    const W = C.pine, O = C.oak, rail = (x, y) => r.form((i, j) => i >= x && i < x + 15 && j < y + 8 && j >= y + [2, 1, 1, 0, 0, 0, 0, 0][Math.min(i - x, x + 14 - i)] && (j < y + 7 || (i > x && i < x + 14)), O, INK);
+    const bar = (x, y, w, h) => { r.rect(x, y, w, h, INK); r.rect(x + 1, y, w - 2, h - 1, O[1]); r.rect(x + 1, y, 1, h - 1, O[0]); };
+    for (const x of [7, 26]) { for (const i of [1, 4, 7, 10]) bar(x + i, 6, 4, 7); rail(x, 0); } // the far chairs, only their backs in sight
+    leg(r, 1, 43, W); leg(r, 40, 43, W);
+    r.form((x, y) => y >= 11 + Math.max(0, 2 - x, x - 45) && y <= 42 + [0, 0, 1, 1, 1, 1, 0, 0][x % 8], ['c', 'c', 'c'], INK);
+    for (let y = 12; y < 44; y++) for (let x = 1; x < 47; x++) if (r.d[y * 48 + x] === 'c') r.px(x, y, CLOTH[+(y > 33)][Math.floor(x / 4) % 2 + Math.floor((y + 2) / 4) % 2]);
+    for (const x of [7, 26]) { // the near chairs, seen from behind
+      r.box(x + 1, 42, 13, 6, O, INK);
+      for (const i of [4, 7]) bar(x + i, 34, 4, 9);
+      for (const i of [1, 10]) bar(x + i, 34, 4, 20);
+      rail(x, 28);
+    }
   },
-  chair(r) { // blue two-seat couch
-    const N = C.navy, p = (...a) => r.box(...a, INK);
-    p(3, 47, 6, 7, C.gold); p(39, 47, 6, 7, C.gold);
-    p(4, 1, 40, 34, N); p(7, 5, 17, 24, N); p(23, 5, 18, 24, N);
-    p(7, 25, 17, 16, N); p(23, 25, 18, 16, N); p(7, 40, 34, 10, [N[2], N[2], N[2]]);
-    p(0, 17, 9, 33, N); p(39, 17, 9, 33, N);
+  chair(r) { // blue two-seat couch: arched back, plump cushions, rolled arms. A little wider than its three tiles, so the seats have room
+    const N = C.navy, W = C.gold, deep = [N[1], N[2], N[2]];
+    leg(r, 1, 45, W); leg(r, 44, 45, W); r.box(4, 42, 44, 7, W, INK);
+    r.form((x, y) => x > 1 && x < 50 && y >= arch(x - 2, 3, [11, 17, 19, 20, 21, 21, 22, 22, 22]) && y < 32, N, INK);
+    r.rect(6, 12, 40, 31, N[2]);
+    r.soft(6, 8, 21, 21, 5, N, INK); r.soft(25, 8, 21, 21, 5, N, INK);
+    r.soft(5, 25, 22, 19, 4, deep, INK); r.soft(25, 25, 22, 19, 4, deep, INK);
+    r.soft(5, 25, 22, 13, 4, N, INK); r.soft(25, 25, 22, 13, 4, N, INK);
+    r.rect(24, 42, 4, 2, INK);
+    pillow(r, 13, 20, -.25, C.cream); pillow(r, 38, 20, .25, C.cream);
+    for (const x of [0, 44]) { r.soft(x, 17, 8, 30, 4, N, INK); r.rect(x + 1, 31, 6, 1, N[2]); r.rect(x + 2, 32, 4, 1, N[0]); }
   },
-  bed(r) { // two pillows and a red blanket
-    const p = (...a) => r.box(...a, INK);
-    p(1, 1, 46, 18, C.gold); p(3, 11, 42, 36, C.cream); p(6, 13, 17, 10, C.cream); p(25, 13, 17, 10, C.cream);
-    p(3, 26, 42, 22, C.red); p(3, 24, 42, 7, C.cream); p(1, 43, 46, 11, C.gold);
+  bed(r) { // arched wooden ends, two plump pillows and a quilt
+    const W = C.gold, Q = C.red, B = C.cream, ARCH = [7, 11, 14, 17];
+    const post = (x, y, h) => { r.soft(x, y + 4, 7, h - 4, 1, W, INK); r.soft(x, y, 7, 6, 3, W, INK); };
+    r.form((x, y) => x > 3 && x < 44 && y >= arch(x, 0, ARCH) && y < 20, W, INK); post(0, 0, 24); post(41, 0, 24);
+    r.soft(3, 12, 42, 38, 3, [B[1], B[2], B[2]], INK);
+    for (const x of [5, 23]) { r.soft(x, 9, 20, 16, 6, B, INK); r.rect(x + 3, 21, 4, 1, B[2]); r.rect(x + 13, 21, 4, 1, B[2]); }
+    r.soft(1, 24, 46, 28, 5, Q, INK);
+    for (const y of [34, 41]) r.rect(2, y, 43, 1, Q[2]);
+    for (const x of [9, 16, 23, 30, 37]) r.rect(x, 28, 1, 20, Q[2]);
+    for (const y of [28, 35, 42]) for (const x of [3, 10, 17, 24, 31, 38]) { r.rect(x, y, 4, 2, Q[0]); r.rect(x + 1, y + 1, 3, 1, Q[1]); } // each stitched square is a little puffed up
+    r.soft(1, 21, 46, 8, 4, B, INK);
+    r.form((x, y) => x > 3 && x < 44 && y >= arch(x, 42, ARCH) && y < 53, W, INK); post(0, 38, 16); post(41, 38, 16);
   },
-  stall(r) { // market stall: striped awning over a wooden counter
-    const p = (...a) => r.box(...a, INK), W = C.gold;
-    r.rect(5, 20, 38, 16, DARK); p(3, 18, 6, 18, W); p(39, 18, 6, 18, W);
-    p(3, 38, 42, 16, W); for (const x of [13, 23, 33]) r.rect(x, 40, 1, 12, W[2]); p(0, 33, 48, 7, W);
-    r.rr(0, 2, 48, 18, INK); for (let i = 0; i < 6; i++) { const x = i ? 1 + i * 8 - (i > 5) : 1, w = i === 5 ? 6 : 8, c = i % 2 ? C.cream : C.red; r.rect(x, 3, w, 16, c[1]); r.rect(x, 3, w, 1, c[0]); r.rect(x, 15, w, 1, c[2]); r.rect(x, 19, w, 1, INK); }
+  fountain(r, f) { // round stone fountain: water wells up in a small bowl and falls into the wide basin. f: 0 to 2, how far the water has moved on
+    const S = C.stone, [foam, w, deep] = C.sky, flat = c => [c, c, c];
+    r.form((x, y) => basin(x, y) || basin(x, y - 6), S, INK); // the wall, with its joints
+    r.paint(() => { for (let y = 32; y < 53; y++) for (let x = 1; x < 47; x++) if (!basin(x, y) && basin(x, y - 5)) r.px(x, y, x % 8 === 3 ? S[2] : S[1]); });
+    r.form(basin, S, INK); r.form((x, y) => basin(x, y, 4), flat(w), INK);
+    for (let y = 16; y < 30; y++) for (let x = 5; x < 43; x++) if (basin(x, y, 5) && !basin(x, y - 3, 5)) r.px(x, y, deep); // the far wall's shade on the water
+    for (const [x, y, n] of [[8, 27, 5], [35, 25, 5], [11, 37, 6], [30, 38, 6], [20, 41, 7]]) r.rect(x + f, y, n - f % 2, 1, foam);
+    r.soft(17, 30, 14, 8, 3, S, INK); r.box(20, 16, 8, 17, S, INK); // foot and column
+    for (const x of [10, 35]) { r.rect(x, 12, 3, 19, foam); for (let y = 12 + f; y < 31; y += 3) r.px(x + 1 + (y % 2), y, w); r.rect(x - 2, 31, 7, 1, foam); r.rect(x - 1, 32, 5, 1, '#fff'); }
+    r.form((x, y) => y > 9 && Math.hypot((x - 23.5) / 16, (y - 10) / 10) <= 1 || Math.hypot((x - 23.5) / 16, (y - 10) / 4.6) <= 1, S, INK); // the bowl
+    r.form((x, y) => Math.hypot((x - 23.5) / 13.4, (y - 10) / 2.8) <= 1, flat(w), INK);
+    r.half(17, 0, ['....###', '..##fff', '.#ffFFF', '#ff##FF', '#f#..#F', ['#w#..#F', '#f#..#F', '#w#..#F'][f], ['.#...#f', '#w#..#f', '.#...#f'][f], ['.....#f', '.#...#f', '.....#f'][f], '.....#f', '.....#f', '.....#w', '......w'], { '#': INK, F: '#fff', f: foam, w }); // the jet
   },
-  tower(r) { // cat tree: one tall post, one cubby
-    const p = (...a) => r.box(...a, INK), F = C.cream, rope = (x, y, h) => { r.rect(x, y, 8, h, INK); for (let j = 0; j < h; j++) r.rect(x + 1, y + j, 6, 1, C.pine[j % 3 ? 1 : 2]); };
-    p(1, 43, 46, 11, F); rope(8, 12, 33); p(2, 7, 20, 8, F);
-    p(22, 24, 22, 21, C.teal); r.ell(32.5, 36, 6, 6, DARK); r.rect(27, 36, 12, 8, DARK); p(20, 18, 26, 8, F);
+  tower(r) { // cat tree: a rope post up to a round perch, and a cubby with a cushion on top
+    const F = C.cream, G = C.teal, rope = (x, y, h) => { r.rect(x, y, 9, h, INK); for (let j = 0; j < h; j++) for (let i = 0; i < 7; i++) r.px(x + 1 + i, y + j, C.pine[(j + [0, 1, 1, 1, 1, 1, 0][i]) % 4 === 0 ? 2 : i < 2 ? 0 : 1]); };
+    r.soft(0, 41, 48, 13, 5, F, INK); rope(7, 12, 33);
+    r.soft(0, 5, 23, 11, 5, G, INK); r.soft(1, 3, 21, 8, 4, F, INK);
+    r.soft(21, 21, 25, 26, 7, G, INK);
+    r.form((x, y) => Math.hypot(x - 33, Math.min(0, y - 36)) <= 7.4 && y < 46, [G[0], G[0], G[0]], INK); r.form((x, y) => Math.hypot(x - 33, Math.min(0, y - 36)) <= 5.4 && y < 46, [DARK, DARK, DARK], INK);
+    r.soft(19, 17, 29, 9, 4, F, INK);
   },
 };
-export const hero = kind => memo('h' + kind, () => { const r = new Pix(48, 54); HERO[kind](r); return big(r); });
+const FRAMES = { fountain: 3 }; // only its water moves
+export const hero = (kind, now = 0) => { const f = Math.floor(now * 3) % (FRAMES[kind] || 1); return memo('h' + kind + f, () => { const r = new Pix(kind === 'chair' ? 52 : 48, 54); HERO[kind](r, f); return big(r); }); };
+export const roundShade = c => memo('hs', () => { const r = new Pix(48, 54); r.form((x, y) => basin(x, y) || basin(x, y - 6), [c, c, c], c); return big(r); });
 
 // ---- Interface: dusty blue and cocoa ----
 // Every interface colour is here, so a new theme is one new line. line: outlines and text. frame: panel borders. edge, btn: plain buttons.
