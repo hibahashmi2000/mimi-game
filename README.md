@@ -1,7 +1,7 @@
 # Mimi's Yarn Chase
 
 A pixel-art browser game. You are Mimi, a grey tabby. Grab the goldfish in their bags of water, then hunt
-livelier prey by pouncing or looping yarn around it, and stay away from the dogs. Dogs trip over the yarn, but that snaps it.
+livelier prey by pouncing or looping yarn around it, and stay away from the dogs. Most dogs trip over the yarn, but that snaps it.
 
 ## Play
 
@@ -21,23 +21,48 @@ One kind at a time: when the last one is caught, the next, harder kind appears.
 
 | Catch | Rooms | How it behaves |
 |---|---|---|
-| Bagged fish | 1, 2, 3 | Stays still. |
-| Mouse | 1, 2, 3, 4 | Runs from Mimi, tires, and won't cross yarn. |
-| Pigeon | 2, 4, 5 | Flies over yarn and furniture. Loop it with yarn in the air, or walk into it once it lands. |
-| Laser dot | 3, 5 | Too fast to chase and slips under yarn. Pounce while it holds still, or loop it. |
-| Frog | 4, 5 | Leaps over yarn and furniture. Pounce when it lands, or loop it. |
+| Bagged fish | 1 to 6 | Stays still. |
+| Mouse | 1 to 8 | Runs from Mimi, tires, and won't cross yarn. |
+| Pigeon | 3, 4, 7 to 10 | Flies over yarn and furniture. Loop it with yarn in the air, or walk into it once it lands. |
+| Laser dot | 5, 6, 9, 10 | Too fast to chase and slips under yarn. Pounce while it holds still, or loop it. |
+| Frog | 7 to 10 | Leaps over yarn and furniture. Pounce when it lands, or loop it. |
 
 A room has at most three kinds, so it stays short. Harder kinds take the place of easy ones in later rooms.
 
+## The dogs
+
+Each breed has its own brain, from the simplest to the cleverest.
+
+| Dog | Brain | How to beat it |
+|---|---|---|
+| Bulldog | Walks straight until it bumps into something, then turns any way. Never looks for Mimi. | Stay out of its line. |
+| Puppy | When it sees Mimi down a clear row or column, charges straight on until something is in the way, then pants. | Step round a corner, or distract it with yarn. |
+| Dachshund | Finds Mimi's scent and follows her path, skipping any loops in it. | Swish or hide in a box to wipe the scent, or outrun it: scent fades after 10 seconds. |
+| German shepherd | Takes the shortest way to Mimi, with rests. | Trip it with yarn, or hide. |
+| Border collie | Runs to where Mimi is going, with rests, and hops over yarn. | Double back, or close a loop round it. |
+
+A closed loop, a swish and catnip work on every dog. All dogs are up from the start, but stand still for the first three seconds.
+
+## Rooms
+
+There are five places with two rooms each. The first room of a place brings one new dog, alone. The second adds one more dog.
+
+| Rooms | Dogs in the first | Dogs in the second |
+|---|---|---|
+| Kitchen | bulldog | 2 bulldogs |
+| Living room | puppy | 2 puppies |
+| Bedroom | dachshund | 2 dachshunds |
+| Garden | shepherd | shepherd, bulldog |
+| Party | collie | collie, puppy |
+
 ## Difficulty
 
-It builds up in two ways, both set in `public/src/levels.js`:
+All of it is set in `public/src/levels.js`:
 
-- **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchen has two waves, every other room three.
-  Dogs sleep until the wave that wakes them, and a sleeping dog is harmless.
-- **From room to room**, mice walk and run faster and notice Mimi sooner, pigeons fly faster and stay down for less time, frogs and
-  laser dots pause for less time, and dogs are quicker,
-  see further and rest less (`PACE`).
+- **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchens have two waves, every other room three.
+- **From room to room**, there is more prey and it gets sharper (`PACE`): mice run faster and notice Mimi sooner, pigeons fly faster and stay down for less time,
+  frogs and laser dots pause for less time.
+- **From place to place**, the dogs get cleverer (`DOGS`). To make a dog easier, lengthen its `rest` first, then lower its `speed`.
 
 ## Run it
 
@@ -54,6 +79,7 @@ No build step and no dependencies. `npm start` serves `public/` at http://localh
 - `public/src/render.js`: draws the room and characters.
 - `public/src/lessons.js`: the How to play steps: their words, and a small scripted scene for each that runs on the real rules.
 - `public/src/main.js`: input, menus and the game loop.
+- `public/src/save.js`: carries stars over from the first, five-room version.
 - `public/src/audio.js`: sound effects and music.
 
 The font is M PLUS Rounded 1c, kept in `public/fonts/` with its licence (SIL Open Font License).

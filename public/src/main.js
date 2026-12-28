@@ -1,10 +1,11 @@
 import { Game, DIRS, YARN_MAX } from './game.js';
-import { LEVELS } from './levels.js';
+import { LEVELS, DOGS } from './levels.js';
 import { LESSONS, SHOWN, Lesson } from './lessons.js';
 import { View, drawTitle, roomPicture, VW, VH } from './render.js';
-import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite } from './sprites.js';
+import { item, dogSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite } from './sprites.js';
 import { T, frame, paws, sign } from './tiles.js';
 import { play, music, mute, unlock } from './audio.js';
+import { upgrade, isOpen } from './save.js';
 
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,8 +14,8 @@ const view = new View($('game')), menu = $('menu');
 let game = null, mode = 'menu', last = 0, clock = 0, shownLives = -1, scene = null;
 
 const KEY = 'mimi-yarn-chase';
-const save = { stars: {}, best: {}, muted: false };
-try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* storage is optional */ }
+const save = { stars: {}, best: {}, muted: false, rooms: 10 };
+try { const old = localStorage.getItem(KEY); if (old) Object.assign(save, upgrade(JSON.parse(old))); } catch { /* storage is optional */ }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* storage is optional */ } };
 
 // Interface art: pink and chocolate frames, paw prints behind everything, and small signs
@@ -94,14 +95,15 @@ function title() {
 }
 function levels() {
   leave();
-  const open = LEVELS.map((_, i) => !i || !!save.stars[i - 1]), next = LEVELS.findIndex((_, i) => open[i] && !save.stars[i]);
+  const open = LEVELS.map((_, i) => isOpen(save, i)), next = LEVELS.findIndex((_, i) => open[i] && !save.stars[i]);
   show('levels', `<div class="card"><h2>Choose a room</h2><div class="rooms">${LEVELS.map((L, i) => `<button class="room" data-level="${i}" ${open[i] ? '' : 'disabled'} ${i === Math.max(0, next) ? 'data-first' : ''}>
-    <span class="pic"></span><b>${L.name}</b>${open[i] ? starRow(save.stars[i] || 0) : '<span class="stars">Locked</span>'}</button>`).join('')}</div><div class="row"><button data-do="title" data-back>Back</button></div></div>`);
+    <span class="pic"></span><b>${L.name.replace(/ (\d)/, '\u00a0$1')}</b>${open[i] ? starRow(save.stars[i] || 0) : '<span class="stars">Locked</span>'}</button>`).join('')}</div><div class="row"><button data-do="title" data-back>Back</button></div></div>`);
   [...menu.querySelectorAll('.pic')].forEach((e, i) => { if (open[i]) e.append(roomPicture(LEVELS[i])); });
 }
 // How to play: one step at a time, each with a scene played by the real game and the keys lighting up as they are used.
 const WORDS = touch ? { move: 'pad', hold: 'Hold <b>Yarn</b>', swish: 'Tap <b>Swish</b>' } : { move: 'arrow keys or WASD', hold: 'Hold <b>Space</b>', swish: 'Press <b>X</b> or <b>Shift</b>' };
 const FINDS = { pigeon: () => pigeonSprite(0, false, 'stand'), frog: () => frogSprite(false, 0), dot: () => dotSprite(1) };
+const found = k => (DOGS[k] ? dogSprite(k, 'down', 'sit', 'on') : FINDS[k]?.() || item(k));
 function help(n = 0, back = false) {
   const { title: name, text, list } = LESSONS[n], end = n === LESSONS.length - 1;
   show(mode === 'pause' ? 'help over' : 'help', `<div class="card" role="dialog" aria-label="How to play, step ${n + 1} of ${LESSONS.length}">
@@ -109,7 +111,7 @@ function help(n = 0, back = false) {
     <div class="keys" aria-hidden="true"><span class="arrows"><kbd></kbd><kbd></kbd><kbd></kbd><kbd></kbd></span><kbd class="long">${touch ? 'Yarn' : 'Space'}</kbd><kbd class="${touch ? 'long' : ''}">${touch ? 'Swish' : 'X'}</kbd></div>
     <div class="say" id="say"><h2>${n + 1}. ${name}</h2>${list ? `<ul>${list.map(([k, t]) => `<li data-pic="${k}">${t}</li>`).join('')}</ul>` : `<p>${text.replace(/{(\w+)}/g, (_, k) => WORDS[k])}</p>`}</div>
     <div class="row"><button data-step="${n - 1}" ${back ? 'data-first' : ''}>Back</button><span class="dots" aria-hidden="true">${LESSONS.map((_, i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</span><button class="go" data-step="${n + 1}" ${back ? '' : 'data-first'} aria-describedby="say">${end ? 'Got it' : 'Next'}</button></div></div>`);
-  for (const e of menu.querySelectorAll('[data-pic]')) e.prepend(copy((FINDS[e.dataset.pic] || (() => item(e.dataset.pic)))()));
+  for (const e of menu.querySelectorAll('[data-pic]')) e.prepend(copy(found(e.dataset.pic)));
   [...menu.querySelectorAll('.arrows kbd')].forEach((e, i) => { const a = copy(ARROW); a.style.transform = `rotate(${[0, 180, 270, 90][i]}deg)`; e.append(a); });
   scene = { lesson: new Lesson(n), view: new View($('scene'), [(SHOWN.x + 1) * T, (SHOWN.y + 1) * T, SHOWN.w * T, SHOWN.h * T]), keys: [...menu.querySelectorAll('kbd')] };
   if (calm) while (scene.lesson.t < LESSONS[n].still) playScene(1 / 60); // less motion: one telling moment, held still
@@ -145,6 +147,11 @@ function pause() {
   show('over', `<div class="card pause" role="dialog" aria-label="Paused"><h2>Paused</h2><div class="list plain"><button data-do="resume">Continue</button><button data-level="${game.index}">Restart</button><button data-do="help">How to play</button><button data-do="levels">Back to menu</button></div>${touch ? '' : '<p>Press <b>P</b> to continue</p>'}</div>`);
 }
 function resume() { mode = 'play'; scene = null; menu.innerHTML = ''; music(true); }
+// Advice after a lost room, about its cleverest dog
+const ADVICE = {
+  bulldog: 'The bulldog only turns when it bumps into something, so step out of its line.', puppy: 'Step round a corner when the puppy barks. It charges straight on until it bumps into something.',
+  dachshund: 'Swish your tail and the dachshund loses your scent.', shepherd: "Run across the shepherd's path with yarn out and it will trip.", collie: 'Double back when the collie runs ahead of you, or close a loop round it.',
+};
 function finish() {
   mode = 'over'; music(false); letGo();
   const i = game.index, won = game.state === 'won', more = i + 1 < LEVELS.length;
@@ -155,7 +162,7 @@ function finish() {
        <p>${game.score} points, including ${game.bonus} for speed. Your best here is ${save.best[i]}.</p>
        <p>Stars: clear the room, lose no hearts${game.hits ? ' (missed)' : ''}, finish within ${game.level.par} seconds${game.time > game.level.par ? ` (took ${Math.round(game.time)})` : ''}.</p>
        ${buttons(`${more ? `<button class="go" data-level="${i + 1}">Next room</button>` : ''}<button data-level="${i}">Play again</button>`)}`
-    : `<h2>The dogs win this time</h2><p>${game.level.waves.length - game.wave === 1 ? 'You reached the last wave.' : `You reached wave ${game.wave + 1} of ${game.level.waves.length}.`} Run across a dog's path with yarn out and it will trip.</p>
+    : `<h2>The dogs win this time</h2><p>${game.level.waves.length - game.wave === 1 ? 'You reached the last wave.' : `You reached wave ${game.wave + 1} of ${game.level.waves.length}.`} ${ADVICE[Object.keys(DOGS).findLast(k => game.dogs.some(d => d.kind === k))]}</p>
        ${buttons(`<button class="go" data-level="${i}">Try again</button>`)}`}</div>`); }, 900);
 }
 menu.addEventListener('click', e => {

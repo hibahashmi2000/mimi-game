@@ -1,4 +1,4 @@
-import { W, H } from './levels.js';
+import { W, H, DOGS } from './levels.js';
 import { SCARE, GHOST } from './game.js';
 import { mimiSprite, scaredSprite, ghostSprite, dogSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, item, strand } from './sprites.js';
 import { T, UP, INK, C, UI, block, walls, floor, hero } from './tiles.js';
@@ -24,7 +24,7 @@ function room(g, L) {
   g.fill('nonzero');
 }
 
-const GLYPH = { 0: [7, 5, 5, 5, 7], 1: [2, 6, 2, 2, 7], 2: [7, 1, 7, 4, 7], 3: [7, 1, 3, 1, 7], 4: [5, 5, 7, 1, 1], 5: [7, 4, 7, 1, 7], 6: [7, 4, 7, 5, 7], 7: [7, 1, 2, 2, 2], 8: [7, 5, 7, 5, 7], 9: [7, 5, 7, 1, 7], '+': [0, 2, 7, 2, 0], '!': [2, 2, 2, 0, 2], z: [0, 7, 2, 4, 7] };
+const GLYPH = { 0: [7, 5, 5, 5, 7], 1: [2, 6, 2, 2, 7], 2: [7, 1, 7, 4, 7], 3: [7, 1, 3, 1, 7], 4: [5, 5, 7, 1, 1], 5: [7, 4, 7, 1, 7], 6: [7, 4, 7, 5, 7], 7: [7, 1, 2, 2, 2], 8: [7, 5, 7, 5, 7], 9: [7, 5, 7, 1, 7], '+': [0, 2, 7, 2, 0], '!': [2, 2, 2, 0, 2], '?': [7, 1, 3, 0, 2] };
 function digits(g, text, x, y, c, k = 2) {
   const at = (ox, oy, col) => { g.fillStyle = col; [...text].forEach((ch, n) => GLYPH[ch].forEach((row, j) => { for (let i = 0; i < 3; i++) if (row & (4 >> i)) g.fillRect(x + ox + (n * 4 + i) * k, y + oy + j * k, k, k); })); };
   x = Math.round(x - text.length * 2 * k); y = Math.round(y);
@@ -111,16 +111,22 @@ export class View {
     for (const [a, b, x, y] of parts) put(strand(a, b), x, y);
     if (ball) put(item('yarn'), X(tiles[0].x), Y(tiles[0].y));
   }
+  // How high a dog that hops over yarn is: up while it crosses a tile with yarn on it.
+  hop(d) {
+    if (!DOGS[d.kind].hops || !d.mv) return 0;
+    const G = this.game, from = G.strung(d.x, d.y), to = G.strung(d.x + d.mv.x, d.y + d.mv.y), a = d.p * Math.PI;
+    return 10 * (from && to ? 1 - .8 * Math.sin(a) : from ? Math.cos(a / 2) : to ? Math.sin(a / 2) : 0);
+  }
   dog(b, put, d, p, now) {
-    const x = X(p.x) - 8 + (d.why === 'sneeze' ? Math.sin(now * 50) : 0), y = Y(p.y) - 21, still = !d.mv || d.asleep || d.stun || d.pant > 0 || d.wait > 0;
+    const x = X(p.x) - 8 + (d.why === 'sneeze' ? Math.sin(now * 50) : 0), y = Y(p.y) - 21 - this.hop(d), still = !d.mv || d.stun || d.pant > 0 || d.wait > 0;
     this.shadow(b, p.x, p.y, 28);
     if (d.why === 'trip') { const g = this.g; g.save(); g.translate(x + 24, y + 37); g.rotate(d.dir.x < 0 ? -Math.PI / 2 : Math.PI / 2); g.drawImage(dogSprite(d.kind, 'down', 'sit', 'out'), -24, -36); g.restore(); } // flat on its side
-    else put(dogSprite(d.kind, d.dir.n, still ? 'sit' : Math.floor(d.walk * 3) % 4, d.asleep ? 'sleep' : d.stun && d.why !== 'proud' && d.why !== 'chew' ? 'out' : d.pant > 0 || d.wait > 0 ? 'pant' : 'on'), x, y);
-    if (d.why === 'yarn') for (const [k, o] of [[21, 1], [36, 3], [42, 0]]) { const w = k > 30 && d.kind !== 'bulldog' ? 24 : 30, l = x + 23 - w / 2 + o; b(l, y + k, w, 5, C.yarn[3]); b(l + 1, y + k + 1, w - 2, 3, C.yarn[1]); for (let i = 3; i < w - 2; i += 4) b(l + i, y + k + 1, 2, 1, C.yarn[0]); }
+    else put(dogSprite(d.kind, d.dir.n, still ? 'sit' : Math.floor(d.walk * 3) % 4, d.stun && d.why !== 'proud' && d.why !== 'chew' ? 'out' : d.pant > 0 || d.wait > 0 ? 'pant' : 'on'), x, y);
+    if (d.why === 'yarn') for (const [k, o] of [[21, 1], [36, 3], [42, 0]]) { const w = k > 30 && !['bulldog', 'shepherd'].includes(d.kind) ? 24 : 30, l = x + 23 - w / 2 + o; b(l, y + k, w, 5, C.yarn[3]); b(l + 1, y + k + 1, w - 2, 3, C.yarn[1]); for (let i = 3; i < w - 2; i += 4) b(l + i, y + k + 1, 2, 1, C.yarn[0]); }
     if (d.why === 'chew') put(item('yarn'), x + 14, y + 27);
     if (d.why === 'yarn' || d.why === 'dizzy' || d.why === 'trip') for (let i = 0; i < 3; i++) { const a = now * 5 + i * 2.1, sx = x + 22 + Math.cos(a) * 17, sy = y + 6 + Math.sin(a) * 4; b(sx - 1, sy - 1, 6, 6, LINE); b(sx, sy, 4, 4, '#ffd25e'); }
-    if (d.asleep) for (const [i, k] of [[0, 2], [1, 3]]) { const t = (now * .5 + i * .5) % 1; digits(this.g, 'z', x + 42 + i * 6, y + 8 - t * 14, '#fff', k); }
-    else if (this.game.hidden && !d.stun) digits(this.g, 'z', x + 44, y + 4 + Math.sin(now * 4) * 2, '#fff');
+    if (d.alert > 0) digits(this.g, '!', x + 24, y - 4, '#ffd25e', 3);
+    else if (this.game.hidden && !d.stun && d.wait <= 0) digits(this.g, '?', x + 44, y + 4 + Math.sin(now * 4) * 2, '#fff', 3);
   }
   // A lost life: Mimi bristles, then turns into an angel ghost that drifts up. Always solid, so she is easy to see.
   caught(b, put, p, x, y) {
@@ -132,7 +138,7 @@ export class View {
     const G = this.game, x = Math.round(X(p.x)) - 8, y = Math.round(Y(p.y)) - 21;
     if (G.hidden) { this.shadow(b, p.x, p.y, 28); put(item('box'), x + 8, y + 22); this.g.drawImage(mimiSprite('down', 'sit', 1, Math.floor(now * 5) % 17 ? 'calm' : 'blink'), 0, 0, 36, 36, x, y - 1, 36, 36); this.g.drawImage(item('box'), 0, 12, 32, 20, x + 8, y + 34, 32, 20); return; }
     if (G.caught) return this.caught(b, put, p, x, y);
-    const near = Math.min(9, ...G.dogs.filter(d => !d.stun && !d.asleep).map(d => G.gap(d, m)));
+    const near = Math.min(9, ...G.dogs.filter(d => !d.stun).map(d => G.gap(d, m)));
     const mood = near < 2 || G.safe > 1.2 ? 'puff' : !m.mv && Math.floor(now * 5) % 17 === 0 ? 'blink' : 'calm';
     if (G.safe > .5 && Math.floor((2.2 - G.safe) * 6) % 3 === 2) return; // back with a new life: a slow blink while she is safe
     this.shadow(b, p.x, p.y, 22);
