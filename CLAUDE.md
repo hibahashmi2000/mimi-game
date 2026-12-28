@@ -87,7 +87,8 @@ See README.md for controls and what each file does.
 ## Sound
 
 - Cute, cheerful retro chiptune, all made in code: tunes in `music.js`, player and effects in `audio.js`. No sound files.
-- Each place has its own tune and the menus have a softer one. All are played by the same small band (rounded pulse lead, hopping bass, light drums)
+- Each place has its own tune, fast (150 beats a minute or more) with a driving beat, bouncing bass and quick chords, in the spirit of Bad Ice Cream but never copying its music.
+  Slow or gentle room tunes were tried and felt too chill. Only the menus have a soft one. All are played by the same small band (rounded pulse lead, triangle bass, noise drums)
   and open with Mimi's call, 5 3 5 1', so they sound like one family. Never raw square waves for music: they are harsh.
 - Each kind of catch has its own voice (fish bloop, mouse squeak, pigeon coo, frog ribbit, laser dot sparkle) and ends in a small chime in the key of the tune.
   Catches in quick succession climb in pitch. The fish sound stays the shortest, because there are many.

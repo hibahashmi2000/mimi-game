@@ -1,7 +1,7 @@
 import { TUNES, band } from './music.js';
 
 // Everything is made here from simple waves. Music and sounds each have their own volume, and a soft limiter keeps them from distorting together.
-const VOLUME = { music: .46, sound: 1.3 }, on = { music: true, sound: true };
+const VOLUME = { music: .42, sound: 1.3 }, on = { music: true, sound: true };
 const AHEAD = .15; // seconds of music queued in advance, so a busy moment on screen never makes it stumble
 let ac, out = {}, hiss, wave;
 const hz = n => 440 * 2 ** ((n - 69) / 12);
@@ -15,7 +15,7 @@ export function unlock() {
       for (const k in VOLUME) { out[k] = ac.createGain(); out[k].gain.value = on[k] ? VOLUME[k] : 0; out[k].connect(limit); }
       const b = hiss = ac.createBuffer(1, ac.sampleRate / 2, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       // the lead: the pulse wave of an old game console, with its sharpest overtones taken off
-      const over = Array.from({ length: 14 }, (_, n) => (n ? 2 / (n * Math.PI) * Math.sin(n * Math.PI * .25) * Math.exp(-n / 6) : 0));
+      const over = Array.from({ length: 14 }, (_, n) => (n ? 2 / (n * Math.PI) * Math.sin(n * Math.PI * .25) * Math.exp(-n / 8) : 0));
       wave = ac.createPeriodicWave(new Float32Array(over), new Float32Array(14));
     }
     if (ac.state !== 'running') ac.resume().catch(() => {});
@@ -50,11 +50,11 @@ const BAND = {
     g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .008); g.gain.exponentialRampToValueAtTime(vol * .55, at + .12); g.gain.setValueAtTime(vol * .55, Math.max(at + .12, end - .04)); g.gain.linearRampToValueAtTime(0, Math.max(at + .16, end));
     o.connect(g).connect(to); o.start(at); o.stop(Math.max(at + .16, end));
   },
-  chords: (n, at, len, to) => tone(hz(n), at, Math.min(.22, len * 1.3), .042, 'lead', 0, to),
-  bass: (n, at, len, to) => tone(hz(n), at, Math.min(.4, len), .2, 'triangle', 0, to),
-  kick: (n, at, len, to) => tone(150, at, .11, .2, 'sine', 48, to),
-  snare: (n, at, len, to) => puff(1900, at, .09, .11, 'bandpass', to),
-  hat: (n, at, len, to) => puff(8000, at, .035, .035, 'highpass', to),
+  chords: (n, at, len, to) => tone(hz(n), at, Math.max(.07, Math.min(.22, len * 1.1)), .04, 'lead', 0, to),
+  bass: (n, at, len, to) => tone(hz(n), at, Math.max(.09, Math.min(.4, len * 1.1)), .22, 'triangle', 0, to),
+  kick: (n, at, len, to) => tone(170, at, .12, .34, 'sine', 48, to),
+  snare: (n, at, len, to) => { puff(1900, at, .1, .16, 'bandpass', to); tone(240, at, .06, .09, 'triangle', 130, to); },
+  hat: (n, at, len, to) => puff(8000, at, .035, .035, 'highpass', to), crash: (n, at, len, to) => puff(6000, at, .4, .04, 'highpass', to),
 };
 function queue() {
   const { tune, gain, notes } = song, until = ac.currentTime + AHEAD;

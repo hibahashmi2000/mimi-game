@@ -524,15 +524,16 @@ test('every how-to-play scene shows what its words promise', () => {
 test('every place and the menus have a tune of their own, with whole bars, in key and in a comfortable range', () => {
   assert.deepEqual(new Set(Object.keys(TUNES)), new Set(['menu', ...LEVELS.map(L => L.theme)]));
   for (const [name, T] of Object.entries(TUNES)) {
-    const size = T.bass.length, { notes, length, bar } = band(T);
+    const size = T.parts.a[1].split('|')[0].trim().split(/\s+/).length, { notes, length, bar } = band(T);
     assert.ok(length >= 20 && length <= 45, `${name} lasts ${length} seconds`);
-    for (const k of ['chords', 'kick', 'snare', 'hat']) if (T[k]) assert.equal(T[k].length, size, `${name} ${k}`);
+    for (const k of ['bass', 'chords', 'kick', 'snare', 'hat']) if (T[k]) assert.ok([size, size * 2].includes(T[k].length), `${name} ${k}`);
+    if (name !== 'menu') assert.ok(T.bpm >= 150 && T.kick && T.snare && T.hat, `${name} is fast, with a full beat`);
     for (const [k, [chords, lead]] of Object.entries(T.parts)) {
       const bars = lead.split('|').map(b => b.trim().split(/\s+/));
       assert.equal(bars.length, chords.split('|').length, `${name} ${k}`);
       bars.forEach((b, i) => assert.equal(b.length, size, `${name} ${k}, bar ${i + 1}`));
       // the note a bar starts on belongs to its chord, or the tune sounds wrong
-      chords.split('|').forEach((c, i) => { const [first] = bars[i], at = '1 2 3 4 5 6 7'.split(' ').indexOf(first[0]), n = [0, 2, 4, 5, 7, 9, 11][at] + (first[1] === 'b' ? -1 : first[1] === '#' ? 1 : 0); assert.ok(chord(c.trim().split('/')[0]).some(m => (m - n) % 12 === 0), `${name} ${k}, bar ${i + 1} starts on ${first}`); });
+      chords.split('|').forEach((c, i) => { const [first] = bars[i], at = '1 2 3 4 5 6 7'.split(' ').indexOf(first[0]), n = [0, 2, 4, 5, 7, 9, 11][at] + ({ b: -1, '#': 1 }[first[1]] || 0); assert.ok(chord(c.trim().split('/')[0]).some(m => (m - n) % 12 === 0), `${name} ${k}, bar ${i + 1} starts on ${first}`); });
     }
     assert.match(T.parts.a[1].replace(/[-. ]/g, ''), /^5351'/, `${name} opens with Mimi's call`);
     for (const e of notes) {
