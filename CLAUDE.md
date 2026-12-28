@@ -66,10 +66,10 @@ See README.md for controls and what each file does.
 - The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
 - No captions or messages over a room while it is played.
 - Title screen, then Choose a room, then the room: separate screens. Pause is a small panel with a plain list.
-- The panels after a room, won or lost, look the same and stay short: stars if it was won, total score and best score in two rows, two buttons. No explaining text.
+- The panels after a room, won or lost, look the same and stay short: Mimi's face under the title (happy if it was won, one tear if it was lost), stars if it was won, total score and best score in two rows, two buttons. No explaining text.
 - Of two buttons side by side, the main one is on the right (Next room, Try again, Next).
 - Buttons in one list or row are all the same size. The main one differs by colour only.
-- Mimi's simple face at both ends of the chosen line is for the pause menu only. Other buttons brighten on hover, and get a ring once the keyboard is used.
+- Mimi's simple face at both ends of the chosen line marks buttons in the pause menu only. Other buttons brighten on hover, and get a ring once the keyboard is used.
 - How to play is a square card, the words (left-aligned) above the picture, on every screen size. No pictures of keys.
   Keep it simple: only moving, the swish, yarn, avoiding dogs and catching all prey, each in one or two short sentences. Each step (`LESSONS` in
   `lessons.js`) has a moving scene played by the real rules, and the tests check that it shows what its words promise.

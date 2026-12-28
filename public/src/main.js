@@ -21,7 +21,7 @@ const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } c
 // Interface art: frames, paw prints behind everything, and small signs
 const root = document.documentElement.style;
 for (const k of ['btn', 'go', 'shut', 'panel']) root.setProperty('--' + k, `url(${frame(k)})`);
-for (const k of ['cat', 'star', 'nostar', 'lock']) root.setProperty('--' + k, `url(${sign(k)})`);
+for (const k of ['cat', 'happy', 'sad', 'star', 'nostar', 'lock']) root.setProperty('--' + k, `url(${sign(k)})`);
 for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], deep: UI.edge[2], soft: UI.soft, pale: UI.pale, hole: UI.hole })) root.setProperty('--' + k, v);
 document.body.style.background = `url(${paws()}) 0 0 / 168px`; document.body.style.imageRendering = 'pixelated';
 const paint = (c, s) => { c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
@@ -151,7 +151,7 @@ function finish() {
   if (won) save.stars[i] = Math.max(save.stars[i] || 0, game.stars);
   save.best[i] = Math.max(save.best[i] || 0, game.score); store();
   const name = won ? (more ? 'Room cleared!' : 'The house is yours!') : 'The dogs win this time', [next, label] = won ? [i + 1, 'Next room'] : [i, 'Try again'];
-  setTimeout(() => { if (mode !== 'over') return; show('over', `<div class="card result" role="dialog" aria-label="${name}"><h2>${name}</h2>${won ? starRow(game.stars) : ''}
+  setTimeout(() => { if (mode !== 'over') return; show('over', `<div class="card result" role="dialog" aria-label="${name}"><h2>${name}</h2><i class="face ${won ? 'happy' : 'sad'}"></i>${won ? starRow(game.stars) : ''}
     <dl class="scores"><dt>Total score</dt><dd>${game.score}</dd><dt>Best score</dt><dd>${save.best[i]}</dd></dl>
     <div class="row"><button data-do="levels">Back to menu</button>${won && !more ? '' : `<button class="go" data-level="${next}" data-first>${label}</button>`}</div></div>`); }, 900);
 }
