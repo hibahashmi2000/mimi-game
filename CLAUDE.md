@@ -109,6 +109,7 @@ See README.md for controls and what each file does.
 - A room is 13 x 11 tiles of 32 px, plus a one-tile wall ring. Rooms are text maps in `public/src/levels.js`.
 - Blocks and critters fill one tile; items sit inside it. Centrepieces are 3 x 3 tiles. Block layouts are left-right symmetrical.
 - Dogs are drawn bulkier than Mimi.
+- A dog's collar is only as wide as its neck, never a band across the whole chest: 7 pixels for the bulldog, 5 for the others from the front (from the side 7 for the shepherd and pug too).
 - Rooms with a bulldog need blocks on the outer edge, or its squares go round the edge for ever and never through the middle. The tests check this.
 - No dead ends: every open tile needs at least two open neighbours, or a dog can trap Mimi. The tests check this.
 

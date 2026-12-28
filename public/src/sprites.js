@@ -137,48 +137,48 @@ export const ghostSprite = (f, k = 2) => memo(`ghost${f}${k}`, () => {
 
 // ---- Dogs: left halves up to and including the middle column ----
 // a coat, l lit coat, s shaded coat, b ears, w light fur, c shaded light fur, m muzzle, W eye white, r collar, y tag
-// eye, ey: where the left eye is. neck: rows of head. cut: how much shorter than the longest dog it is from the side.
+// eye, ey: where the left eye is. neck: rows of head. collar: how wide it is from the side. cut: how much shorter than the longest dog it is from the side.
 // tail: its colour, wag: its shape if not the usual one, and tip: how many rows of it are white (the bulldog has only a stub). slim: a tucked-up belly.
 // side, face, rear: patches on the flank, on the head from the front and on the dog from behind, as [x, y, w, h, colour]. A face patch leaves eyes, nose and outline alone.
 const whole = rows => rows.map(q => q + [...q.slice(0, -1)].reverse().join(''));
 const DOGS = {
-  bulldog: { eye: 5, ey: 6, neck: 12, cut: 2, side: [[1, 1, 3, 1, 's'], [1, 2, 4, 1, 's'], [2, 3, 2, 1, 's']], pal: { '#': '#1a0c0a', k: '#1a0c0a', W: '#ffffff', l: '#f2b569', a: '#dd9548', s: '#b56b2d', b: '#8f4f2a', w: '#fff5e6', c: '#e6ccb2', r: '#d2483f', y: '#f6c64a' }, art: whole([
-    '..###....', '.#bb#####', '.#bs#llww', '..##laaww', '..#laaaww', '..#akkaww', '..#aWkaww', '.##aaawww', '.#aaawwkk', '.#aawwwwk', '.#sawwkkk', '..#scwwww', '..##rryry', '.#laarrrr', '.#laacwww', '.#asacwww', '.#s#aa#ww', '.#s#ww#cw', '..#######']) },
-  dachshund: { eye: 6, ey: 5, neck: 12, cut: 0, tail: 'a', pal: { '#': '#160a0a', k: '#160a0a', l: '#b06c43', a: '#8d4e2e', s: '#673520', b: '#5a2c1a', w: '#ecba7c', c: '#c98d50', r: '#2fa08a', y: '#f6c64a' }, art: whole([
-    '....#####', '..##lllll', '.#b#laaaa', '#bb#aaaaa', '#bb#awwaa', '#bb#aakaa', '#bb#aakaa', '#bb#aawww', '#bb#swwkk', '#bs#cwwwk', '.#s#scwww', '..###sccc', '...##rrrr', '...#arrry', '...#aawww', '...#sacww', '...#s#aa#', '...#s#ww#', '....#####']) },
-  puppy: { eye: 6, ey: 5, neck: 11, cut: 3, tail: 'b', side: [[2, 1, 4, 2, 'b']], face: [[9, 3, 4, 4, 'b']], rear: [[9, 3, 3, 3, 'b'], [5, 13, 2, 3, 'b']], pal: { '#': '#17101a', k: '#17101a', l: '#ffffff', a: '#fbf1e9', s: '#d8c5bf', b: '#e9a746', B: '#c57f2c', w: '#ffffff', c: '#e4d2ca', r: '#4a72c4', y: '#f6c64a' }, art: whole([
-    '....#####', '..##lllll', '.#b#laaaa', '#bb#aaaaa', '#bb#aaaaa', '#bb#aakaa', '#bb#aakaa', '#bB#aaaaa', '.#B#aaakk', '..##saaak', '...#ssaaa', '...##rrrr', '...#arrry', '...#aaaaa', '...#saaaa', '...#s#aa#', '...#s#ww#', '....#####']) },
-  shepherd: { eye: 6, ey: 7, neck: 13, cut: 0, tail: 'b', back: 'b', side: [[1, 1, 13, 2, 'b'], [2, 3, 10, 1, 'b']], pal: { '#': '#150d0c', k: '#150d0c', l: '#e9b56f', a: '#d0954f', s: '#a06a34', b: '#4d3830', m: '#4d3830', w: '#f3d9a6', c: '#d9b67c', r: '#5b8f3c', y: '#f6c64a' }, art: whole([
-    '..##.....', '..#b#....', '..#bb#...', '..#bcb###', '..#bcbbbb', '..#aabbbb', '..#aaaabb', '..#aaakaa', '..#aaakaa', '..#laaamm', '..##aamkk', '...#sammk', '....#smmm', '...##rrrr', '...#arrry', '...#aawww', '...#sacww', '...#s#aa#', '...#s#aa#', '....#####']) },
-  collie: { eye: 6, ey: 6, neck: 12, cut: 1, tail: 'a', tip: 2, cross: 'w', side: [[11, 1, 4, 3, 'w']], pal: { '#': '#120e16', k: '#120e16', l: '#6d6878', a: '#4c4756', s: '#37323f', b: '#37323f', w: '#ffffff', c: '#d9d3dc', e: '#e0a04a', r: '#e2703a', y: '#f6c64a' }, art: whole([
-    '.####....', '.#bbb#...', '..##aa#..', '..#aaa###', '..#laaaww', '..#aaeeww', '..#aaakww', '..#aaakww', '..#sawwww', '..##wwwkk', '...#wwwwk', '....#cwww', '...##rrrr', '...#wrrry', '...#wwwww', '...#acwww', '...#s#ww#', '...#s#ww#', '....#####']) },
-  pug: { eye: 5, ey: 6, neck: 12, cut: 4, tail: 'a', wag: 'curl', pal: { '#': '#1a1210', k: '#1a1210', W: '#ffffff', l: '#f4dcb4', a: '#e3c193', s: '#bf9868', b: '#4b3d3c', m: '#5d4c4a', w: '#e3c193', c: '#bf9868', r: '#8a5fb0', y: '#f6c64a' }, art: whole([
-    '....#####', '.###lllll', '#bbblaass', '#bbbaaaaa', '.#baaaass', '..#akkaam', '..#aWkamm', '..#aaammm', '..#aammkk', '..#sammmk', '...#smmkk', '....#smmm', '...##rrrr', '..#aarrry', '..#aaalll', '..#saaaaa', '..#s#aa#s', '..#s#mm#s', '...######']) },
-  dalmatian: { eye: 6, ey: 5, neck: 12, cut: 0, tail: 'a', side: [[2, 2, 2, 2, 'b'], [6, 1, 2, 1, 'b'], [8, 3, 2, 2, 'b'], [12, 1, 2, 2, 'b'], [4, 4, 1, 1, 'b'], [12, 5, 1, 1, 'b']], face: [[10, 1, 3, 2, 'b'], [4, 7, 2, 2, 'b'], [11, 8, 2, 1, 'b']], rear: [[5, 2, 2, 2, 'b'], [10, 4, 3, 2, 'b'], [6, 7, 2, 2, 'b'], [6, 14, 2, 2, 'b'], [10, 13, 1, 2, 'b']],
+  bulldog: { eye: 5, ey: 6, neck: 12, collar: 7, cut: 2, side: [[1, 1, 3, 1, 's'], [1, 2, 4, 1, 's'], [2, 3, 2, 1, 's']], pal: { '#': '#1a0c0a', k: '#1a0c0a', W: '#ffffff', l: '#f2b569', a: '#dd9548', s: '#b56b2d', b: '#8f4f2a', w: '#fff5e6', c: '#e6ccb2', r: '#d2483f', y: '#f6c64a' }, art: whole([
+    '..###....', '.#bb#####', '.#bs#llww', '..##laaww', '..#laaaww', '..#akkaww', '..#aWkaww', '.##aaawww', '.#aaawwkk', '.#aawwwwk', '.#sawwkkk', '..#scwwww', '..###ryry', '.#laarrrr', '.#laacwww', '.#asacwww', '.#s#aa#ww', '.#s#ww#cw', '..#######']) },
+  dachshund: { eye: 6, ey: 5, neck: 12, collar: 5, cut: 0, tail: 'a', pal: { '#': '#160a0a', k: '#160a0a', l: '#b06c43', a: '#8d4e2e', s: '#673520', b: '#5a2c1a', w: '#ecba7c', c: '#c98d50', r: '#2fa08a', y: '#f6c64a' }, art: whole([
+    '....#####', '..##lllll', '.#b#laaaa', '#bb#aaaaa', '#bb#awwaa', '#bb#aakaa', '#bb#aakaa', '#bb#aawww', '#bb#swwkk', '#bs#cwwwk', '.#s#scwww', '..###sccc', '....##rrr', '...#aarry', '...#aawww', '...#sacww', '...#s#aa#', '...#s#ww#', '....#####']) },
+  puppy: { eye: 6, ey: 5, neck: 11, collar: 5, cut: 3, tail: 'b', side: [[2, 1, 4, 2, 'b']], face: [[9, 3, 4, 4, 'b']], rear: [[9, 3, 3, 3, 'b'], [5, 13, 2, 3, 'b']], pal: { '#': '#17101a', k: '#17101a', l: '#ffffff', a: '#fbf1e9', s: '#d8c5bf', b: '#e9a746', B: '#c57f2c', w: '#ffffff', c: '#e4d2ca', r: '#4a72c4', y: '#f6c64a' }, art: whole([
+    '....#####', '..##lllll', '.#b#laaaa', '#bb#aaaaa', '#bb#aaaaa', '#bb#aakaa', '#bb#aakaa', '#bB#aaaaa', '.#B#aaakk', '..##saaak', '...#ssaaa', '...###rrr', '...#aarry', '...#aaaaa', '...#saaaa', '...#s#aa#', '...#s#ww#', '....#####']) },
+  shepherd: { eye: 6, ey: 7, neck: 13, collar: 7, cut: 0, tail: 'b', back: 'b', side: [[1, 1, 13, 2, 'b'], [2, 3, 10, 1, 'b']], pal: { '#': '#150d0c', k: '#150d0c', l: '#e9b56f', a: '#d0954f', s: '#a06a34', b: '#4d3830', m: '#4d3830', w: '#f3d9a6', c: '#d9b67c', r: '#5b8f3c', y: '#f6c64a' }, art: whole([
+    '..##.....', '..#b#....', '..#bb#...', '..#bcb###', '..#bcbbbb', '..#aabbbb', '..#aaaabb', '..#aaakaa', '..#aaakaa', '..#laaamm', '..##aamkk', '...#sammk', '....#smmm', '....##rrr', '...#aarry', '...#aawww', '...#sacww', '...#s#aa#', '...#s#aa#', '....#####']) },
+  collie: { eye: 6, ey: 6, neck: 12, collar: 5, cut: 1, tail: 'a', tip: 2, cross: 'w', side: [[11, 1, 4, 3, 'w']], pal: { '#': '#120e16', k: '#120e16', l: '#6d6878', a: '#4c4756', s: '#37323f', b: '#37323f', w: '#ffffff', c: '#d9d3dc', e: '#e0a04a', r: '#e2703a', y: '#f6c64a' }, art: whole([
+    '.####....', '.#bbb#...', '..##aa#..', '..#aaa###', '..#laaaww', '..#aaeeww', '..#aaakww', '..#aaakww', '..#sawwww', '..##wwwkk', '...#wwwwk', '....#cwww', '....##rrr', '...#wwrry', '...#wwwww', '...#acwww', '...#s#ww#', '...#s#ww#', '....#####']) },
+  pug: { eye: 5, ey: 6, neck: 12, collar: 7, cut: 4, tail: 'a', wag: 'curl', pal: { '#': '#1a1210', k: '#1a1210', W: '#ffffff', l: '#f4dcb4', a: '#e3c193', s: '#bf9868', b: '#4b3d3c', m: '#5d4c4a', w: '#e3c193', c: '#bf9868', r: '#8a5fb0', y: '#f6c64a' }, art: whole([
+    '....#####', '.###lllll', '#bbblaass', '#bbbaaaaa', '.#baaaass', '..#akkaam', '..#aWkamm', '..#aaammm', '..#aammkk', '..#sammmk', '...#smmkk', '....#smmm', '....##rrr', '...#aarry', '..#aaalll', '..#saaaaa', '..#s#aa#s', '..#s#mm#s', '...######']) },
+  dalmatian: { eye: 6, ey: 5, neck: 12, collar: 5, cut: 0, tail: 'a', side: [[2, 2, 2, 2, 'b'], [6, 1, 2, 1, 'b'], [8, 3, 2, 2, 'b'], [12, 1, 2, 2, 'b'], [4, 4, 1, 1, 'b'], [12, 5, 1, 1, 'b']], face: [[10, 1, 3, 2, 'b'], [4, 7, 2, 2, 'b'], [11, 8, 2, 1, 'b']], rear: [[5, 2, 2, 2, 'b'], [10, 4, 3, 2, 'b'], [6, 7, 2, 2, 'b'], [6, 14, 2, 2, 'b'], [10, 13, 1, 2, 'b']],
     pal: { '#': '#17131a', k: '#17131a', l: '#ffffff', a: '#f4f1ee', s: '#cfc8cb', b: '#453d45', w: '#ffffff', c: '#dcd5d6', r: '#c9433f', y: '#f6c64a' }, art: whole([
-    '....#####', '..##lllll', '.#b#laaaa', '#bb#aaaaa', '#bb#aaaaa', '#bb#aakaa', '#bb#aakaa', '#bb#aaaaa', '#bb#saakk', '.#b#saaak', '..###saaa', '....#sccc', '...##rrrr', '...#arrry', '...#aaaaa', '...#sabaa', '...#s#aa#', '...#s#aa#', '....#####']) },
-  beagle: { eye: 6, ey: 5, neck: 12, cut: 2, tail: 'd', wag: 'low', tip: 2, back: 'd', side: [[1, 1, 12, 2, 'd'], [3, 3, 7, 1, 'd'], [1, 5, 1, 1, 'w'], [4, 5, 2, 1, 'w'], [9, 5, 1, 1, 'w'], [12, 5, 1, 1, 'w']], pal: { '#': '#160e0c', k: '#160e0c', l: '#dda066', a: '#c98548', s: '#a0632f', b: '#94572c', d: '#4a3b38', w: '#fffaf2', c: '#e2d3c2', r: '#3f78b8', y: '#f6c64a' }, art: whole([
-    '....#####', '..##lllaw', '.#b#laaaw', '#bb#aaaaw', '#bb#aaaaw', '#bb#aakaw', '#bb#aakaw', '#bb#aawww', '#bb#awwkk', '#bb#cwwwk', '.##.#cwww', '....##ccc', '...##rrrr', '...#arrry', '...#awwww', '...#scwww', '...#s#ww#', '...#s#ww#', '....#####']) },
-  greyhound: { eye: 6, ey: 5, neck: 13, cut: 2, tail: 'a', wag: 'low', slim: true, pal: { '#': '#15121a', k: '#15121a', l: '#c9c3d2', a: '#a49db3', s: '#7d7690', b: '#7d7690', w: '#efeaf1', c: '#cbc4d3', r: '#d0476f', y: '#f6c64a' }, art: whole([
-    '....#####', '.###lllll', '#bbs#laaa', '.#bb#aaaa', '..##aaaaa', '...#aakaa', '...#aakaa', '...#saaaa', '....#aaww', '....#aaww', '....#swkk', '....#swwk', '.....#cww', '....#rrrr', '....#rrry', '....#awww', '....#acww', '....#a#a#', '....#w#w#', '....#####']) },
-  poodle: { eye: 6, ey: 7, neck: 13, cut: 2, tail: 'l', wag: 'pom', pal: { '#': '#1c1214', k: '#1c1214', l: '#ffeedb', a: '#f3d3b4', s: '#d6a987', b: '#e3b896', w: '#ffeedb', c: '#e8c3a2', r: '#e0709c', y: '#f6c64a' }, art: whole([
-    '.....####', '...##llll', '..#llllaa', '..#laaaaa', '..#aaaaaa', '.###ssaas', '#bb##ssss', '#bbb#akaa', '#bbb#akaa', '#bbb#aaaa', '#sbs#aakk', '.###.#aak', '.....##ss', '...##rrrr', '..#aarrry', '..#aallll', '..#saaaaa', '...#s#aa#', '...#s#ll#', '....#####']) },
-  terrier: { eye: 6, ey: 5, neck: 11, cut: 4, tail: 'a', wag: 'stub', side: [[1, 1, 3, 2, 'b']], face: [[4, 3, 4, 4, 'b'], [12, 1, 4, 3, 'a', 'b']], rear: [[4, 1, 4, 4, 'b'], [5, 13, 3, 2, 'b']], pal: { '#': '#181014', k: '#181014', l: '#ffffff', a: '#faf5ee', s: '#d6cac3', b: '#c47a3c', w: '#ffffff', c: '#e2d8d0', r: '#3b9a6b', y: '#f6c64a' }, art: whole([
-    '..##.....', '.#bb#####', '.#bb#llll', '.#bb#aaaa', '..##aaaaa', '..#aaakaa', '..#aaakaa', '..#aaaaaa', '..#saaakk', '...#saaak', '....#ssaa', '...##rrrr', '...#arrry', '...#aaaaa', '...#saaaa', '...#s#aa#', '...#s#ww#', '....#####']) },
+    '....#####', '..##lllll', '.#b#laaaa', '#bb#aaaaa', '#bb#aaaaa', '#bb#aakaa', '#bb#aakaa', '#bb#aaaaa', '#bb#saakk', '.#b#saaak', '..###saaa', '....#sccc', '....##rrr', '...#aarry', '...#aaaaa', '...#sabaa', '...#s#aa#', '...#s#aa#', '....#####']) },
+  beagle: { eye: 6, ey: 5, neck: 12, collar: 5, cut: 2, tail: 'd', wag: 'low', tip: 2, back: 'd', side: [[1, 1, 12, 2, 'd'], [3, 3, 7, 1, 'd'], [1, 5, 1, 1, 'w'], [4, 5, 2, 1, 'w'], [9, 5, 1, 1, 'w'], [12, 5, 1, 1, 'w']], pal: { '#': '#160e0c', k: '#160e0c', l: '#dda066', a: '#c98548', s: '#a0632f', b: '#94572c', d: '#4a3b38', w: '#fffaf2', c: '#e2d3c2', r: '#3f78b8', y: '#f6c64a' }, art: whole([
+    '....#####', '..##lllaw', '.#b#laaaw', '#bb#aaaaw', '#bb#aaaaw', '#bb#aakaw', '#bb#aakaw', '#bb#aawww', '#bb#awwkk', '#bb#cwwwk', '.##.#cwww', '....##ccc', '....##rrr', '...#aarry', '...#awwww', '...#scwww', '...#s#ww#', '...#s#ww#', '....#####']) },
+  greyhound: { eye: 6, ey: 5, neck: 13, collar: 5, cut: 2, tail: 'a', wag: 'low', slim: true, pal: { '#': '#15121a', k: '#15121a', l: '#c9c3d2', a: '#a49db3', s: '#7d7690', b: '#7d7690', w: '#efeaf1', c: '#cbc4d3', r: '#d0476f', y: '#f6c64a' }, art: whole([
+    '....#####', '.###lllll', '#bbs#laaa', '.#bb#aaaa', '..##aaaaa', '...#aakaa', '...#aakaa', '...#saaaa', '....#aaww', '....#aaww', '....#swkk', '....#swwk', '.....#cww', '....##rrr', '....#arry', '....#awww', '....#acww', '....#a#a#', '....#w#w#', '....#####']) },
+  poodle: { eye: 6, ey: 7, neck: 13, collar: 5, cut: 2, tail: 'l', wag: 'pom', pal: { '#': '#1c1214', k: '#1c1214', l: '#ffeedb', a: '#f3d3b4', s: '#d6a987', b: '#e3b896', w: '#ffeedb', c: '#e8c3a2', r: '#e0709c', y: '#f6c64a' }, art: whole([
+    '.....####', '...##llll', '..#llllaa', '..#laaaaa', '..#aaaaaa', '.###ssaas', '#bb##ssss', '#bbb#akaa', '#bbb#akaa', '#bbb#aaaa', '#sbs#aakk', '.###.#aak', '.....##ss', '....##rrr', '...#aarry', '..#aallll', '..#saaaaa', '...#s#aa#', '...#s#ll#', '....#####']) },
+  terrier: { eye: 6, ey: 5, neck: 11, collar: 5, cut: 4, tail: 'a', wag: 'stub', side: [[1, 1, 3, 2, 'b']], face: [[4, 3, 4, 4, 'b'], [12, 1, 4, 3, 'a', 'b']], rear: [[4, 1, 4, 4, 'b'], [5, 13, 3, 2, 'b']], pal: { '#': '#181014', k: '#181014', l: '#ffffff', a: '#faf5ee', s: '#d6cac3', b: '#c47a3c', w: '#ffffff', c: '#e2d8d0', r: '#3b9a6b', y: '#f6c64a' }, art: whole([
+    '..##.....', '.#bb#####', '.#bb#llll', '.#bb#aaaa', '..##aaaaa', '..#aaakaa', '..#aaakaa', '..#aaaaaa', '..#saaakk', '...#saaak', '....#ssaa', '....##rrr', '...#aarry', '...#aaaaa', '...#saaaa', '...#s#aa#', '...#s#ww#', '....#####']) },
 };
 // Walking down or up: a body narrower than the head, and two straight legs close together (their width, and where the left one starts).
 const DOG_STAND = {
-  bulldog: { w: 3, at: 3, body: whole(['..##rryry', '..##rrrrr', '...#acwww', '...#aacww', '...#saaa#']) },
-  dachshund: { w: 2, at: 4, body: whole(['...##rrrr', '...##rrry', '....#awww', '....#aaww', '....#saa#']) },
-  puppy: { w: 2, at: 4, body: whole(['...##rrrr', '...##rrry', '....#aaaa', '....#aaaa', '....#saa#']) },
-  shepherd: { w: 3, at: 3, body: whole(['...##rrrr', '...#arrry', '...#aawww', '...#aacww', '...#saaa#']) },
-  collie: { w: 2, at: 4, body: whole(['...##rrrr', '...##rrry', '....#wwww', '....#awww', '....#sww#']) },
-  pug: { w: 2, at: 4, body: whole(['...##rrrr', '...##rrry', '...#aalll', '...#aaaaa', '...#saaa#']) },
-  dalmatian: { w: 2, at: 4, body: whole(['...##rrrr', '...##rrry', '....#aaaa', '....#abaa', '....#saa#']) },
-  beagle: { w: 2, at: 4, body: whole(['...##rrrr', '...##rrry', '....#wwww', '....#awww', '....#sww#']) },
-  greyhound: { w: 2, at: 4, body: whole(['....#rrrr', '....#rrry', '....#awww', '....#acww', '....#saa#']) },
-  poodle: { w: 2, at: 4, body: whole(['...##rrrr', '...##rrry', '...#allll', '...#aaaaa', '...#saaa#']) },
-  terrier: { w: 2, at: 4, body: whole(['...##rrrr', '...##rrry', '....#aaaa', '....#aaaa', '....#saa#']) },
+  bulldog: { w: 3, at: 3, body: whole(['..###ryry', '...##rrrr', '...#acwww', '...#aacww', '...#saaa#']) },
+  dachshund: { w: 2, at: 4, body: whole(['....##rrr', '....#arry', '....#awww', '....#aaww', '....#saa#']) },
+  puppy: { w: 2, at: 4, body: whole(['...###rrr', '....#arry', '....#aaaa', '....#aaaa', '....#saa#']) },
+  shepherd: { w: 3, at: 3, body: whole(['....##rrr', '...#aarry', '...#aawww', '...#aacww', '...#saaa#']) },
+  collie: { w: 2, at: 4, body: whole(['....##rrr', '....#wrry', '....#wwww', '....#awww', '....#sww#']) },
+  pug: { w: 2, at: 4, body: whole(['....##rrr', '...#aarry', '...#aalll', '...#aaaaa', '...#saaa#']) },
+  dalmatian: { w: 2, at: 4, body: whole(['....##rrr', '....#arry', '....#aaaa', '....#abaa', '....#saa#']) },
+  beagle: { w: 2, at: 4, body: whole(['....##rrr', '....#arry', '....#wwww', '....#awww', '....#sww#']) },
+  greyhound: { w: 2, at: 4, body: whole(['....##rrr', '....#arry', '....#awww', '....#acww', '....#saa#']) },
+  poodle: { w: 2, at: 4, body: whole(['....##rrr', '...#aarry', '...#allll', '...#aaaaa', '...#saaa#']) },
+  terrier: { w: 2, at: 4, body: whole(['....##rrr', '....#arry', '....#aaaa', '....#aaaa', '....#saa#']) },
 };
 // Side view: a body behind the same head. Shorter dogs leave out some columns of the belly.
 const DOG_BODY = ['.################.', '#laaaaaaaaaaaaaaa#', '#aaaaaaaaaaaaaaaa#', '#aaaaaaaaaaaaaaaa#', '#saaaawwwwwaaaaaa#', '#sa#aa#####sa#aa#.', '#ww#ww#...#ww#ww#.', '.#####.....#####..'];
@@ -193,7 +193,7 @@ const DOG_TAIL = {
   flag: [0, -8, ['.#...', '#a#..', '#a#..', '#a#..', '#a#..', '#a#..', '#a#..', '#aa#.', '.#aa#']], // the beagle's, once it has picked up a scent
 };
 function dog(kind, dir, step, mood) {
-  const { pal, art, eye, ey, neck, cut, tail, tip = 0, wag = 'up', slim, back, cross = '#', side = [], face = [], rear = [] } = DOGS[kind], { w: wide, at, body } = DOG_STAND[kind], sit = step === 'sit', f = sit ? 0 : step, r = new Pix(24, 28), line = pal['#'];
+  const { pal, art, eye, ey, neck, collar, cut, tail, tip = 0, wag = 'up', slim, back, cross = '#', side = [], face = [], rear = [] } = DOGS[kind], { w: wide, at, body } = DOG_STAND[kind], sit = step === 'sit', f = sit ? 0 : step, r = new Pix(24, 28), line = pal['#'];
   const flag = mood === 'scent', brush = q => q.map((v, i) => v.replace(/a/g, tip && i && (flag ? i < 5 : wag === 'low' ? i > tip : i <= tip) ? 'w' : tail)); // a tail that hangs has its tip at the bottom
   const rows = sit ? art : [...art.slice(0, neck), ...body], top = sit ? 26 - art.length : 23 - rows.length - f % 2, feet = sit ? art.length - 2 : rows.length;
   const patch = (x, y, list) => { for (const [i, j, w, h, c, on = 'a'] of list) for (let n = j; n < j + h; n++) for (let m = i; m < i + w; m++) { const v = r.d[(y + n) * 24 + x + m]; if (v === pal[on] || (on === 'a' && v === pal.l)) r.px(x + m, y + n, pal[c]); } };
@@ -207,16 +207,18 @@ function dog(kind, dir, step, mood) {
     r.art(x, y, (slim ? SLIM_BODY : DOG_BODY).map(q => q.slice(0, 7) + q.slice(7 + cut)), pal);
     for (const [i, j, w, h, c] of side) r.rect(x + i, y + j, w, h, pal[c]);
     if (f % 2) for (const a of f === 1 ? [1, 11 - cut] : [4, 14 - cut]) { r.rect(x + a, 25, 2, 1, null); r.rect(x + a, 24, 2, 1, line); } // alternate feet up
-    head(7, hy); r.rect(10, 19 - bob, 11, 3, line); r.rect(11, 19 - bob, 9, 2, pal.r); r.px(15, 20 - bob, pal.y); if (!tail) for (const a of [11, 13, 17, 19]) r.px(a, 20 - bob, pal.y);
+    head(7, hy);
+    for (let i = 8; i < 23; i++) if (r.d[(18 - bob) * 24 + i] !== line && /[^.#]/.test(art[neck - 1][i - 7])) r.px(i, 19 - bob, line); // the chin, where it is wider than the collar
+    const c = 15 - (collar >> 1); r.rect(c - 1, 19 - bob, collar + 2, 3, line); r.rect(c, 19 - bob, collar, 2, pal.r); r.px(15, 20 - bob, pal.y); if (!tail) for (const a of [13, 17]) r.px(a, 20 - bob, pal.y);
     return r;
   }
   if (dir === 'up') {
-    r.art(3, top, rows.map((q, i) => (i < neck ? q.replace(/[kwcWme]/g, 'a') : i > neck + 1 && i < feet ? q.replace(/[wc]/g, 'a').replace(/a/g, back || 'a') : q.replace(/y/g, 'r'))), pal);
+    r.art(3, top, rows.map((q, i) => (i < neck ? q.replace(/[kwcWme]/g, 'a') : (i > neck && i < feet ? q.replace(/[wc]/g, 'a').replace(/a/g, back || 'a') : q).replace(/y/g, 'r'))), pal);
     patch(3, top, rear);
     r.rect(8, top + neck - 2, 7, 1, pal.s); const w = [0, 1, 0, -1][f];
     if (!tail) r.art(10 + w, sit ? 20 : top + 13, ['###', '#a#', '###'], pal);
     else if (wag === 'pom') r.art(9 + w, sit ? 15 : top + neck - 3, brush(['.###.', '#aaa#', '#aaa#', '.#a#.', '.#a#.', '..#..']), pal);
-    else if (wag === 'curl') r.art(9 + w, sit ? 18 : top + neck + 1, brush(['.###.', '#aaa#', '#a#a#', '.#a#.']), pal);
+    else if (wag === 'curl') r.art(9 + w, sit ? 20 : top + neck + 1, brush(['.###.', '#aaa#', '#a#a#', '.#a#.']), pal);
     else if (wag === 'stub') r.art(10 + w, sit ? 18 : top + neck, brush(['.#.', '#a#', '#a#', '.#.']), pal);
     else if (wag === 'low' && !flag) r.art(10 + w, sit ? 19 : top + neck + 2, brush(['#a#', '#a#', '#a#', '#a#', '.#.']), pal);
     else r.art(10 + w, (sit ? 16 : top + neck - 4) - (flag ? 4 : 0), brush(['.#.', ...Array((sit ? 5 : 7) + (flag ? 4 : 0)).fill('#a#'), '.#.']), pal);
