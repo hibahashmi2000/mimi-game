@@ -1,11 +1,12 @@
-import { LEVELS, DOGS, W, H } from './levels.js';
+import { LEVELS, DOGS, STILL, PACE, W, H } from './levels.js';
 
 export const DIRS = { up: { x: 0, y: -1, n: 'up' }, down: { x: 0, y: 1, n: 'down' }, left: { x: -1, y: 0, n: 'left' }, right: { x: 1, y: 0, n: 'right' } };
 const D4 = Object.values(DIRS);
 export const SWISH_WAIT = 6, SCENT = 10; // seconds until Mimi's trail stops smelling
 export const SCARE = .6, GHOST = 1.2; // seconds: a caught Mimi stands frightened, then her ghost floats off
 export const TURN = .15, SAT = .1; // seconds: a key held this long after turning Mimi also moves her, and how long she must be still before a key only turns her
-const MIMI_SPEED = 5.4, ROLL = .035; // tiles a second, and seconds between one ball of a row and the next
+export const MIMI_SPEED = 5.4; // tiles a second
+const ROLL = .035, GONE = .25, FLUTTER = 3; // seconds between one ball of a row and the next, seconds a laser dot is nowhere while it jumps, and a pigeon's flying speed
 const key = (x, y) => y * W + x;
 const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
 
@@ -29,8 +30,9 @@ export class Game {
     const L = this.level, w = L.waves[n];
     this.wave = n;
     this.kind = w.kind; this.left = w.n;
-    this.treats = w.kind === 'fish' ? L.treats.map(([x, y]) => ({ x, y })) : [];
-    this.toSpawn = w.kind === 'fish' ? 0 : w.n;
+    const still = STILL.includes(w.kind);
+    this.treats = still ? L.treats.map(([x, y]) => ({ x, y, kind: w.kind, hue: (Math.min(x, W - 1 - x) + y) % 3 })) : []; // the colours are left-right symmetrical, like the room
+    this.toSpawn = still ? 0 : w.n;
     while (this.critters.length < L.max && this.spawn());
     this.emit('wave', { n });
   }
@@ -59,11 +61,13 @@ export class Game {
     return d;
   }
   bare(x, y) { return this.clear(x, y) && ![...this.boxes, ...this.treats].some(t => t.x === x && t.y === y); }
-  freeTile(far = 5) {
+  // Bare floor in plain sight: a block hides the tile above it
+  plain(x, y) { return this.bare(x, y) && !this.solid.has(key(x, y + 1)); }
+  freeTile(far = 5, ok = 'bare') {
     let best = null, bd = -1;
     for (let i = 0; i < 14; i++) {
       const x = Math.floor(this.rnd() * W), y = Math.floor(this.rnd() * H);
-      if (!this.bare(x, y)) continue;
+      if (!this[ok](x, y)) continue;
       const d = Math.abs(x - this.mimi.x) + Math.abs(y - this.mimi.y);
       if (d >= far && this.rnd() < .4) return { x, y };
       if (d > bd) { bd = d; best = { x, y }; }
@@ -71,10 +75,10 @@ export class Game {
     return best;
   }
   spawn() {
-    const t = this.toSpawn && this.freeTile();
+    const dot = this.kind === 'dot', t = this.toSpawn && this.freeTile(5, dot ? 'plain' : 'bare'), wait = PACE[this.kind]?.rest ?? 0;
     if (!t) return false;
     this.toSpawn--;
-    this.critters.push(Object.assign(this.actor(t.x, t.y, this.kind), { breath: this.level.pace.mouse.breath, tired: 0, balk: 0, rest: 0, run: 0, hue: Math.floor(this.rnd() * 3), age: 0 }));
+    this.critters.push(Object.assign(this.actor(t.x, t.y, this.kind), { rest: dot ? wait * (.7 + .3 * this.rnd()) : 0, due: wait * this.rnd(), balk: 0, gone: 0, hue: Math.floor(this.rnd() * 3) }));
     return true;
   }
   move(e, dt, speed, choose, arrive) {
@@ -168,11 +172,11 @@ export class Game {
       this.stepRoll(0); // the first ball is down before she can step there
     }
   }
-  // A ball can go on bare floor with no one on it, stepping onto it or about to land there. Animals in the air don't count, nor does the laser dot, which is only light.
+  // A ball can go on bare floor with no one on it, stepping onto it or about to land there. A pigeon in the air doesn't count, nor does the laser dot, which is only light.
   vacant(x, y) {
     const on = e => (e.x === x && e.y === y) || (e.mv && e.x + e.mv.x === x && e.y + e.mv.y === y);
     return this.bare(x, y) && ![this.bowl, this.nip].some(i => i?.x === x && i.y === y) && !on(this.mimi) && !this.dogs.some(d => on(d) || (d.hop?.x === x && d.hop.y === y))
-      && !this.critters.some(c => c.kind !== 'dot' && !(c.kind !== 'mouse' && c.mv) && on(c));
+      && !this.critters.some(c => c.kind !== 'dot' && !c.fly && on(c));
   }
   stepRoll(dt) {
     const r = this.roll;
@@ -182,7 +186,7 @@ export class Game {
       const x = r.from.x + r.dir.x * r.n, y = r.from.y + r.dir.y * r.n;
       if (!this.vacant(x, y)) { this.roll = null; return; }
       this.balls.push({ x, y, at: this.time });
-      for (const c of this.critters) if (c.kind === 'dot' && c.x === x && c.y === y) c.rest = 0; // it slips out from under
+      for (const c of this.critters) if (c.kind === 'dot' && c.x === x && c.y === y) this.vanish(c); // it slips out from under
       this.emit('ball', { n: r.n });
     }
   }
@@ -191,7 +195,7 @@ export class Game {
   // a treat is worth a few points
   eat(f) {
     this.treats.splice(this.treats.indexOf(f), 1); this.left--;
-    this.score += 5; this.emit('treat', { x: f.x, y: f.y });
+    this.score += 5; this.emit('treat', { x: f.x, y: f.y, kind: f.kind });
   }
   take(c) { this.critters.splice(this.critters.indexOf(c), 1); this.left--; this.spawnIn = Math.max(this.spawnIn, 1); }
 
@@ -206,73 +210,68 @@ export class Game {
       if (b.used > 3 || (b.used && !this.hidden)) { b.used = 0; b.back = 9; this.hidden = false; this.safe = Math.max(this.safe, .5); this.emit('box', b); }
     }
   }
+  // ---- Prey, easiest first. Only the pigeon and the laser dot get past yarn. ----
   stepCritter(c, dt) {
-    const { mouse } = this.level.pace;
-    c.age += dt;
     if (!c.mv && c.rest > 0) c.rest -= dt;
-    if (c.kind === 'frog') return this.stepFrog(c, dt);
-    if (c.kind === 'dot') return this.stepDot(c, dt);
-    if (c.kind === 'pigeon') return this.stepPigeon(c, dt);
-    c.balk = Math.max(0, c.balk - dt);
-    if (c.tired > 0) { c.tired -= dt; if (!c.mv) return; }
-    const scared = !this.hidden && this.gap(c, this.mimi) < mouse.sense && c.tired <= 0;
-    if (scared) { if ((c.breath -= dt) <= 0) { c.tired = mouse.rest; c.breath = mouse.breath; } } else c.breath = Math.min(mouse.breath, c.breath + dt * .5);
-    this.move(c, dt, scared ? mouse.run : mouse.walk, () => {
-      const ways = D4.filter(v => this.open(c.x + v.x, c.y + v.y)), o = ways.filter(v => this.clear(c.x + v.x, c.y + v.y)); // mice can't get past yarn
-      if (scared) {
-        const d = this.distances(this.mimi.x, this.mimi.y), far = l => l.reduce((a, b) => !a || d[key(c.x + b.x, c.y + b.y)] > d[key(c.x + a.x, c.y + a.y)] ? b : a, null), v = far(o);
-        if (far(ways) !== v) c.balk = .4;
-        return v;
-      }
-      if (c.tired > 0 || c.rest > 0 || !o.length) return null;
-      if (o.includes(c.dir) && this.rnd() < .7) return c.dir;
-      return o[Math.floor(this.rnd() * o.length)];
-    }, () => { if (!scared && this.rnd() < .3) c.rest = .6; });
+    this[c.kind](c, dt, PACE[c.kind]);
   }
-  // A pigeon flies straight over yarn and furniture (and on again, if yarn has rolled onto its landing spot) to a bare patch of floor away from Mimi and in plain sight (a block hides the tile above it), then pecks about there for a while.
-  stepPigeon(c, dt) {
-    const { speed, rest } = this.level.pace.pigeon;
-    if (c.mv) {
-      c.p += speed * dt / Math.hypot(c.mv.x, c.mv.y);
-      if (c.p >= 1) { c.x += c.mv.x; c.y += c.mv.y; c.mv = null; c.p = 0; c.rest = this.ball(c.x, c.y) ? 0 : rest; }
-      return;
-    }
-    if (c.rest > 0) return;
-    for (let i = 0; i < 20; i++) { // no spot found: it stays down and looks again on the next step
-      const x = Math.floor(this.rnd() * W), y = Math.floor(this.rnd() * H), far = Math.hypot(x - c.x, y - c.y);
-      if (far < 2.5 || far > 6 || !this.bare(x, y) || this.solid.has(key(x, y + 1)) || Math.hypot(x - this.mimi.x, y - this.mimi.y) < 3) continue;
-      c.mv = { x: x - c.x, y: y - c.y }; c.p = 0;
-      if (c.mv.x) c.dir = c.mv.x < 0 ? DIRS.left : DIRS.right;
-      return;
-    }
+  ways(c) { return D4.filter(v => this.clear(c.x + v.x, c.y + v.y)); }
+  // Goes about calmly: mostly straight on, now and then another way
+  roam(c, o) { return o.includes(c.dir) && this.rnd() < .7 ? c.dir : o[Math.floor(this.rnd() * o.length)]; }
+  scared(c, sense) { return !this.hidden && this.gap(c, this.mimi) < sense; }
+  // The way that leads farthest from Mimi
+  flee(c, o) {
+    const d = this.distances(this.mimi.x, this.mimi.y), at = v => d[key(c.x + v.x, c.y + v.y)];
+    return o.reduce((a, b) => !a || at(b) > at(a) ? b : a, null);
   }
-  // A frog leaps up to three tiles in a line, clearing yarn and furniture, then (unless it came down on yarn) has to gather itself.
-  stepFrog(c, dt) {
-    const { speed, sense, rest } = this.level.pace.frog;
-    if (c.mv) {
-      c.p += speed * dt / Math.hypot(c.mv.x, c.mv.y);
-      if (c.p >= 1) { c.x += c.mv.x; c.y += c.mv.y; c.mv = null; c.p = 0; const on = this.ball(c.x, c.y); c.rest = on ? 0 : rest; c.idle = on ? 0 : 1 + this.rnd() * 2; }
-      return;
+  // A clockwork chick trundles straight on until something is in the way, like the bulldog. It is a toy, so it never notices Mimi.
+  chick(c, dt, { speed }) { this.move(c, dt, speed, () => this.wander(c, this.ways(c))); }
+  // A pigeon struts about and pecks, and doesn't mind Mimi. Once a flutter is due, it takes the first chance to cross a single ball or block,
+  // with clear floor in plain sight right behind it. Two in a row are too much for it. In the air it is out of reach.
+  pigeon(c, dt, { speed, rest }) {
+    c.due -= dt;
+    if (c.fly) {
+      c.p += FLUTTER * dt / 2;
+      if (c.p < 1) return;
+      c.x += c.mv.x; c.y += c.mv.y; c.mv = null; c.p = 0; c.fly = false; c.due = rest;
+      if (this.ball(c.x, c.y)) c.due = 0; else c.rest = .5; // yarn has rolled onto its landing spot, so it must be off again
     }
-    if (c.rest > 0) return;
-    const scared = !this.hidden && this.gap(c, this.mimi) < sense;
-    if (!scared && (c.idle = (c.idle ?? 1) - dt) > 0) return;
-    const far = this.distances(this.mimi.x, this.mimi.y), leaps = [], look = by => { for (const v of D4) for (const n of by) if (this.clear(c.x + v.x * n, c.y + v.y * n)) { leaps.push([v, n]); break; } };
-    look(scared ? [3, 2, 1] : [1]);
-    if (!leaps.length) look([2, 3]); // fenced in, so it goes over the top
-    if (!leaps.length) return;
-    const [v, n] = scared ? leaps.reduce((a, b) => { const at = ([w, k]) => far[key(c.x + w.x * k, c.y + w.y * k)]; return at(b) > at(a) ? b : a; }) : leaps[Math.floor(this.rnd() * leaps.length)];
-    c.dir = v; c.mv = { x: v.x * n, y: v.y * n }; c.p = 0;
-  }
-  // The laser dot zips along the floor, slipping between balls of yarn, then holds still for a moment on clear floor.
-  stepDot(c, dt) {
-    const { speed, rest } = this.level.pace.dot;
+    if (!c.mv && this.ball(c.x, c.y)) { const on = this.ways(c)[0]; if (on) return this.flutter(c, on, 1); }
     this.move(c, dt, speed, () => {
       if (c.rest > 0) return null;
-      if (c.run <= 0) c.run = 4 + Math.floor(this.rnd() * 4);
-      const o = D4.filter(v => this.open(c.x + v.x, c.y + v.y)), on = o.filter(v => v.x !== -c.dir.x || v.y !== -c.dir.y);
-      return o.includes(c.dir) && this.rnd() < .8 ? c.dir : on[Math.floor(this.rnd() * on.length)];
-    }, () => { if (--c.run <= 0) { if (this.ball(c.x, c.y)) c.run = 1; else c.rest = rest; } });
+      const over = c.due <= 0 && D4.filter(v => !this.clear(c.x + v.x, c.y + v.y) && this.plain(c.x + 2 * v.x, c.y + 2 * v.y));
+      if (over.length) { this.flutter(c, over[Math.floor(this.rnd() * over.length)], 2); return null; }
+      return this.roam(c, this.ways(c));
+    }, () => { if (this.rnd() < .25 && this.plain(c.x, c.y)) c.rest = 1; });
+  }
+  flutter(c, v, n) { c.fly = true; c.dir = v; c.mv = { x: v.x * n, y: v.y * n }; c.p = 0; }
+  // A frog sits, with a lazy hop now and then, and hops away tile by tile when Mimi comes near. The pauses between its hops make it slower than her.
+  frog(c, dt, { speed, rest, sense }) {
+    const scared = this.scared(c, sense);
+    if (scared && c.lazy) { c.lazy = false; c.rest = Math.min(c.rest, rest); }
+    this.move(c, dt, speed, () => c.rest > 0 ? null : scared ? this.flee(c, this.ways(c)) : this.roam(c, this.ways(c)),
+      () => { c.lazy = !scared; c.rest = scared ? rest : 1 + this.rnd() * 1.5; });
+  }
+  // The laser dot holds still, then is gone for a moment and turns up somewhere else.
+  dot(c, dt, { rest }) {
+    if (c.gone > 0) {
+      if ((c.gone -= dt) > 0) return;
+      const t = this.freeTile(3, 'plain');
+      if (t && this.gap(this.actor(t.x, t.y), this.mimi) >= 3) { c.x = t.x; c.y = t.y; c.rest = rest; } else c.gone = dt; // no good spot: it looks again on the next step
+    } else if (c.rest <= 0) this.vanish(c);
+  }
+  vanish(c) { c.gone = GONE; c.rest = 0; }
+  // A mouse potters about until Mimi comes near, then runs exactly as fast as she does and never tires: it has to be cut off with yarn.
+  mouse(c, dt, { speed, sense }) {
+    c.balk = Math.max(0, c.balk - dt);
+    const scared = this.scared(c, sense);
+    this.move(c, dt, scared ? MIMI_SPEED : speed, () => {
+      const o = this.ways(c);
+      if (!scared) return c.rest > 0 ? null : this.roam(c, o);
+      const v = this.flee(c, o);
+      if (this.flee(c, D4.filter(v => this.open(c.x + v.x, c.y + v.y))) !== v) c.balk = .4; // yarn is in its way
+      return v;
+    }, () => { if (!scared && this.rnd() < .3) c.rest = .6; });
   }
   stepDog(d, dt) {
     const B = DOGS[d.kind];
@@ -414,8 +413,8 @@ export class Game {
   }
   contacts() {
     const m = this.mimi;
-    // pigeons, frogs and dots can be pounced on only while they are down and still
-    for (const c of [...this.critters]) if ((c.kind === 'mouse' || !c.mv) && this.gap(c, m) < .55) {
+    // out of reach: a pigeon in the air, and a laser dot that is nowhere just now
+    for (const c of [...this.critters]) if (!c.fly && !(c.gone > 0) && this.gap(c, m) < .55) {
       this.take(c); this.score += 10; this.emit('pounce', { ...this.pos(c), kind: c.kind });
     }
     for (const d of this.dogs) {

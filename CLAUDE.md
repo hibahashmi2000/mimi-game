@@ -18,9 +18,11 @@ See README.md for controls and what each file does.
 - Never go back to holding a key or walking a ring to use yarn: that was dull and hard to use.
 - Yarn has no limit and never rolls home by itself. It blocks Mimi too, and when she is stuck behind her own row she must face it and tap. Dogs can also break it.
 - One kind of catch at a time: a wave holds a single kind, and the next, harder kind comes only when it is all caught.
-  Order, easiest first (`KINDS` in `levels.js`): bagged fish, mouse, pigeon, frog, laser dot.
-  At most three kinds a room, so no room gets too long. Later rooms swap easy kinds for harder ones: pigeons unlock in the
-  living room, laser dots in the bedroom, frogs in the garden, and the party rooms have the three hardest.
+  Order, easiest first (`KINDS` in `levels.js`): bagged fish, bell ball, wind-up chick, pigeon, frog, laser dot, mouse.
+  Each is as hard as one of the fruits in Bad Ice Cream: fish and bell balls lie still (bananas, lemons), the chick is the strawberry, pigeon the pineapple,
+  frog the kiwi, laser dot the cherry, mouse the pear. The mouse comes last because it can't be caught by chasing alone.
+  At most three kinds a room, so no room gets too long. Later rooms swap easy kinds for harder ones: chicks come in the kitchen, pigeons in the
+  living room, laser dots and mice in the bedroom, frogs in the garden, and the party rooms have the three hardest.
 - Dogs differ in how clever they are, after real-life impressions of the breeds (`DOGS` in `levels.js`, one brain each in `game.js`).
   In order: bulldog walks straight and turns only when blocked, puppy charges down the row or column where it saw Mimi until something is in the way, then looks again,
   dachshund follows her path by scent but skips its loops,
@@ -34,10 +36,13 @@ See README.md for controls and what each file does.
   Each is the second room of its place, so a new dog is met in an open room first. The dachshunds come down the very tunnel she opens, and the shepherd rips whole rows to reach her.
   Never pack a puppy room: puppies go for yarn first and would leave Mimi alone.
 - No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi, and the two cleverest rest between chases. The puppy never rests, but barks before each charge.
-- Waves go from easy to hard, and prey gets sharper from room to room (`PACE` in `levels.js`). The tests check that it never gets easier.
+- Waves go from easy to hard, and there is more prey from room to room. The tests check this.
+- Every kind of catch has one pace and one behaviour in all rooms (`PACE` in `levels.js`). Never make the same kind faster or sharper in later rooms.
 - Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor
   (a food bowl), never loose fish. The treats are goldfish in knotted plastic bags of water, one bag filling one tile,
-  and never on a tile right above a block, which would hide the fish.
+  and never on a tile right above a block, which would hide the fish. The fish are orange, red and white, or violet (black was too dull).
+  In the living rooms striped bell balls take their place: yellow with blue, pink or purple, a bit smaller than yarn, with the slot of a jingle bell.
+  The three colours are mixed in a room, the same on the left as on the right.
 - Style: cosy cottage pixel art, as in the user's reference pictures (laid dining table, wooden furniture,
   kitchen counters, market stall, hedge maze, small chunky cats). Bad Ice Cream is the reference for play, not looks.
   Never copy the characters or art of any reference.
@@ -62,9 +67,12 @@ See README.md for controls and what each file does.
   the shepherd goes round, or rips a whole row, whichever is quicker;
   the collie hops over single balls, and when yarn still shuts it off from Mimi it smashes all eight tiles around itself, so it can never be penned in.
 - A dog about to break a lot of yarn at once stops first, with a "!" and a growl, so there is time to get away.
-- Mice can't get past yarn. Pigeons fly over it, frogs leap over it, and the laser dot slips between the balls. None of them stops on it.
-- A flying pigeon is out of reach. It lands on open floor only, never right above a block, which would hide it, and then Mimi catches it by walking into it.
-- The laser dot is light, so it alone has a soft glow in place of an outline, and no shadow.
+- Yarn stops chicks, frogs and mice. A pigeon now and then flutters over one ball or block, never over two in a row. Yarn does nothing to the laser dot:
+  it slips out from under a ball at once.
+- The chick is a clockwork toy, so it never notices Mimi. The pigeon doesn't mind her either. Frogs flee a little slower than she runs, mice exactly as fast, without ever tiring:
+  a mouse has to be cut off with yarn or cornered.
+- A pigeon in the air is out of reach. It lands and pecks on open floor only, never right above a block, which would hide it. The same goes for where the laser dot turns up.
+- The laser dot holds still for a few seconds, blinks slowly, then turns up somewhere else. It is light, so it alone has a soft glow in place of an outline, and no shadow.
 - Losing a life is a short, gentle scene, not a jolt: a cat's yowl and an arched, bristling Mimi (body smaller than her head),
   then she turns into a pale angel ghost with a halo that floats up while the room and its clock wait, then she blinks back to normal
   (`SCARE`, `GHOST` in `game.js`). Everything stays solid, no see-through fades. No screen shake, fast flicker or buzzer.
@@ -92,8 +100,8 @@ See README.md for controls and what each file does.
 - Each place has its own tune, fast (150 beats a minute or more) with a driving beat, bouncing bass and quick chords, in the spirit of Bad Ice Cream but never copying its music.
   Slow or gentle room tunes were tried and felt too chill. Only the menus have a soft one. All are played by the same small band (rounded pulse lead, triangle bass, noise drums)
   and open with Mimi's call, 5 3 5 1', so they sound like one family. Never raw square waves for music: they are harsh.
-- Each kind of catch has its own voice (fish bloop, mouse squeak, pigeon coo, frog ribbit, laser dot sparkle) and ends in a small chime in the key of the tune.
-  It sounds the same every time: no rising pitch for catches in a row, which was tried and removed. The fish sound stays the shortest, because there are many.
+- Each kind of catch has its own voice (fish bloop, bell jingle, clockwork chick peep, pigeon coo, frog ribbit, laser dot sparkle, mouse squeak) and ends in a small chime in the key of the tune.
+  It sounds the same every time: no rising pitch for catches in a row, which was tried and removed. The fish and bell ball sounds stay the shortest, because there are many.
 - Catches and finds are the clearest sounds and the music stays under them. Jingles wait until the last catch has rung.
 - Menu buttons tick when chosen, never on hover. The music is silent in the pause menu, on the panels after a room and while a lost life plays out.
 - Music and sounds have a switch each, in the corner of the menus and the pause screen, not in the bar over the room, which is too narrow on a phone. `M` and `N` always work.

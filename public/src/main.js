@@ -1,8 +1,8 @@
 import { Game, DIRS } from './game.js';
-import { LEVELS } from './levels.js';
+import { LEVELS, STILL } from './levels.js';
 import { LESSONS, SHOWN, Lesson } from './lessons.js';
 import { View, drawTitle, VW, VH } from './render.js';
-import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite } from './sprites.js';
+import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite } from './sprites.js';
 import { T, UI, frame, paws, sign } from './tiles.js';
 import { play, music, turn, unlock } from './audio.js';
 import { upgrade, isOpen } from './save.js';
@@ -131,14 +131,14 @@ function begin(i) {
   $('hud').hidden = $('tray').hidden = $('stage').hidden = false; $('touch').hidden = !touch;
   music(game.level.theme, true); slots(); fit();
 }
-// The tray shows what this wave still needs: bagged fish as a number, prey as one picture each.
+// The tray shows what this wave still needs: catches that lie still as a number, prey as one picture each.
 const CATCH = {
-  fish: ['bagged fish', () => bagSprite(0)], mouse: ['mice', () => mouseSprite(false, 0, false)], pigeon: ['pigeons', n => pigeonSprite(n % 3, false, 'stand')],
+  fish: ['bagged fish', () => bagSprite(0)], bell: ['bell balls', () => bellSprite(0)], chick: ['wind-up chicks', () => chickSprite(false, 1)], mouse: ['mice', () => mouseSprite(false, 0)], pigeon: ['pigeons', n => pigeonSprite(n % 3, false, 'stand')],
   frog: ['frogs', () => frogSprite(false, 0)], dot: ['laser dots', () => dotSprite(1)],
 };
 function slots() {
   const { kind, n } = game.level.waves[game.wave], pic = CATCH[kind][1], text = (t, id) => Object.assign(document.createElement('b'), { textContent: t, id });
-  $('slots').replaceChildren(text(`${game.wave + 1}/${game.level.waves.length}`, 'wave'), ...(kind === 'fish' ? [copy(pic(0)), text('', 'treats')]
+  $('slots').replaceChildren(text(`${game.wave + 1}/${game.level.waves.length}`, 'wave'), ...(STILL.includes(kind) ? [copy(pic(0)), text('', 'treats')]
     : Array.from({ length: n }, (_, i) => Object.assign(copy(pic(i)), { className: 'prey' }))));
   $('slots').dataset.n = '';
 }
