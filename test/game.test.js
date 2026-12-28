@@ -71,10 +71,11 @@ test('every room is fully reachable with no dead ends, and everything starts on 
   });
 });
 
-test('the kitchens and living rooms are kept open and start with some yarn, later rooms are full of furniture', () => {
-  LEVELS.forEach((L, i) => {
-    assert.equal(L.blocks.length <= 9, i < 4, `${L.name} has ${L.blocks.length} blocks`);
-    assert.equal(L.yarn.length > 0, i < 4, `${L.name} starts with ${L.yarn.length} balls`);
+test('the kitchens, living rooms and gardens are kept open and start with some yarn, the other rooms are full of furniture', () => {
+  LEVELS.forEach(L => {
+    const airy = ['kitchen', 'living', 'garden'].includes(L.theme);
+    assert.equal(L.blocks.length <= 11, airy, `${L.name} has ${L.blocks.length} blocks`);
+    assert.equal(L.yarn.length > 0, airy, `${L.name} starts with ${L.yarn.length} balls`);
   });
 });
 

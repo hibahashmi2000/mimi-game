@@ -25,9 +25,9 @@ See README.md for controls and what each file does.
   German shepherd takes the shortest way, border collie cuts her off.
 - Ten rooms, two for each place. As in Bad Ice Cream, a new dog comes alone, and the next room has one dog more.
   One breed a room until the shepherd; at most two dogs a room, because cleverer dogs count for more.
-- The first four rooms (kitchens and living rooms) are kept open, with at most 9 blocks, so yarn has room to roll and is what stops the dogs.
-  They start with a few balls of yarn already lying there (`o` in the map) in place of furniture. It is ordinary yarn: Mimi can roll it back, and the puppy chews it.
-  Later rooms are fuller and start without yarn. The tests check this.
+- The kitchens, living rooms and gardens are kept open, with at most 11 blocks, so yarn has room to roll and is what stops the dogs.
+  They start with a few balls of yarn already lying there (`o` in the map) in place of furniture. It is ordinary yarn: Mimi can roll it back, the puppy chews it, and the shepherd mostly runs round it.
+  The bedrooms and party rooms are fuller and start without yarn. The tests check this.
 - No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi, and the two cleverest rest between chases. The puppy never rests, but barks before each charge.
 - Waves go from easy to hard, and prey gets sharper from room to room (`PACE` in `levels.js`). The tests check that it never gets easier.
 - Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor
