@@ -11,12 +11,13 @@ const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
 export class Game {
   constructor(index, rnd = Math.random, L = LEVELS[index]) {
     this.level = L;
-    Object.assign(this, { index, rnd, time: 0, score: 0, lives: 3, balls: [], roll: null, events: [], state: 'play', hits: 0, caught: null,
+    Object.assign(this, { index, rnd, time: 0, score: 0, lives: 3, roll: null, events: [], state: 'play', hits: 0, caught: null,
       path: [], steps: 0, swish: 0, zoom: 0, safe: 0, hidden: false, critters: [], timers: [], bowl: null, nip: null, bowlIn: 14, nipIn: L.nip ? 18 : Infinity, spawnIn: 0 });
     this.solid = new Set();
     for (const [x, y] of L.blocks) this.solid.add(key(x, y));
     for (let j = 0; j < L.hero.h; j++) for (let i = 0; i < L.hero.w; i++) this.solid.add(key(L.hero.x + i, L.hero.y + j));
     this.boxes = L.boxes.map(([x, y]) => ({ x, y, back: 0, used: 0 }));
+    this.balls = (L.yarn || []).map(([x, y]) => ({ x, y, at: -1 })); // laid before the room starts, so they don't hop
     this.mimi = this.actor(...L.mimi, 'mimi');
     this.dogs = L.dogs.map(([kind, x, y]) => Object.assign(this.actor(x, y, kind), { wait: 0, stun: 0, why: '', chase: DOGS[kind].chase, pant: 0, alert: 0, wary: 0, dig: null, hop: null })); // only the scenes in How to play make a dog wait
     this.freshScent();

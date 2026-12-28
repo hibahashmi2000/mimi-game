@@ -1,6 +1,7 @@
 // Every room is a 13 x 11 grid, and everything in it takes up whole tiles.
 //   #  block        H  centrepiece (one 3 x 3 square)    f  bagged fish    B  cardboard box
 //   M  Mimi         1 to 5  a dog, in the order of DOGS               space  open floor
+//   o  a ball of yarn that is there from the start, just like one Mimi rolled out
 // Difficulty comes from two sides. Inside a room, each wave holds one kind of catch and starts when the last is cleared.
 // Kinds come in the order of KINDS, easiest first, at most three a room. From room to room PACE makes the prey sharper.
 // The dogs do it by breed: each place has two rooms, the first with one new, cleverer dog, the second with one dog more.
@@ -39,13 +40,13 @@ const ROOMS = [
       { kind: 'fish' },
       { kind: 'mouse', n: 3 }],
     map: ['ff    1    ff',
-          'f ###   ### f',
-          '  #       #  ',
+          'f o##   ##o f',
+          '  o       o  ',
           '     HHH     ',
           '#  f HHH f  #',
           '     HHH     ',
           '    f   f    ',
-          '   #     #   ',
+          '   oo   oo   ',
           'f           f',
           'fff   f   fff',
           '    # M #    '] },
@@ -60,9 +61,9 @@ const ROOMS = [
           '#    HHH    #',
           '     HHH     ',
           ' f         f ',
-          '  ##  f  ##  ',
+          '  oo  f  oo  ',
           '#  f     f  #',
-          '      #      ',
+          '      o      ',
           'f   # M #   f'] },
   { name: 'Living room 1', theme: 'living', hero: 'chair', max: 3, par: 75, nip: false,
     waves: [
@@ -76,7 +77,7 @@ const ROOMS = [
           'f B  HHH  B f',
           '    fHHHf    ',
           '    f   f    ',
-          ' ##       ## ',
+          ' ooo     ooo ',
           '      f      ',
           ' ff #   # ff ',
           '      M      '] },
@@ -87,12 +88,12 @@ const ROOMS = [
       { kind: 'pigeon', n: 3 }],
     map: ['2     f     2',
           '   ##   ##   ',
-          ' #         # ',
-          '   f HHH f   ',
-          ' #   HHH   # ',
+          ' o         o ',
+          ' o f HHH f o ',
+          ' o   HHH   o ',
           'f    HHH    f',
           ' B         B ',
-          '   #  f  #   ',
+          '   o  f  o   ',
           '             ',
           ' ##f     f## ',
           'f     M     f'] },
@@ -194,10 +195,11 @@ const ROOMS = [
           '      M      '] },
 ];
 export const LEVELS = ROOMS.map((r, i) => {
-  const L = { ...r, pace: PACE[i], blocks: [], treats: [], boxes: [], dogs: [], hero: null };
+  const L = { ...r, pace: PACE[i], blocks: [], yarn: [], treats: [], boxes: [], dogs: [], hero: null };
   const h = [];
   r.map.forEach((row, y) => [...row].forEach((c, x) => {
     if (c === '#') L.blocks.push([x, y]);
+    if (c === 'o') L.yarn.push([x, y]);
     if (c === 'H') h.push([x, y]);
     if (c === 'f') L.treats.push([x, y]);
     if (c === 'B') L.boxes.push([x, y]);
