@@ -9,12 +9,13 @@ export const W = 13, H = 11;
 export const KINDS = ['fish', 'mouse', 'pigeon', 'frog', 'dot'];
 // The dogs, from the simplest brain to the cleverest. What each brain does is in game.js.
 // Speeds are tiles a second (Mimi runs at 5.4), sight is tiles, the rest is seconds. To make a dog easier, lengthen its rest first, if it has one.
+// tear: how long yarn holds it up, and tears: how much goes at once, if more than the ball in front. The bulldog can't break yarn, so yarn is a wall to it.
 export const DOGS = {
   bulldog: { brain: 'wander', speed: 2.4 },
-  puppy: { brain: 'spot', speed: 2.4, charge: 4.6, sight: 7, alert: .4 },
-  dachshund: { brain: 'sniff', speed: 3.3 },
-  shepherd: { brain: 'chase', speed: 3.4, sight: 14, chase: 6, rest: 2 },
-  collie: { brain: 'herd', speed: 3.5, sight: 20, chase: 5, rest: 2, hops: true },
+  puppy: { brain: 'spot', speed: 2.4, charge: 4.6, sight: 7, alert: .4, tear: .4, chew: 1.5 },
+  dachshund: { brain: 'sniff', speed: 3.3, tear: .5 },
+  shepherd: { brain: 'chase', speed: 3.4, sight: 14, chase: 6, rest: 2, tear: .8, tears: 'row' },
+  collie: { brain: 'herd', speed: 3.5, sight: 20, chase: 5, rest: 2, hops: true, tear: .6, tears: 'around' },
 };
 // Speeds and seconds as above, distances are tiles.
 // mouse: walk and run speed, how near Mimi must be to scare it, how long it can run, how long it then rests.
@@ -35,8 +36,8 @@ const PACE = [
 const ROOMS = [
   { name: 'Kitchen 1', theme: 'kitchen', hero: 'table', max: 2, par: 60, nip: false,
     waves: [
-      { kind: 'fish', tip: 'Grab the fish! The bulldog only walks straight: stay out of its way.' },
-      { kind: 'mouse', n: 3, tip: 'Mice! Walk into one, or hold Space to ring it.' }],
+      { kind: 'fish' },
+      { kind: 'mouse', n: 3 }],
     map: ['ff    1    ff',
           'f ###   ### f',
           '  #       #  ',
@@ -50,8 +51,8 @@ const ROOMS = [
           '    # M #    '] },
   { name: 'Kitchen 2', theme: 'kitchen', hero: 'table', max: 3, par: 65, nip: false,
     waves: [
-      { kind: 'fish', tip: 'Two bulldogs! They only turn when they bump into something.' },
-      { kind: 'mouse', n: 4, tip: 'Mice! These run when you come close.' }],
+      { kind: 'fish' },
+      { kind: 'mouse', n: 4 }],
     map: ['1    ###    1',
           '  #       #  ',
           ' ff#     #ff ',
@@ -65,9 +66,9 @@ const ROOMS = [
           'f   # M #   f'] },
   { name: 'Living room 1', theme: 'living', hero: 'chair', max: 3, par: 75, nip: false,
     waves: [
-      { kind: 'fish', tip: 'New: the puppy! It charges if it sees you. Step round a corner.' },
-      { kind: 'mouse', n: 4, tip: "More mice. The puppy can't resist yarn: trail some to distract it." },
-      { kind: 'pigeon', n: 2, tip: 'New: pigeons! Loop them in the air, or grab them once they land.' }],
+      { kind: 'fish' },
+      { kind: 'mouse', n: 4 },
+      { kind: 'pigeon', n: 2 }],
     map: ['f  f  2  f  f',
           ' ##  # #  ## ',
           ' #  f   f  # ',
@@ -81,9 +82,9 @@ const ROOMS = [
           '      M      '] },
   { name: 'Living room 2', theme: 'living', hero: 'chair', max: 3, par: 80, nip: false,
     waves: [
-      { kind: 'fish', tip: 'Two puppies! Stay out of long straight lines, or hide in a box.' },
-      { kind: 'mouse', n: 4, tip: 'Mice! After a charge, a puppy looks for you again at once.' },
-      { kind: 'pigeon', n: 3, tip: "Pigeons! Lay your loop where the puppies can't see it." }],
+      { kind: 'fish' },
+      { kind: 'mouse', n: 4 },
+      { kind: 'pigeon', n: 3 }],
     map: ['2     f     2',
           ' # ##   ## # ',
           ' #         # ',
@@ -97,9 +98,9 @@ const ROOMS = [
           'f     M     f'] },
   { name: 'Bedroom 1', theme: 'bedroom', hero: 'bed', max: 4, par: 85, nip: true,
     waves: [
-      { kind: 'fish', tip: 'New: the dachshund! It sniffs out your path. Swish to wipe the scent.' },
-      { kind: 'mouse', n: 5, tip: "Quicker mice! Circling won't fool the dachshund: swish instead." },
-      { kind: 'dot', n: 3, tip: 'New: laser dots! Too fast to chase. Pounce when they stop.' }],
+      { kind: 'fish' },
+      { kind: 'mouse', n: 5 },
+      { kind: 'dot', n: 3 }],
     map: ['   ff 3 ff   ',
           '  #  HHH  #  ',
           ' ##  HHH  ## ',
@@ -113,9 +114,9 @@ const ROOMS = [
           '      M      '] },
   { name: 'Bedroom 2', theme: 'bedroom', hero: 'bed', max: 4, par: 90, nip: true,
     waves: [
-      { kind: 'fish', tip: 'Two dachshunds, two noses! Your scent fades, so keep moving.' },
-      { kind: 'mouse', n: 5, tip: 'Mice! Hiding in a box wipes your scent too.' },
-      { kind: 'dot', n: 4, tip: 'Laser dots! Pounce when they stop.' }],
+      { kind: 'fish' },
+      { kind: 'mouse', n: 5 },
+      { kind: 'dot', n: 4 }],
     map: ['3  f     f  3',
           ' #   ###   # ',
           ' #f       f# ',
@@ -129,9 +130,9 @@ const ROOMS = [
           ' f    M    f '] },
   { name: 'Garden 1', theme: 'garden', hero: 'stall', max: 4, par: 95, nip: true,
     waves: [
-      { kind: 'mouse', n: 4, tip: 'New: the German shepherd! It comes straight for you. Trip it with yarn.' },
-      { kind: 'pigeon', n: 3, tip: 'Pigeons! Close your loop while the shepherd catches its breath.' },
-      { kind: 'frog', n: 3, tip: 'New: frogs! They leap over yarn and hedges. Get them as they land.' }],
+      { kind: 'mouse', n: 4 },
+      { kind: 'pigeon', n: 3 },
+      { kind: 'frog', n: 3 }],
     map: ['      4      ',
           '  ###   ###  ',
           '  #       #  ',
@@ -145,9 +146,9 @@ const ROOMS = [
           '      M      '] },
   { name: 'Garden 2', theme: 'garden', hero: 'stall', max: 4, par: 100, nip: true,
     waves: [
-      { kind: 'mouse', n: 4, tip: 'The bulldog is back, and the shepherd is still after you. Mind both!' },
-      { kind: 'pigeon', n: 4, tip: 'Pigeons! One big loop can tangle both dogs.' },
-      { kind: 'frog', n: 3, tip: 'Frogs! Get them as they land.' }],
+      { kind: 'mouse', n: 4 },
+      { kind: 'pigeon', n: 4 },
+      { kind: 'frog', n: 3 }],
     map: [' 4    #    1 ',
           '   ##   ##   ',
           ' #  B   B  # ',
@@ -161,9 +162,9 @@ const ROOMS = [
           '      M      '] },
   { name: 'Party 1', theme: 'party', hero: 'tower', max: 5, par: 110, nip: true,
     waves: [
-      { kind: 'pigeon', n: 4, tip: 'New: the border collie! It cuts you off and hops yarn. Double back!' },
-      { kind: 'frog', n: 4, tip: 'The frogs followed you in! A closed loop still tangles the collie.' },
-      { kind: 'dot', n: 4, tip: 'Laser dots! Swish if the collie corners you.' }],
+      { kind: 'pigeon', n: 4 },
+      { kind: 'frog', n: 4 },
+      { kind: 'dot', n: 4 }],
     map: ['      5      ',
           ' ## ## ## ## ',
           ' #         # ',
@@ -177,9 +178,9 @@ const ROOMS = [
           '      M      '] },
   { name: 'Party 2', theme: 'party', hero: 'tower', max: 5, par: 120, nip: true,
     waves: [
-      { kind: 'pigeon', n: 5, tip: 'The collie brought a puppy! Yarn distracts only the puppy.' },
-      { kind: 'frog', n: 4, tip: 'Frogs! Hide in a box if they both come for you.' },
-      { kind: 'dot', n: 4, tip: 'Last wave: laser dots! Tangle both dogs in a big loop.' }],
+      { kind: 'pigeon', n: 5 },
+      { kind: 'frog', n: 4 },
+      { kind: 'dot', n: 4 }],
     map: ['5     #     2',
           '  ##     ##  ',
           '     ###     ',

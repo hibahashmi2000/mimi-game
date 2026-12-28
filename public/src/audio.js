@@ -31,9 +31,12 @@ function yowl() {
 const seq = (notes, gap, len, vol, type) => notes.forEach((n, i) => tone(hz(n), ac.currentTime + i * gap, len, vol, type));
 const FX = {
   pounce: () => tone(900, ac.currentTime, .12, .08, 'square', 1500), treat: () => tone(760, ac.currentTime, .07, .05, 'square', 1100), bowl: () => seq([76, 81, 88], .06, .14, .07),
-  loop: e => e.n ? seq([72, 76, 79, 84, 88, 91].slice(0, 2 + e.n), .055, .16, .08) : tone(300, ac.currentTime, .15, .06, 'triangle', 420),
   swish: () => tone(260, ac.currentTime, .2, .09, 'triangle', 1300), hit: yowl, ghost: () => seq([76, 81, 86], .13, .5, .035, 'sine'),
-  trip: () => seq([57, 50, 43], .06, .1, .09), bite: () => seq([50, 45], .07, .1, .09), empty: () => seq([64, 59], .08, .12, .05), nip: () => seq([72, 74, 76, 79, 81, 84, 88], .045, .12, .07),
+  // each ball of a row pops a little higher than the one before
+  ball: e => tone(hz(62 + e.n * 2), ac.currentTime, .06, .07, 'triangle', hz(69 + e.n * 2)), wind: () => tone(700, ac.currentTime, .16, .07, 'triangle', 260), dud: () => tone(150, ac.currentTime, .06, .05, 'triangle'),
+  // dogs and yarn: a low growl first, then one ball gone, a whole row, or everything around
+  warn: () => tone(95, ac.currentTime, .35, .09, 'triangle', 130), burst: () => seq([50, 57], .05, .1, .09), rip: () => seq([62, 58, 54, 50], .04, .09, .08), smash: () => tone(140, ac.currentTime, .3, .13, 'triangle', 45),
+  bite: () => seq([50, 45], .07, .1, .09), nip: () => seq([72, 74, 76, 79, 81, 84, 88], .045, .12, .07),
   bonk: () => tone(180, ac.currentTime, .18, .12, 'square', 70), hide: () => tone(420, ac.currentTime, .1, .05, 'triangle', 240), box: () => tone(160, ac.currentTime, .12, .07, 'sawtooth', 80),
   wave: e => { if (e.n) seq([72, 79, 84], .07, .14, .07); },
   spot: () => seq([57, 62], .09, .12, .07), // the puppy's yip

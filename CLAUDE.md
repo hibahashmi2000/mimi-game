@@ -11,8 +11,10 @@ See README.md for controls and what each file does.
 ## Design
 
 - The player is Mimi, a real cat: grey tabby with cream patches, green-yellow eyes, pink nose, fluffy tail.
-- Core loop: hold Space to lay yarn, step back onto the trail to close a loop, everything inside is caught.
-  Dogs get in her way or chase her, each breed in its own way, and can be tangled in the yarn.
+- Core loop: one tap of Space rolls a row of yarn balls straight ahead to the first thing in the way; a tap while facing a ball rolls that row back.
+  Yarn only blocks the way. Mimi catches prey by touching it, never by shutting it in with yarn. Dogs get in her way or chase her, each breed in its own way.
+- Never go back to holding a key or walking a ring to use yarn: that was dull and hard to use.
+- Yarn has no limit and never rolls home by itself. It blocks Mimi too, and when she is stuck behind her own row she must face it and tap. Dogs can also break it.
 - One kind of catch at a time: a wave holds a single kind, and the next, harder kind comes only when it is all caught.
   Order, easiest first (`KINDS` in `levels.js`): bagged fish, mouse, pigeon, frog, laser dot.
   At most three kinds a room, so no room gets too long. Later rooms swap easy kinds for harder ones: pigeons unlock in the
@@ -20,7 +22,7 @@ See README.md for controls and what each file does.
 - Dogs differ in how clever they are, after real-life impressions of the breeds (`DOGS` in `levels.js`, one brain each in `game.js`).
   In order: bulldog walks straight and turns only when blocked, puppy charges down the row or column where it saw Mimi until something is in the way, then looks again,
   dachshund follows her path by scent but skips its loops,
-  German shepherd takes the shortest way, border collie cuts her off and hops over yarn.
+  German shepherd takes the shortest way, border collie cuts her off.
 - Ten rooms, two for each place. As in Bad Ice Cream, a new dog comes alone, and the next room has one dog more.
   One breed a room until the shepherd; at most two dogs a room, because cleverer dogs count for more.
 - No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi, and the two cleverest rest between chases. The puppy never rests, but barks before each charge.
@@ -39,10 +41,17 @@ See README.md for controls and what each file does.
 - Furniture has the animals' level of detail, never more: drawn at half size and shown at 2x, flat surfaces, three tones,
   and one feature that says what it is (cupboard doors, books, a drawer handle). No wood grain, carving, fine patterns or trim.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
-- Laid yarn is one thin twisted strand, a quarter of a tile wide, running from the ball to Mimi. It is not a wall of blocks.
-- Animals react to the strand: mice won't cross it (Mimi can), the bulldog, dachshund and shepherd trip on it and snap it, the puppy bites it, the collie hops over it.
-  Pigeons fly over it, frogs leap over it, and the laser dot slips under it. After a trip a dog steps over yarn for two seconds. Mimi keeps the piece of yarn behind her.
-- A flying pigeon can only be caught in a yarn loop. It lands on open floor only, never right above a block, which would hide it, and once landed Mimi can also catch it by walking into it.
+- Laid yarn is a row of balls, one filling each tile, so rows and columns look the same and animals stop right against it. Never a thin strand, which looks odd as a wall.
+  A ball lands with one small hop and then lies still.
+- Dogs get through yarn as cleverly as they hunt, after the ice breakers in Bad Ice Cream (`tear`, `tears`, `chew` in `DOGS`):
+  the bulldog can't break it and just turns, and it never rests;
+  the puppy bursts through every ball in its line while it charges, and otherwise runs to nearby yarn to chew it;
+  the dachshund tears up any ball lying on Mimi's scent, one at a time;
+  the shepherd goes round, or rips a whole row, whichever is quicker;
+  the collie hops over single balls, and when yarn still shuts it off from Mimi it smashes all eight tiles around itself, so it can never be penned in.
+- A dog about to break a lot of yarn at once stops first, with a "!" and a growl, so there is time to get away.
+- Mice can't get past yarn. Pigeons fly over it, frogs leap over it, and the laser dot slips between the balls. None of them stops on it.
+- A flying pigeon is out of reach. It lands on open floor only, never right above a block, which would hide it, and then Mimi catches it by walking into it.
 - The laser dot is light, so it alone has a soft glow in place of an outline, and no shadow.
 - Losing a life is a short, gentle scene, not a jolt: a cat's yowl and an arched, bristling Mimi (body smaller than her head),
   then she turns into a pale angel ghost with a halo that floats up while the room and its clock wait, then she blinks back to normal
@@ -50,6 +59,18 @@ See README.md for controls and what each file does.
 - One near-black warm outline (`INK`), three tones per material from the palette `C` in `tiles.js`,
   clean shapes instead of speckle or gradients, warm rather than neon colours.
 - Furniture shows its top and its front. Neighbouring blocks join into one counter, table or hedge.
+
+## Interface
+
+- Colours are dusty blue and cocoa brown, neutral and calm. Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige, and no pink theme. Frames and signs are pixel art.
+- The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
+- No captions or messages over a room while it is played.
+- Title screen, then Choose a room, then the room: separate screens. Pause is a small panel with a plain list.
+- Buttons in one list or row are all the same size. The main one differs by colour only.
+- Mimi's simple face at both ends of the chosen line is for the pause menu only. Other buttons brighten on hover, and get a ring once the keyboard is used.
+- How to play is a square card, the words (left-aligned) above the picture, on every screen size. No pictures of keys.
+  Keep it simple: only moving, the swish, yarn, avoiding dogs and catching all prey, each in one or two short sentences. Each step (`LESSONS` in
+  `lessons.js`) has a moving scene played by the real rules, and the tests check that it shows what its words promise.
 
 ## Grid rules
 
@@ -62,6 +83,5 @@ See README.md for controls and what each file does.
 ## Code notes
 
 - `game.js` holds rules only and never draws, so it can be tested without a browser.
-- All art is drawn in code (`pix.js`, `sprites.js`, `tiles.js`). There are no image files.
-- On phones the tips stay off the board, or they would hide the dogs, which start at the top.
+- All art is drawn in code (`pix.js`, `sprites.js`, `tiles.js`). There are no image files. The font is the only asset.
 - Check interface changes on desktop, a portrait phone and a landscape phone; each has its own layout in `style.css`.

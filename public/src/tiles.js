@@ -117,16 +117,30 @@ const HERO = {
 };
 export const hero = kind => memo('h' + kind, () => { const r = new Pix(48, 54); HERO[kind](r); return big(r); });
 
-// 9-slice frames for the interface: carved wood and cream paper
+// ---- Interface: dusty blue and cocoa ----
+// Every interface colour is here, so a new theme is one new line. line: outlines and text. frame: panel borders. edge, btn: plain buttons.
+// go: the main button. hole: hollows and padlock pictures. paper: panels. page: background and its pattern. floor: the title room. soft: quiet text. pale: text on dark.
+export const UI = { line: '#33282a', frame: ['#a98775', '#7b5a4b', '#573c31'], edge: ['#eef4f8', '#bfd2df', '#8aa7ba'], btn: ['#dbe7ef', '#c6d8e4'], go: ['#6c4d40', '#5e4135'], hole: '#46312a', paper: '#f8fafb', page: ['#c6d8e3', '#d3e1ea'], floor: ['#bf9c86', '#b38f79'], soft: '#6d5b55', pale: '#dbe7ef' };
+// 9-slice frames. panel: a frame round paper. btn: a plain button. go: the main one. shut: a locked room.
 export const frame = kind => {
-  const r = new Pix(24, 24), [line, l, m, d, fill, lo] = { gold: [INK, '#f0cd84', '#c39a4c', '#8a642a', '#fdf1de', '#fdf1de'], btn: [INK, '#fff8ea', '#f6ddb0', '#d3a566', '#fbe6bd', '#eec98c'], go: [INK, '#f7a996', '#dc5f4e', '#97302e', '#dc5f4e', '#bf4640'], tray: [INK, '#5c2c1c', '#74401f', '#c98a58', '#4a2413', '#3f1e12'] }[kind];
-  r.rect(0, 0, 24, 24, line); r.rect(1, 1, 22, 22, m); r.rect(1, 1, 22, 1, l); r.rect(1, 1, 1, 22, l); r.rect(1, 22, 22, 1, d); r.rect(22, 1, 1, 22, d); r.rect(3, 3, 18, 18, kind === 'gold' ? line : d); r.rect(4, 4, 16, 16, fill); r.rect(4, 18, 16, 2, lo); r.rect(4, 4, 16, 1, kind === 'gold' ? '#fff' : l);
+  const [fl, fm, fd] = UI.frame, r = new Pix(24, 24);
+  const [l, m, d, edge, fill, lo] = { panel: [fl, fm, fd, UI.line, UI.paper, UI.paper], btn: [...UI.edge, UI.edge[2], ...UI.btn], go: [fl, fm, fd, fd, ...UI.go], shut: [fl, fm, fd, fd, UI.frame[2], UI.frame[2]] }[kind];
+  r.rect(0, 0, 24, 24, UI.line); r.rect(1, 1, 22, 22, m); r.rect(1, 1, 22, 1, l); r.rect(1, 1, 1, 22, l); r.rect(1, 22, 22, 1, d); r.rect(22, 1, 1, 22, d); r.rect(3, 3, 18, 18, edge); r.rect(4, 4, 16, 16, fill); r.rect(4, 18, 16, 2, lo); if (kind !== 'go' && kind !== 'shut') r.rect(4, 4, 16, 1, kind === 'panel' ? '#fff' : l);
   for (const [x, y] of [[0, 0], [1, 0], [0, 1], [23, 0], [22, 0], [23, 1], [0, 23], [1, 23], [0, 22], [23, 23], [22, 23], [23, 22]]) r.d[y * 24 + x] = null;
-  for (const [x, y] of [[1, 1], [22, 1], [1, 22], [22, 22]]) r.d[y * 24 + x] = line;
+  for (const [x, y] of [[1, 1], [22, 1], [1, 22], [22, 22]]) r.d[y * 24 + x] = UI.line;
   return r.canvas().toDataURL();
 };
-// Page background: soft peach with a woven flower pattern
-export const blanket = () => {
-  const r = new Pix(48, 48); r.rect(0, 0, 48, 48, '#f6c9a6'); for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const x = 12 + i * 24, y = 12 + j * 24; if ((i + j) % 2) { for (const [a, b] of [[0, -4], [0, 3], [-4, 0], [3, 0]]) { r.rect(x + a - 1, y + b - 1, 3, 3, '#fbdabd'); } r.rect(x - 1, y - 1, 3, 3, '#f0b48c'); } else { r.rect(x - 1, y - 2, 2, 4, '#f0b991'); r.rect(x - 2, y - 1, 4, 2, '#f0b991'); } }
+// Page background: paw prints
+export const paws = () => {
+  const r = new Pix(56, 56), paw = (x, y, c) => { r.art(x, y, ['...cc.cc...', '...cc.cc...', '.cc.....cc.', '.cc.ccc.cc.', '...ccccc...', '..ccccccc..', '..ccccccc..', '...cc.cc...'], { c }); };
+  r.rect(0, 0, 56, 56, UI.page[0]); paw(8, 9, UI.page[1]); paw(36, 37, UI.page[1]);
   return r.canvas().toDataURL();
 };
+// Small signs: Mimi's face in few pixels marks the chosen line of the pause menu, plus stars and a padlock
+const SIGN = {
+  cat: [13, 11, r => r.art(0, 0, ['.##.......##.', '.#m#.....#m#.', '.#mm#####mm#.', '.#mmmmmmmmm#.', '##mm#mmm#mm##', '.#mm#mmm#mm#.', '##mwwwpwwwm##', '.#wwwwwwwww#.', '..#wwwwwww#..', '...#######...'], { '#': UI.line, m: '#b9b6bd', w: '#fff5ea', p: '#e58ba0' })],
+  star: [14, 13, r => star(r, ['#ffe9a3', '#f8c95a', '#dd9a3a'])], nostar: [14, 13, r => star(r, [UI.btn[0], UI.btn[1], UI.btn[1]], UI.edge[2])],
+  lock: [14, 16, r => { r.rr(3, 0, 8, 10, UI.line); r.rr(4, 1, 6, 9, '#fff'); r.rect(6, 3, 2, 5, UI.line); r.rr(0, 6, 14, 10, UI.line); r.rect(1, 7, 12, 8, UI.edge[0]); r.rect(1, 14, 12, 1, UI.edge[1]); r.rect(6, 9, 2, 4, UI.line); }],
+};
+function star(r, [l, m, d], line = UI.line) { r.half(0, 0, ['......#', '.....#l', '.....#l', '######l', '#llllll', '.#mmmmm', '..#mmmm', '..#mmmm', '..#mmmm', '.#mmmdd', '.#mdd##', '.###...'], { '#': line, l, m, d }); }
+export const sign = k => { const [w, h, f] = SIGN[k], r = new Pix(w, h); f(r); return r.canvas().toDataURL(); };

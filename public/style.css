@@ -1,66 +1,115 @@
-/* the pixel font joins "fi" into something that reads as "A"; "font:" shorthands would reset this, hence !important */
-*{font-variant-ligatures:none!important}
-:root{color-scheme:light;--ink:#4a2413;--paper:#fdf1de;--rose:#c9483f;--gold:#c39a4c}
+@font-face{font-family:Rounded;font-weight:700;font-display:swap;src:url(fonts/rounded-700.woff2) format("woff2")}
+@font-face{font-family:Rounded;font-weight:800;font-display:swap;src:url(fonts/rounded-800.woff2) format("woff2")}
+/* The colours come from UI in tiles.js */
+:root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;overflow:hidden;color:var(--ink);font:500 17px/1.4 "Pixelify Sans",ui-monospace,monospace;background:#f6c9a6;touch-action:none;user-select:none;-webkit-user-select:none}
+body{margin:0;overflow:hidden;color:var(--ink);font:700 17px/1.45 Rounded,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+b,h1,h2,button{font-weight:800}
 canvas{image-rendering:pixelated;display:block}
 main{width:100%;height:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px}
-button,#hud,#tray,#stage,.card,.meter i,#slots span{border:solid transparent;border-image-repeat:stretch;background:none}
-button{font:inherit;font-weight:700;color:var(--ink);border-width:10px;border-image:var(--btn) 5 fill/10px;padding:0 10px;min-height:44px;cursor:pointer}
-button:hover{filter:brightness(1.07)}
+button,#hud,#tray,#stage,.card{border:solid transparent;border-image-repeat:stretch;background:none}
+button{position:relative;font:inherit;font-weight:800;color:var(--ink);border-width:10px;border-image:var(--btn) 5 fill/10px;padding:0 10px;min-height:44px;cursor:pointer}
 button:active{transform:translateY(2px)}
-button:focus-visible{outline:3px solid #2a7cb0;outline-offset:1px}
-button.go{border-image-source:var(--go);color:#fff;font-size:24px;min-height:56px;padding:0 24px}
-button:disabled{filter:grayscale(.75) opacity(.6);cursor:default}
-#hud,#tray{display:flex;align-items:center;gap:14px;width:100%;border-width:10px;border-image:var(--gold9) 5 fill/10px;padding:0 4px}
+button:focus{outline:none}
+button:hover:not(:disabled){filter:brightness(1.06)}
+[data-keys] button:focus,#hud button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button.go{border-image-source:var(--go);color:#fff}
+button:disabled{cursor:default}
+
+/* In a room */
+#hud,#tray{display:flex;align-items:center;gap:14px;width:100%;border-width:10px;border-image:var(--panel) 5 fill/10px;padding:0 4px}
 #hud{height:66px}#tray{min-height:56px}
 #lives{display:flex}#lives canvas{width:32px;height:32px;margin-right:-2px}#lives canvas.off{filter:grayscale(1) brightness(1.3);opacity:.4}
-#score{font-size:28px;color:var(--rose);letter-spacing:2px;flex:1}
-#time{display:flex;align-items:center;gap:6px;font-size:26px}#time.late{color:#a88}
+#score,#clock{font-variant-numeric:tabular-nums}
+#score{font-size:26px;letter-spacing:1px;flex:1}
+#time{display:flex;align-items:center;gap:6px;font-size:24px}#time.late{opacity:.55}
 #hud button{width:44px;padding:0;display:grid;place-items:center}
 #hud button canvas{width:24px;height:24px}
 #slots{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;flex:1}
-#slots canvas{width:32px;height:32px}#slots #wave{margin-right:8px;color:var(--rose)}#slots #treats{margin-right:8px;min-width:2ch}
+#slots canvas{width:32px;height:32px}#slots #wave{margin-right:8px;color:var(--soft)}#slots #treats{margin-right:8px;min-width:2ch}
 #slots .prey{filter:brightness(0);opacity:.2}
 #slots .prey.got{filter:none;opacity:1}
-.meter{display:flex;align-items:center;gap:4px;width:34%}
-.meter i{flex:1;height:26px;border-width:8px;border-image:var(--tray9) 5 fill/8px}
-.meter u{display:block;height:100%;background:linear-gradient(#fab6bb 0 20%,#e0506a 20% 75%,#a92b4a 75%)}.meter u.low{filter:grayscale(1)}
-#stage{position:relative;border-width:10px;border-image:var(--gold9) 5/10px}
-#toast{position:absolute;left:50%;bottom:0;transform:translateX(-50%);margin:0;width:max-content;max-width:94%;border:solid transparent;border-width:10px;border-image:var(--gold9) 5 fill/10px;color:var(--ink);padding:0 8px;text-align:center;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
-#toast.on{opacity:1}
+#stage{border-width:10px;border-image:var(--panel) 5/10px}
 #touch{display:flex;justify-content:space-between;align-items:center;width:100%;padding:4px 8px}
 #pad{position:relative;width:150px;height:150px}
-#pad i{position:absolute;width:52px;height:52px;border:solid transparent;border-width:10px;border-image:var(--btn) 5 fill/10px}
+#pad i{position:absolute;width:52px;height:52px;border:solid transparent;border-width:10px;border-image:var(--btn) 5 fill/10px;display:grid;place-items:center}
 #pad i:nth-child(1){left:49px;top:0}#pad i:nth-child(2){left:49px;bottom:0}#pad i:nth-child(3){left:0;top:49px}#pad i:nth-child(4){right:0;top:49px}
-#pad i{display:grid;place-items:center}#pad canvas{width:24px;height:24px}
+#pad canvas{width:24px;height:24px}
+#pad i.on{border-image-source:var(--go)}#pad i.on canvas{filter:brightness(0) invert(1)}
 #touch>div:last-child{display:flex;flex:none}
-#pad i.on{border-image-source:var(--go)}
-#touch button{width:88px;height:88px;padding:0;margin-left:6px;font-size:20px;touch-action:none}
+#touch button{width:88px;height:88px;padding:0;margin-left:6px;font-size:18px;touch-action:none}
 #bYarn{border-image-source:var(--go);color:#fff}
-#menu{position:fixed;inset:0;display:flex;overflow:auto;padding:16px;background:#2a1418a8;touch-action:pan-y}
-#menu.home{background:none}
+
+/* Menus. Every button in a list or row is the same size; colour alone marks the main one. */
+#menu{position:fixed;inset:0;display:flex;overflow:auto;padding:16px;touch-action:pan-y}
 #menu:empty{display:none}
-.card{margin:auto;width:min(640px,100%);border-width:15px;border-image:var(--gold9) 5 fill/15px;text-align:center;padding:14px}
-.card h1,.card h2{margin:0 0 8px;font-weight:700;line-height:1.05;font-size:clamp(32px,7vw,48px)}
-.card h2{font-size:36px}
-.card p{margin:8px auto 14px;max-width:46ch}
-.scene{width:calc(100% + 32px);margin:-16px -16px 14px;outline:3px solid var(--ink)}
-.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
-.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:14px 0 0}
-.rooms button{padding:0 2px;line-height:1.15;font-size:15px}
-.stars{display:block;letter-spacing:2px;color:#c0702a}.stars.big{font-size:44px;line-height:1.1}
-.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;text-align:left;margin:12px auto;width:fit-content}
-.keys b{white-space:nowrap}
-@media(max-width:620px){main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#lives canvas{width:24px;height:24px}#score,#time{font-size:19px;letter-spacing:0}#score{min-width:max-content}#time{gap:2px}#time canvas{width:22px;height:22px}#slots canvas{width:22px;height:22px}#toast{bottom:auto;top:calc(100% + 14px);z-index:1;font-size:14px;line-height:1.2;width:calc(100% + 20px);max-width:none}.card{padding:10px 6px}.scene{width:calc(100% + 16px);margin:-12px -8px 12px}}
+#menu.over{background:color-mix(in srgb,var(--ink) 60%,transparent)}
+.card{margin:auto;width:min(640px,100%);border-width:15px;border-image:var(--panel) 5 fill/15px;text-align:center;padding:14px}
+h1,h2{margin:0;line-height:1.1}
+h2{font-size:30px}
+.card p{margin:10px auto;max-width:46ch}
+.list{display:flex;flex-direction:column;align-items:center;gap:10px}
+.list button,.row button{width:240px;height:54px;font-size:19px}
+.row{display:flex;gap:10px;justify-content:center;align-items:center}
+.stars{display:flex;justify-content:center;gap:3px}
+.stars i{width:28px;height:26px;background:var(--nostar) 0 0/100% 100%;image-rendering:pixelated}.stars i.on{background-image:var(--star)}
+
+/* Title */
+#menu.title{padding:0;flex-direction:column;align-items:center;gap:clamp(16px,4vh,36px);overflow:hidden}
+#room{position:fixed;left:0;top:0}
+.title h1,.title .list{position:relative}
+.title h1{margin-top:clamp(14px,11vh,110px);text-align:center;font-size:clamp(48px,min(15vw,13vh),104px);line-height:.98;color:#fff;-webkit-text-stroke:.2em var(--ink);paint-order:stroke fill;filter:drop-shadow(0 .06em 0 var(--deep))}
+.title h1 span{display:block}
+
+/* Choose a room */
+.levels .card{width:min(860px,100%)}
+.rooms{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:18px 0 14px}
+.room{width:clamp(104px,(100vh - 300px)*.4,148px);padding:0;display:flex;flex-direction:column;align-items:center;font-size:15px;line-height:1.2}
+.room b{flex:1;display:grid;place-items:center;min-height:32px}
+.room .stars{height:22px;align-items:center;gap:2px}.room .stars i{width:21px;height:19.5px}
+.pic{width:100%;aspect-ratio:1;border:3px solid var(--ink);display:block;overflow:hidden}
+.pic canvas{width:100%;height:100%}
+.room:disabled{border-image-source:var(--shut);color:var(--pale)}
+.room:disabled .pic{background:var(--hole) var(--lock) center/42px no-repeat;image-rendering:pixelated}
+
+/* How to play: a square card, words above the picture. The picture takes what height is left and shows its middle. */
+.help .card{--side:min(540px,100vw - 20px,100vh - 16px);--side:min(540px,100vw - 20px,100dvh - 16px);width:var(--side);height:var(--side);display:flex;flex-direction:column;text-align:left;padding:0}
+.say{padding:12px 14px 14px}.say p{margin:6px 0 0;max-width:none;font-size:18px}
+#scene{flex:1 1 0;min-height:0;width:100%;object-fit:cover;border:solid var(--ink);border-width:3px 0;image-rendering:auto}
+.help .row{justify-content:space-between;padding:12px 14px}
+.help .row button{width:140px;height:50px}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;background:var(--edge)}.dots i.on{background:var(--ink)}
+
+/* Paused: a small panel with a plain list */
+.card.pause{width:min(340px,100%)}
+.plain{gap:0;margin:10px 0 4px}
+.plain button{width:100%;height:36px;min-height:0;border-image:none;font-size:21px;border-width:0}
+/* Mimi's face at both ends of the chosen line */
+.plain button:focus{outline:none!important}
+.plain button:focus::before,.plain button:focus::after{content:"";position:absolute;top:50%;width:26px;height:22px;margin-top:-11px;background:var(--cat) 0 0/100% 100%;image-rendering:pixelated;animation:nod .7s steps(2,jump-none) infinite alternate}
+.plain button::before{left:14px}.plain button::after{right:14px}
+@keyframes nod{to{transform:translateY(-2px)}}
+.pause p{margin:6px 0 0;font-size:15px;color:var(--soft)}
+.card.result{width:min(480px,100%)}.result .stars{margin:12px 0}.result .stars i{width:56px;height:52px}.result .list{margin-top:16px}
+
+/* small screens: the picture beside the name, so all ten rooms fit; upright, each row is one place */
+@media(max-width:620px),(max-height:480px){.rooms{gap:12px 8px}.room{display:grid;grid-template:"pic name" 1fr "pic stars" 24px/62px 1fr;height:80px;border-width:7px;font-size:14px}.room .pic{grid-area:pic}.room b{min-height:0}.room .stars{align-items:start}.room .stars i{width:16.8px;height:15.6px}}
+@media(max-width:620px){
+.rooms{margin-top:24px}.room{width:calc((100% - 8px)/2)}
+main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#lives canvas{width:24px;height:24px}#score,#time{font-size:18px;letter-spacing:0}#score{min-width:max-content}#time{gap:2px}#time canvas{width:22px;height:22px}#slots canvas{width:22px;height:22px}
+#menu{padding:10px}.card{padding:10px 4px}h2{font-size:26px}
+.say{padding:6px 10px 10px}.say p{font-size:17px}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
 @media(max-height:480px) and (orientation:landscape){
 #hud,#tray{position:fixed;top:6px;width:176px;height:auto;flex-wrap:wrap;gap:4px 8px;padding:0}#hud{left:6px}#tray{right:6px;min-height:0}
-#lives{flex:1 0 100%}#lives canvas{width:24px;height:24px}#score{font-size:18px;letter-spacing:0}#time{font-size:18px;gap:2px}#time canvas{width:20px;height:20px}#hud button{height:40px;min-height:40px}
-#slots{flex:1 0 100%}#slots canvas{width:22px;height:22px}.meter{width:100%}
+#lives{flex:1 0 100%}#lives canvas{width:24px;height:24px}#score{font-size:18px;letter-spacing:0;flex:1 0 40%}#time{font-size:18px;gap:2px}#time canvas{width:20px;height:20px}#hud button{height:40px;min-height:40px}#mute{margin-left:auto}
+#slots{flex:1 0 100%}#slots canvas{width:22px;height:22px}
 #touch{position:fixed;left:0;bottom:6px;padding:0 12px;pointer-events:none}#touch>*{pointer-events:auto}#pad{width:150px;height:150px}#touch button{width:80px;height:80px;margin:0 0 0 4px}
-#toast{position:fixed;inset:92px 6px auto auto;transform:none;font-size:14px;line-height:1.2;width:176px;max-width:none}
-#score{flex:1 0 40%}#mute{margin-left:auto}}
-@media(max-height:560px){.scene{max-height:42vh;object-fit:cover;object-position:50% 62%}}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+#menu{padding:8px}.card{padding:2px 8px}
+.title h1{font-size:min(17vh,9vw);margin-top:9vh}.title h1 span{display:inline}.title .list{flex-direction:row}
+.levels h2{font-size:24px}.levels .row button{height:46px}.rooms{margin:18px 0 12px}.room{width:calc((100% - 32px)/5)}
+.pause .plain{margin:4px 0}.result .list{flex-direction:row;justify-content:center}.result .stars i{width:42px;height:39px}.result .stars{margin:6px 0}.card.result{width:min(700px,100%)}.card p{margin:6px auto}
+.help .card{padding:0}.say{padding:4px 10px 8px}.say h2{font-size:22px}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
+@media(pointer:coarse){.plain button{height:40px}} /* fingers need a little more */
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
