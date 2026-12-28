@@ -15,7 +15,7 @@ export class Game {
       swish: 0, zoom: 0, safe: 0, hidden: false, critters: [], timers: [], bowl: null, nip: null, bowlIn: L.bowl ? 14 : Infinity, nipIn: L.nip ? 18 : Infinity, spawnIn: 0 });
     this.solid = new Set();
     for (const [x, y] of L.blocks) this.solid.add(key(x, y));
-    for (let j = 0; j < L.hero.h; j++) for (let i = 0; i < L.hero.w; i++) this.solid.add(key(L.hero.x + i, L.hero.y + j));
+    for (const h of L.heroes) for (let j = 0; j < h.h; j++) for (let i = 0; i < h.w; i++) this.solid.add(key(h.x + i, h.y + j));
     this.boxes = L.boxes.map(([x, y]) => ({ x, y, back: 0, used: 0 }));
     this.balls = (L.yarn || []).map(([x, y]) => ({ x, y, at: -1 })); // laid before the room starts, so they don't hop
     this.mimi = Object.assign(this.actor(...L.mimi, 'mimi'), { still: SAT, turn: 0 });

@@ -1,5 +1,5 @@
 // A room is a grid, 13 x 11 unless its map is larger or smaller (see SIZE), and everything in it takes up whole tiles.
-//   #  block        H  centrepiece (one 3 x 3 square)    f  a still catch  B  cardboard box
+//   #  block        f  a still catch    B  cardboard box    T C D F W  a set piece, by its letter in PIECES: a square of 3 x 3
 //   M  Mimi         1 to 9, a, b  a dog, by its key in DOGS          space  open floor
 //   o  a ball of yarn that is there from the start, just like one Mimi rolled out
 // Difficulty comes from two sides. Inside a room, each wave holds one kind of catch and starts when the last is cleared.
@@ -42,37 +42,37 @@ export const PACE = {
   mouse: { speed: 1.9, sense: 3.1 }, // pear. This is its walk: it always runs exactly as fast as Mimi, so only yarn or a corner stops it
 };
 export const ROOMS = [
-  { name: 'Kitchen 1', theme: 'kitchen', hero: 'table', max: 2, par: 60,
+  { name: 'Kitchen 1', theme: 'kitchen', max: 2, par: 60,
     waves: [
       { kind: 'fish' },
       { kind: 'chick', n: 3 }],
     map: ['ff    1    ff',
           'f o##   ##o f',
           '  o       o  ',
-          '     HHH     ',
-          '#  f HHH f  #',
-          '     HHH     ',
+          '     TTT     ',
+          '#  f TTT f  #',
+          '     TTT     ',
           '    f   f    ',
           '   oo   oo   ',
           'f           f',
           'fff   f   fff',
           '    # M #    '] },
-  { name: 'Kitchen 2', theme: 'kitchen', hero: 'table', max: 3, par: 65,
+  { name: 'Kitchen 2', theme: 'kitchen', max: 3, par: 65,
     waves: [
       { kind: 'fish' },
       { kind: 'chick', n: 4 }],
     map: ['1    ###    1',
           '             ',
           ' ff       ff ',
-          '     HHH     ',
-          '#    HHH    #',
-          '     HHH     ',
+          '     TTT     ',
+          '#    TTT    #',
+          '     TTT     ',
           ' f         f ',
           '  oo  f  oo  ',
           '#  f     f  #',
           '      o      ',
           'f   # M #   f'] },
-  { name: 'Living room 1', theme: 'living', hero: 'chair', max: 3, par: 75,
+  { name: 'Living room 1', theme: 'living', max: 3, par: 75,
     waves: [
       { kind: 'bell' },
       { kind: 'chick', n: 3 },
@@ -80,15 +80,15 @@ export const ROOMS = [
     map: ['f  f  2  f  f',
           ' ##       ## ',
           '    f   f    ',
-          'f   fHHHf   f',
-          'f    HHH    f',
-          '    fHHHf    ',
+          'f   fCCCf   f',
+          'f    CCC    f',
+          '    fCCCf    ',
           '    f   f    ',
           ' ooo     ooo ',
           '      f      ',
           ' ff #   # ff ',
           '      M      '] },
-  { name: 'Living room 2', theme: 'living', hero: 'chair', max: 3, par: 80,
+  { name: 'Living room 2', theme: 'living', max: 3, par: 80,
     waves: [
       { kind: 'bell' },
       { kind: 'chick', n: 3 },
@@ -96,23 +96,23 @@ export const ROOMS = [
     map: ['2     f     2',
           '   ##   ##   ',
           ' o         o ',
-          ' o f HHH f o ',
-          ' o   HHH   o ',
-          'f    HHH    f',
+          ' o f CCC f o ',
+          ' o   CCC   o ',
+          'f    CCC    f',
           '             ',
           '   o  f  o   ',
           '             ',
           ' ##f     f## ',
           'f     M     f'] },
-  { name: 'Bedroom 1', theme: 'bedroom', hero: 'bed', max: 4, par: 100,
+  { name: 'Bedroom 1', theme: 'bedroom', max: 4, par: 100,
     waves: [
       { kind: 'fish' },
       { kind: 'dot', n: 4 },
       { kind: 'mouse', n: 3 }],
     map: ['   ff 3 ff   ',
-          '  o  HHH  o  ',
-          ' oo  HHH  oo ',
-          '  f  HHH  f  ',
+          '  o  DDD  o  ',
+          ' oo  DDD  oo ',
+          '  f  DDD  f  ',
           'f    f f    f',
           'f ##     ## f',
           '             ',
@@ -120,7 +120,7 @@ export const ROOMS = [
           ' oo f   f oo ',
           'ff         ff',
           '      M      '] },
-  { name: 'Bedroom 2', theme: 'bedroom', hero: 'bed', max: 4, par: 105,
+  { name: 'Bedroom 2', theme: 'bedroom', max: 4, par: 105,
     waves: [
       { kind: 'fish' },
       { kind: 'dot', n: 5 },
@@ -129,14 +129,14 @@ export const ROOMS = [
           '  oooo oooo  ',
           ' of  ooo  fo ',
           'oooo     oooo',
-          'f   oHHHo   f',
-          'o  ooHHHoo  o',
-          ' ##o HHH o## ',
+          'f   oDDDo   f',
+          'o  ooDDDoo  o',
+          ' ##o DDD o## ',
           'ooo       ooo',
           'f oo ofo oo f',
           'ooo #ooo# ooo',
           ' f   oMo   f '] },
-  { name: 'Garden 1', theme: 'garden', hero: 'fountain', max: 4, par: 110,
+  { name: 'Garden 1', theme: 'garden', max: 4, par: 110,
     waves: [
       { kind: 'pigeon', n: 3 },
       { kind: 'frog', n: 3 },
@@ -145,14 +145,14 @@ export const ROOMS = [
           '  ooo   ooo  ',
           '             ',
           '             ',
-          '  o  HHH  o  ',
-          '  o  HHH  o  ',
-          '  o  HHH  o  ',
+          '  o  FFF  o  ',
+          '  o  FFF  o  ',
+          '  o  FFF  o  ',
           '             ',
           '             ',
           '  ##o   o##  ',
           '      M      '] },
-  { name: 'Garden 2', theme: 'garden', hero: 'fountain', max: 4, par: 115,
+  { name: 'Garden 2', theme: 'garden', max: 4, par: 115,
     waves: [
       { kind: 'pigeon', n: 4 },
       { kind: 'frog', n: 3 },
@@ -161,14 +161,14 @@ export const ROOMS = [
           '  oo#ooo#oo  ',
           ' # o ooo o # ',
           'oo#oo   oo#oo',
-          ' ooooHHHoooo ',
-          '#ooo HHH ooo#',
-          'ooo oHHHo ooo',
+          ' ooooFFFoooo ',
+          '#ooo FFF ooo#',
+          'ooo oFFFo ooo',
           'oooo     oooo',
           'ooo oo oo ooo',
           ' oo#ooooo#oo ',
           '     oMo     '] },
-  { name: 'Party 1', theme: 'party', hero: 'tower', max: 5, par: 125,
+  { name: 'Party 1', theme: 'party', max: 5, par: 125,
     waves: [
       { kind: 'frog', n: 4 },
       { kind: 'dot', n: 4 },
@@ -177,14 +177,14 @@ export const ROOMS = [
           ' ## ## ## ## ',
           ' #         # ',
           '             ',
-          '     HHH     ',
-          '#    HHH    #',
-          '  #  HHH  #  ',
+          '     WWW     ',
+          '#    WWW    #',
+          '  #  WWW  #  ',
           '             ',
           ' #         # ',
           ' ## ## ## ## ',
           '      M      '] },
-  { name: 'Party 2', theme: 'party', hero: 'tower', max: 5, par: 135,
+  { name: 'Party 2', theme: 'party', max: 5, par: 135,
     waves: [
       { kind: 'frog', n: 4 },
       { kind: 'dot', n: 4 },
@@ -193,31 +193,34 @@ export const ROOMS = [
           '  ##     ##  ',
           '     ###     ',
           ' #         # ',
-          ' #   HHH   # ',
-          '     HHH     ',
-          '#    HHH    #',
+          ' #   WWW   # ',
+          '     WWW     ',
+          '#    WWW    #',
           '  #       #  ',
           ' ##  # #  ## ',
           '     # #     ',
           '      M      '] },
 ];
+export const PIECES = { table: 'T', chair: 'C', bed: 'D', fountain: 'F', tower: 'W' }; // the large set pieces. chair: the couch. A room can have none, one or several, in any setting
+const PIECE = Object.fromEntries(Object.entries(PIECES).map(([kind, c]) => [c, kind]));
 const BREED = Object.fromEntries(Object.entries(DOGS).map(([kind, d]) => [d.key, kind]));
 // Turns a room as written above into what the game plays. The studio uses it too.
 export const build = r => {
-  const L = { ...r, w: r.map[0].length, h: r.map.length, blocks: [], yarn: [], treats: [], boxes: [], dogs: [], hero: null };
-  const h = [];
+  const L = { ...r, w: r.map[0].length, h: r.map.length, blocks: [], yarn: [], treats: [], boxes: [], dogs: [], heroes: [] };
+  const used = new Set();
   r.map.forEach((row, y) => [...row].forEach((c, x) => {
     if (c === '#') L.blocks.push([x, y]);
     if (c === 'o') L.yarn.push([x, y]);
-    if (c === 'H') h.push([x, y]);
+    if (PIECE[c] && !used.has(y * ROW + x)) { // read in this order, a tile not used yet is always the top left corner of its piece
+      for (let j = y; j < y + 3; j++) for (let i = x; i < x + 3; i++) { if (r.map[j]?.[i] !== c || used.has(j * ROW + i)) throw new Error(`${r.name}: the ${PIECE[c]} at ${x},${y} is not 3 x 3`); used.add(j * ROW + i); }
+      L.heroes.push({ kind: PIECE[c], x, y, w: 3, h: 3 });
+    }
     if (c === 'f') L.treats.push([x, y]);
     if (c === 'B') L.boxes.push([x, y]);
     if (c === 'M') L.mimi = [x, y];
     if (BREED[c]) L.dogs.push([BREED[c], x, y]);
   }));
   L.waves = r.waves.map(w => w.at ? { ...w, n: w.at.length } : { n: L.treats.length, ...w }); // a still wave uses every f on the map
-  const [x, y] = h[0], [a, b] = h.at(-1);
-  L.hero = { kind: r.hero, x, y, w: a - x + 1, h: b - y + 1 };
   return L;
 };
 export const LEVELS = ROOMS.map(build);

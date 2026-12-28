@@ -99,7 +99,9 @@ There are five places with two rooms each. The first room of a place brings one 
   and *Compare rooms* puts all rooms in one table.
 - **Difficulty**: an estimate from 1 to 100, made of catches, dogs and layout. It is plain arithmetic in `rules.js`, with every weight in `WEIGHTS`.
 - **Check**: what breaks a design rule. That is allowed. Only a room that can't be played is refused in Play.
-
+- **Setting**: kitchen, living room, bedroom, garden or party. It changes the floor, the walls, the look of the blocks and the music, and nothing moves.
+- **Set pieces**: table, couch, bed, fountain and cat tree, 3 x 3 tiles each. A room can have none, one or several, in any setting. Click to place one, drag it to move it,
+  click it to take it away, or click it with another kind chosen to swap it.
 - **Size**: a room is 7 to 19 tiles wide, always an odd number so it has a middle, and 7 to 15 high. 13 x 11 is the usual size.
 
 Dogs and catches behave the same in every room, so the studio can't change how they move, only which there are and where they start.
@@ -133,7 +135,7 @@ To try any dogs, add `?dogs=pug,terrier`: they take the place of the dogs in eve
 - `public/src/draft.js`: a room as the studio edits it, and back to the text in `levels.js`.
 - `public/src/rules.js`: the difficulty score and the check of a room.
 - `public/src/sprites.js`: characters and items.
-- `public/src/tiles.js`: the colour palette, blocks, walls, floors, centrepieces and interface frames.
+- `public/src/tiles.js`: the colour palette, blocks, walls, floors, set pieces and interface frames.
 - `public/src/render.js`: draws the room and characters.
 - `public/src/lessons.js`: the How to play steps: their words, and a small scripted scene for each that runs on the real rules.
 - `public/src/main.js`: input, menus and the game loop.

@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game, DIRS, SCARE, GHOST, TURN, SAT } from '../public/src/game.js';
-import { LEVELS, KINDS, STILL, PACE, DOGS, MIMI, W, H, swapDogs, ROOMS, build, ROW, SIZE } from '../public/src/levels.js';
+import { LEVELS, KINDS, STILL, PACE, DOGS, MIMI, W, H, swapDogs, ROOMS, build, ROW, SIZE, PIECES } from '../public/src/levels.js';
 import { LESSONS, Lesson } from '../public/src/lessons.js';
 import { upgrade, isOpen } from '../public/src/save.js';
 import { TUNES, band, chord } from '../public/src/music.js';
 import { CATCH } from '../public/src/audio.js';
-import { open, close, text, put as place, find, resize } from '../public/src/draft.js';
+import { open, close, text, put as place, find, resize, renew, move, click, settle, PLACES } from '../public/src/draft.js';
 import { score, check, threat } from '../public/src/rules.js';
 
 const { up, down, left, right } = DIRS;
@@ -72,12 +72,12 @@ test('every room is fully reachable with no dead ends, and everything starts on 
         assert.ok(Object.values(DIRS).filter(v => g.clear(x + v.x, y + v.y)).length > 1, `${L.name} ${x},${y} is a dead end`);
       }
     }
-    for (const [x, y] of L.yarn) { assert.ok(L.map[y][W - 1 - x] === 'o', `${L.name} yarn is not symmetrical at ${x},${y}`); assert.ok(!'#H'.includes(L.map[y + 1]?.[x] ?? ' '), `${L.name} yarn at ${x},${y} is hidden by furniture`); }
+    for (const [x, y] of L.yarn) { assert.ok(L.map[y][W - 1 - x] === 'o', `${L.name} yarn is not symmetrical at ${x},${y}`); assert.ok(!'#TCDFW'.includes(L.map[y + 1]?.[x] ?? ' '), `${L.name} yarn at ${x},${y} is hidden by furniture`); }
     assert.ok(SIZE.w.includes(W) && SIZE.h.includes(H) && L.map.every(r => r.length === W), `${L.name} is off the grid`);
     for (const [x, y] of L.blocks) assert.ok(L.map[y][W - 1 - x] === '#', `${L.name} is not symmetrical at ${x},${y}`);
     for (const [, x, y] of L.dogs) assert.ok(g.open(x, y));
-    for (const [x, y] of L.treats) { assert.ok(g.open(x, y)); assert.ok(L.map[y][W - 1 - x] === L.map[y][x], `${L.name} fish are not symmetrical at ${x},${y}`); assert.ok(!'#H'.includes(L.map[y + 1]?.[x] ?? ' '), `${L.name} fish at ${x},${y} is hidden by furniture`); }
-    assert.deepEqual([L.hero.w, L.hero.h], [3, 3], `${L.name} centrepiece`);
+    for (const [x, y] of L.treats) { assert.ok(g.open(x, y)); assert.ok(L.map[y][W - 1 - x] === L.map[y][x], `${L.name} fish are not symmetrical at ${x},${y}`); assert.ok(!'#TCDFW'.includes(L.map[y + 1]?.[x] ?? ' '), `${L.name} fish at ${x},${y} is hidden by furniture`); }
+    assert.equal(L.heroes.length, 1, `${L.name} centrepiece`);
     for (const [x, y] of L.boxes) assert.ok(g.open(x, y));
   });
 });
@@ -675,13 +675,12 @@ test('two waves of still catches in one room keep their own places', () => {
   assert.equal(g.treats.length, 1); g.startWave(1); assert.deepEqual(g.treats.map(t => [t.x, t.y]), [[2, 6], [10, 6]]);
 });
 
-test('in the studio a tile holds one piece, and Mimi and the centrepiece can be moved but not covered or erased', () => {
+test('in the studio a tile holds one piece, and nothing covers Mimi or a set piece', () => {
   const d = open(ROOMS[0]), [mx, my] = d.mimi;
-  for (const piece of ['block', 'erase', 'pug', 'catch']) { assert.equal(place(d, piece, mx, my), false); assert.equal(place(d, piece, d.hero.x + 1, d.hero.y), false); }
+  for (const piece of ['block', 'erase', 'pug', 'catch']) { assert.equal(place(d, piece, mx, my), false); } for (const piece of ['block', 'pug', 'catch', 'mimi']) assert.equal(place(d, piece, d.heroes[0].x + 1, d.heroes[0].y), false);
   assert.ok(place(d, 'block', 0, 0)); assert.equal(find(d, 0, 0, 0), 'block'); assert.ok(!d.waves[0].at.some(([x, y]) => !x && !y));
   assert.ok(place(d, 'yarn', 0, 0)); assert.ok(!d.blocks.some(([x, y]) => !x && !y)); assert.ok(place(d, 'erase', 0, 0)); assert.equal(find(d, 0, 0, 0), null);
-  assert.ok(place(d, 'hero', 0, 0)); assert.deepEqual([d.hero.x, d.hero.y], [0, 0]); // pushed inside the room
-  assert.equal(place(d, 'hero', mx, my), false); assert.equal(place(d, 'yarn', 13, 0), false);
+  assert.equal(place(d, 'yarn', 13, 0), false); assert.ok(place(d, 'erase', 7, 5)); assert.deepEqual(d.heroes, []); // the whole piece
   assert.ok(place(d, 'mimi', 6, 5)); assert.deepEqual(d.mimi, [6, 5]);
 });
 
@@ -714,12 +713,12 @@ test('the check finds what is wrong with a room, and nothing in the rooms of the
 
 test('a room can have another size: its middle stays the middle, and only what stood on a lost tile goes', () => {
   const d = open(ROOMS[0]); resize(d, 19, 15);
-  assert.deepEqual([d.hero.x, d.hero.y, d.mimi], [8, 3, [9, 10]]); assert.equal(d.blocks.length, LEVELS[0].blocks.length);
+  assert.deepEqual([d.heroes[0].x, d.heroes[0].y, d.mimi], [8, 3, [9, 10]]); assert.equal(d.blocks.length, LEVELS[0].blocks.length);
   resize(d, 13, 11); assert.deepEqual(close(d), ROOMS[0]);
   for (const r of ROOMS) for (const w of SIZE.w) for (const h of SIZE.h) {
     const d = open(r); resize(d, w, h); const L = build(close(d)), all = [...L.blocks, ...L.yarn, ...L.treats, ...L.dogs.map(q => q.slice(1)), L.mimi];
-    assert.deepEqual([L.w, L.h, L.hero.w, L.hero.h, L.hero.x * 2 + 3], [w, h, 3, 3, w]);
-    assert.ok(all.every(([x, y]) => x >= 0 && y >= 0 && x < w && y < h && !(x >= L.hero.x && x < L.hero.x + 3 && y >= L.hero.y && y < L.hero.y + 3)));
+    assert.deepEqual([L.w, L.h, L.heroes.length, L.heroes[0].x * 2 + 3], [w, h, 1, w]);
+    assert.ok(all.every(([x, y]) => x >= 0 && y >= 0 && x < w && y < h && !L.heroes.some(q => x >= q.x && x < q.x + 3 && y >= q.y && y < q.y + 3)));
     assert.equal(new Set(all.map(String)).size, all.length); assert.deepEqual(open(close(d)), open(close(open(close(d)))));
     const s = score(L); assert.ok(s.total >= 1 && s.total <= 100); check(L);
   }
@@ -742,4 +741,47 @@ test('the largest and the smallest room play by the same rules, out to their edg
 test('a smaller room with the same dog is harder to get about in', () => {
   const at = (w, h) => { const d = open(ROOMS[6]); resize(d, w, h); return score(build(close(d))).parts.layout; };
   assert.ok(at(7, 7) > at(13, 11));
+});
+
+// An empty room with these set pieces
+const bare = (...heroes) => ({ ...open(ROOMS[0]), blocks: [], yarn: [], dogs: [], waves: [{ kind: 'chick', at: [[6, 9]] }], heroes: heroes.map(([kind, x, y]) => ({ kind, x, y })) });
+
+test('a room can have no set piece, one or several of any kind, touching ones too, and all of them block the way', () => {
+  const kinds = Object.keys(PIECES);
+  for (const list of [[], [['bed', 0, 0]], [['bed', 0, 0], ['bed', 3, 0], ['bed', 1, 3], ['bed', 4, 3]], kinds.slice(0, 4).map((k, i) => [k, i * 3, 0]), [['tower', 5, 6], ['table', 8, 5], ['table', 5, 3]]]) {
+    const d = bare(...list), r = close(d), L = build(r), g = new Game(0, rng(3), L), sort = l => l.map(h => [h.kind, h.x, h.y].join()).sort();
+    assert.deepEqual(sort(L.heroes), sort(d.heroes)); assert.equal(g.solid.size, list.length * 9);
+    assert.deepEqual(Function(`return [${text(d)}]`)(), [r]); score(L); check(L);
+    for (let i = 0; i < 60 * 5; i++) g.update(1 / 60, { dirs: [up] });
+  }
+  assert.throws(() => build({ ...ROOMS[0], map: LEVELS[0].map.map((m, y) => y === 5 ? m.replace('TTT', 'TT ') : m) }), /3 x 3/);
+});
+
+test('set pieces are placed, mirrored, swapped, moved and taken away in the studio', () => {
+  const at = d => d.heroes.map(h => [h.kind, h.x, h.y]), d = bare(); d.mimi = [6, 10];
+  assert.ok(click(d, 'bed', 1, 1, true)); assert.deepEqual(at(d), [['bed', 0, 0], ['bed', 10, 0]]);
+  assert.ok(click(d, 'chair', 0, 2, true)); assert.deepEqual(at(d), [['chair', 0, 0], ['chair', 10, 0]]);
+  assert.ok(click(d, 'table', 5, 5, true)); assert.deepEqual(at(d).slice(2), [['table', 4, 4]]); // too near the middle for two
+  assert.ok(click(d, 'tower', 3, 1, false)); assert.deepEqual(at(d).at(-1), ['tower', 3, 0]); // makes room for its neighbour
+  assert.ok(click(d, 'chair', 11, 1, false)); assert.equal(d.heroes.length, 3);
+  place(d, 'yarn', 9, 9); place(d, 'yarn', 11, 5); assert.ok(move(d, d.heroes[0], 11, 9)); assert.deepEqual(at(d)[0], ['chair', 10, 8]); assert.deepEqual(d.yarn, [[9, 9], [11, 5]]);
+  assert.ok(move(d, d.heroes[0], 9, 9)); assert.deepEqual(d.yarn, [[11, 5]]); // only what lies under it goes
+  assert.ok(click(d, 'bed', 6, 9, false)); assert.ok(at(d).at(-1)[2] === 7); // never on Mimi
+  for (const h of d.heroes) for (const o of d.heroes) assert.ok(h === o || Math.abs(h.x - o.x) > 2 || Math.abs(h.y - o.y) > 2);
+  const full = bare(...[0, 3].flatMap(y => [0, 3].map(x => ['bed', x, y]))); full.mimi = [6, 0]; resize(full, 7, 7);
+  assert.ok(full.heroes.length < 4 && full.heroes.length > 0); build(close(full));
+});
+
+test('another setting changes how a room looks and sounds and what it is called, and nothing else', () => {
+  assert.deepEqual(new Set(Object.keys(PLACES)), new Set(LEVELS.map(L => L.theme)));
+  for (const theme of Object.keys(PLACES)) {
+    const d = open(ROOMS[0]); settle(d, theme, ROOMS[0], 0); const { theme: t, name, ...rest } = close(d), { theme: _, name: was, ...same } = ROOMS[0];
+    assert.equal(t, theme); assert.deepEqual(rest, same); assert.equal(name === was, theme === 'kitchen');
+    assert.equal(score(build(close(d))).total, score(LEVELS[0]).total); assert.ok(TUNES[theme]);
+  }
+});
+
+test('a draft from an older studio is carried over', () => {
+  const { w, h, heroes, ...old } = open(ROOMS[2]); assert.deepEqual(renew({ ...old, hero: heroes[0] }), open(ROOMS[2]));
+  assert.deepEqual(renew(open(ROOMS[2])), open(ROOMS[2])); assert.deepEqual(renew(bare()).heroes, []);
 });

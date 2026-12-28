@@ -6,7 +6,7 @@ import { Game, DIRS } from './game.js';
 export const SHOWN = { x: 2, y: 4, w: 9, h: 6 };
 const PACE = .8; // a little slower than play, so it is easy to follow
 
-const ROOM = { name: 'Practice', theme: 'bedroom', hero: { kind: 'bed', x: 5, y: 0, w: 3, h: 3 }, blocks: [[2, 4], [10, 4], [2, 9], [10, 9]], treats: [], boxes: [], dogs: [], mimi: [3, 6], max: 0, par: 99, nip: false, waves: [{ kind: 'fish', n: 99 }] };
+const ROOM = { name: 'Practice', theme: 'bedroom', heroes: [{ kind: 'bed', x: 5, y: 0, w: 3, h: 3 }], blocks: [[2, 4], [10, 4], [2, 9], [10, 9]], treats: [], boxes: [], dogs: [], mimi: [3, 6], max: 0, par: 99, nip: false, waves: [{ kind: 'fish', n: 99 }] };
 const awake = (g, more) => Object.assign(g.dogs[0], { wait: 0, dir: DIRS.right }, more);
 const prey = (g, kind, x, y) => g.critters.push(Object.assign(g.actor(x, y, kind), { balk: 0, rest: 9, hue: 0 }));
 

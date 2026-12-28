@@ -96,6 +96,7 @@ See README.md for controls and what each file does.
 - `/studio.html`: the user lays out rooms there, sees how hard they are, and pastes the copied text into the chat. Put that text into `ROOMS` as it is, then change the tests and
   these notes where the new layout breaks an old rule: the user's layout wins, but say which rule it broke.
 - It never offers speeds or behaviour, only which pieces there are and where they start. Rooms are chosen in a dropdown, not tabs, as there will be more of them. Nothing in it may assume ten rooms.
+- A room's setting (`theme`) is its floor, walls, blocks and music, always all four together. A room whose setting no longer fits its name is called "Room 1, garden"; players never see the name.
 - Placed catches (`at` on a wave) are all there when the wave starts. Rooms the user has not laid out yet still have moving catches at random places (`n`, `max`).
 - The difficulty score (`score` in `rules.js`) is an estimate by plain arithmetic, no simulation. When it feels wrong to the user in play, change `WEIGHTS`, nothing else.
 
@@ -129,7 +130,8 @@ See README.md for controls and what each file does.
 
 - A room is 13 x 11 tiles of 32 px unless the user gives it another size (`SIZE` in `levels.js`: 7 to 19 wide, always odd, and 7 to 15 high), plus a one-tile wall ring.
   Its size is the size of its map. Never use `W` and `H` for a room's edges, only `w` and `h` of the level or game, and number tiles with `ROW`. Rooms are text maps in `public/src/levels.js`.
-- Blocks and critters fill one tile; items sit inside it. Centrepieces are 3 x 3 tiles. Block layouts are left-right symmetrical.
+- Blocks and critters fill one tile; items sit inside it. The centrepieces, called set pieces in the studio, are 3 x 3 tiles. A room can have none, one or several (`heroes` of a level), of any kind and in any setting.
+  Each has its letter on the map (`PIECES` in `levels.js`). Never write code that counts on exactly one, or on a kind going with a setting. Block layouts are left-right symmetrical.
 - Dogs are drawn bulkier than Mimi.
 - A dog's collar is only as wide as its neck, never a band across the whole chest: 7 pixels for the bulldog, 5 for the others from the front (from the side 7 for the shepherd and pug too).
 - Rooms with a bulldog need blocks on the outer edge, or its squares go round the edge for ever and never through the middle. The tests check this.

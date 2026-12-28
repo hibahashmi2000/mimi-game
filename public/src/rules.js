@@ -61,7 +61,7 @@ export function check(L, before) {
   if (!packed) {
     say(floor.filter(([x, y]) => !cut([x, y]) && !wool.has(key(x, y)) && ways(x, y) > 1 && (near[key(x, y)] < 0 || ways(x, y, true) < 2)), 'The starting yarn makes a dead end here, until Mimi clears it.');
   } else if (L.dogs.length && !L.dogs.some(([k]) => DOGS[k].tear || DOGS[k].tunnel)) say(true, 'The room is packed with yarn, but no dog here gets through it, so none will reach Mimi.');
-  say(once([...uneven(L.blocks), ...uneven(L.yarn), ...uneven(L.boxes), ...(L.hero.x * 2 + 3 === L.w ? [] : [[L.hero.x + 1, L.hero.y + 1]])]), 'The room is not the same on the left and the right.');
+  say(once([...uneven(L.blocks), ...uneven(L.yarn), ...uneven(L.boxes), ...L.heroes.filter(h => !L.heroes.some(o => o.kind === h.kind && o.y === h.y && o.x === L.w - 3 - h.x)).map(h => [h.x + 1, h.y + 1])]), 'The room is not the same on the left and the right.');
   say(once([...spots, ...L.yarn]).filter(([x, y]) => y + 1 < L.h && !g.open(x, y + 1)), 'Furniture below hides what lies here.');
   if (L.theme !== 'party' && L.blocks.length > most) say(true, `${L.blocks.length} blocks. The rule is ${most} at most${share(L) === 1 ? '' : ' at this size'}, so that yarn has room to roll.`);
   say(L.dogs.filter(([, x, y]) => reach[key(x, y)] >= 0 && reach[key(x, y)] < 6).map(([, x, y]) => [x, y]), 'A dog starts less than 6 steps from Mimi.');
