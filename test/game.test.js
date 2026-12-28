@@ -61,7 +61,7 @@ test('every room is fully reachable with no dead ends, and everything starts on 
         assert.ok(Object.values(DIRS).filter(v => g.clear(x + v.x, y + v.y)).length > 1, `${L.name} ${x},${y} is a dead end`);
       }
     }
-    for (const [x, y] of L.yarn) assert.ok(L.map[y][W - 1 - x] === 'o', `${L.name} yarn is not symmetrical at ${x},${y}`);
+    for (const [x, y] of L.yarn) { assert.ok(L.map[y][W - 1 - x] === 'o', `${L.name} yarn is not symmetrical at ${x},${y}`); assert.ok(!'#H'.includes(L.map[y + 1]?.[x] ?? ' '), `${L.name} yarn at ${x},${y} is hidden by furniture`); }
     assert.ok(L.map.length === H && L.map.every(r => r.length === W), `${L.name} is off the grid`);
     for (const [x, y] of L.blocks) assert.ok(L.map[y][W - 1 - x] === '#', `${L.name} is not symmetrical at ${x},${y}`);
     for (const [, x, y] of L.dogs) assert.ok(g.open(x, y));
@@ -71,9 +71,9 @@ test('every room is fully reachable with no dead ends, and everything starts on 
   });
 });
 
-test('the kitchens, living rooms and gardens are kept open and start with some yarn, the other rooms are full of furniture', () => {
+test('every room is kept open and starts with some yarn, except the party rooms, which are full of furniture', () => {
   LEVELS.forEach(L => {
-    const airy = ['kitchen', 'living', 'garden'].includes(L.theme);
+    const airy = L.theme !== 'party';
     assert.equal(L.blocks.length <= 11, airy, `${L.name} has ${L.blocks.length} blocks`);
     assert.equal(L.yarn.length > 0, airy, `${L.name} starts with ${L.yarn.length} balls`);
   });
