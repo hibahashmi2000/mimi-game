@@ -1,6 +1,6 @@
 import { W, H, DOGS } from './levels.js';
 import { SCARE, GHOST } from './game.js';
-import { mimiSprite, scaredSprite, ghostSprite, dogSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, item } from './sprites.js';
+import { mimiSprite, largeMimi, scaredSprite, ghostSprite, dogSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, item } from './sprites.js';
 import { T, UP, INK, C, UI, block, walls, floor, hero, roundShade } from './tiles.js';
 import { Pix, memo } from './pix.js';
 
@@ -137,15 +137,15 @@ export class View {
 
 // The title screen is one wide room, w x h art pixels: Mimi and her balls of yarn, the bulldog, a pigeon and a mouse running past.
 export function drawTitle(c, now, w, h, top) { // top: where the buttons end
-  if (c.width !== w * 2 || c.height !== h * 2) { c.width = w * 2; c.height = h * 2; } // two real pixels to an art pixel, so the ball can be drawn at half sizes
-  const g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = false;
+  if (c.width !== w * 3 || c.height !== h * 3) { c.width = w * 3; c.height = h * 3; } // three real pixels to an art pixel, for the finer Mimi and ball
+  const g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); g.imageSmoothingEnabled = false;
   const b = (x, y, a, d, q) => { g.fillStyle = q; g.fillRect(x, y, a, d); }, F = h - 24, mid = Math.floor(w / 2); // F: where the floor starts
   b(0, 0, w, F, UI.page[0]); for (let x = mid % 24 - 24; x < w; x += 24) b(x, 0, 12, F, UI.page[1]);
   b(0, F - 7, w, 7, UI.line); b(0, F - 6, w, 5, UI.paper); b(0, F - 2, w, 1, UI.edge[1]);
   for (let y = 0; y < 3; y++) for (let x = -1; x < w / 16 + 1; x++) b(x * 16 + mid % 16 - 8, F + y * 16, 16, 16, (x + y) % 2 ? UI.floor[0] : UI.floor[1]);
-  // Mimi, drawn as in the rooms, as large as the space under the buttons allows (n), beside one small ball of yarn (m)
-  const n = Math.max(1, Math.min(4, Math.floor((h - top - 5) / 18), Math.floor(w / 30))), m = Math.max(1, n - 1) / 2, foot = h - 2 - 2 * n;
+  // Mimi, drawn as in the rooms, as large as the space under the buttons allows (n), beside one small ball of yarn. Both have pixels of the same size (m)
+  const n = Math.max(1, Math.min(4, Math.floor((h - top - 5) / 18), Math.floor(w / 30))), m = n / 3, foot = h - 2 - 2 * n;
   const gap = Math.min(3 * n, w - 19 * n - 15 * m - 4), x = Math.round((w - 19 * n - 15 * m - gap) / 2), cat = x + 15 * m + gap - 4 * n;
-  b(cat + 5 * n, foot - n, 15 * n, 2 * n, SHADE); g.drawImage(mimiSprite('down', 'sit', [0, 1, 2, 1][Math.floor(now * 5) % 4], Math.floor(now * 6) % 23 === 0 ? 'blink' : 'calm', n), cat, foot - 26 * n);
-  b(x + m, foot - m, 14 * m, 2 * m, SHADE); g.drawImage(item('yarn', m * 2), x, foot - 15 * m, 16 * m, 16 * m);
+  b(cat + 5 * n + m, foot - n, 14 * n, n + m * 2, SHADE); g.drawImage(largeMimi([0, 1, 2, 1][Math.floor(now * 5) % 4], Math.floor(now * 6) % 23 === 0), cat, foot - 26 * n + m, 24 * n, 28 * n);
+  b(x + m, foot - m, 14 * m, 2 * m, SHADE); g.drawImage(item('yarn', 1), x, foot - 15 * m, 16 * m, 16 * m);
 }
