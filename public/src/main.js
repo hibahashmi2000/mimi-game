@@ -41,10 +41,10 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyP' || e.code === 'Escape') { if (mode === 'play') pause(); else if (mode === 'pause') resume(); return; }
   if (mode !== 'play') return;
   if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) press(KEYS[e.code]); }
-  if (e.code === 'Space') { e.preventDefault(); input.yarn = true; }
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) input.yarn = true; }
   if ((e.code === 'KeyX' || e.key === 'Shift') && !e.repeat) input.swish = true;
 });
-addEventListener('keyup', e => { if (KEYS[e.code]) release(KEYS[e.code]); if (e.code === 'Space') { input.yarn = false; if (mode === 'play') e.preventDefault(); } });
+addEventListener('keyup', e => { if (KEYS[e.code]) release(KEYS[e.code]); if (e.code === 'Space' && mode === 'play') e.preventDefault(); });
 addEventListener('blur', () => { letGo(); if (mode === 'play') pause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pause(); });
 
@@ -60,8 +60,7 @@ const padUp = () => { if (padDir) release(padDir); padDir = null; for (const i o
 pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); steer(e); });
 pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture(e.pointerId)) steer(e); });
 pad.addEventListener('pointerup', padUp); pad.addEventListener('pointercancel', padUp);
-$('bYarn').addEventListener('pointerdown', e => { $('bYarn').setPointerCapture(e.pointerId); input.yarn = true; });
-for (const t of ['pointerup', 'pointercancel']) $('bYarn').addEventListener(t, () => { input.yarn = false; });
+$('bYarn').addEventListener('pointerdown', () => { input.yarn = true; });
 $('bSwish').addEventListener('pointerdown', () => { input.swish = true; });
 addEventListener('contextmenu', e => { if (touch) e.preventDefault(); });
 
@@ -71,18 +70,19 @@ function show(html, home) { menu.className = home ? 'home' : ''; menu.innerHTML 
 function home() {
   mode = 'menu'; game = null; music(false); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true;
   const next = Math.min(LEVELS.length - 1, LEVELS.findIndex((_, i) => !save.stars[i]) < 0 ? 0 : LEVELS.findIndex((_, i) => !save.stars[i]));
-  show(`<canvas class="scene" id="scene" width="300" height="170" role="img" aria-label="Mimi sitting on her yarn next to a bulldog"></canvas>
-    <h1>Mimi's Yarn Chase</h1><p>Loop yarn round the mice. Don't let the dogs catch you.</p>
+  show(`<canvas class="scene" id="scene" width="300" height="170" role="img" aria-label="Mimi sitting with her balls of yarn next to a bulldog"></canvas>
+    <h1>Mimi's Yarn Chase</h1><p>Shut the mice in with yarn, and dodge the dogs.</p>
     <div class="row"><button class="go" data-level="${next}">Play</button><button data-do="help">How to play</button></div>
     <div class="rooms">${LEVELS.map((L, i) => `<button data-level="${i}" ${i && !save.stars[i - 1] ? 'disabled' : ''}>${L.name}<span class="stars" aria-label="${save.stars[i] || 0} of 3 stars">${starText(save.stars[i] || 0)}</span></button>`).join('')}</div>`, true);
 }
 const HELP = () => `<h2>How to play</h2><div class="keys">${(touch
-  ? [['Pad', 'Move'], ['Hold Yarn', 'Leave a trail'], ['Swish', 'Make nearby dogs sneeze']]
-  : [['Arrows or WASD', 'Move'], ['Hold Space', 'Leave a yarn trail'], ['X or Shift', 'Tail swish: nearby dogs sneeze'], ['P and M', 'Pause and mute']]).map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
-  <p>Walk back onto your own trail to close the loop. Everything inside is caught, and dogs get tangled. More critters in one loop score far more.</p>
-  <p>Mice won't cross your yarn, so you can fence them in. Dogs trip over it, but that snaps it.</p>
-  <p>You hunt one thing at a time, and each is harder than the last. Fish stay still and mice run. Pigeons need a loop in the air, but you can walk into them once they land. Dogs wake up as you go.</p>
-  <p>Later rooms add laser dots, to pounce on when they stop, and frogs, which leap over yarn but rest when they land.</p>
+  ? [['Pad', 'Move'], ['Yarn', 'Roll out a row, or roll it back'], ['Swish', 'Make nearby dogs sneeze']]
+  : [['Arrows or WASD', 'Move'], ['Space', 'Roll out a row of yarn, or roll it back'], ['X or Shift', 'Tail swish: nearby dogs sneeze'], ['P and M', 'Pause and mute']]).map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
+  <p>A row rolls straight ahead until something stops it, and blocks the way for everyone, Mimi too. Face it and tap again to roll it back.</p>
+  <p>Shut off a small corner with yarn, furniture and Mimi herself, and everything inside is caught, dogs too. Two rows often do it. More critters at once score far more.</p>
+  <p>The bulldog shoves through yarn, the dachshund looks for a way round, and the puppy stops to chew it.</p>
+  <p>You hunt one thing at a time, and each is harder than the last. Fish stay still and mice run. Pigeons can be shut in as they fly over, or walked into once they land. Dogs wake up as you go.</p>
+  <p>Later rooms add laser dots, to pounce on when they stop, and frogs, which leap over yarn but rest when they land. Both can be shut in too.</p>
   <p>A full food bowl gives back a lost heart. Beat the clock for an extra star.</p>
   <p>Sit in a box to hide, and grab catnip to bowl dogs over.</p>`;
 function begin(i) {
@@ -112,7 +112,7 @@ function finish() {
        <p>${game.score} points, including ${game.bonus} for speed. Your best here is ${save.best[i]}.</p>
        <p>Stars: clear the room, lose no lives${game.hits ? ' (missed)' : ''}, finish within ${game.level.par} seconds${game.time > game.level.par ? ` (took ${Math.round(game.time)})` : ''}.</p>
        <div class="row">${more ? `<button class="go" data-level="${i + 1}">Next room</button>` : ''}<button data-level="${i}">Play again</button><button data-do="home">All rooms</button></div>`
-    : `<h2>The dogs win this time</h2><p>${game.level.waves.length - game.wave === 1 ? 'You reached the last wave.' : `You reached wave ${game.wave + 1} of ${game.level.waves.length}.`} Run across a dog's path with yarn out and it will trip.</p>
+    : `<h2>The dogs win this time</h2><p>${game.level.waves.length - game.wave === 1 ? 'You reached the last wave.' : `You reached wave ${game.wave + 1} of ${game.level.waves.length}.`} Put a row of yarn between you and a dog to slow it down.</p>
        <div class="row"><button class="go" data-level="${i}">Try again</button><button data-do="home">All rooms</button></div>`); }, 900);
 }
 menu.addEventListener('click', e => {
@@ -140,7 +140,7 @@ function fit() {
 }
 addEventListener('resize', fit);
 
-const SAY = { empty: 'Out of yarn! Let go to wind it back in.', bite: 'The puppy bit through your yarn!', trip: 'Tripped! But your yarn snapped.', nip: 'Catnip! Bowl the dogs over!', back: 'Back again! One heart lost. Run!', heal: 'A full bowl! One heart back.' };
+const SAY = { bite: 'The puppy stopped to chew your yarn!', nip: 'Catnip! Bowl the dogs over!', back: 'Back again! One heart lost. Run!', heal: 'A full bowl! One heart back.' };
 function hud() {
   if (shownLives !== game.lives) { shownLives = game.lives; [...$('lives').children].forEach((c, i) => c.classList.toggle('off', i >= game.lives)); $('lives').setAttribute('aria-label', `${game.lives} lives`); }
   const { kind, n } = game.level.waves[game.wave], left = `${game.left}`;
@@ -152,7 +152,7 @@ function hud() {
   }
   $('score').textContent = String(game.score).padStart(5, '0');
   const t = Math.max(0, Math.ceil(game.level.par - game.time)); $('clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; $('time').className = t ? '' : 'late';
-  $('yarn').style.width = game.yarn / YARN_MAX * 100 + '%'; $('yarn').className = game.yarn < 6 ? 'low' : '';
+  $('yarn').style.width = (1 - game.balls.length / YARN_MAX) * 100 + '%';
   $('bSwish').disabled = false; $('bSwish').style.opacity = game.swish ? .45 : 1;
 }
 function loop(t) {
@@ -161,13 +161,13 @@ function loop(t) {
   if (game && mode !== 'menu') {
     if (mode === 'play') {
       const step = { dirs: held, tap: input.tap, yarn: input.yarn, swish: input.swish };
-      game.update(dt, step); input.tap = game.mimi.mv && step.tap ? step.tap : null; input.swish = false;
+      game.update(dt, step); input.tap = game.mimi.mv && step.tap ? step.tap : null; input.swish = input.yarn = false;
       for (const e of game.events.splice(0)) {
         view.event(e); play(e);
-        if (e.type === 'wave') { const { tip } = game.level.waves[e.n]; slots(); fit(); toast(touch ? tip.replace(/hold Space/i, m => m.replace('Space', 'Yarn')) : tip, touch && e.n ? 3 : 5); }
+        if (e.type === 'wave') { const { tip } = game.level.waves[e.n]; slots(); fit(); toast(touch ? tip.replace('Space', 'Yarn') : tip, touch && e.n ? 3 : 5); }
         if (e.type === 'hit') toastUntil = 0; // on a phone the message would cover the ghost
         if (SAY[e.type]) toast(SAY[e.type]);
-        if (e.type === 'loop' && e.n > 1) toast(`${e.n} in one loop!`);
+        if (e.type === 'loop' && e.n > 1) toast(`${e.n} at once!`);
       }
       if (game.state !== 'play') finish();
     }

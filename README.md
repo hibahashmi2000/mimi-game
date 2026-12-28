@@ -1,16 +1,30 @@
 # Mimi's Yarn Chase
 
 A pixel-art browser game. You are Mimi, a grey tabby. Grab the goldfish in their bags of water, then hunt
-livelier prey by pouncing or looping yarn around it, and stay away from the dogs. Dogs trip over the yarn, but that snaps it.
+livelier prey by pouncing or shutting it in with rows of yarn balls, and stay away from the dogs. Yarn holds them up, but not for long.
 
 ## Play
 
 | Action | Keyboard | Touch |
 |---|---|---|
 | Move | Arrow keys or WASD | Pad on the left |
-| Lay yarn | Hold Space | Hold "Yarn" |
+| Roll out a row of yarn, or roll it back | Space | "Yarn" |
 | Tail swish | X or Shift | "Swish" |
 | Pause / mute | P / M | Buttons at the top |
+
+## Yarn
+
+One tap rolls a row of yarn balls straight ahead until something stops it. The row blocks the way, for Mimi too. Tap again while facing it to roll it back.
+There are 16 balls. When they are all out, the oldest roll home by themselves.
+
+Shut off a small area (12 tiles or fewer) with yarn, furniture and Mimi herself, and everything inside is caught, dogs included.
+Two rows often do it, and more prey at once scores far more.
+
+| Dog | What it does about yarn |
+|---|---|
+| Bulldog | Shoves straight through, which takes a moment. |
+| Dachshund | Goes round it, and digs through only if there is no other way. |
+| Puppy | Stops to chew the nearest ball. |
 
 ## What Mimi catches
 
@@ -19,10 +33,10 @@ One kind at a time: when the last one is caught, the next, harder kind appears.
 | Catch | Rooms | How it behaves |
 |---|---|---|
 | Bagged fish | 1, 2, 3 | Stays still. |
-| Mouse | 1, 2, 3, 4 | Runs from Mimi, tires, and won't cross yarn. |
-| Pigeon | 2, 4, 5 | Flies over yarn and furniture. Loop it with yarn in the air, or walk into it once it lands. |
-| Laser dot | 3, 5 | Too fast to chase and slips under yarn. Pounce while it holds still, or loop it. |
-| Frog | 4, 5 | Leaps over yarn and furniture. Pounce when it lands, or loop it. |
+| Mouse | 1, 2, 3, 4 | Runs from Mimi, tires, and can't get past yarn. |
+| Pigeon | 2, 4, 5 | Flies over yarn and furniture. Shut it in as it flies over, or walk into it once it lands. |
+| Laser dot | 3, 5 | Too fast to chase and slips between balls of yarn. Pounce while it holds still, or shut it in. |
+| Frog | 4, 5 | Leaps over yarn and furniture. Pounce when it lands, or shut it in. |
 
 A room has at most three kinds, so it stays short. Harder kinds take the place of easy ones in later rooms.
 
@@ -43,7 +57,7 @@ No build step and no dependencies. `npm start` serves `public/` at http://localh
 
 ## Layout
 
-- `public/src/game.js`: the rules (movement, yarn loops, dog behaviour). No drawing, so it can be tested.
+- `public/src/game.js`: the rules (movement, yarn, dog behaviour). No drawing, so it can be tested.
 - `public/src/levels.js`: rooms as 13 x 11 text maps, one character per tile. Start here to add a level.
 - `public/src/pix.js`: the small pixel-drawing toolkit the art is made with.
 - `public/src/sprites.js`: characters and items.

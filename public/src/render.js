@@ -1,12 +1,11 @@
 import { W, H } from './levels.js';
 import { SCARE, GHOST } from './game.js';
-import { mimiSprite, scaredSprite, ghostSprite, dogSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, item, strand } from './sprites.js';
+import { mimiSprite, scaredSprite, ghostSprite, dogSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, item } from './sprites.js';
 import { T, UP, INK, C, block, walls, floor, hero } from './tiles.js';
 import { Pix, memo } from './pix.js';
 
 // The room plus one ring of border tiles, so the whole picture is an exact grid.
 export const VW = (W + 2) * T, VH = (H + 2) * T;
-const side = (x, y) => (Math.abs(x) > Math.abs(y) ? (x > 0 ? 'e' : 'w') : y > 0 ? 's' : 'n');
 const LINE = INK, SHADE = 'rgba(42,20,24,.26)', X = x => (x + 1) * T, Y = y => (y + 1) * T;
 
 // Neighbouring blocks join up, so each one needs to know who is beside it. The look repeats left to right.
@@ -45,9 +44,9 @@ export class View {
   event(e) {
     if (e.points) this.fx.push({ k: 'num', x: X(e.x) + 16, y: Y(e.y) - 10, t: 0, life: 1.1, text: '+' + e.points, c: e.points >= 50 ? '#ffd25e' : '#fff' });
     if (e.type === 'loop') { this.fx.push({ k: 'loop', t: 0, life: .55, area: [...e.area] }); for (let i = 0; i < 6 + e.n * 5; i++) this.bit(e.x, e.y, [C.yarn[1], '#ffd25e', '#fff'][i % 3]); }
-    if (e.lost) this.fx.push({ k: 'loose', t: 0, life: .7, tiles: e.lost, ball: e.ball });
+    if (e.type === 'home') e.balls.forEach((q, i) => this.fx.push({ k: 'home', x: q.x, y: q.y, t: -.02 * i, life: .22 }));
     if (e.type === 'swish') this.fx.push({ k: 'ring', t: 0, life: .4 });
-    const c = { pounce: '#fff', bowl: '#ffd25e', treat: C.sky[0], bonk: '#fff', bite: C.yarn[1], trip: '#ffd25e', box: '#d9a45e' }[e.type];
+    const c = { pounce: '#fff', bowl: '#ffd25e', treat: C.sky[0], bonk: '#fff', bite: C.yarn[1], burst: C.yarn[1], box: '#d9a45e' }[e.type];
     if (c) for (let i = 0; i < (e.type === 'treat' ? 4 : 7); i++) this.bit(e.x, e.y, c);
   }
   bit(x, y, c) { const a = Math.random() * 7; this.fx.push({ k: 'bit', x: X(x) + 16, y: Y(y) + 14, vx: Math.cos(a) * 66, vy: Math.sin(a) * 50 - 40, c, t: 0, life: .5 + Math.random() * .3 }); }
@@ -62,14 +61,18 @@ export class View {
       for (const id of f.area) { const x = X(id % W), y = Y(Math.floor(id / W)); b(x, y, T, T, C.yarn[0]); for (let i = 0; i < T; i += 8) { b(x + i, y + i, 8, 3, C.yarn[1]); b(x + T - 8 - i, y + i, 8, 3, '#fff'); } }
       g.globalAlpha = 1;
     }
-    for (const f of this.fx) if (f.k === 'loose' && Math.floor(f.t * 12) % 3 < 2) this.strand(put, f.tiles, f.ball);
-    this.yarn(put, G);
+    const to = G.pos(G.mimi); // balls on their way home roll along the floor to Mimi
+    for (const f of this.fx) if (f.k === 'home') { const t = Math.max(0, f.t / f.life), x = f.x + (to.x - f.x) * t, y = f.y + (to.y - f.y) * t; this.shadow(b, x, y, 26); put(item('yarn'), X(x), Y(y) - 2); }
     const list = [], add = (y, f) => list.push([y, f]);
     for (const [x, y] of L.blocks) add(y, () => put(this.blocks.get(`${x},${y}`), X(x), Y(y) - UP));
     const h = L.hero; add(h.y + h.h - 1, () => put(hero(h.kind), X(h.x), Y(h.y + h.h) - 108));
     for (const f of G.treats) add(f.y - .3, () => { this.shadow(b, f.x, f.y, 32); put(bagSprite((Math.floor(now * 2.5) + f.x + f.y) % 2), X(f.x), Y(f.y)); });
     for (const x of G.boxes) if (x.back <= 0 && !x.used) add(x.y - .3, () => { this.shadow(b, x.x, x.y, 28); put(item('box'), X(x.x), Y(x.y) + 1); });
     for (const k of ['bowl', 'nip']) if (G[k] && (G[k].t > 2 || Math.floor(now * 8) % 2)) add(G[k].y, () => { this.shadow(b, G[k].x, G[k].y, 26); put(item(k), X(G[k].x), Y(G[k].y)); const s = Math.floor(now * 6) % 4; for (const [i, a, c] of [[0, 3, 4], [1, 27, 8], [2, 24, 26], [3, 5, 24]]) if (s === i) { b(X(G[k].x) + a - 2, Y(G[k].y) + c, 5, 1, '#fff'); b(X(G[k].x) + a, Y(G[k].y) + c - 2, 1, 5, '#fff'); } });
+    for (const q of G.balls) add(q.y, () => { // each ball lands with one small hop, and shakes while a dog works on it
+      const hop = Math.sin(Math.min(1, (G.time - q.at) / .14) * Math.PI) * 8, dug = G.dogs.some(d => d.dig?.x === q.x && d.dig.y === q.y && !d.stun);
+      this.shadow(b, q.x, q.y, 28); put(item('yarn'), X(q.x) + (dug ? Math.floor(now * 12) % 2 * 2 : 0), Y(q.y) - 2 - hop);
+    });
     for (const c of G.critters) {
       const p = G.pos(c), flip = c.dir.x < 0 || (c.flip && !c.dir.x); c.flip = flip;
       if (c.kind === 'mouse') add(p.y, () => { this.shadow(b, p.x, p.y, 20); put(mouseSprite(!!flip, c.mv ? Math.floor(c.walk * 5) % 2 : 0, c.tired > 0), X(p.x), Y(p.y)); if (c.balk) digits(g, '!', X(p.x) + 16, Y(p.y) - 6, '#ffd25e'); });
@@ -95,29 +98,13 @@ export class View {
     this.og.drawImage(this.low, 0, 0, this.out.width, this.out.height);
   }
   shadow(b, x, y, w) { this.g.drawImage(blot(w), Math.round(X(x)) + 16 - w / 2, Math.round(Y(y)) + 24); }
-  // The trail is one thin strand from the ball, or from a snapped end, to wherever Mimi is right now.
-  yarn(put, G) {
-    const t = G.trail; if (!t.length) return;
-    const p = G.pos(G.mimi), z = t[t.length - 1], dx = p.x - z.x, dy = p.y - z.y, off = Math.abs(dx) + Math.abs(dy), out = off ? side(dx, dy) : '';
-    const tiles = [...t]; if (off > .5) tiles.push({ x: z.x + Math.sign(dx), y: z.y + Math.sign(dy) });
-    const back = t[t.length - 2]; // rewinding: Mimi is on her way back over her own yarn
-    if (back && off && side(back.x - z.x, back.y - z.y) === out) tiles.length = t.length - (off > .5 ? 1 : 0);
-    this.strand(put, tiles, !G.cut, tiles.length === t.length && out !== (back ? side(back.x - z.x, back.y - z.y) : '') ? out : '');
-  }
-  strand(put, tiles, ball, out = '') {
-    const parts = tiles.map((t, i) => { const a = tiles[i - 1], b = tiles[i + 1]; return [a ? side(a.x - t.x, a.y - t.y) : ball ? '' : 'x', b ? side(b.x - t.x, b.y - t.y) : out, X(t.x), Y(t.y)]; }).filter(q => q[0] || q[1]).filter(q => q[0] !== 'x' || q[1]);
-    for (const [a, b, x, y] of parts) put(strand(a, b, SHADE), x, y);
-    for (const [a, b, x, y] of parts) put(strand(a, b), x, y);
-    if (ball) put(item('yarn'), X(tiles[0].x), Y(tiles[0].y));
-  }
   dog(b, put, d, p, now) {
-    const x = X(p.x) - 8 + (d.why === 'sneeze' ? Math.sin(now * 50) : 0), y = Y(p.y) - 21, still = !d.mv || d.asleep || d.stun || d.pant > 0 || d.wait > 0;
+    const x = X(p.x) - 8 + (d.why === 'sneeze' ? Math.sin(now * 50) : 0), y = Y(p.y) - 21, dig = d.dig && !d.stun, still = (!d.mv && !dig) || d.asleep || d.stun || d.pant > 0 || d.wait > 0;
     this.shadow(b, p.x, p.y, 28);
-    if (d.why === 'trip') { const g = this.g; g.save(); g.translate(x + 24, y + 37); g.rotate(d.dir.x < 0 ? -Math.PI / 2 : Math.PI / 2); g.drawImage(dogSprite(d.kind, 'down', 'sit', 'out'), -24, -36); g.restore(); } // flat on its side
-    else put(dogSprite(d.kind, d.dir.n, still ? 'sit' : Math.floor(d.walk * 3) % 4, d.asleep ? 'sleep' : d.stun && d.why !== 'proud' && d.why !== 'chew' ? 'out' : d.pant > 0 || d.wait > 0 ? 'pant' : 'on'), x, y);
+    put(dogSprite(d.kind, d.dir.n, still ? 'sit' : Math.floor(dig ? now * 8 : d.walk * 3) % 4, d.asleep ? 'sleep' : d.stun && d.why !== 'proud' && d.why !== 'chew' ? 'out' : d.pant > 0 || d.wait > 0 ? 'pant' : 'on'), x, y);
     if (d.why === 'yarn') for (const [k, o] of [[21, 1], [36, 3], [42, 0]]) { const w = k > 30 && d.kind !== 'bulldog' ? 24 : 30, l = x + 23 - w / 2 + o; b(l, y + k, w, 5, C.yarn[3]); b(l + 1, y + k + 1, w - 2, 3, C.yarn[1]); for (let i = 3; i < w - 2; i += 4) b(l + i, y + k + 1, 2, 1, C.yarn[0]); }
     if (d.why === 'chew') put(item('yarn'), x + 14, y + 27);
-    if (d.why === 'yarn' || d.why === 'dizzy' || d.why === 'trip') for (let i = 0; i < 3; i++) { const a = now * 5 + i * 2.1, sx = x + 22 + Math.cos(a) * 17, sy = y + 6 + Math.sin(a) * 4; b(sx - 1, sy - 1, 6, 6, LINE); b(sx, sy, 4, 4, '#ffd25e'); }
+    if (d.why === 'yarn' || d.why === 'dizzy') for (let i = 0; i < 3; i++) { const a = now * 5 + i * 2.1, sx = x + 22 + Math.cos(a) * 17, sy = y + 6 + Math.sin(a) * 4; b(sx - 1, sy - 1, 6, 6, LINE); b(sx, sy, 4, 4, '#ffd25e'); }
     if (d.asleep) for (const [i, k] of [[0, 2], [1, 3]]) { const t = (now * .5 + i * .5) % 1; digits(this.g, 'z', x + 42 + i * 6, y + 8 - t * 14, '#fff', k); }
     else if (this.game.hidden && !d.stun) digits(this.g, 'z', x + 44, y + 4 + Math.sin(now * 4) * 2, '#fff');
   }
@@ -140,7 +127,7 @@ export class View {
   }
 }
 
-// Title picture, 300 x 170. Everything is drawn with one 4 px pixel: Mimi on her strand of yarn, a dog and a passing mouse.
+// Title picture, 300 x 170. Everything is drawn with one 4 px pixel: Mimi with her balls of yarn, a dog and a passing mouse.
 export function drawTitle(c, now) {
   const g = c.getContext('2d'), b = (x, y, w, h, q) => { g.fillStyle = q; g.fillRect(x, y, w, h); }; g.imageSmoothingEnabled = false;
   b(0, 0, 300, 170, '#a9c9b4'); for (let x = 0; x < 300; x += 40) b(x, 0, 20, 104, '#b4d2bd');
@@ -148,8 +135,7 @@ export function drawTitle(c, now) {
   for (let y = 0; y < 2; y++) for (let x = 0; x < 10; x++) b(x * 32 - 8, 116 + y * 32, 32, 32, (x + y) % 2 ? '#efcb98' : '#e4b981');
   const shade = (x, y, w) => b(x, y, w, 8, 'rgba(42,20,24,.26)'), wag = Math.floor(now * 5) % 4;
   g.drawImage(mouseSprite(false, Math.floor(now * 8) % 2, false, 4), Math.round((now * 26) % 460 / 4) * 4 - 80, 60);
-  for (const s of [SHADE, '']) for (const x of [8, 72, 136, 200]) g.drawImage(strand(x > 8 ? 'w' : '', 'e', s, 4), x, 100);
-  g.drawImage(item('yarn', 4), 8, 100);
+  for (const x of [4, 68]) { shade(x + 6, 156, 56); g.drawImage(item('yarn', 4), x, 98); }
   shade(212, 148, 72); g.drawImage(dogSprite('bulldog', 'down', 'sit', Math.floor(now / 3) % 2 ? 'pant' : 'on', 4), 200, 48);
   g.drawImage(pigeonSprite(0, true, Math.floor(now * 6) % 2 ? 'up' : 'down', 4), 300 - Math.round((now * 34 + 256) % 460 / 4) * 4, 12);
   g.drawImage(mimiSprite('down', 'sit', [0, 1, 2, 1][wag], Math.floor(now * 6) % 23 === 0 ? 'blink' : 'calm', 4), 122, 28);

@@ -11,8 +11,11 @@ See README.md for controls and what each file does.
 ## Design
 
 - The player is Mimi, a real cat: grey tabby with cream patches, green-yellow eyes, pink nose, fluffy tail.
-- Core loop: hold Space to lay yarn, step back onto the trail to close a loop, everything inside is caught.
-  Dogs chase Mimi and can be tangled in the yarn.
+- Core loop: one tap of Space rolls a row of yarn balls straight ahead to the first thing in the way; a tap while facing a ball rolls that row back.
+  When balls, furniture and Mimi (who fills the tile she stands on) shut off 12 tiles or fewer (`POCKET`), everything inside is caught, dogs get tangled
+  and the balls around it come home. Two rows can shut in most of every room's floor, one row almost none of it: check that when changing a map.
+- Never go back to holding a key or walking a ring to use yarn: that was dull and hard to use.
+- Yarn blocks Mimi too, so each row is a real choice. She has 16 balls (`YARN_MAX`); when they are all out the oldest come back by themselves, so a tap never fails for lack of yarn.
 - One kind of catch at a time: a wave holds a single kind, and the next, harder kind comes only when it is all caught.
   Order, easiest first (`KINDS` in `levels.js`): bagged fish, mouse, pigeon, frog, laser dot.
   At most three kinds a room, so no room gets too long. Later rooms swap easy kinds for harder ones: pigeons unlock in the
@@ -33,10 +36,11 @@ See README.md for controls and what each file does.
 - Furniture has the animals' level of detail, never more: drawn at half size and shown at 2x, flat surfaces, three tones,
   and one feature that says what it is (cupboard doors, books, a drawer handle). No wood grain, carving, fine patterns or trim.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
-- Laid yarn is one thin twisted strand, a quarter of a tile wide, running from the ball to Mimi. It is not a wall of blocks.
-- Animals react to the strand: mice won't cross it (Mimi can), the bulldog and dachshund trip on it and snap it, the puppy bites it.
-  Pigeons fly over it, frogs leap over it, and the laser dot slips under it. After a trip a dog steps over yarn for two seconds. Mimi keeps the piece of yarn behind her.
-- A flying pigeon can only be caught in a yarn loop. It lands on open floor only, never right above a block, which would hide it, and once landed Mimi can also catch it by walking into it.
+- Laid yarn is a row of balls, one filling each tile, so rows and columns look the same and animals stop right against it. Never a thin strand, which looks odd as a wall.
+  A ball lands with one small hop and then lies still.
+- Animals react to yarn: mice can't get past it, the bulldog shoves through, the dachshund goes round and digs only when there is no way round,
+  and the puppy leaves Mimi for the nearest ball and sits down to chew it. Pigeons fly over it, frogs leap over it, and the laser dot slips between the balls.
+- A flying pigeon can only be caught by shutting it in with yarn. It lands on open floor only, never right above a block, which would hide it, and once landed Mimi can also catch it by walking into it.
 - The laser dot is light, so it alone has a soft glow in place of an outline, and no shadow.
 - Losing a life is a short, gentle scene, not a jolt: a cat's yowl and an arched, bristling Mimi (body smaller than her head),
   then she turns into a pale angel ghost with a halo that floats up while the room and its clock wait, then she blinks back to normal

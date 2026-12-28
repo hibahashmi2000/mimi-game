@@ -27,7 +27,7 @@ button:disabled{filter:grayscale(.75) opacity(.6);cursor:default}
 #slots .prey.got{filter:none;opacity:1}
 .meter{display:flex;align-items:center;gap:4px;width:34%}
 .meter i{flex:1;height:26px;border-width:8px;border-image:var(--tray9) 5 fill/8px}
-.meter u{display:block;height:100%;background:linear-gradient(#fab6bb 0 20%,#e0506a 20% 75%,#a92b4a 75%)}.meter u.low{filter:grayscale(1)}
+.meter u{display:block;height:100%;background:linear-gradient(#fab6bb 0 20%,#e0506a 20% 75%,#a92b4a 75%)}
 #stage{position:relative;border-width:10px;border-image:var(--gold9) 5/10px}
 #toast{position:absolute;left:50%;bottom:0;transform:translateX(-50%);margin:0;width:max-content;max-width:94%;border:solid transparent;border-width:10px;border-image:var(--gold9) 5 fill/10px;color:var(--ink);padding:0 8px;text-align:center;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}

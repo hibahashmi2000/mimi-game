@@ -1,71 +1,130 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game, enclosed, DIRS, SCARE, GHOST } from '../public/src/game.js';
+import { Game, DIRS, SCARE, GHOST, YARN_MAX, POCKET } from '../public/src/game.js';
 import { LEVELS, KINDS, W, H } from '../public/src/levels.js';
 
 const { up, down, left, right } = DIRS;
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const quiet = i => { const g = new Game(i, rng(7)); g.dogs = []; g.critters = []; g.treats = []; g.spawnIn = g.bowlIn = 1e9; return g; };
-const walk = (g, path, yarn = true) => { for (const v of path) { const m = g.mimi, to = [m.x + v.x, m.y + v.y]; for (let i = 0; i < 60 && (m.x !== to[0] || m.y !== to[1] || m.mv); i++) g.update(1 / 60, { dirs: m.mv ? [] : [v], yarn }); } };
+const run = (g, s, input = {}) => { for (let i = 0; i < s * 60; i++) g.update(1 / 60, { dirs: [], ...input }); };
+// one tap of the yarn button in a direction, then time for the row to roll out
+const roll = (g, dir) => { g.mimi.dir = dir; g.update(1 / 60, { dirs: [], yarn: true }); run(g, .6); };
+const empty = (i = 0, x = 4, y = 4) => { const g = quiet(i); g.solid.clear(); Object.assign(g.mimi, { x, y }); g.left = 9; return g; };
+const at = g => g.balls.map(b => [b.x, b.y]);
+const put = (g, ...tiles) => { for (const [x, y] of tiles) g.balls.push({ x, y, at: 0 }); };
+const dog = (g, kind, x, y) => { const d = Object.assign(g.actor(x, y, kind), { asleep: false, stun: 0, why: '', wait: 0, chase: 99, pant: 0, wary: 0, dig: null }); g.dogs.push(d); return d; };
+const prey = (g, kind, x, y, more = {}) => { const c = Object.assign(g.actor(x, y, kind), { breath: 1, tired: 0, balk: 0, rest: 99, run: 1, hue: 0, age: 0, ...more }); g.critters.push(c); return c; };
 
-test('a ring encloses its middle and a 2x2 square encloses nothing', () => {
-  const ring = [[1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], [1, 2]].map(([x, y]) => ({ x, y }));
-  assert.equal(enclosed(ring).size, 9);
-  assert.equal(enclosed([[1, 1], [2, 1], [2, 2], [1, 2]].map(([x, y]) => ({ x, y }))), null);
+test('one tap rolls a row of yarn to the first thing in the way, and another rolls it back', () => {
+  const g = empty(); g.solid.add(4 * W + 9);
+  roll(g, right);
+  assert.deepEqual(at(g), [[5, 4], [6, 4], [7, 4], [8, 4]]);
+  roll(g, right);
+  assert.deepEqual(at(g), []);
+  assert.deepEqual([g.mimi.x, g.mimi.y], [4, 4]);
 });
 
-test('closing a loop catches critters and tangles dogs inside', () => {
-  const g = quiet(0);
-  g.solid.clear(); Object.assign(g.mimi, { x: 4, y: 4 });
-  const c = Object.assign(g.actor(5, 5, 'pigeon'), { age: 0 }); g.stepCritter = () => {};
-  g.critters.push(c); g.left = 2;
-  const d = Object.assign(g.actor(5, 5, 'bulldog'), { stun: 0, why: '', wait: 99, chase: 9, pant: 0 }); g.dogs.push(d);
-  walk(g, [right, right, down, down, left, left, up, up]);
-  assert.equal(g.critters.length, 0);
-  assert.equal(g.left, 1);
-  assert.equal(d.why, 'yarn');
-  assert.equal(g.trail.length, 0);
+test('a row stops short of fish, prey on the floor and dogs, but not of a pigeon overhead', () => {
+  const g = empty(0, 0, 5); g.stepCritter = g.stepDog = () => {};
+  g.treats = [{ x: 3, y: 5 }]; roll(g, right); assert.equal(g.balls.length, 2);
+  g.balls = []; g.treats = []; prey(g, 'mouse', 4, 5); roll(g, right); assert.equal(g.balls.length, 3);
+  g.balls = []; g.critters = []; dog(g, 'bulldog', 6, 4).mv = down; roll(g, right); assert.equal(g.balls.length, 5); // it is stepping onto the sixth tile
+  g.balls = []; g.dogs = []; prey(g, 'pigeon', 4, 5, { mv: { x: 4, y: 0 }, p: .2 }); roll(g, right); assert.equal(g.balls.length, 12);
 });
 
-test('stepping back rewinds yarn instead of closing a loop', () => {
-  const g = quiet(0); g.solid.clear(); Object.assign(g.mimi, { x: 4, y: 4 });
-  walk(g, [right, right, left]);
-  assert.equal(g.trail.length, 2);
+test('yarn stops Mimi, and with a wall in front a tap does nothing', () => {
+  const g = empty(0, 0, 4); roll(g, right);
+  run(g, .5, { dirs: [right] });
+  assert.deepEqual([g.mimi.x, g.mimi.mv], [0, null]);
+  const was = g.balls.length; roll(g, left);
+  assert.equal(g.balls.length, was);
+  assert.ok(g.events.some(e => e.type === 'dud'));
 });
 
-test('yarn runs out', () => {
-  const g = quiet(0); g.solid.clear(); Object.assign(g.mimi, { x: 0, y: 0 });
-  walk(g, [...Array(12).fill(right), down, ...Array(12).fill(left)]);
-  assert.equal(g.laying, false);
-  assert.ok(g.events.some(e => e.type === 'empty'));
+test('a tap while running puts the row ahead of the step Mimi is taking', () => {
+  const g = empty();
+  run(g, .1, { dirs: [right] }); assert.ok(g.mimi.mv);
+  g.update(1 / 60, { dirs: [right], yarn: true }); run(g, .5, { dirs: [right] });
+  assert.equal(g.mimi.x, 5);
+  assert.deepEqual(at(g)[0], [6, 4]);
 });
 
-test('mice will not cross the yarn, even when scared', () => {
-  const g = quiet(4); g.solid.clear(); Object.assign(g.mimi, { x: 3, y: 5 });
-  g.trail = [[5, 4], [6, 4], [7, 4], [7, 5], [7, 6], [6, 6], [5, 6]].map(([x, y]) => ({ x, y })); g.laying = true;
-  const c = Object.assign(g.actor(6, 5, 'mouse'), { breath: 1.2, tired: 0, rest: 0, balk: 0, age: 0 }); g.critters.push(c); g.left = 1;
+test('yarn never runs out: the oldest balls come back to be used again', () => {
+  const g = empty(0, 0, 0); roll(g, right);
+  g.mimi.y = 2; roll(g, right);
+  assert.equal(g.balls.length, YARN_MAX);
+  assert.equal(g.balls.filter(b => b.y === 2).length, 12);
+  assert.ok(!g.ball(1, 0) && g.ball(12, 0));
+});
+
+test('two rows and Mimi shut in a corner, and everything in it is caught', () => {
+  const g = empty(0, 3, 3); g.stepCritter = g.stepDog = () => {};
+  prey(g, 'mouse', 1, 1); prey(g, 'pigeon', 0, 1, { mv: { x: 1, y: 1 }, p: .5 }); g.treats = [{ x: 2, y: 2 }];
+  const d = dog(g, 'bulldog', 0, 0), out = prey(g, 'mouse', 8, 8);
+  roll(g, left); assert.equal(at(g).length, 3); assert.equal(g.critters.length, 3);
+  Object.assign(g.mimi, { x: 3, y: 0 }); put(g, [3, 1]); roll(g, down);
+  assert.equal(g.critters.length, 3, 'a tap on yarn rolls it back and catches nothing');
+  roll(g, down); // the row down to the first one closes the corner
+  assert.deepEqual([g.critters, g.treats.length, g.left, d.why], [[out], 0, 6, 'yarn']);
+  assert.deepEqual(at(g), []);
+});
+
+test('nothing is caught in an area that is too big, or by furniture alone', () => {
+  const g = empty(0, 6, 0); g.stepCritter = () => {}; prey(g, 'mouse', 1, 1);
+  roll(g, down); assert.ok(H * 6 > POCKET); assert.equal(g.critters.length, 1);
+  const k = quiet(0); k.left = 9; k.stepCritter = () => {}; k.solid.clear(); prey(k, 'mouse', 0, 0); k.solid.add(W); Object.assign(k.mimi, { x: 2, y: 0 }); put(k, [9, 9]);
+  k.critters[0].x = 0; k.seal(1, 0, { x: 1, y: 0 });
+  assert.equal(k.critters.length, 1);
+});
+
+test('stepping into the last gap shuts the trap too', () => {
+  const g = empty(0, 2, 1); g.stepCritter = () => {}; prey(g, 'mouse', 0, 0); put(g, [0, 1]);
+  run(g, .3, { dirs: [up] }); assert.equal(g.critters.length, 1);
+  g.update(1 / 60, { dirs: [], tap: left }); run(g, .3);
+  assert.deepEqual([g.mimi.x, g.mimi.y, g.critters.length], [1, 0, 0]);
+});
+
+test('mice cannot get past yarn, even when scared', () => {
+  const g = empty(4, 3, 5); put(g, [5, 4], [6, 4], [7, 4], [7, 5], [7, 6], [6, 6], [5, 6]);
+  const c = prey(g, 'mouse', 6, 5, { rest: 0 });
   let balked = false;
-  for (let i = 0; i < 600; i++) { g.stepCritter(c, 1 / 60); balked ||= c.balk > 0; assert.ok(!g.strung(c.x + (c.mv?.x || 0), c.y + (c.mv?.y || 0))); }
+  for (let i = 0; i < 600; i++) { g.stepCritter(c, 1 / 60); balked ||= c.balk > 0; assert.ok(!g.ball(c.x + (c.mv?.x || 0), c.y + (c.mv?.y || 0))); }
   assert.ok(balked);
-  g.trail.push({ x: 5, y: 5 }); // shut in on all four sides
-  if (c.x === 6 && c.y === 5 && !c.mv) { g.stepCritter(c, 1 / 60); assert.equal(c.mv, null); }
 });
 
-test('a dog trips on the yarn and snaps it, then watches its step', () => {
-  const g = quiet(0); g.solid.clear(); Object.assign(g.mimi, { x: 9, y: 5 });
-  g.trail = [4, 5, 6, 7, 8, 9].map(x => ({ x, y: 5 })); g.laying = true;
-  const d = Object.assign(g.actor(5, 4, 'bulldog'), { stun: 0, why: '', wait: 0, chase: 99, pant: 0, wary: 0, mv: down }); g.dogs.push(d);
-  for (let i = 0; i < 30; i++) g.stepDog(d, 1 / 60);
-  assert.equal(d.why, 'trip');
-  assert.deepEqual(g.trail.map(t => t.x), [6, 7, 8, 9]);
-  assert.deepEqual(g.events.find(e => e.type === 'trip').lost.map(t => t.x), [4, 5]);
-  for (let i = 0; i < 400 && d.x < 7; i++) g.stepDog(d, 1 / 60);
-  assert.equal(d.x, 7);
-  assert.equal(g.trail.length, 4);
+test('the bulldog shoves through yarn, the dachshund goes round, and digs only when it must', () => {
+  const cross = (kind, wall) => {
+    const g = empty(4, 9, 5); put(g, ...wall); const d = dog(g, kind, 5, 5);
+    for (let i = 0; i < 1200 && d.x < 8; i++) { const was = g.balls.length; g.stepDog(d, 1 / 60); assert.ok(!g.ball(d.x, d.y)); assert.ok(was - g.balls.length <= 1); }
+    assert.equal(d.x, 8);
+    return wall.length - g.balls.length;
+  };
+  const short = [4, 5, 6].map(y => [7, y]), whole = Array.from({ length: H }, (_, y) => [7, y]);
+  assert.equal(cross('bulldog', short), 1);
+  assert.equal(cross('dachshund', short), 0);
+  assert.equal(cross('dachshund', whole), 1);
+});
+
+test('a shoving bulldog is held up for a moment', () => {
+  const g = empty(4, 9, 5), d = dog(g, 'bulldog', 6, 5); put(g, [7, 5]);
+  for (let i = 0; i < 60; i++) g.stepDog(d, 1 / 60);
+  assert.deepEqual([d.x, g.balls.length, !!d.dig], [6, 1, true]);
+  for (let i = 0; i < 60; i++) g.stepDog(d, 1 / 60);
+  assert.equal(g.balls.length, 0);
+});
+
+test('the puppy leaves Mimi for the nearest ball and sits down to chew it', () => {
+  const g = empty(3, 9, 5), d = dog(g, 'puppy', 6, 5); put(g, [4, 5]);
+  for (let i = 0; i < 120 && !d.stun; i++) g.stepDog(d, 1 / 60);
+  assert.deepEqual([d.x, d.why, g.balls.length], [5, 'chew', 0]);
+});
+
+test('nothing new turns up where yarn shuts Mimi out', () => {
+  const g = empty(0, 6, 5); put(g, ...Array.from({ length: W }, (_, x) => [x, 3]));
+  for (let i = 0; i < 300; i++) assert.ok(g.freeTile().y > 3);
 });
 
 const pounced = lives => { const g = new Game(0, rng(3)); g.lives = lives; Object.assign(g.dogs[0], { x: g.mimi.x, y: g.mimi.y, asleep: false }); g.update(1 / 60, { dirs: [] }); return g; };
-const run = (g, s, input = {}) => { for (let i = 0; i < s * 60; i++) g.update(1 / 60, { dirs: [], ...input }); };
 
 test('a dog costs one life: the room waits for the ghost, then Mimi is safe for a moment', () => {
   const g = pounced(3), { x, y } = g.mimi, { time } = g;
@@ -130,13 +189,6 @@ test('clearing the last wave wins the room', () => {
   assert.equal(g.state, 'won');
 });
 
-test('a loop gathers the fish inside it', () => {
-  const g = quiet(0); g.solid.clear(); Object.assign(g.mimi, { x: 4, y: 4 });
-  g.treats = [{ x: 5, y: 5 }]; g.left = 2;
-  walk(g, [right, right, down, down, left, left, up, up]);
-  assert.deepEqual([g.treats.length, g.left], [0, 1]);
-});
-
 test('prey and dogs get harder from room to room and from wave to wave', () => {
   const awake = L => L.waves.map((_, n) => L.waves.slice(0, n + 1).flatMap(w => w.wake).length);
   const prey = L => L.waves.reduce((n, w) => n + (w.kind === 'fish' ? 0 : w.n), 0);
@@ -179,7 +231,7 @@ test('only one kind of catch is out at a time, and the next comes when it is all
 test('a frog leaps clear over yarn and furniture, and can be pounced on once it lands', () => {
   const g = quiet(3); g.solid.clear(); g.solid.add(5 * W + 7); Object.assign(g.mimi, { x: 5, y: 5 }); g.left = 2;
   for (const [x, y] of [[6, 4], [6, 6], [5, 4], [5, 6]]) g.solid.add(y * W + x);
-  g.trail = [{ x: 8, y: 5 }];
+  put(g, [8, 5]);
   const c = Object.assign(g.actor(6, 5, 'frog'), { rest: 0 }); g.critters.push(c);
   g.stepFrog(c, 1 / 60);
   assert.deepEqual([c.mv.x, c.mv.y], [3, 0]);
@@ -219,9 +271,32 @@ test('a pigeon needs a loop in the air and can be walked into once it lands on o
   });
 });
 
-test('a loop catches a pigeon flying over it', () => {
-  const g = quiet(1); g.solid.clear(); Object.assign(g.mimi, { x: 4, y: 4 }); g.left = 2; g.stepCritter = () => {};
-  g.critters.push(Object.assign(g.actor(3, 5, 'pigeon'), { mv: { x: 4, y: 0 }, p: .5, rest: 0, age: 0 }));
-  walk(g, [right, right, down, down, left, left, up, up]);
-  assert.deepEqual([g.left, g.critters.length], [1, 0]);
+test('a frog that comes down on yarn leaps straight on, and one fenced in goes over the top', () => {
+  const g = empty(3, 12, 10), c = prey(g, 'frog', 3, 5, { mv: { x: 2, y: 0 }, p: .99 }); put(g, [5, 5]);
+  g.stepFrog(c, 1 / 60); assert.deepEqual([c.x, c.rest], [5, 0]);
+  g.stepFrog(c, 1 / 60); assert.ok(c.mv && !g.ball(c.x + c.mv.x, c.y + c.mv.y));
+  Object.assign(c, { x: 5, y: 5, mv: null, p: 0, rest: 0, idle: 0 }); g.balls = []; put(g, [4, 5], [6, 5], [5, 4], [5, 6]);
+  g.stepFrog(c, 1 / 60); assert.equal(Math.hypot(c.mv.x, c.mv.y), 2);
+});
+
+test('the laser dot slips between balls but never stops under one', () => {
+  const g = empty(2, 0, 10), c = prey(g, 'dot', 6, 5, { rest: 0, run: 0 }); let under = 0;
+  put(g, ...Array.from({ length: H }, (_, y) => [6 + y % 2, y]));
+  for (let i = 0; i < 4000; i++) { g.stepCritter(c, 1 / 60); if (g.ball(c.x, c.y)) { under++; assert.ok(!(c.rest > 0)); } }
+  assert.ok(under > 20);
+});
+
+// Random play: whatever is tapped, nobody ends up standing in a ball and Mimi is never stuck.
+test('yarn never lands on anyone, in any room', () => {
+  LEVELS.forEach((L, i) => {
+    const rnd = rng(21 + i), g = new Game(i, rnd); let dirs = [];
+    for (const d of g.dogs) d.asleep = false;
+    for (let n = 0; n < 12000; n++) {
+      if (rnd() < .06) dirs = [Object.values(DIRS)[Math.floor(rnd() * 4)]];
+      g.lives = 3; g.left = Math.max(g.left, 1); if (!g.critters.length) g.toSpawn = Math.max(g.toSpawn, 1);
+      g.update(1 / 60, { dirs, yarn: rnd() < .04 });
+      assert.ok(g.balls.length <= YARN_MAX && new Set(g.balls.map(b => b.y * W + b.x)).size === g.balls.length);
+      for (const e of [g.mimi, ...g.dogs, ...g.critters.filter(c => c.kind === 'mouse')]) assert.ok(!g.ball(e.x, e.y) && !(e.mv && g.ball(e.x + e.mv.x, e.y + e.mv.y)), `${L.name} ${e.kind} in yarn`);
+    }
+  });
 });
