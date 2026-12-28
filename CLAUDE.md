@@ -69,7 +69,7 @@ See README.md for controls and what each file does.
 - Colours are dusty blue and cocoa brown, neutral and calm. Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige, and no pink theme. Frames and signs are pixel art.
 - The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
 - No captions or messages over a room while it is played.
-- Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures. The title screen shows only Mimi and one yarn ball, the same drawings as in the rooms, larger. Mimi there has more pixels (`largeMimi`), as small as the ball's, but no more detail: never a redrawn Mimi. Pause is a small panel with a plain list.
+- Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures. The title screen shows one yarn ball and, for now, no cat. Pause is a small panel with a plain list.
 - The panels after a room, won or lost, look the same and stay short: Mimi's face under the title (happy if it was won, one tear if it was lost), stars if it was won, total score and best score in two rows, two buttons. No explaining text.
 - Of two buttons side by side, the main one is on the right (Next room, Try again, Next).
 - Buttons in one list or row are all the same size. The main one differs by colour only.

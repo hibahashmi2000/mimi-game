@@ -96,26 +96,6 @@ function mimi(dir, step, sway, mood) {
 }
 // step: 0-3 while walking, 'sit' when still (facing left or right she stands still instead)
 export const mimiSprite = (dir, step, sway, mood, k = 2) => memo(`m${dir}${step}${sway}${mood}${k}`, () => big(mimi(dir === 'left' || dir === 'right' ? 'side' : dir, step, sway, mood), dir === 'left', k));
-// The title screen's Mimi: the sitting drawing above with three pixels for one, edges rounded and the outline thinner, but nothing added.
-export const largeMimi = (sway, blink) => memo(`large${sway}${blink}`, () => {
-  const a = mimi('down', 'sit', sway, 'calm'), r = new Pix(a.w * 3, a.h * 3), at = (x, y) => (x < 0 || y < 0 || x >= a.w || y >= a.h ? null : a.d[y * a.w + x]);
-  for (const x of [9, 13]) { a.px(x, 15, M.m); a.px(x, 16, M.m); } a.px(11, 17, M.w); for (const x of [5, 17]) for (const y of [15, 17]) a.d[y * a.w + x] = null; // eyes, nose and whiskers go on last
-  const near = (i, j, s, f) => { // the cells around a fine pixel, weighed by how close they are
-    const u = (i + .5) / 3 - .5, v = (j + .5) / 3 - .5, X = Math.round(u), Y = Math.round(v);
-    for (let y = Y - 2; y <= Y + 2; y++) for (let x = X - 2; x <= X + 2; x++) f(at(x, y), Math.exp(((x - u) ** 2 + (y - v) ** 2) / (-2 * s * s)));
-  };
-  const solid = (i, j) => { let on = 0, all = 0; near(i, j, .62, (c, k) => { all += k; if (c) on += k; }); return on > all * .5; };
-  for (let j = 0; j < r.h; j++) for (let i = 0; i < r.w; i++) {
-    if (!solid(i, j)) continue;
-    if (![[1, 0], [-1, 0], [0, 1], [0, -1]].every(([p, q]) => solid(i + p, j + q))) continue; // one pixel off the outline
-    const sum = new Map(); near(i, j, .51, (c, k) => { if (c) sum.set(c, (sum.get(c) || 0) + k); });
-    r.px(i, j, [...sum].reduce((p, q) => (q[1] > p[1] ? q : p))[0]);
-  }
-  for (const x of [27, 39]) r.art(x - 1, 45, blink ? ['', '', '', '#...#', '.###.'] : ['.###.', '.###.', '.###.', '.eee.', '.eee.', '.eee.'], M);
-  r.art(33, 51, ['nnn', 'nnn', '.n.'], M);
-  for (const x of [15, 50]) for (const y of [46, 52]) r.rect(x, y, 4, 2, M['#']);
-  return big(r, false, 1);
-});
 
 // Caught: back arched, fur and tail on end, ears flat, yowling. Her body stays smaller than her head. She faces right, or left when flipped.
 const ARCH = [
