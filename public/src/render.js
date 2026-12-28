@@ -136,14 +136,37 @@ export class View {
 }
 
 // The title screen is one wide room, w x h art pixels: Mimi and her balls of yarn, the bulldog, a pigeon and a mouse running past.
-export function drawTitle(c, w, h, top) { // top: where the buttons end
-  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-  const g = c.getContext('2d');
+// The title screen's ball of yarn, the one smooth drawing in the game: curved strands, wound three ways, in the pixel ball's colours.
+function smoothYarn(g, x, y, r) {
+  const [, red, deep, ink] = C.yarn, W = .125; // W: from one strand to the next
+  const strand = (a, color, width) => { // a line of longitude on the ball, a from -1 (its left edge) to 1
+    g.beginPath(); g.ellipse(0, 0, Math.abs(a) * 1.08, 1.35, 0, -Math.PI / 2, Math.PI / 2, a < 0); g.strokeStyle = color; g.lineWidth = width; g.stroke();
+  };
+  const wind = (turn, from, to) => { // strands side by side; their bed is dark, so they look laid over what is beneath
+    g.save(); g.rotate(turn);
+    const n = Math.round((to - from) / W);
+    for (let i = 0; i <= n; i++) strand(from + i * W, deep, W * 1.75);
+    for (let i = 0; i <= n; i++) strand(from + i * W, i % 2 ? '#f08a99' : red, W * .68);
+    g.restore();
+  };
+  g.save(); g.translate(x, y); g.scale(r, r);
+  g.fillStyle = ink; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill();
+  g.beginPath(); g.arc(0, 0, .93, 0, 7); g.clip(); g.fillStyle = deep; g.fillRect(-1, -1, 2, 2);
+  wind(-.75, -.98, .98); wind(1.75, .12, .9); wind(.7, -.42, .34);
+  g.globalCompositeOperation = 'multiply'; g.fillStyle = '#cf8796'; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.arc(-.2, -.24, 1.02, 0, 7, true); g.fill('evenodd'); // shade, low on the right
+  g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#ffe3e2'; g.lineWidth = .085; g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, .74, 3.55, 4.15); g.stroke();
+  g.restore();
+}
+export function drawTitle(c, w, h, top, k) { // top: where the buttons end. k: screen pixels to an art pixel
+  const key = [w, h, top, k].join(); if (c.dataset.key === key) return; // nothing moves, so draw only when the size changes
+  c.dataset.key = key; c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
   const b = (x, y, a, d, q) => { g.fillStyle = q; g.fillRect(x, y, a, d); }, F = h - 24, mid = Math.floor(w / 2); // F: where the floor starts
   b(0, 0, w, F, UI.page[0]); for (let x = mid % 24 - 24; x < w; x += 24) b(x, 0, 12, F, UI.page[1]);
   b(0, F - 7, w, 7, UI.line); b(0, F - 6, w, 5, UI.paper); b(0, F - 2, w, 1, UI.edge[1]);
   for (let y = 0; y < 3; y++) for (let x = -1; x < w / 16 + 1; x++) b(x * 16 + mid % 16 - 8, F + y * 16, 16, 16, (x + y) % 2 ? UI.floor[0] : UI.floor[1]);
   // one ball of yarn in the middle, as large as the space under the buttons allows
-  const n = Math.max(1, Math.min(3, Math.floor((h - top - 5) / 18) - 1, Math.floor(w / 30) - 1)), x = Math.round(w / 2 - 7.5 * n), foot = h - 4 - 2 * n;
-  b(x + n, foot - n, 14 * n, 2 * n, SHADE); g.drawImage(item('yarn', n), x, foot - 15 * n);
+  const n = Math.max(1, Math.min(3, Math.floor((h - top - 5) / 18) - 1, Math.floor(w / 30) - 1)), r = 7.6 * n, foot = h - 4 - 2 * n;
+  g.fillStyle = SHADE; g.beginPath(); g.ellipse(w / 2 + n * .5, foot - n * .3, r * .86, n * 1.3, 0, 0, 7); g.fill();
+  smoothYarn(g, w / 2, foot - r, r);
 }

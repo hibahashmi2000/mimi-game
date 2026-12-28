@@ -196,7 +196,7 @@ function loop(t) {
   const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock += dt;
   if ($('room')) { // whole art pixels: as big as fits, with room for the yarn under the buttons
     const { innerWidth: w, innerHeight: h } = window, k = Math.max(3, Math.min(6, Math.floor(Math.min(w / 90, h / 125))));
-    drawTitle($('room'), Math.ceil(w / k), Math.ceil(h / k), menu.querySelector('.list').getBoundingClientRect().bottom / k); $('room').style.width = Math.ceil(w / k) * k + 'px';
+    drawTitle($('room'), Math.ceil(w / k), Math.ceil(h / k), menu.querySelector('.list').getBoundingClientRect().bottom / k, k * devicePixelRatio); $('room').style.width = Math.ceil(w / k) * k + 'px';
   }
   if (scene) {
     if (!calm) playScene(dt);
