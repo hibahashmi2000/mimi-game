@@ -618,11 +618,18 @@ const spot = g => [g.mimi.x, g.mimi.y, g.mimi.dir.n];
 
 test('a short press turns a sitting Mimi, and a second or longer one moves her', () => {
   const g = empty(); g.mimi.dir = down;
-  press(g, right, TURN - .05); run(g, .5); assert.deepEqual(spot(g), [4, 4, 'right'], 'turned only');
+  press(g, right, TURN - .02); run(g, .5); assert.deepEqual(spot(g), [4, 4, 'right'], 'turned only');
   press(g, right, .05); run(g, .5); assert.deepEqual(spot(g), [5, 4, 'right'], 'the second press moves her');
   press(g, up, TURN + .1); run(g, .5); assert.deepEqual(spot(g), [5, 3, 'up'], 'a longer press turns and moves her');
   press(g, left, .05); run(g, .03); press(g, left, .05); run(g, .5); assert.deepEqual(spot(g), [4, 3, 'left'], 'two quick presses');
   press(g, up, .05); press(g, right, .05); run(g, .5); assert.deepEqual(spot(g), [4, 3, 'right'], 'two short presses in two directions');
+});
+
+test('a held key walks Mimi on right after the turn, at her usual speed from the first tile', () => {
+  const g = empty(); g.mimi.dir = down;
+  const input = { dirs: [right], tap: right }, t = [];
+  for (let i = 1, x = g.mimi.x; t.length < 3; i++) { g.update(1 / 60, input); if (g.mimi.x !== x) { x = g.mimi.x; t.push(i / 60); } }
+  t.forEach((s, i) => assert.ok(Math.abs(s - TURN - (i + 1) / MIMI) < .04, `tile ${i + 1} after ${s} s`)); // two frames at most
 });
 
 test('Mimi turns corners without a pause while she walks', () => {
