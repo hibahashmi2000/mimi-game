@@ -80,7 +80,7 @@ const HELP = () => `<h2>How to play</h2><div class="keys">${(touch
   : [['Arrows or WASD', 'Move'], ['Space', 'Roll out a row of yarn, or roll it back'], ['X or Shift', 'Tail swish: nearby dogs sneeze'], ['P and M', 'Pause and mute']]).map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
   <p>A row rolls straight ahead until something stops it, and blocks the way for everyone, Mimi too. Face it and tap again to roll it back.</p>
   <p>Mimi catches prey by touching it. Use yarn to cut off a mouse's way out, then walk into it.</p>
-  <p>The bulldog shoves through yarn, the dachshund looks for a way round, and the puppy stops to chew it.</p>
+  <p>The bulldog shoves through yarn, the clever dachshund goes round or tears through, whichever is quicker, and the puppy stops to chew it.</p>
   <p>You hunt one thing at a time, and each is harder than the last. Fish stay still and mice run. Pigeons can be walked into once they land. Dogs wake up as you go.</p>
   <p>Later rooms add laser dots, to pounce on when they stop, and frogs, which leap over yarn but rest when they land.</p>
   <p>A full food bowl gives back a lost heart. Beat the clock for an extra star.</p>

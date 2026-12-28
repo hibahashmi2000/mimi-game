@@ -74,17 +74,23 @@ test('mice cannot get past yarn, even when scared', () => {
   assert.ok(balked);
 });
 
-test('the bulldog shoves through yarn, the dachshund goes round, and digs only when it must', () => {
+test('the bulldog shoves through yarn, the dachshund goes round or tears through, whichever is quicker', () => {
   const cross = (kind, wall) => {
-    const g = empty(4, 9, 5); put(g, ...wall); const d = dog(g, kind, 5, 5);
+    const g = empty(4, 9, 5); g.mimi.dir = right; put(g, ...wall); const d = dog(g, kind, 5, 5);
     for (let i = 0; i < 1200 && d.x < 8; i++) { const was = g.balls.length; g.stepDog(d, 1 / 60); assert.ok(!g.ball(d.x, d.y)); assert.ok(was - g.balls.length <= 1); }
     assert.equal(d.x, 8);
     return wall.length - g.balls.length;
   };
-  const short = [4, 5, 6].map(y => [7, y]), whole = Array.from({ length: H }, (_, y) => [7, y]);
-  assert.equal(cross('bulldog', short), 1);
-  assert.equal(cross('dachshund', short), 0);
+  const one = [[7, 5]], row = [3, 4, 5, 6, 7].map(y => [7, y]), whole = Array.from({ length: H }, (_, y) => [7, y]);
+  assert.equal(cross('bulldog', one), 1);
+  assert.equal(cross('dachshund', one), 0);
+  assert.equal(cross('dachshund', row), 1);
   assert.equal(cross('dachshund', whole), 1);
+});
+
+test('the dachshund gets through yarn faster than the bulldog', () => {
+  const time = kind => { const g = empty(4, 9, 5), d = dog(g, kind, 6, 5); put(g, ...Array.from({ length: H }, (_, y) => [7, y])); let n = 0; while (g.balls.length === H && n++ < 600) g.stepDog(d, 1 / 60); return n; };
+  assert.ok(time('dachshund') < time('bulldog'));
 });
 
 test('a shoving bulldog is held up for a moment', () => {

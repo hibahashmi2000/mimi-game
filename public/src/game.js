@@ -4,7 +4,7 @@ export const DIRS = { up: { x: 0, y: -1, n: 'up' }, down: { x: 0, y: 1, n: 'down
 const D4 = Object.values(DIRS);
 export const YARN_MAX = 16, SWISH_WAIT = 6; // balls of yarn that can be out at once
 const ROLL = .035; // seconds between one ball of a row and the next
-const DIG = { bulldog: 1.5, dachshund: 2.2, puppy: .4 }, CHEW = 2.6; // seconds a dog needs to get a ball out of its way, and a puppy's chew after that
+const DIG = { bulldog: 1.5, dachshund: .8, puppy: .4 }, CHEW = 2.6; // seconds a dog needs to get a ball out of its way, and a puppy's chew after that
 export const SCARE = .6, GHOST = 1.2; // seconds: a caught Mimi stands frightened, then her ghost floats off
 const MIMI_SPEED = 5.4, DOG_SPEED = { bulldog: 3, dachshund: 3.4, puppy: 3.4 };
 const key = (x, y) => y * W + x;
@@ -44,14 +44,17 @@ export class Game {
   emit(type, data = {}) { this.events.push({ type, ...data }); }
   gap(a, b) { const p = this.pos(a), q = this.pos(b); return Math.hypot(p.x - q.x, p.y - q.y); }
 
-  distances(tx, ty, blocked) {
-    const d = new Int16Array(W * H).fill(-1), q = [[tx, ty]];
-    d[key(tx, ty)] = 0;
+  // How many steps each tile is from tx, ty. With a toll, a ball of yarn on the way counts as that many extra steps.
+  distances(tx, ty, blocked, toll = 0) {
+    const d = new Int16Array(W * H).fill(-1), q = [[tx, ty]], wool = toll ? this.wool : null;
+    d[key(tx, ty)] = wool?.has(key(tx, ty)) ? toll : 0;
     for (let i = 0; i < q.length; i++) {
       const [x, y] = q[i];
       for (const v of D4) {
-        const a = x + v.x, b = y + v.y;
-        if (this.open(a, b) && d[key(a, b)] < 0 && !blocked?.has(key(a, b))) { d[key(a, b)] = d[key(x, y)] + 1; q.push([a, b]); }
+        const a = x + v.x, b = y + v.y, k = key(a, b);
+        if (!this.open(a, b) || blocked?.has(k)) continue;
+        const far = d[key(x, y)] + 1 + (wool?.has(k) ? toll : 0);
+        if (d[k] < 0 || far < d[k]) { d[k] = far; q.push([a, b]); }
       }
     }
     return d;
@@ -278,7 +281,7 @@ export class Game {
       return null;
     });
   }
-  // Yarn in a dog's way: the bulldog shoves the ball aside, the dachshund digs it out and the puppy sits down to chew it.
+  // Yarn in a dog's way: the bulldog shoves the ball aside, the dachshund tears it apart and the puppy sits down to chew it.
   stepDig(d, dt) {
     const b = this.ball(d.dig.x, d.dig.y);
     if (b && (d.dig.t -= dt) > 0) return;
@@ -312,9 +315,10 @@ export class Game {
     }
     if (t.x === d.x && t.y === d.y) return clear[0];
     const others = new Set(this.dogs.filter(e => e !== d).map(e => key(e.x, e.y)));
-    // the bulldog and the puppy go straight through yarn, the dachshund only when there is no way round
-    for (const block of d.kind === 'dachshund' ? [new Set([...others, ...this.wool]), this.wool, others, null] : [others, null]) {
-      const f = this.distances(t.x, t.y, block), at = v => f[key(d.x + v.x, d.y + v.y)];
+    // the bulldog and the puppy never look for a way round yarn; the clever dachshund works out which is quicker, going round or tearing through
+    const toll = d.kind === 'dachshund' ? Math.round(DIG.dachshund * DOG_SPEED.dachshund * this.level.pace.dog.speed) : 0;
+    for (const block of [others, null]) {
+      const f = this.distances(t.x, t.y, block, toll), at = v => f[key(d.x + v.x, d.y + v.y)];
       const ok = ways.filter(v => at(v) >= 0 && !block?.has(key(d.x + v.x, d.y + v.y)));
       if (ok.length) return ok.reduce((a, b) => at(b) < at(a) ? b : a);
     }

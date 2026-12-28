@@ -53,7 +53,7 @@ const ROOMS = [
   { name: 'The bedroom', theme: 'bedroom', hero: 'bed', max: 4, par: 80, nip: true,
     waves: [
       { kind: 'fish', wake: ['bulldog'], tip: 'The bulldog is already up. Let the dachshund sleep.' },
-      { kind: 'mouse', n: 4, wake: ['dachshund'], tip: 'Quicker mice! The dachshund runs ahead to cut you off. Double back!' },
+      { kind: 'mouse', n: 4, wake: ['dachshund'], tip: 'Quicker mice! The clever dachshund cuts you off and tears up yarn.' },
       { kind: 'dot', n: 3, tip: 'New: laser dots! Too fast to chase. Pounce when they stop.' }],
     map: ['1  ff   ff  2',
           '  #  HHH  #  ',

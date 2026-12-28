@@ -24,7 +24,7 @@ Every dog runs for a few seconds, then stops to pant. It can still catch Mimi if
 | Dog | What it does about yarn |
 |---|---|
 | Bulldog | Shoves straight through, which takes a moment. |
-| Dachshund | Goes round it, and digs through only if there is no other way. |
+| Dachshund | The clever one: goes round it or tears through, whichever is quicker. Tears twice as fast as the bulldog shoves. |
 | Puppy | Stops to chew the nearest ball. |
 
 ## What Mimi catches

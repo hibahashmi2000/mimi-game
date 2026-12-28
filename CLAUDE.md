@@ -37,7 +37,7 @@ See README.md for controls and what each file does.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
 - Laid yarn is a row of balls, one filling each tile, so rows and columns look the same and animals stop right against it. Never a thin strand, which looks odd as a wall.
   A ball lands with one small hop and then lies still.
-- Animals react to yarn: mice can't get past it, the bulldog shoves through, the dachshund goes round and digs only when there is no way round,
+- Animals react to yarn: mice can't get past it, the bulldog slowly shoves through, the clever dachshund goes round or quickly tears through, whichever is faster,
   and the puppy leaves Mimi for the nearest ball and sits down to chew it. Pigeons fly over it, frogs leap over it, and the laser dot slips between the balls.
 - A flying pigeon can't be caught. It lands on open floor only, never right above a block, which would hide it, and once landed Mimi can catch it by walking into it.
 - The laser dot is light, so it alone has a soft glow in place of an outline, and no shadow.
