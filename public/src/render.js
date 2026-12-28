@@ -30,8 +30,8 @@ function room(g, L) {
   g.fill('nonzero'); under(g, h.kind, X(h.x), Y(h.y));
 }
 
-const GLYPH = { 0: [7, 5, 5, 5, 7], 1: [2, 6, 2, 2, 7], 2: [7, 1, 7, 4, 7], 3: [7, 1, 3, 1, 7], 4: [5, 5, 7, 1, 1], 5: [7, 4, 7, 1, 7], 6: [7, 4, 7, 5, 7], 7: [7, 1, 2, 2, 2], 8: [7, 5, 7, 5, 7], 9: [7, 5, 7, 1, 7], '+': [0, 2, 7, 2, 0], '!': [2, 2, 2, 0, 2], '?': [7, 1, 3, 0, 2] };
-function digits(g, text, x, y, c, k = 2) {
+const GLYPH = { '!': [2, 2, 2, 0, 2], '?': [7, 1, 3, 0, 2] };
+function mark(g, text, x, y, c, k = 2) {
   const at = (ox, oy, col) => { g.fillStyle = col; [...text].forEach((ch, n) => GLYPH[ch].forEach((row, j) => { for (let i = 0; i < 3; i++) if (row & (4 >> i)) g.fillRect(x + ox + (n * 4 + i) * k, y + oy + j * k, k, k); })); };
   x = Math.round(x - text.length * 2 * k); y = Math.round(y);
   for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [0, 2]]) at(a, b, LINE);
@@ -50,7 +50,6 @@ export class View {
   size(n) { const [, , w, h] = this.crop; if (this.out.width !== w * n) { this.out.width = w * n; this.out.height = h * n; } this.og = this.out.getContext('2d'); this.og.imageSmoothingEnabled = false; }
   start(game) { this.game = game; this.fx = []; this.bg = document.createElement('canvas'); this.bg.width = VW; this.bg.height = VH; room(this.bg.getContext('2d'), game.level); this.blocks = look(game.level); }
   event(e) {
-    if (e.points) this.fx.push({ k: 'num', x: X(e.x) + 16, y: Y(e.y) - 10, t: 0, life: 1.1, text: '+' + e.points, c: e.points >= 50 ? '#ffd25e' : '#fff' });
     if (e.type === 'home') e.balls.forEach((q, i) => this.fx.push({ k: 'home', x: q.x, y: q.y, t: -.02 * i, life: .22 }));
     if (['burst', 'rip', 'smash', 'bite'].includes(e.type)) for (const q of e.balls) for (let i = 0; i < 7; i++) this.bit(q.x, q.y, C.yarn[i % 3]);
     if (e.type === 'swish') this.fx.push({ k: 'ring', t: 0, life: .4 });
@@ -78,7 +77,7 @@ export class View {
     });
     for (const c of G.critters) {
       const p = G.pos(c), flip = c.dir.x < 0 || (c.flip && !c.dir.x); c.flip = flip;
-      if (c.kind === 'mouse') add(p.y, () => { this.shadow(b, p.x, p.y, 20); put(mouseSprite(!!flip, c.mv ? Math.floor(c.walk * 5) % 2 : 0, c.tired > 0), X(p.x), Y(p.y)); if (c.balk) digits(g, '!', X(p.x) + 16, Y(p.y) - 6, '#ffd25e'); });
+      if (c.kind === 'mouse') add(p.y, () => { this.shadow(b, p.x, p.y, 20); put(mouseSprite(!!flip, c.mv ? Math.floor(c.walk * 5) % 2 : 0, c.tired > 0), X(p.x), Y(p.y)); if (c.balk) mark(g, '!', X(p.x) + 16, Y(p.y) - 6, '#ffd25e'); });
       else if (c.kind === 'frog') add(p.y + (c.mv ? 1.5 : 0), () => { const up = c.mv ? Math.sin(c.p * Math.PI) * 18 : 0; this.shadow(b, p.x, p.y, up > 9 ? 16 : 22); put(frogSprite(!!flip, c.mv ? 1 : 0), X(p.x), Y(p.y) - up); });
       else if (c.kind === 'dot') add(p.y - .4, () => { // it stretches into a streak on the move and flickers before it is off again
         if (c.mv) for (const [t, a] of [[.6, .3], [.3, .6]]) if (c.p > t) { g.globalAlpha = a; put(dotSprite(0), X(p.x - c.mv.x * t), Y(p.y - c.mv.y * t)); g.globalAlpha = 1; }
@@ -95,7 +94,6 @@ export class View {
     list.sort((a, c) => a[0] - c[0]).forEach(l => l[1]());
     for (const f of this.fx) {
       if (f.k === 'bit') { b(f.x - 1, f.y - 1, 5, 5, LINE); b(f.x, f.y, 3, 3, f.c); }
-      if (f.k === 'num') digits(g, f.text, f.x, f.y - f.t * 18, f.c);
       if (f.k === 'ring') { const r = 16 + f.t / f.life * 70; for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283; b(X(p.x) + 16 + Math.cos(a) * r, Y(p.y) + 16 + Math.sin(a) * r * .85, 4, 4, i % 2 ? '#fff' : '#aeaab4'); } }
     }
     this.og.drawImage(this.low, ...this.crop, 0, 0, this.out.width, this.out.height);
@@ -113,8 +111,8 @@ export class View {
     put(dogSprite(d.kind, d.dir.n, still ? 'sit' : Math.floor(dig ? now * 8 : d.walk * 3) % 4, d.stun && d.why !== 'proud' && d.why !== 'chew' ? 'out' : d.pant > 0 || d.wait > 0 ? 'pant' : 'on'), x, y);
     if (d.why === 'chew') put(item('yarn'), x + 14, y + 27);
     if (d.why === 'dizzy') for (let i = 0; i < 3; i++) { const a = now * 5 + i * 2.1, sx = x + 22 + Math.cos(a) * 17, sy = y + 6 + Math.sin(a) * 4; b(sx - 1, sy - 1, 6, 6, LINE); b(sx, sy, 4, 4, '#ffd25e'); }
-    if (d.alert > 0 || (d.dig && DOGS[d.kind].tears)) digits(this.g, '!', x + 24, y - 4, '#ffd25e', 3);
-    else if (this.game.hidden && !d.stun && d.wait <= 0) digits(this.g, '?', x + 44, y + 4 + Math.sin(now * 4) * 2, '#fff', 3);
+    if (d.alert > 0 || (d.dig && DOGS[d.kind].tears)) mark(this.g, '!', x + 24, y - 4, '#ffd25e', 3);
+    else if (this.game.hidden && !d.stun && d.wait <= 0) mark(this.g, '?', x + 44, y + 4 + Math.sin(now * 4) * 2, '#fff', 3);
   }
   // A lost life: Mimi bristles, then turns into an angel ghost that drifts up. Always solid, so she is easy to see.
   caught(b, put, p, x, y) {

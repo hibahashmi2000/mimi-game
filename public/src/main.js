@@ -16,6 +16,7 @@ let game = null, mode = 'menu', last = 0, clock = 0, shownLives = -1, scene = nu
 const KEY = 'mimi-yarn-chase';
 const save = { stars: {}, best: {}, muted: false, rooms: 10 };
 try { const old = localStorage.getItem(KEY); if (old) Object.assign(save, upgrade(JSON.parse(old))); } catch { /* storage is optional */ }
+const unlocked = new URLSearchParams(location.search).has('unlock'); // for testing: every room is open, and nothing about that is saved
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* storage is optional */ } };
 
 // Interface art: frames, paw prints behind everything, and small signs
@@ -100,7 +101,7 @@ function title() {
 }
 function levels() {
   leave();
-  const open = LEVELS.map((_, i) => isOpen(save, i)), next = LEVELS.findIndex((_, i) => open[i] && !save.stars[i]);
+  const open = LEVELS.map((_, i) => unlocked || isOpen(save, i)), next = LEVELS.findIndex((_, i) => open[i] && !save.stars[i]);
   show('levels', `<div class="card"><h2>Choose a room</h2><div class="rooms">${LEVELS.map((_, i) => `<button class="room" data-level="${i}" aria-label="Room ${i + 1}, ${open[i] ? `${save.stars[i] || 0} of 3 stars` : 'locked'}" ${open[i] ? '' : 'disabled'} ${i === Math.max(0, next) ? 'data-first' : ''}>
     <b>${i + 1}</b>${open[i] ? starRow(save.stars[i] || 0) : '<i class="lock"></i>'}</button>`).join('')}</div><div class="row"><button data-do="title" data-back>Back</button></div></div>`);
 }

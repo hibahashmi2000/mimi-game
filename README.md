@@ -19,6 +19,8 @@ The title screen leads to How to play and to Choose a room, where each cleared r
 
 One tap rolls a row of yarn balls straight ahead until something stops it. The row blocks the way, for Mimi too. Face it and tap again to roll it back.
 There is no limit to how much yarn is out, and it stays until Mimi rolls it back or a dog breaks it.
+Every room except the two party rooms starts with some yarn already on the floor. It works just the same.
+Bedroom 2 and Garden 2 are packed with it, so Mimi has to clear her way through.
 
 Yarn never catches anything by itself: use it to cut off a mouse or slow a dog down, then touch the prey to catch it.
 
@@ -83,6 +85,7 @@ Clearing a room earns one star, losing no hearts a second, and beating the clock
 
 No build step and no dependencies. `npm start` serves `public/` at http://localhost:5173
 (needs Python 3), and `npm test` runs the rule tests.
+To try any room without winning your way there, add `?unlock` to the address.
 
 ## Layout
 

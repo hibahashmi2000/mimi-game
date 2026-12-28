@@ -7,9 +7,10 @@ import { upgrade, isOpen } from '../public/src/save.js';
 
 const { up, down, left, right } = DIRS;
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
-const quiet = i => { const g = new Game(i, rng(7)); g.dogs = []; g.critters = []; g.treats = []; g.spawnIn = g.bowlIn = 1e9; return g; };
+const quiet = i => { const g = new Game(i, rng(7)); g.dogs = []; g.critters = []; g.treats = []; g.balls = []; g.spawnIn = g.bowlIn = 1e9; return g; };
 const walk = (g, path) => { for (const v of path) { const m = g.mimi, to = [m.x + v.x, m.y + v.y]; for (let i = 0; i < 60 && (m.x !== to[0] || m.y !== to[1] || m.mv); i++) g.update(1 / 60, { dirs: m.mv ? [] : [v] }); } };
 
+const packed = L => L.yarn.length > 40; // Mimi has to clear her way through these rooms
 const run = (g, s, input = {}) => { for (let i = 0; i < s * 60; i++) g.update(1 / 60, { dirs: [], ...input }); };
 // one tap of the yarn button in a direction, then time for the row to roll out
 const roll = (g, dir) => { g.mimi.dir = dir; g.update(1 / 60, { dirs: [], yarn: true }); run(g, .6); };
@@ -52,11 +53,16 @@ test('a full bowl restores a lost heart but never adds a fourth', () => {
 
 test('every room is fully reachable with no dead ends, and everything starts on open floor', () => {
   LEVELS.forEach((L, i) => {
-    const g = new Game(i, rng(5)), d = g.distances(...L.mimi);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (g.open(x, y)) {
-      assert.ok(d[y * W + x] >= 0, `${L.name} ${x},${y} is cut off`);
-      assert.ok(Object.values(DIRS).filter(v => g.open(x + v.x, y + v.y)).length > 1, `${L.name} ${x},${y} is a dead end`);
+    const g = new Game(i, rng(5)), yarn = g.balls;
+    for (const balls of packed(L) ? [[]] : [yarn, []]) { // with the yarn it starts with, unless that is there to be cleared, and once it is gone
+      g.balls = balls;
+      const d = g.distances(...L.mimi, new Set(balls.map(b => b.y * W + b.x)));
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (g.clear(x, y)) {
+        assert.ok(d[y * W + x] >= 0, `${L.name} ${x},${y} is cut off`);
+        assert.ok(Object.values(DIRS).filter(v => g.clear(x + v.x, y + v.y)).length > 1, `${L.name} ${x},${y} is a dead end`);
+      }
     }
+    for (const [x, y] of L.yarn) { assert.ok(L.map[y][W - 1 - x] === 'o', `${L.name} yarn is not symmetrical at ${x},${y}`); assert.ok(!'#H'.includes(L.map[y + 1]?.[x] ?? ' '), `${L.name} yarn at ${x},${y} is hidden by furniture`); }
     assert.ok(L.map.length === H && L.map.every(r => r.length === W), `${L.name} is off the grid`);
     for (const [x, y] of L.blocks) assert.ok(L.map[y][W - 1 - x] === '#', `${L.name} is not symmetrical at ${x},${y}`);
     for (const [, x, y] of L.dogs) assert.ok(g.open(x, y));
@@ -64,6 +70,39 @@ test('every room is fully reachable with no dead ends, and everything starts on 
     assert.deepEqual([L.hero.w, L.hero.h], [3, 3], `${L.name} centrepiece`);
     for (const [x, y] of L.boxes) assert.ok(g.open(x, y));
   });
+});
+
+test('every room is kept open and starts with some yarn, except the party rooms, which are full of furniture', () => {
+  LEVELS.forEach(L => {
+    const airy = L.theme !== 'party';
+    assert.equal(L.blocks.length <= 11, airy, `${L.name} has ${L.blocks.length} blocks`);
+    assert.equal(L.yarn.length > 0, airy, `${L.name} starts with ${L.yarn.length} balls`);
+  });
+});
+
+test('the yarn a room starts with lies there from the first moment, and one tap rolls a row of it back', () => {
+  const g = new Game(0, rng(7)); g.dogs = []; g.critters = []; g.treats = [];
+  assert.deepEqual(at(g), LEVELS[0].yarn);
+  Object.assign(g.mimi, { x: 5, y: 7 }); const was = g.balls.length;
+  roll(g, left); // two balls lie to her left
+  assert.equal(g.balls.length, was - 2); assert.ok(!g.ball(4, 7) && !g.ball(3, 7));
+});
+
+test('Bedroom 2 and Garden 2 are packed with yarn: Mimi starts shut in, and one tap opens a way out', () => {
+  assert.deepEqual(LEVELS.filter(packed).map(L => L.name), ['Bedroom 2', 'Garden 2']);
+  LEVELS.forEach((L, i) => { if (!packed(L)) return;
+    const ways = g => Object.values(DIRS).filter(v => g.clear(g.mimi.x + v.x, g.mimi.y + v.y)), fresh = () => { const g = new Game(i, rng(7)); g.dogs = []; g.critters = []; g.spawnIn = 1e9; return g; };
+    for (const v of [up, left, right]) {
+      const g = fresh(); assert.equal(ways(g).length, 0, `${L.name} lets Mimi out`);
+      roll(g, v); assert.deepEqual(ways(g), [v]);
+    }
+  });
+});
+
+test('a fish scores 5 and prey 10', () => {
+  const g = quiet(0), { x, y } = g.mimi; g.left = 9;
+  g.treats = [{ x, y }]; g.update(1 / 60, { dirs: [] }); assert.equal(g.score, 5);
+  prey(g, 'mouse', x, y); g.update(1 / 60, { dirs: [] }); assert.equal(g.score, 15);
 });
 
 test('every dog gets going at once, but starts well away from Mimi', () => {
@@ -164,10 +203,10 @@ test('bulldogs get into the middle of their rooms instead of circling the edge',
   LEVELS.forEach((L, i) => L.dogs.filter(([k]) => k === 'bulldog').forEach(([, x, y]) => {
     let edge = 0, late = 0, share = 0;
     for (let n = 1; n <= 40; n++) {
-      const g = quiet(i); g.rnd = rng(n * 997);
+      const g = quiet(i); g.rnd = rng(n * 997); if (!packed(L)) g.balls = L.yarn.map(([x, y]) => ({ x, y, at: 0 }));
       const d = Object.assign(g.actor(x, y, 'bulldog'), { wait: 0, stun: 0, pant: 0, wary: 0 }), seen = paws(g, d, 85), end = seen.slice(100);
       late += end.length; edge += end.filter(([a, b]) => !a || !b || a === W - 1 || b === H - 1).length;
-      share += new Set(seen.map(String)).size / (W * H - g.solid.size) / 40;
+      share += new Set(seen.map(String)).size / (W * H - g.solid.size - g.balls.length) / 40;
     }
     assert.ok(edge / late <= .65, `${L.name}: ${Math.round(100 * edge / late)}% of the time on the edge`);
     assert.ok(share >= .5, `${L.name}: only ${Math.round(100 * share)}% of the floor`);
