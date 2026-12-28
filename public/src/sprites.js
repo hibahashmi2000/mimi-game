@@ -195,23 +195,22 @@ export const dogSprite = (kind, dir, step, mood, k = 2) => memo(`d${kind}${dir}$
 
 // ---- Mimi on the title screen only: a large drawing with one paw on her yarn, in the same coat, eyes and yarn colours ----
 const PORTRAIT = [
-  '...............................##......................',
-  '..............................#ll#.....................',
-  '..............................#ll#.....................',
-  '.............#...............#llll#....................',
-  '............#l#..............#llpll#...................',
-  '............#ll#.............#llplll#..................',
-  '...........#llll#............#lpppll#..................',
-  '...........#lllll#..........#llppppll#.................',
-  '...........#lppll#........###llpppplll#................',
-  '..........#llpppll########ddlllllllllm#................',
-  '..........#llppplllldllddlddlllmmmmmmmm#...............',
-  '..........#llpppplllddlddlmddmmmmmmmmmm#...............',
-  '.........#llppllllllddmddmmddmmmmmmmmmmm#..............',
-  '.........#llllmmmmmmddmmdmmmmmmmmmmmmmmm#..............',
-  '.........#mmmmmmmmmmdmmmdmmmmmmmmmmmmmddd#.............',
-  '.........#mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm#.............',
-  '.........#mmmmmmmmmmmmmmmmmmmmmeeeeemmmmm#.............',
+  '.............................####......................',
+  '............................#llll#.....................',
+  '...........................#llllls#....................',
+  '..............####.........#llllll#....................',
+  '.............#llll#........#llppll#....................',
+  '............#llllls#.......#llpppll#...................',
+  '............#llplll#.......#llppplll#..................',
+  '............#llppll#......#llpppppll#..................',
+  '...........#llppplll#######llllllllll#.................',
+  '...........#llpppplllllddlddlllmmmmmmm#................',
+  '...........#llppppllddlddlddmmmmmmmmmm#................',
+  '...........#llplllllddmddmmdmmmmmmmmmmm#...............',
+  '..........#lllmmmmmmddmmdmmdmmmmmmmmmmmm#..............',
+  '..........#mmmmmmmmmmdmmdmmmmmmmmmmmmmdd#..............',
+  '..........#mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm#.............',
+  '..........#mmmmmmmmmmmmmmmmmmmmeeeeemmmmm#.............',
   '.........#mmmmmmmmmmmmmmmwmmmmee###eemmddd#............',
   '.........#mmmmmmeeeeemmmwwwmmme#####emmmdd#....#.......',
   '.........#ddmmmee###eemmwwwmmme#####emmmmm#.###........',
@@ -249,7 +248,7 @@ const PORTRAIT = [
 export const portraitSprite = blink => memo(`portrait${blink}`, () => {
   const r = new Pix(PORTRAIT[0].length, PORTRAIT.length);
   r.art(0, 0, PORTRAIT, { ...M, H: '#ffffff', A: '#f08a99', R: C.yarn[1], D: C.yarn[2], I: C.yarn[3] });
-  if (blink) for (const [x, y] of [[18, 21], [33, 19]]) { for (const [i, w, h] of [[2, 5, 7], [3, 7, 5]]) r.rect(x - i, y - (h >> 1), w, h, M.m); r.art(x - 3, y + 1, ['#.....#', '.#####.'], M); }
+  if (blink) for (const [x, y] of [[18, 20], [33, 18]]) { for (const [i, w, h] of [[2, 5, 7], [3, 7, 5]]) r.rect(x - i, y - (h >> 1), w, h, M.m); r.art(x - 3, y + 1, ['#.....#', '.#####.'], M); }
   return big(r, false, 1);
 });
 
