@@ -299,10 +299,17 @@ export const portraitSprite = blink => memo(`portrait${blink}`, () => {
 });
 
 // ---- Critters and items: 16 x 16 maps, centred on their tile ----
-export const mouseSprite = (flip, f, tired, k = 2) => memo(`mouse${flip}${f}${tired}${k}`, () => {
+export const mouseSprite = (flip, f, k = 2) => memo(`mouse${flip}${f}${k}`, () => {
   const r = new Pix(16, 16), p = { '#': '#1c1014', l: '#ffffff', m: '#f1e6de', s: '#cdb8ae', p: '#eda3a6', n: '#dd7f86', k: '#1c1014', t: '#c7656f' };
   r.art(0, 4, ['......###.##....', '.....#pp###p#...', '.....#pp#m#p#...', '.t..##lllmm##...', 't..#llmmmmkmm#..', 't.#lmmmmmmkmmn#.', '.t#smmmmmmmmm#..', '..#ssmmmpmmm#...', f ? '...#pp#s#pp#....' : '...##pp##pp#....', f ? '....##.#.##.....' : '.....##..##.....'], p);
-  if (tired) { r.px(10, 8, p.m); r.rect(9, 9, 2, 1, p.k); r.rect(14, 4, 1, 2, C.sky[1]); }
+  return big(r, flip, k);
+});
+// A clockwork chick: a round yellow toy with a key in its back. The key turns as it goes: f 0 seen flat, 1 edge on.
+export const chickSprite = (flip, f, k = 2) => memo(`chick${flip}${f}${k}`, () => {
+  const r = new Pix(16, 16), key = f ? ['..#.', '.#g#', '.#g#', '.#gs', '.#g#', '.#g#', '..#.'] : ['.##.', '#gs#', '#gs#', '.#gs', '#gs#', '#gs#', '.##.'];
+  r.art(4, 1, ['....####....', '...#lmmm#...', '...#mmkm##..', '...#mmkmoo#.', '..##mmmm##..', '.#lmmmmmm#..', '#lmmmmmmmm#.', '#mmdddmmmm#.', '#mmmddmmmm#.', '.#mmmmmmm#..', '..#ddddd#...', '...#####....', f ? '..#oo#.#o#..' : '...#o##oo#..', f ? '...##...#...' : '....#..##...'],
+    { '#': '#2a1a10', k: '#2a1a10', l: '#fff0a0', m: '#ffd84e', d: '#e0a02c', o: '#ee8238' });
+  r.art(0, 5, key, { '#': '#2a1a10', g: '#c3cad6', s: '#7f8ba0' });
   return big(r, flip, k);
 });
 // A plump pigeon: h head, g and v the green and purple sheen on its neck, d wing bars and tail. pose: 'stand', 'peck', or wings 'up' or 'down' in flight.
@@ -332,8 +339,22 @@ export const dotSprite = (f, k = 2) => memo(`dot${f}${k}`, () => {
   r.half(2, 4, f ? ['...ggg', '.ggggg', '.gggdd', 'gggdrr', 'ggdrlw', 'ggdrww', 'ggdrlw', 'gggdrr', '.gggdd', '.ggggg', '...ggg'] : ['......', '...ggg', '..ggdd', '.ggdrr', '.gdrlw', '.gdrww', '.gdrlw', '.ggdrr', '..ggdd', '...ggg'], p);
   return big(r, false, k);
 });
+// A cat's hollow plastic ball: yellow with stripes of one more colour, blue, pink or purple. Slots are cut along the stripes, so it is dark inside and the bell shows through.
+const STRIPES = [['#7cc0ea', '#4a92cc', '#2f689c'], ['#ffa8cc', '#f27cae', '#bf4f82'], ['#c49af0', '#9a68d4', '#6c429e']], SUN = ['#fff0a0', '#ffd84e', '#dca032'];
+export const bellSprite = (hue, k = 2) => memo(`bell${hue}${k}`, () => {
+  const r = new Pix(16, 16), far = (x, y, a, b) => Math.hypot(x + .5 - a, y + .5 - b);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const rim = far(x, y, 8, 8.5), u = x + y - 15, along = Math.abs(x - y + .5); // u: across the stripes, along: along them, from the middle
+    if (rim > 7) continue;
+    const tone = far(x, y, 5.5, 5.5) < 2.2 ? 0 : far(x, y, 6.4, 6.5) > 5.9 ? 2 : 1, slot = [-4, -3, 3, 4].includes(u) && along < 5;
+    r.px(x, y, rim > 6 ? INK : slot ? (far(x, y, 10, 10) < 1.5 ? '#eef2f8' : '#3a2026') : Math.abs(u) < 2 || Math.abs(u) > 6 ? STRIPES[hue][tone] : SUN[tone]);
+  }
+  return big(r, false, k);
+});
 // A goldfish in a knotted plastic bag of water. It fills its whole tile and stands on the floor; only the tail flicks.
-export const bagSprite = (f, k = 2) => memo(`bag${f}${k}`, () => {
+// h, o, d: three tones of its body, q its back, t its tail. hue: orange, red and white, violet.
+const SCALES = [{ h: '#ffc46a', o: '#f08a3c', d: '#c4562a', q: '#f08a3c', t: '#f08a3c' }, { h: '#f07a68', o: '#ffffff', d: '#e2cfc8', q: '#dc4436', t: '#dc4436' }, { h: '#c9a2f2', o: '#8f5fd0', d: '#623a9c', q: '#8f5fd0', t: '#8f5fd0' }];
+export const bagSprite = (f, hue = 0, k = 2) => memo(`bag${f}${hue}${k}`, () => {
   const r = new Pix(16, 16);
   r.art(0, 0, [
     '....###..###....',
@@ -352,7 +373,7 @@ export const bagSprite = (f, k = 2) => memo(`bag${f}${k}`, () => {
     '.#wwwwwwwwwwbb#.',
     '..#bbbbbbbbbb#..',
     '...##########...'], { '#': INK, h: '#ffffff', g: '#e6f3f5', s: '#ffffff', w: '#9fdcee', b: C.sky[1], r: C.red[1] });
-  r.art(3, 7, f ? ['....####..', '...#lloo#.', '.##looooo#', '#oooookoo#', '.##dooood#', '...#dddd#.', '....####..'] : ['....####..', '.#.#lloo#.', '#o#looooo#', '#oooookoo#', '#o#dooood#', '.#.#dddd#.', '....####..'], { '#': INK, l: '#ffc46a', o: '#f08a3c', d: '#c4562a', k: INK });
+  r.art(3, 7, f ? ['....####..', '...#hhqq#.', '.##hqqqoo#', '#ttqqokoo#', '.##dooood#', '...#dddd#.', '....####..'] : ['....####..', '.#.#hhqq#.', '#t#hqqqoo#', '#ttqqokoo#', '#t#dooood#', '.#.#dddd#.', '....####..'], { '#': INK, k: INK, ...SCALES[hue] });
   return big(r, false, k);
 });
 const ITEMS = {

@@ -96,13 +96,15 @@ const bell = (f, at, len, vol) => { tone(f, at, len, vol, 'triangle'); tone(f * 
 const chime = at => { bell(step(0), at, .16, .16); bell(step(2), at + .075, .32, .16); };
 export const CATCH = {
   fish: at => { tone(280, at, .07, .2, 'sine', 640); tone(420, at + .05, .07, .16, 'sine', 980); bell(step(0), at + .09, .18, .18); }, // bloop, out of the water
-  mouse: at => { tone(1500, at, .06, .09, 'triangle', 2500); tone(1900, at + .07, .07, .09, 'triangle', 2700); chime(at + .15); },
+  bell: at => { for (const [t, f] of [[0, 2960], [.045, 3520], [.09, 2960]]) tone(f, at + t, .05, .07, 'sine'); bell(step(0), at + .11, .18, .18); }, // a jingle inside the ball
+  chick: at => { for (let i = 0; i < 3; i++) puff(2600, at + i * .04, .02, .22); tone(1150, at + .12, .08, .12, 'triangle', 1650); chime(at + .2); }, // three ticks of clockwork and a peep
   pigeon: at => { // coo-coo, with a roll in the throat
     for (const [t, f, to, len] of [[0, 430, 560, .12], [.13, 540, 390, .2]]) { const o = tone(f, at + t, len, .24, 'triangle', to), wob = ac.createOscillator(), deep = ac.createGain(); wob.frequency.value = 26; deep.gain.value = 22; wob.connect(deep).connect(o.frequency); wob.start(at + t); wob.stop(at + t + len); }
     chime(at + .29);
   },
   frog: at => { for (const [t, n, f] of [[0, 4, 190], [.11, 5, 260]]) for (let i = 0; i < n; i++) tone(f + i * 14, at + t + i * .021, .03, .2, 'lead', f * 1.5); chime(at + .24); }, // rib-bit: two quick rattles
   dot: at => { for (let i = 0; i < 5; i++) tone(step(i + 2) * 2, at + i * .032, .11, .055, 'sine'); chime(at + .15); },
+  mouse: at => { tone(1500, at, .06, .09, 'triangle', 2500); tone(1900, at + .07, .07, .09, 'triangle', 2700); chime(at + .15); },
 };
 // A cat's yowl, shaped after recordings: the pitch arches up and sags, while two resonances rise as the mouth opens and sink as it shuts.
 function yowl() {
@@ -120,7 +122,7 @@ function yowl() {
 const seq = (notes, gap, len, vol, type, wait = 0) => notes.forEach((n, i) => tone(hz(n), ac.currentTime + wait + i * gap, len, vol, type));
 const AFTER = .3; // jingles let the chime of the last catch ring first
 const FX = {
-  treat: () => CATCH.fish(ac.currentTime), pounce: e => CATCH[e.kind](ac.currentTime),
+  treat: e => CATCH[e.kind](ac.currentTime), pounce: e => CATCH[e.kind](ac.currentTime),
   // the bowl: three crunches, then a happy run. A heart that comes back adds a warm bell.
   bowl: () => { for (let i = 0; i < 3; i++) puff(1300 + i * 250, ac.currentTime + i * .085, .06, .4); seq([76, 79, 84, 88], .06, .2, .14, 'lead', .27); },
   heal: () => [72, 76, 79].forEach(n => bell(hz(n), ac.currentTime + .56, .8, .08)),

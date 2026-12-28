@@ -1,6 +1,6 @@
 # Mimi's Yarn Chase
 
-A pixel-art browser game. You are Mimi, a grey tabby. Grab the goldfish in their bags of water, then hunt
+A pixel-art browser game. You are Mimi, a grey tabby. Grab the goldfish in their bags of water and the bell balls, then hunt
 livelier prey by touching it, and stay away from the dogs. Rows of yarn balls block the way, but some dogs get through.
 
 ## Play
@@ -32,11 +32,15 @@ One kind at a time: when the last one is caught, the next, harder kind appears.
 
 | Catch | Rooms | How it behaves |
 |---|---|---|
-| Bagged fish | 1 to 6 | Stays still. |
-| Mouse | 1 to 8 | Runs from Mimi, tires, and can't get past yarn. |
-| Pigeon | 3, 4, 7 to 10 | Flies over yarn and furniture. Walk into it once it lands. |
-| Laser dot | 5, 6, 9, 10 | Too fast to chase and slips between balls of yarn. Pounce while it holds still. |
-| Frog | 7 to 10 | Leaps over yarn and furniture. Pounce when it lands. |
+| Bagged fish | 1, 2, 5, 6 | Stays still. Orange, red and white, or violet. |
+| Bell ball | 3, 4 | Stays still. Yellow with blue, pink or purple stripes. |
+| Wind-up chick | 1 to 4 | Trundles slowly straight on and turns when something is in the way. Never notices Mimi. |
+| Pigeon | 3, 4, 7, 8 | Struts about. Now and then it flutters over a single ball or block, but never over two in a row. Out of reach in the air. |
+| Frog | 7 to 10 | Hops away when Mimi comes near, a little slower than her. Can't get past yarn. |
+| Laser dot | 5, 6, 9, 10 | Holds still for a few seconds, blinks, then turns up somewhere else. Yarn doesn't hold it. |
+| Mouse | 5 to 10 | Runs from Mimi exactly as fast as she does and never tires. Cut it off with yarn. |
+
+They are listed from easiest to hardest. Each kind behaves the same, at the same pace, in every room.
 
 A room has at most three kinds, so it stays short. Harder kinds take the place of easy ones in later rooms.
 
@@ -91,8 +95,7 @@ There are five places with two rooms each. The first room of a place brings one 
 All of it is set in `public/src/levels.js`:
 
 - **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchens have two waves, every other room three.
-- **From room to room**, there is more prey and it gets sharper (`PACE`): mice run faster and notice Mimi sooner, pigeons fly faster and stay down for less time,
-  frogs and laser dots pause for less time.
+- **From room to room**, there is more prey, and each new place has harder kinds. How fast each kind is stays the same everywhere (`PACE`).
 - **From place to place**, there is a new dog (`DOGS`).
 
 ## Stars
