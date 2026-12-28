@@ -1,5 +1,5 @@
 import { Game, DIRS } from './game.js';
-import { LEVELS } from './levels.js';
+import { LEVELS, DOGS, swapDogs } from './levels.js';
 import { LESSONS, SHOWN, Lesson } from './lessons.js';
 import { View, drawTitle, VW, VH } from './render.js';
 import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite } from './sprites.js';
@@ -17,7 +17,8 @@ const KEY = 'mimi-yarn-chase';
 const save = { stars: {}, best: {}, music: true, sound: true, rooms: 10 };
 try { const old = localStorage.getItem(KEY); if (old) Object.assign(save, upgrade(JSON.parse(old))); } catch { /* storage is optional */ }
 const unlocked = new URLSearchParams(location.search).has('unlock'); // for testing: every room is open, and nothing about that is saved
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* storage is optional */ } };
+const kennel = (new URLSearchParams(location.search).get('dogs') || '').split(',').filter(k => Object.hasOwn(DOGS, k)); // for testing: ?dogs=pug,terrier puts these in every room, and nothing is saved
+const store = () => { if (!kennel.length) try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* storage is optional */ } };
 
 // Interface art: frames, paw prints behind everything, and small signs
 const root = document.documentElement.style;
@@ -103,7 +104,7 @@ function title() {
 }
 function levels() {
   leave();
-  const open = LEVELS.map((_, i) => unlocked || isOpen(save, i)), next = LEVELS.findIndex((_, i) => open[i] && !save.stars[i]);
+  const open = LEVELS.map((_, i) => unlocked || kennel.length || isOpen(save, i)), next = LEVELS.findIndex((_, i) => open[i] && !save.stars[i]);
   show('levels', `<div class="card"><h2>Choose a room</h2><div class="rooms">${LEVELS.map((_, i) => `<button class="room" data-level="${i}" aria-label="Room ${i + 1}, ${open[i] ? `${save.stars[i] || 0} of 3 stars` : 'locked'}" ${open[i] ? '' : 'disabled'} ${i === Math.max(0, next) ? 'data-first' : ''}>
     <b>${i + 1}</b>${open[i] ? starRow(save.stars[i] || 0) : '<i class="lock"></i>'}</button>`).join('')}</div><div class="row"><button data-do="title" data-back>Back</button></div></div>`);
 }
@@ -127,7 +128,7 @@ function playScene(dt) {
 function step(n) { if (LESSONS[n]) help(n, n < shownStep); else if (mode === 'pause') pause(); else title(); shownStep = n; }
 let shownStep = 0;
 function begin(i) {
-  game = new Game(i); view.start(game); letGo(); shownLives = -1; mode = 'play'; scene = null; menu.innerHTML = '';
+  game = new Game(i, Math.random, kennel.length ? swapDogs(LEVELS[i], kennel) : LEVELS[i]); view.start(game); letGo(); shownLives = -1; mode = 'play'; scene = null; menu.innerHTML = '';
   $('hud').hidden = $('tray').hidden = $('stage').hidden = false; $('touch').hidden = !touch;
   music(game.level.theme, true); slots(); fit();
 }
