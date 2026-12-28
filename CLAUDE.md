@@ -40,6 +40,8 @@ See README.md for controls and what each file does.
 - Bedroom 2 and Garden 2 are packed with yarn, after the ice-filled levels of Bad Ice Cream: Mimi starts shut in and has to clear her way.
   Each is the second room of its place, so a new dog is met in an open room first. The dachshunds dig straight for her, and the shepherd smashes its way to her.
   Pack a room only if it has a dog that gets through yarn, or no dog will reach her.
+- No cardboard boxes, catnip or food bowls in the ten rooms for now: the user will add them back after planning each room in more detail.
+  Their rules, art and sounds stay in the code (`B` on a map, `nip` and `bowl` on a room in `levels.js`). The tests check that no room has them.
 - No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi. None of them rests between chases.
 - Waves go from easy to hard, and there is more prey from room to room. The tests check this.
 - Every kind of catch has one pace and one behaviour in all rooms (`PACE` in `levels.js`). Never make the same kind faster or sharper in later rooms.

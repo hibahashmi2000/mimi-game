@@ -46,7 +46,11 @@ A room has at most three kinds, so it stays short. Harder kinds take the place o
 
 ## Things to find
 
-A full food bowl gives back a lost heart. Catnip lets Mimi bowl dogs over for a while. Sitting still in a box hides her.
+None of the ten rooms has any of these for now. The rules for them are still there, so a room can get them back in `levels.js`:
+
+- `bowl: true`: a full food bowl turns up now and then and gives back a lost heart.
+- `nip: true`: catnip turns up now and then and lets Mimi bowl dogs over for a while.
+- `B` on the map: a cardboard box, which hides Mimi while she sits still in it.
 
 ## The dogs
 

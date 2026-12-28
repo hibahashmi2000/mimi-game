@@ -53,6 +53,12 @@ test('a full bowl restores a lost heart but never adds a fourth', () => {
   }
 });
 
+test('no room has boxes, bowls or catnip for now, but a room can still ask for them', () => {
+  const found = L => { const g = new Game(0, rng(3), { ...L, dogs: [], max: 0 }), seen = new Set(g.boxes.length ? ['box'] : []); for (let i = 0; i < 60 * 60; i++) { g.update(1 / 60, { dirs: [] }); for (const k of ['bowl', 'nip']) if (g[k]) seen.add(k); } return [...seen].sort(); };
+  for (const L of LEVELS) assert.deepEqual(found(L), [], L.name);
+  assert.deepEqual(found({ ...LEVELS[0], bowl: true, nip: true, boxes: [[2, 6]] }), ['bowl', 'box', 'nip']);
+});
+
 test('every room is fully reachable with no dead ends, and everything starts on open floor', () => {
   LEVELS.forEach((L, i) => {
     const g = new Game(i, rng(5)), yarn = g.balls;
