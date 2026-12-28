@@ -13,8 +13,8 @@ export const DOGS = {
   bulldog: { brain: 'wander', speed: 2.4 },
   puppy: { brain: 'spot', speed: 2.4, charge: 4.6, sight: 7, alert: .4, rest: 1.2 },
   dachshund: { brain: 'sniff', speed: 3.3 },
-  shepherd: { brain: 'chase', speed: 3.2, sight: 14, chase: 6, rest: 3 },
-  collie: { brain: 'herd', speed: 3.5, sight: 20, chase: 5, rest: 3, hops: true },
+  shepherd: { brain: 'chase', speed: 3.4, sight: 14, chase: 6, rest: 2 },
+  collie: { brain: 'herd', speed: 3.5, sight: 20, chase: 5, rest: 2, hops: true },
 };
 // Speeds and seconds as above, distances are tiles.
 // mouse: walk and run speed, how near Mimi must be to scare it, how long it can run, how long it then rests.

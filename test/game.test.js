@@ -302,9 +302,9 @@ test('the shepherd takes a shortest way round, and rests between chases', () => 
   const far = g.distances(9, 5)[5 * W + 1], seen = paws(g, d, 5);
   assert.deepEqual(seen.at(-1), [9, 5]);
   assert.equal(seen.length - 1, far);
-  const [h, e] = pen('shepherd', 0, 0, { x: 12, y: 10 }); let rest = 0;
-  paws(h, e, 27, () => { if (e.pant > 0) rest++; if (e.x + e.y > 18) Object.assign(h.mimi, { x: 0, y: 0 }); else if (e.x + e.y < 4) Object.assign(h.mimi, { x: 12, y: 10 }); });
-  assert.ok(rest / 60 > 8 && rest / 60 < 10, `rested ${rest / 60} s of 27`);
+  const [h, e] = pen('shepherd', 0, 0, { x: 12, y: 10 }), { chase, rest: pause } = DOGS.shepherd; let rest = 0;
+  paws(h, e, 3 * (chase + pause), () => { if (e.pant > 0) rest++; if (e.x + e.y > 18) Object.assign(h.mimi, { x: 0, y: 0 }); else if (e.x + e.y < 4) Object.assign(h.mimi, { x: 12, y: 10 }); });
+  assert.ok(Math.abs(rest / 60 - 3 * pause) < 1, `rested ${rest / 60} s in three rounds`);
 });
 
 test('the collie runs to where Mimi is going, and over her yarn without snapping it', () => {
