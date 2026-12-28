@@ -4,7 +4,7 @@ export const DIRS = { up: { x: 0, y: -1, n: 'up' }, down: { x: 0, y: 1, n: 'down
 const D4 = Object.values(DIRS), CLOCK = [DIRS.up, DIRS.right, DIRS.down, DIRS.left];
 export const SWISH_WAIT = 6; // seconds
 export const SCARE = .6, GHOST = 1.2; // seconds: a caught Mimi stands frightened, then her ghost floats off
-export const TURN = .07, SAT = .15; // seconds: a key held this long after turning Mimi also moves her, and how long she must be still before a key only turns her
+export const TURN = .05, SAT = .15; // seconds: a key held this long after turning Mimi also moves her, and how long she must be still before a key only turns her
 const ROLL = .035, GONE = .25, FLUTTER = 3; // seconds between one ball of a row and the next, seconds a laser dot is nowhere while it jumps, and a pigeon's flying speed
 const key = (x, y) => y * W + x;
 const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
@@ -19,7 +19,7 @@ export class Game {
     for (let j = 0; j < L.hero.h; j++) for (let i = 0; i < L.hero.w; i++) this.solid.add(key(L.hero.x + i, L.hero.y + j));
     this.boxes = L.boxes.map(([x, y]) => ({ x, y, back: 0, used: 0 }));
     this.balls = (L.yarn || []).map(([x, y]) => ({ x, y, at: -1 })); // laid before the room starts, so they don't hop
-    this.mimi = Object.assign(this.actor(...L.mimi, 'mimi'), { still: SAT, turn: 0, late: 0 });
+    this.mimi = Object.assign(this.actor(...L.mimi, 'mimi'), { still: SAT, turn: 0 });
     this.dogs = L.dogs.map(d => this.dog(...d));
     this.startWave(0);
   }
@@ -129,18 +129,17 @@ export class Game {
       for (const d of this.dogs) if (!this.below(d) && this.gap(d, m) < 2.6) { d.stun = Math.max(d.stun, 1.5); d.why ||= 'sneeze'; }
     }
     // Sitting still, she only turns at first. Holding the key walks her on, and so does a second press, as she faces that way by then.
-    // The wait must not be felt, so once she walks on she hurries until she has made up for it (`late`).
     m.still = m.mv ? 0 : m.still + dt; m.turn = Math.max(0, m.turn - dt);
     if (input.tap && !m.mv) {
-      m.turn = m.late = 0;
-      if (input.tap !== m.dir && m.still >= SAT) { m.dir = input.tap; m.turn = m.late = TURN; input.tap = null; }
+      m.turn = 0;
+      if (input.tap !== m.dir && m.still >= SAT) { m.dir = input.tap; m.turn = TURN; input.tap = null; }
     }
     const back = m.mv && (input.tap || input.dirs[0]);
     if (back && back.x === -m.mv.x && back.y === -m.mv.y) { // turn round mid-step
       m.x += m.mv.x; m.y += m.mv.y; m.mv = m.dir = back; m.p = 1 - m.p; input.tap = null;
     }
     if (input.yarn) this.tapYarn(m.turn ? m.dir : input.tap || input.dirs[0] || m.dir);
-    this.move(m, dt, MIMI * (this.zoom ? 1.45 : 1) * (m.late ? 2 : 1), () => {
+    this.move(m, dt, MIMI * (this.zoom ? 1.45 : 1), () => {
       if (m.turn) return null;
       const want = input.tap ? [input.tap, ...input.dirs] : input.dirs;
       input.tap = null;
@@ -148,7 +147,6 @@ export class Game {
       if (want[0]) m.dir = want[0];
       return null;
     });
-    if (!m.turn) m.late = m.mv ? Math.max(0, m.late - dt) : 0;
   }
   // One tap: a ball right in front of Mimi brings its row home, otherwise a new row rolls out ahead of her.
   // There is no limit to how much yarn is out, and none of it comes back by itself.

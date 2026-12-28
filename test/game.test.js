@@ -623,15 +623,11 @@ test('a short press turns a sitting Mimi, and a second or longer one moves her',
   press(g, up, .05); press(g, right, .05); run(g, .5); assert.deepEqual(spot(g), [4, 3, 'right'], 'two short presses in two directions');
 });
 
-test('the wait after a turn is not felt: she hurries to make up for it, over the first tile only', () => {
-  const steps = (g, v, n) => { const input = { dirs: [v], tap: v }, t = []; for (let i = 1, x = g.mimi.x; t.length < n; i++) { g.update(1 / 60, input); if (g.mimi.x !== x) { x = g.mimi.x; t.push(i / 60); } } return t; };
-  let g = empty(); g.mimi.dir = down;
-  const [a, b, c] = steps(g, right, 3);
-  assert.ok(a - 1 / MIMI < .04, `the first tile took ${a} s, a usual one takes ${1 / MIMI} s`); // two frames at most
-  assert.ok(b - a > .15 && c - b > .15, `then her usual pace: ${b - a}, ${c - b}`);
-  g = empty(); g.mimi.dir = down;
-  press(g, right, .05); run(g, .5); assert.equal(g.mimi.late, 0);
-  assert.ok(steps(g, right, 1)[0] > .15, 'nothing to make up for after a short press');
+test('a held key walks Mimi on right after the turn, at her usual speed from the first tile', () => {
+  const g = empty(); g.mimi.dir = down;
+  const input = { dirs: [right], tap: right }, t = [];
+  for (let i = 1, x = g.mimi.x; t.length < 3; i++) { g.update(1 / 60, input); if (g.mimi.x !== x) { x = g.mimi.x; t.push(i / 60); } }
+  t.forEach((s, i) => assert.ok(Math.abs(s - TURN - (i + 1) / MIMI) < .04, `tile ${i + 1} after ${s} s`)); // two frames at most
 });
 
 test('Mimi turns corners without a pause while she walks', () => {
