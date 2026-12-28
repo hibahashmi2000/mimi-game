@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Mimi's Yarn Chase</title>
-<meta name="claude:search" content="A pixel-art arcade maze game starring Mimi, a grey tabby cat. The player catches mice and pigeons by looping a yarn trail around them while dogs give chase, across five rooms. Cosy, outlined retro pixel art in warm colours, with furnished rooms and a hedge garden. Similar in genre to Bad Ice Cream.">
+<meta name="claude:search" content="A pixel-art arcade maze game starring Mimi, a grey tabby cat. The player catches mice and pigeons by looping a yarn trail around them while dogs give chase, across five rooms. Cosy, outlined retro pixel art in pastel pink and chocolate brown, with furnished rooms and a hedge garden. Similar in genre to Bad Ice Cream.">
 <meta name="description" content="Loop yarn round mice, dodge the dogs. A pixel-art cat game.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="preload" href="fonts/rounded-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/rounded-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,13 +17,10 @@
     <span id="lives" role="img" aria-label="3 lives"></span>
     <b id="score">00000</b>
     <span id="time"><canvas id="iClock" width="32" height="32"></canvas><b id="clock">0:00</b></span>
-    <button id="mute" aria-pressed="false" aria-label="Mute sound"></button>
-    <button id="pause" aria-label="Pause"></button>
+    <button id="mute" aria-pressed="false" aria-label="Mute sound" title="Mute (M)"></button>
+    <button id="pause" aria-label="Pause" title="Pause (P)"></button>
   </header>
-  <div id="stage">
-    <canvas id="game" aria-label="Game board"></canvas>
-    <p id="toast" role="status"></p>
-  </div>
+  <div id="stage"><canvas id="game" aria-label="Game board"></canvas></div>
   <footer id="tray" hidden>
     <span id="slots" role="img"></span>
     <span class="meter" title="Yarn left"><canvas id="iYarn" width="32" height="32"></canvas><i><u id="yarn"></u></i></span>

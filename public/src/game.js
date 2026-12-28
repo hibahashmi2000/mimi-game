@@ -27,8 +27,8 @@ export function enclosed(loop) {
 }
 
 export class Game {
-  constructor(index, rnd = Math.random) {
-    const L = this.level = LEVELS[index];
+  constructor(index, rnd = Math.random, L = LEVELS[index]) {
+    this.level = L;
     Object.assign(this, { index, rnd, time: 0, score: 0, lives: 3, yarn: YARN_MAX, trail: [], cut: false, events: [], state: 'play', hits: 0, caught: null,
       swish: 0, zoom: 0, safe: 0, hidden: false, critters: [], timers: [], bowl: null, nip: null, bowlIn: 14, nipIn: L.nip ? 18 : Infinity, spawnIn: 0 });
     this.solid = new Set();

@@ -117,16 +117,28 @@ const HERO = {
 };
 export const hero = kind => memo('h' + kind, () => { const r = new Pix(48, 54); HERO[kind](r); return big(r); });
 
-// 9-slice frames for the interface: carved wood and cream paper
+// ---- Interface: strawberry milk and chocolate ----
+export const UI = { line: '#4b2a20', cocoa: ['#b98672', '#8a5a48', '#643b2d'], pink: ['#ffe9ef', '#f7bccb', '#e592a9'], milk: '#fff5f7' };
+// 9-slice frames. panel: chocolate round pale pink. btn: pink. go: chocolate. tray: the hollow of a meter.
 export const frame = kind => {
-  const r = new Pix(24, 24), [line, l, m, d, fill, lo] = { gold: [INK, '#f0cd84', '#c39a4c', '#8a642a', '#fdf1de', '#fdf1de'], btn: [INK, '#fff8ea', '#f6ddb0', '#d3a566', '#fbe6bd', '#eec98c'], go: [INK, '#f7a996', '#dc5f4e', '#97302e', '#dc5f4e', '#bf4640'], tray: [INK, '#5c2c1c', '#74401f', '#c98a58', '#4a2413', '#3f1e12'] }[kind];
-  r.rect(0, 0, 24, 24, line); r.rect(1, 1, 22, 22, m); r.rect(1, 1, 22, 1, l); r.rect(1, 1, 1, 22, l); r.rect(1, 22, 22, 1, d); r.rect(22, 1, 1, 22, d); r.rect(3, 3, 18, 18, kind === 'gold' ? line : d); r.rect(4, 4, 16, 16, fill); r.rect(4, 18, 16, 2, lo); r.rect(4, 4, 16, 1, kind === 'gold' ? '#fff' : l);
+  const [, cm, cd] = UI.cocoa, [pl, pm, pd] = UI.pink, r = new Pix(24, 24);
+  const [l, m, d, edge, fill, lo] = { panel: [...UI.cocoa, UI.line, UI.milk, UI.milk], btn: [pl, pm, pd, pd, '#ffdbe4', '#f9c6d3'], go: [UI.cocoa[0], cm, cd, cd, '#7a4a39', '#6b3f30'], tray: [cd, cm, UI.cocoa[0], UI.line, '#5a3226', '#4b2a20'] }[kind];
+  r.rect(0, 0, 24, 24, UI.line); r.rect(1, 1, 22, 22, m); r.rect(1, 1, 22, 1, l); r.rect(1, 1, 1, 22, l); r.rect(1, 22, 22, 1, d); r.rect(22, 1, 1, 22, d); r.rect(3, 3, 18, 18, edge); r.rect(4, 4, 16, 16, fill); r.rect(4, 18, 16, 2, lo); if (kind !== 'go') r.rect(4, 4, 16, 1, kind === 'panel' ? '#fff' : l);
   for (const [x, y] of [[0, 0], [1, 0], [0, 1], [23, 0], [22, 0], [23, 1], [0, 23], [1, 23], [0, 22], [23, 23], [22, 23], [23, 22]]) r.d[y * 24 + x] = null;
-  for (const [x, y] of [[1, 1], [22, 1], [1, 22], [22, 22]]) r.d[y * 24 + x] = line;
+  for (const [x, y] of [[1, 1], [22, 1], [1, 22], [22, 22]]) r.d[y * 24 + x] = UI.line;
   return r.canvas().toDataURL();
 };
-// Page background: soft peach with a woven flower pattern
-export const blanket = () => {
-  const r = new Pix(48, 48); r.rect(0, 0, 48, 48, '#f6c9a6'); for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const x = 12 + i * 24, y = 12 + j * 24; if ((i + j) % 2) { for (const [a, b] of [[0, -4], [0, 3], [-4, 0], [3, 0]]) { r.rect(x + a - 1, y + b - 1, 3, 3, '#fbdabd'); } r.rect(x - 1, y - 1, 3, 3, '#f0b48c'); } else { r.rect(x - 1, y - 2, 2, 4, '#f0b991'); r.rect(x - 2, y - 1, 4, 2, '#f0b991'); } }
+// Page background: pastel pink with paw prints
+export const paws = () => {
+  const r = new Pix(56, 56), paw = (x, y, c) => { r.art(x, y, ['...cc.cc...', '...cc.cc...', '.cc.....cc.', '.cc.ccc.cc.', '...ccccc...', '..ccccccc..', '..ccccccc..', '...cc.cc...'], { c }); };
+  r.rect(0, 0, 56, 56, '#f9d0da'); paw(8, 9, '#fbdee5'); paw(36, 37, '#fbdee5');
   return r.canvas().toDataURL();
 };
+// Small signs: Mimi's face in few pixels marks the chosen button, plus stars and a padlock
+const SIGN = {
+  cat: [13, 11, r => r.art(0, 0, ['.##.......##.', '.#m#.....#m#.', '.#mm#####mm#.', '.#mmmmmmmmm#.', '##mm#mmm#mm##', '.#mm#mmm#mm#.', '##mwwwpwwwm##', '.#wwwwwwwww#.', '..#wwwwwww#..', '...#######...'], { '#': UI.line, m: '#b9b6bd', w: '#fff5ea', p: '#e58ba0' })],
+  star: [14, 13, r => star(r, ['#ffe9a3', '#f8c95a', '#dd9a3a'])], nostar: [14, 13, r => star(r, ['#f9dbe2', '#f3cbd5', '#f3cbd5'], '#d59aab')],
+  lock: [14, 16, r => { r.rr(3, 0, 8, 10, UI.line); r.rr(4, 1, 6, 9, '#fff'); r.rect(6, 3, 2, 5, UI.line); r.rr(0, 6, 14, 10, UI.line); r.rect(1, 7, 12, 8, '#ffe3ea'); r.rect(1, 14, 12, 1, UI.pink[1]); r.rect(6, 9, 2, 4, UI.line); }],
+};
+function star(r, [l, m, d], line = UI.line) { r.half(0, 0, ['......#', '.....#l', '.....#l', '######l', '#llllll', '.#mmmmm', '..#mmmm', '..#mmmm', '..#mmmm', '.#mmmdd', '.#mdd##', '.###...'], { '#': line, l, m, d }); }
+export const sign = k => { const [w, h, f] = SIGN[k], r = new Pix(w, h); f(r); return r.canvas().toDataURL(); };

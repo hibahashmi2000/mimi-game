@@ -45,6 +45,17 @@ See README.md for controls and what each file does.
   clean shapes instead of speckle or gradients, warm rather than neon colours.
 - Furniture shows its top and its front. Neighbouring blocks join into one counter, table or hedge.
 
+## Interface
+
+- Colours are pastel pink and chocolate brown (`UI` in `tiles.js`), never red and beige. Frames and signs are pixel art.
+- The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
+- No captions or messages over a room while it is played. What a player needs to know goes in How to play.
+- Title screen, then Choose a room, then the room: separate screens. Pause is a small panel with a plain list.
+- Buttons in one list or row are all the same size. The main one differs by colour only.
+- The chosen button (hover or keyboard focus) has Mimi's simple face at both ends. On a room card, or where there is no space, one face looks over the top.
+- How to play goes in steps (`LESSONS` in `lessons.js`): a moving scene played by the real rules, keys that light up, and a few left-aligned words.
+  The tests play every scene and check it shows what its words promise.
+
 ## Grid rules
 
 - A room is 13 x 11 tiles of 32 px, plus a one-tile wall ring. Rooms are text maps in `public/src/levels.js`.
@@ -55,5 +66,5 @@ See README.md for controls and what each file does.
 ## Code notes
 
 - `game.js` holds rules only and never draws, so it can be tested without a browser.
-- All art is drawn in code (`pix.js`, `sprites.js`, `tiles.js`). There are no image files.
+- All art is drawn in code (`pix.js`, `sprites.js`, `tiles.js`). There are no image files. The font is the only asset.
 - Check interface changes on desktop, a portrait phone and a landscape phone; each has its own layout in `style.css`.

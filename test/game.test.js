@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game, enclosed, DIRS, SCARE, GHOST } from '../public/src/game.js';
 import { LEVELS, KINDS, W, H } from '../public/src/levels.js';
+import { LESSONS, Lesson } from '../public/src/lessons.js';
 
 const { up, down, left, right } = DIRS;
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -224,4 +225,19 @@ test('a loop catches a pigeon flying over it', () => {
   g.critters.push(Object.assign(g.actor(3, 5, 'pigeon'), { mv: { x: 4, y: 0 }, p: .5, rest: 0, age: 0 }));
   walk(g, [right, right, down, down, left, left, up, up]);
   assert.deepEqual([g.left, g.critters.length], [1, 0]);
+});
+
+test('every how-to-play scene shows what its words promise', () => {
+  const promised = [['treat'], [], ['loop'], ['trip'], ['swish', 'sneeze'], ['pounce'], ['heal', 'nip', 'bonk', 'hide']];
+  LESSONS.forEach((lesson, i) => {
+    const l = new Lesson(i), seen = {}, first = l.game;
+    let longest = 0;
+    for (let n = 0; n < 60 * 20 && l.game === first; n++) { for (const e of l.step(1 / 60)) (seen[e.type] ??= []).push(e); if (l.game.dogs[0]?.why === 'sneeze') seen.sneeze = true; longest = Math.max(longest, l.game.trail.length); }
+    assert.notEqual(l.game, first, `${lesson.title} never ends`);
+    assert.ok(!seen.hit, `${lesson.title} costs Mimi a heart`);
+    if (i === 1) { assert.ok(longest > 8); assert.ok(!seen.empty && !seen.loop); } else for (const type of promised[i]) assert.ok(seen[type], `${lesson.title}: no ${type}`);
+    if (i === 0) assert.equal(seen.treat.length, lesson.room.treats.length);
+    if (i === 2) assert.equal(seen.loop[0].n, 2);
+    if (i === 5) assert.equal(seen.pounce.length, 3);
+  });
 });

@@ -1,7 +1,7 @@
 import { W, H } from './levels.js';
 import { SCARE, GHOST } from './game.js';
 import { mimiSprite, scaredSprite, ghostSprite, dogSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, item, strand } from './sprites.js';
-import { T, UP, INK, C, block, walls, floor, hero } from './tiles.js';
+import { T, UP, INK, C, UI, block, walls, floor, hero } from './tiles.js';
 import { Pix, memo } from './pix.js';
 
 // The room plus one ring of border tiles, so the whole picture is an exact grid.
@@ -35,12 +35,13 @@ function digits(g, text, x, y, c, k = 2) {
 const blot = w => memo('s' + w, () => { const r = new Pix(w, 8); r.ell(w / 2 - .5, 3.5, w / 2 - .5, 3.5, SHADE); return r.canvas(); });
 
 export class View {
-  constructor(canvas) {
-    this.out = canvas; this.low = document.createElement('canvas'); this.low.width = VW; this.low.height = VH;
+  // crop: the part of the room to show, in the room's own pixels
+  constructor(canvas, crop = [0, 0, VW, VH]) {
+    this.out = canvas; this.crop = crop; this.low = document.createElement('canvas'); this.low.width = VW; this.low.height = VH;
     this.g = this.low.getContext('2d'); this.g.imageSmoothingEnabled = false; this.fx = []; this.size(2);
   }
   // Draw at a whole-number scale, then let the browser shrink it, so every pixel comes out the same size.
-  size(n) { if (this.out.width !== VW * n) { this.out.width = VW * n; this.out.height = VH * n; } this.og = this.out.getContext('2d'); this.og.imageSmoothingEnabled = false; }
+  size(n) { const [, , w, h] = this.crop; if (this.out.width !== w * n) { this.out.width = w * n; this.out.height = h * n; } this.og = this.out.getContext('2d'); this.og.imageSmoothingEnabled = false; }
   start(game) { this.game = game; this.fx = []; this.bg = document.createElement('canvas'); this.bg.width = VW; this.bg.height = VH; room(this.bg.getContext('2d'), game.level); this.blocks = look(game.level); }
   event(e) {
     if (e.points) this.fx.push({ k: 'num', x: X(e.x) + 16, y: Y(e.y) - 10, t: 0, life: 1.1, text: '+' + e.points, c: e.points >= 50 ? '#ffd25e' : '#fff' });
@@ -92,7 +93,7 @@ export class View {
       if (f.k === 'num') digits(g, f.text, f.x, f.y - f.t * 18, f.c);
       if (f.k === 'ring') { const r = 16 + f.t / f.life * 70; for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283; b(X(p.x) + 16 + Math.cos(a) * r, Y(p.y) + 16 + Math.sin(a) * r * .85, 4, 4, i % 2 ? '#fff' : '#aeaab4'); } }
     }
-    this.og.drawImage(this.low, 0, 0, this.out.width, this.out.height);
+    this.og.drawImage(this.low, ...this.crop, 0, 0, this.out.width, this.out.height);
   }
   shadow(b, x, y, w) { this.g.drawImage(blot(w), Math.round(X(x)) + 16 - w / 2, Math.round(Y(y)) + 24); }
   // The trail is one thin strand from the ball, or from a snapped end, to wherever Mimi is right now.
@@ -140,17 +141,24 @@ export class View {
   }
 }
 
-// Title picture, 300 x 170. Everything is drawn with one 4 px pixel: Mimi on her strand of yarn, a dog and a passing mouse.
-export function drawTitle(c, now) {
-  const g = c.getContext('2d'), b = (x, y, w, h, q) => { g.fillStyle = q; g.fillRect(x, y, w, h); }; g.imageSmoothingEnabled = false;
-  b(0, 0, 300, 170, '#a9c9b4'); for (let x = 0; x < 300; x += 40) b(x, 0, 20, 104, '#b4d2bd');
-  b(0, 100, 300, 4, INK); b(0, 104, 300, 8, '#fff6ec'); b(0, 112, 300, 4, INK);
-  for (let y = 0; y < 2; y++) for (let x = 0; x < 10; x++) b(x * 32 - 8, 116 + y * 32, 32, 32, (x + y) % 2 ? '#efcb98' : '#e4b981');
-  const shade = (x, y, w) => b(x, y, w, 8, 'rgba(42,20,24,.26)'), wag = Math.floor(now * 5) % 4;
-  g.drawImage(mouseSprite(false, Math.floor(now * 8) % 2, false, 4), Math.round((now * 26) % 460 / 4) * 4 - 80, 60);
-  for (const s of [SHADE, '']) for (const x of [8, 72, 136, 200]) g.drawImage(strand(x > 8 ? 'w' : '', 'e', s, 4), x, 100);
-  g.drawImage(item('yarn', 4), 8, 100);
-  shade(212, 148, 72); g.drawImage(dogSprite('bulldog', 'down', 'sit', Math.floor(now / 3) % 2 ? 'pant' : 'on', 4), 200, 48);
-  g.drawImage(pigeonSprite(0, true, Math.floor(now * 6) % 2 ? 'up' : 'down', 4), 300 - Math.round((now * 34 + 256) % 460 / 4) * 4, 12);
-  g.drawImage(mimiSprite('down', 'sit', [0, 1, 2, 1][wag], Math.floor(now * 6) % 23 === 0 ? 'blink' : 'calm', 4), 122, 28);
+// The title screen is one wide room, w x h art pixels: Mimi and her yarn, the bulldog, a pigeon and a mouse running past.
+export function drawTitle(c, now, w, h) {
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext('2d'), b = (x, y, a, d, q) => { g.fillStyle = q; g.fillRect(x, y, a, d); }, F = h - 24, mid = Math.floor(w / 2); // F: where the floor starts
+  b(0, 0, w, F, '#f9d0da'); for (let x = mid % 24 - 24; x < w; x += 24) b(x, 0, 12, F, '#fbdce4');
+  b(0, F - 7, w, 7, UI.line); b(0, F - 6, w, 5, UI.milk); b(0, F - 2, w, 1, UI.pink[1]);
+  for (let y = 0; y < 3; y++) for (let x = -1; x < w / 16 + 1; x++) b(x * 16 + mid % 16 - 8, F + y * 16, 16, 16, (x + y) % 2 ? '#c99a84' : '#bd8c76');
+  const shade = (x, y, a) => b(x, y, a, 3, SHADE), yarn = mid - 38;
+  const run = Math.round((now * 24 + mid * .3) % (w + 120)) - 40; shade(run + 3, F + 3, 10); g.drawImage(mouseSprite(false, Math.floor(now * 8) % 2, false, 1), run, F - 9);
+  for (const s of [SHADE, '']) for (let x = 0; x < 2; x++) g.drawImage(strand(x ? 'w' : '', 'e', s, 1), yarn + x * 16, F - 1);
+  g.drawImage(item('yarn', 1), yarn, F - 1);
+  shade(mid - 9, F + 14, 17); g.drawImage(mimiSprite('down', 'sit', [0, 1, 2, 1][Math.floor(now * 5) % 4], Math.floor(now * 6) % 23 === 0 ? 'blink' : 'calm', 1), mid - 12, F - 11);
+  shade(mid + 20, F + 14, 18); g.drawImage(dogSprite('bulldog', 'down', 'sit', Math.floor(now / 3) % 2 ? 'pant' : 'on', 1), mid + 17, F - 11);
+  if (w > 170) { shade(mid - 72, F + 13, 12); g.drawImage(pigeonSprite(0, false, Math.floor(now * 3) % 5 < 2 ? 'peck' : 'stand', 1), mid - 74, F); }
+}
+// A room's picture for the menu: its centrepiece on its own floor
+export function roomPicture(L) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 128; c.height = 128;
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = floor(L.theme, x, y); g.fillRect(x * T, y * T, T, T); }
+  g.fillStyle = SHADE; g.fillRect(20, 116, 92, 6); g.fillRect(112, 30, 4, 92); g.drawImage(hero(L.hero.kind), 16, 8); return c;
 }

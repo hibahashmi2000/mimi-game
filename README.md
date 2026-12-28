@@ -11,6 +11,9 @@ livelier prey by pouncing or looping yarn around it, and stay away from the dogs
 | Lay yarn | Hold Space | Hold "Yarn" |
 | Tail swish | X or Shift | "Swish" |
 | Pause / mute | P / M | Buttons at the top |
+| Menus | Arrow keys or WASD, then Space or Enter. Esc goes back | Tap |
+
+The title screen leads to How to play and to Choose a room, where each cleared room unlocks the next.
 
 ## What Mimi catches
 
@@ -49,8 +52,11 @@ No build step and no dependencies. `npm start` serves `public/` at http://localh
 - `public/src/sprites.js`: characters and items.
 - `public/src/tiles.js`: the colour palette, blocks, walls, floors, centrepieces and interface frames.
 - `public/src/render.js`: draws the room and characters.
+- `public/src/lessons.js`: the How to play steps: their words, and a small scripted scene for each that runs on the real rules.
 - `public/src/main.js`: input, menus and the game loop.
 - `public/src/audio.js`: sound effects and music.
+
+The font is M PLUS Rounded 1c, kept in `public/fonts/` with its licence (SIL Open Font License).
 
 ## Live site
 
