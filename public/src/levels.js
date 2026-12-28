@@ -98,7 +98,7 @@ const ROOMS = [
   { name: 'Bedroom 1', theme: 'bedroom', hero: 'bed', max: 4, par: 85, nip: true,
     waves: [
       { kind: 'fish', tip: 'New: the dachshund! It sniffs out your path. Swish to wipe the scent.' },
-      { kind: 'mouse', n: 5, tip: 'Quicker mice! Lead the dachshund the long way round.' },
+      { kind: 'mouse', n: 5, tip: "Quicker mice! Circling won't fool the dachshund: swish instead." },
       { kind: 'dot', n: 3, tip: 'New: laser dots! Too fast to chase. Pounce when they stop.' }],
     map: ['   ff 3 ff   ',
           '  #  HHH  #  ',

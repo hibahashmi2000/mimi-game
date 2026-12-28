@@ -18,7 +18,8 @@ See README.md for controls and what each file does.
   At most three kinds a room, so no room gets too long. Later rooms swap easy kinds for harder ones: pigeons unlock in the
   living room, laser dots in the bedroom, frogs in the garden, and the party rooms have the three hardest.
 - Dogs differ in how clever they are, after real-life impressions of the breeds (`DOGS` in `levels.js`, one brain each in `game.js`).
-  In order: bulldog walks straight and turns only when blocked, puppy charges to where it saw Mimi, dachshund follows her exact path by scent,
+  In order: bulldog walks straight and turns only when blocked, puppy charges down the row or column where it saw Mimi until something is in the way,
+  dachshund follows her path by scent but skips its loops,
   German shepherd takes the shortest way, border collie cuts her off and hops over yarn.
 - Ten rooms, two for each place. As in Bad Ice Cream, a new dog comes alone, and the next room has one dog more.
   One breed a room until the shepherd; at most two dogs a room, because cleverer dogs count for more.

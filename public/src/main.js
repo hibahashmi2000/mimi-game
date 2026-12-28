@@ -107,7 +107,7 @@ function pause() { mode = 'pause'; letGo(); music(false); show(`<h2>Paused</h2><
 function resume() { mode = 'play'; menu.innerHTML = ''; music(true); }
 // Advice after a lost room, about its cleverest dog
 const ADVICE = {
-  bulldog: 'The bulldog only turns when it bumps into something, so step out of its line.', puppy: 'Step round a corner when the puppy barks. It runs to where it saw you.',
+  bulldog: 'The bulldog only turns when it bumps into something, so step out of its line.', puppy: 'Step round a corner when the puppy barks. It charges straight on until it bumps into something.',
   dachshund: 'Swish your tail and the dachshund loses your scent.', shepherd: "Run across the shepherd's path with yarn out and it will trip.", collie: 'Double back when the collie runs ahead of you, or close a loop round it.',
 };
 function finish() {

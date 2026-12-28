@@ -277,12 +277,12 @@ export class Game {
   stepDog(d, dt) {
     const B = DOGS[d.kind];
     if (d.wait > 0) { d.wait -= dt; return; }
-    if (d.stun > 0) { d.goal = null; d.alert = 0; if ((d.stun -= dt) <= 0) { d.stun = 0; d.why = ''; } return; }
+    if (d.stun > 0) { d.charging = false; d.alert = 0; if ((d.stun -= dt) <= 0) { d.stun = 0; d.why = ''; } return; }
     d.wary = Math.max(0, d.wary - dt);
     if (d.alert > 0) { d.alert -= dt; return; }
     if (d.pant > 0) { if ((d.pant -= dt) <= 0) d.chase = B.chase; return; }
     if (B.chase) d.chase -= dt;
-    this.move(d, dt, d.goal ? B.charge : B.speed, () => {
+    this.move(d, dt, d.charging ? B.charge : B.speed, () => {
       if (d.stun || d.alert > 0 || d.pant > 0) return null;
       if (d.chase <= 0) { d.pant = B.rest; return null; }
       return this[B.brain](d, D4.filter(v => this.open(d.x + v.x, d.y + v.y)), B);
@@ -297,11 +297,11 @@ export class Game {
   // ---- Dog brains, simplest first. Each gets the open ways out of the dog's tile and picks one, or null to stay put. ----
   // Bulldog: straight on until something is in the way, then any way at all. It never looks for Mimi.
   wander(d, o) { return o.includes(d.dir) ? d.dir : o[Math.floor(this.rnd() * o.length)]; }
-  // Puppy: charges to where it saw Mimi down a clear line, then has forgotten her. Yarn is even better than cats.
+  // Puppy: sees Mimi down a clear line and charges until something is in the way, wherever she has gone. Yarn is even better than cats.
   spot(d, o, B) {
-    if (d.goal) {
-      if (d.x !== d.goal.x || d.y !== d.goal.y) return d.dir;
-      d.goal = null; d.pant = B.rest; return null;
+    if (d.charging) {
+      if (o.includes(d.dir)) return d.dir;
+      d.charging = false; d.pant = B.rest; return null;
     }
     if (this.trail.length > 3) {
       const near = this.trail.slice(0, -2).reduce((a, t) => { const g = Math.abs(t.x - d.x) + Math.abs(t.y - d.y); return g < a.g ? { ...t, g } : a; }, { g: 5 });
@@ -309,14 +309,15 @@ export class Game {
     }
     const v = !this.hidden && this.sees(d, this.mimi, B.sight);
     if (!v) return this.amble(d, o);
-    d.dir = v; d.goal = { x: this.mimi.x, y: this.mimi.y }; d.alert = B.alert; this.emit('spot');
+    d.dir = v; d.charging = true; d.alert = B.alert; this.emit('spot');
     return null;
   }
-  // Dachshund: once it finds Mimi's trail it walks the very same tiles in the same order, however long the way round.
+  // Dachshund: once it finds Mimi's trail it walks the tiles she walked, in her order. Where the trail crosses itself it takes the fresher branch.
   sniff(d, o) {
     const step = t => o.find(v => d.x + v.x === t.x && d.y + v.y === t.y), last = this.path.at(-1);
     if (this.hidden) { d.nose = null; return this.amble(d, o); }
-    if (d.nose == null) d.nose = this.path.findLast(t => t.x === d.x && t.y === d.y)?.n;
+    const here = this.path.findLast(t => t.x === d.x && t.y === d.y);
+    if (here && !(here.n <= d.nose)) d.nose = here.n;
     const next = this.path.find(t => t.n === d.nose + 1);
     if (next && step(next)) { d.nose = next.n; return step(next); }
     if (d.nose === last.n && last.x === d.x && last.y === d.y) return o.includes(this.mimi.mv) ? this.mimi.mv : null; // right behind her

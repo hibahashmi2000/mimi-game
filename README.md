@@ -33,8 +33,8 @@ Each breed has its own brain, from the simplest to the cleverest.
 | Dog | Brain | How to beat it |
 |---|---|---|
 | Bulldog | Walks straight until it bumps into something, then turns any way. Never looks for Mimi. | Stay out of its line. |
-| Puppy | Charges to where it saw Mimi down a clear row or column, then pants. | Step round a corner, or distract it with yarn. |
-| Dachshund | Finds Mimi's scent and walks her exact path. | Swish or hide in a box to wipe the scent, or outrun it: scent fades after 10 seconds. |
+| Puppy | When it sees Mimi down a clear row or column, charges straight on until something is in the way, then pants. | Step round a corner, or distract it with yarn. |
+| Dachshund | Finds Mimi's scent and follows her path, skipping any loops in it. | Swish or hide in a box to wipe the scent, or outrun it: scent fades after 10 seconds. |
 | German shepherd | Takes the shortest way to Mimi, with rests. | Trip it with yarn, or hide. |
 | Border collie | Runs to where Mimi is going, with rests, and hops over yarn. | Double back, or close a loop round it. |
 

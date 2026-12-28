@@ -245,14 +245,14 @@ test('bulldogs get into the middle of their rooms instead of circling the edge',
   }));
 });
 
-test('the puppy charges to where it saw Mimi down a clear line, then has to catch its breath', () => {
-  const [g, d] = pen('puppy', 2, 5, { x: 8, y: 5 });
+test('the puppy charges to the end of the line where it saw Mimi, then has to catch its breath', () => {
+  const [g, d] = pen('puppy', 2, 5, { x: 6, y: 5 }); g.solid.add(5 * W + 11);
   g.stepDog(d, 1 / 60);
   assert.ok(d.alert > 0 && !d.mv); // a warning first
   assert.ok(g.events.some(e => e.type === 'spot'));
-  Object.assign(g.mimi, { x: 9, y: 9 }); // she steps out of the way
-  const seen = paws(g, d, 1.9);
-  assert.deepEqual(seen, [2, 3, 4, 5, 6, 7, 8].map(x => [x, 5]));
+  Object.assign(g.mimi, { x: 6, y: 9 }); // she steps out of the way, and it runs on past
+  const seen = paws(g, d, 2.5);
+  assert.deepEqual(seen, [2, 3, 4, 5, 6, 7, 8, 9, 10].map(x => [x, 5]));
   assert.ok(d.pant > 0);
 });
 
@@ -260,7 +260,7 @@ test('the puppy does not see Mimi round a corner, past furniture, too far off or
   for (const [mimi, change] of [[{ x: 8, y: 6 }], [{ x: 8, y: 5 }, g => g.solid.add(5 * W + 5)], [{ x: 10, y: 5 }], [{ x: 8, y: 5 }, g => { g.hidden = true; }]]) {
     const [g, d] = pen('puppy', 2, 5, mimi); change?.(g);
     g.stepDog(d, 1 / 60);
-    assert.ok(!d.goal && d.mv);
+    assert.ok(!d.charging && d.mv);
   }
 });
 
@@ -271,7 +271,7 @@ test('the puppy goes for the yarn even when it can see Mimi', () => {
   assert.equal(d.why, 'chew');
 });
 
-test('the dachshund walks the very path Mimi took, and loses it when she swishes', () => {
+test('the dachshund walks the path Mimi took, and loses it when she swishes', () => {
   const [g, d] = pen('dachshund', 1, 0, { x: 1, y: 1 }), path = [right, right, right, down, down, left, left, down, down, right, right, right];
   g.dogs = []; walk(g, path, false); g.dogs = [d];
   const tiles = path.reduce((l, v) => [...l, [l.at(-1)[0] + v.x, l.at(-1)[1] + v.y]], [[1, 1]]);
@@ -280,6 +280,12 @@ test('the dachshund walks the very path Mimi took, and loses it when she swishes
   g.stepDog(d, 1 / 60); assert.ok(d.nose);
   g.swish = 0; g.update(1 / 60, { dirs: [], swish: true }); Object.assign(d, { stun: 0, mv: null, x: 3, y: 1 });
   g.stepDog(d, 1 / 60); assert.equal(d.nose, undefined);
+});
+
+test('the dachshund leaves out a loop in the path', () => {
+  const [g, d] = pen('dachshund', 1, 4, { x: 2, y: 4 });
+  g.dogs = []; walk(g, [right, right, right, up, up, left, left, down, down, down, down], false); g.dogs = [d]; // round and back over 3,4
+  assert.deepEqual(paws(g, d, 4), [[1, 4], [2, 4], [3, 4], [3, 5], [3, 6]]);
 });
 
 test('the scent fades, but not under Mimi herself', () => {
