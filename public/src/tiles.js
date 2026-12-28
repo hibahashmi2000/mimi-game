@@ -54,7 +54,7 @@ const BLOCK = {
   party: m => joined(m, { top: [...CHECK, ...CHECK], front: CLOTH_FRONT, pal: { '#': INK, w: '#fff4ea', p: '#f2ab9b', r: '#dc6a5a', R: '#c4574c', k: DARK } }),
 };
 function armchair() { // the couch's little brother: arched back, rolled arms, one deep seat
-  const r = new Pix(16, 22), W = C.walnut;
+  const r = new Pix(16, 22), W = C.navy;
   for (const x of [1, 11]) { r.rect(x, 18, 4, 4, INK); r.rect(x + 1, 18, 2, 3, C.gold[1]); r.rect(x + 2, 18, 1, 3, C.gold[2]); }
   r.box(2, 16, 12, 4, C.gold, INK);
   r.soft(1, 0, 14, 15, 5, W, INK); r.soft(3, 3, 10, 9, 3, W, INK);
