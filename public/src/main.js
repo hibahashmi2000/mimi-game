@@ -95,7 +95,7 @@ function show(kind, html) { scene = null; menu.className = kind; menu.innerHTML 
 function leave() { mode = 'menu'; game = null; music(false); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true; }
 function title() {
   leave();
-  show('title', `<canvas id="room" role="img" aria-label="A ball of yarn on the floor"></canvas>
+  show('title', `<canvas id="room" role="img" aria-label="Mimi with one paw on her ball of yarn"></canvas>
     <h1>Mimi’s <span>Yarn Chase</span></h1><div class="list"><button class="go" data-do="levels">Play</button><button data-do="help">How to play</button></div>`);
 }
 function levels() {
@@ -194,9 +194,9 @@ function hud() {
 }
 function loop(t) {
   const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock += dt;
-  if ($('room')) { // whole art pixels: as big as fits, with room for the yarn under the buttons
+  if ($('room')) { // whole art pixels: as big as fits, with room for Mimi under the buttons
     const { innerWidth: w, innerHeight: h } = window, k = Math.max(3, Math.min(6, Math.floor(Math.min(w / 90, h / 125))));
-    drawTitle($('room'), Math.ceil(w / k), Math.ceil(h / k), menu.querySelector('.list').getBoundingClientRect().bottom / k, k * devicePixelRatio); $('room').style.width = Math.ceil(w / k) * k + 'px';
+    drawTitle($('room'), Math.ceil(w / k), Math.ceil(h / k), menu.querySelector('.list').getBoundingClientRect().bottom / k, k * devicePixelRatio, !calm && clock % 4 > 3.85); $('room').style.width = Math.ceil(w / k) * k + 'px';
   }
   if (scene) {
     if (!calm) playScene(dt);

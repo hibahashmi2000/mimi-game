@@ -193,6 +193,72 @@ function dog(kind, dir, step, mood) {
 }
 export const dogSprite = (kind, dir, step, mood, k = 2) => memo(`d${kind}${dir}${step}${mood}${k}`, () => big(dog(kind, dir === 'left' || dir === 'right' ? 'side' : dir, step, mood), dir === 'left', k));
 
+// ---- Mimi on the title screen only: a large drawing with one paw on her yarn, in the same coat, eyes and yarn colours ----
+const PORTRAIT = [
+  '.............................................##.............................',
+  '............................................#ll#............................',
+  '...........................................#llll#...........................',
+  '..........................................#lllll#...........................',
+  '....................#.....................#lllpll#..........................',
+  '...................#l##...................#lllplll#.........................',
+  '..................#llll#..................#llpppll#.........................',
+  '..................#lllll#................#lllppplll#........................',
+  '..................#lllll#................#llpppppll#........................',
+  '.................#llpllll#............###lllppppplls#.......................',
+  '.................#llppllll#.....######dlllllllllllls#.......................',
+  '.................#llpppllll#####lldlllddlllllmmmmmms#.......................',
+  '.................#llpppppllllldllldlllddmmmmmmmmmmmm#.......................',
+  '.................#llpppplllllldllmddmmddmmmmmmmmmmmm#.......................',
+  '.................#lllllllllmmmdmmmddmmmdmmmmmmmmmmmms#......................',
+  '.................#lllmmmmmmmmmdmmmddmmmmmmmmmmmmmmddd#......................',
+  '.................#mmmmmmmmmmmmmmmmmmmmmmmmdddddmmmmmd#......................',
+  '.................#mmmmmmmmmmmmmmmmmmmmmmmdeeeeedmmmms#......................',
+  '.................#mmmmmmmmmmmmmmmmmwmmmmdeeH##eedmmmd#......................',
+  '.................#mmmmmmmmdddddmmmmwwmmmdeHH###edmmdd#......................',
+  '.................#mmdmmmmdeeeeedmmmwwwmmde#####edmmms#..#...................',
+  '.................#dddmmmdeeH##eedmwwwwmmde#####edmmms###....................',
+  '.................#mmmmmmdeHH###edmwwwwwmdee###eedmm###......................',
+  '..................#mmmmmde#####edmwwwwwwwdeeeeedmppss#......................',
+  '..................#dddmmde#####edwwwwwwwwwdddddmpppp#.......................',
+  '..................#dmmmmdee###eedwwwnnnwwwwwwmmmppp######...................',
+  '...................#mmmmmdeeeeedwwwwwnwwwwwwwwmmmss#........................',
+  '................#######mmmdddddwwww#w#w#wwwwwwmssss#........................',
+  '....................#mppppmmmwwwwwww#w#wwwwwwsssss#.........................',
+  '.....................#ppppmmmwwwwwwwwwwwwwwccsss##..........................',
+  '.....................###pmmmmwwwwwwwwwwwccccss##s#..........................',
+  '...................#####ssssssccccccccccccs###mmms#.........................',
+  '..................#.....#ssssssscccccccs###mmmmmmss#........................',
+  '.........................###############wwwmmmmmmms#........................',
+  '................................##mmmwwwwwwwmmmmmmms#.......................',
+  '...............................#mmmmmwwwwwwwmmmmmmmss#......................',
+  '............................###mdmmmmwwwwwwwmmmmmmmms#......................',
+  '........................####mdmddmmmmwwwwwwwmmmmmmmmms#.....................',
+  '...................IIII#wwwmddmddmmmswwwwwwwmmmmmmmmmms#....................',
+  '.................IIDRR#wwwwwddmdmsssswwwwwwwwmmmmmmmmmdd#............####...',
+  '................IAARDD#wwwwwmmmssssswwwwwwwwwmmmmmmmmddd#...........#llll#..',
+  '...............IDRRHRR#wwwwwsssss##wwwwwwwwwmmmmmmmmddmms#.........#llllll#.',
+  '..............IARDHRAD#cwwwwsss###wwwwwwwwwwmmmmm#####mmss#........#llllll#.',
+  '..............IRAHDDDRR#wcw####..#mwwwwwwwwwmmm##mmmmmmmms#........#llllll#.',
+  '.............IRDRARDRRAR###DIDI..#mwwwwwwwwwmm#mmmmmmmmmsdd#.......#mllllm#.',
+  '.............IRDRRDRRARDDRARDDI..#mwwwwwwccwm#mmmmmmmmmmmss#.......#mmmmms#.',
+  '....I........IARDDDRARRDRADDDII..#mw#wwwwcc#m#mmmmmmmmdddds#......#mmmmmms#.',
+  '...IRI.......IDDDDRARRDRRDRDIDI..#mw#wwwwcc##mmmmmmmmmmmmsss#.....#mmmmms#..',
+  '..IRRI.......IAADRAARDRRDRARDDI..#mm#wwwwcc##mmmmmmmmmmmmsss#....#dddmmms#..',
+  '.IRRRI.......IDRRRARDRRDDDDDDII..#mm#wwwwcc##mmmmmmmmdddddss#...#mddddds#...',
+  '.IRRI........IRDRARDDRADAAADIDI..#mm#wwwwcc##mmmmmmmmmmdddds####mmmmdddd#...',
+  '.IRRI.........IRARDDRADRRRDIDI...#mm#wwwwcc##mmm###mmmmmssss#mddmmmmmsd#....',
+  '.IRRRIII......IRARDRADDDDDIDDI...#mm#wwwww#mm###www###mssss#mmmddmmmss#.....',
+  '..IRRRRRIIIIIIIIIDRADRRDDIDDI....#mm#wwwww#m#wwwwwwwww#ssss#mmmddmsss#......',
+  '...IRRRRRRRRRRRRIDIDDIDDIDDI......#m#wcwcw#m#wwcwcwwww#sss#dssssddss#.......',
+  '....IIIRRRRRRRRRRIIDIDDIDII........##wwwww#s#wwwwwwwww#s##ddssssdd##........',
+  '.......IIIIIIIIIIIIIIIIII...........##############################..........'];
+export const portraitSprite = blink => memo(`portrait${blink}`, () => {
+  const r = new Pix(PORTRAIT[0].length, PORTRAIT.length);
+  r.art(0, 0, PORTRAIT, { ...M, H: '#ffffff', A: '#f08a99', R: C.yarn[1], D: C.yarn[2], I: C.yarn[3] });
+  if (blink) for (const [x, y] of [[28, 23], [44, 20]]) { for (const [i, w, h] of [[2, 5, 9], [3, 7, 7], [4, 9, 5]]) r.rect(x - i, y - (h >> 1), w, h, M.m); r.art(x - 3, y + 1, ['#.....#', '.#####.'], M); }
+  return big(r, false, 1);
+});
+
 // ---- Critters and items: 16 x 16 maps, centred on their tile ----
 export const mouseSprite = (flip, f, tired, k = 2) => memo(`mouse${flip}${f}${tired}${k}`, () => {
   const r = new Pix(16, 16), p = { '#': '#1c1014', l: '#ffffff', m: '#f1e6de', s: '#cdb8ae', p: '#eda3a6', n: '#dd7f86', k: '#1c1014', t: '#c7656f' };
