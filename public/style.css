@@ -63,16 +63,14 @@ h2{font-size:30px}
 .title h1{margin-top:clamp(14px,11vh,110px);text-align:center;font-size:clamp(48px,min(15vw,13vh),104px);line-height:.98;color:#fff;-webkit-text-stroke:.2em var(--ink);paint-order:stroke fill;filter:drop-shadow(0 .06em 0 var(--deep))}
 .title h1 span{display:block}
 
-/* Choose a room */
-.levels .card{width:min(860px,100%)}
-.rooms{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:18px 0 14px}
-.room{width:clamp(104px,(100vh - 300px)*.4,148px);padding:0;display:flex;flex-direction:column;align-items:center;font-size:15px;line-height:1.2}
-.room b{flex:1;display:grid;place-items:center;min-height:32px}
-.room .stars{height:22px;align-items:center;gap:2px}.room .stars i{width:21px;height:19.5px}
-.pic{width:100%;aspect-ratio:1;border:3px solid var(--ink);display:block;overflow:hidden}
-.pic canvas{width:100%;height:100%}
+/* Choose a room: five numbered tiles a row on every screen */
+.levels .card{width:min(700px,100%)}
+.rooms{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:20px 0 18px;padding:0 8px}
+.room{height:116px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.room b{font-size:40px;line-height:1}
+.room .stars{height:22px;align-items:center;gap:2px}.room .stars i{width:24px;height:22px}
+.lock{width:21px;height:24px;margin:-1px 0;background:var(--lock) 0 0/100% 100%;image-rendering:pixelated}
 .room:disabled{border-image-source:var(--shut);color:var(--pale)}
-.room:disabled .pic{background:var(--hole) var(--lock) center/42px no-repeat;image-rendering:pixelated}
 
 /* How to play: a square card, words above the picture. The picture takes what height is left and shows its middle. */
 .help .card{--side:min(540px,100vw - 20px,100vh - 16px);--side:min(540px,100vw - 20px,100dvh - 16px);width:var(--side);height:var(--side);display:flex;flex-direction:column;text-align:left;padding:0}
@@ -96,10 +94,8 @@ h2{font-size:30px}
 .scores{display:grid;grid-template-columns:1fr auto;gap:4px 24px;width:min(260px,100%);margin:16px auto 20px;text-align:left;font-size:20px}.scores dd{margin:0;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
 .result .row{padding:0 4px}.result .row button{flex:1 1 0;max-width:210px;padding:0;white-space:nowrap}
 
-/* small screens: the picture beside the name, so all ten rooms fit; upright, each row is one place */
-@media(max-width:620px),(max-height:480px){.rooms{gap:12px 8px}.room{display:grid;grid-template:"pic name" 1fr "pic stars" 24px/62px 1fr;height:80px;border-width:7px;font-size:14px}.room .pic{grid-area:pic}.room b{min-height:0}.room .stars{align-items:start}.room .stars i{width:16.8px;height:15.6px}}
 @media(max-width:620px){
-.rooms{margin-top:24px}.room{width:calc((100% - 8px)/2)}
+.rooms{gap:6px;padding:0;margin:18px 0 16px}.room{height:84px;border-width:7px;gap:6px}.room b{font-size:28px}.room .stars{height:14px;gap:1px}.room .stars i{width:14px;height:13px}.lock{width:14px;height:16px}
 main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#lives canvas{width:24px;height:24px}#score,#time{font-size:18px;letter-spacing:0}#score{min-width:max-content}#time{gap:2px}#time canvas{width:22px;height:22px}#slots canvas{width:22px;height:22px}
 #menu{padding:10px}.card{padding:10px 4px}h2{font-size:26px}
 .say{padding:6px 10px 10px}.say p{font-size:17px}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
@@ -110,9 +106,9 @@ main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#lives canvas{w
 #touch{position:fixed;left:0;bottom:6px;padding:0 12px;pointer-events:none}#touch>*{pointer-events:auto}#pad{width:150px;height:150px}#touch button{width:80px;height:80px;margin:0 0 0 4px}
 #menu{padding:8px}.card{padding:2px 8px}
 .title h1{font-size:min(17vh,9vw);margin-top:9vh}.title h1 span{display:inline}.title .list{flex-direction:row}
-.levels h2{font-size:24px}.levels .row button{height:46px}.rooms{margin:18px 0 12px}.room{width:calc((100% - 32px)/5)}
+.levels h2{font-size:24px}.levels .row button{height:46px}.rooms{gap:10px;margin:14px 0 12px}.room{height:86px;gap:5px}.room b{font-size:32px}
 .pause .plain{margin:4px 0}.result .stars i{width:42px;height:39px}.face{width:51px;height:39px;margin-top:6px}.result .stars{margin:6px 0}.card.result{width:min(700px,100%)}.scores{margin:8px auto 12px}.card p{margin:6px auto}
 .help .card{padding:0}.say{padding:4px 10px 8px}.say h2{font-size:22px}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
 @media(pointer:coarse){.plain button{height:40px}} /* fingers need a little more */
-@media(max-width:380px){.result .row button{font-size:17px}}
+@media(max-width:380px){.result .row button{font-size:17px}.room .stars i{width:13px;height:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}

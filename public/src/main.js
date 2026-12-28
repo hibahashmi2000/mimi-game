@@ -1,7 +1,7 @@
 import { Game, DIRS } from './game.js';
 import { LEVELS } from './levels.js';
 import { LESSONS, SHOWN, Lesson } from './lessons.js';
-import { View, drawTitle, roomPicture, VW, VH } from './render.js';
+import { View, drawTitle, VW, VH } from './render.js';
 import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite } from './sprites.js';
 import { T, UI, frame, paws, sign } from './tiles.js';
 import { play, music, mute, unlock } from './audio.js';
@@ -101,9 +101,8 @@ function title() {
 function levels() {
   leave();
   const open = LEVELS.map((_, i) => isOpen(save, i)), next = LEVELS.findIndex((_, i) => open[i] && !save.stars[i]);
-  show('levels', `<div class="card"><h2>Choose a room</h2><div class="rooms">${LEVELS.map((L, i) => `<button class="room" data-level="${i}" ${open[i] ? '' : 'disabled'} ${i === Math.max(0, next) ? 'data-first' : ''}>
-    <span class="pic"></span><b>${L.name.replace(/ (\d)/, '\u00a0$1')}</b>${open[i] ? starRow(save.stars[i] || 0) : '<span class="stars">Locked</span>'}</button>`).join('')}</div><div class="row"><button data-do="title" data-back>Back</button></div></div>`);
-  [...menu.querySelectorAll('.pic')].forEach((e, i) => { if (open[i]) e.append(roomPicture(LEVELS[i])); });
+  show('levels', `<div class="card"><h2>Choose a room</h2><div class="rooms">${LEVELS.map((_, i) => `<button class="room" data-level="${i}" aria-label="Room ${i + 1}, ${open[i] ? `${save.stars[i] || 0} of 3 stars` : 'locked'}" ${open[i] ? '' : 'disabled'} ${i === Math.max(0, next) ? 'data-first' : ''}>
+    <b>${i + 1}</b>${open[i] ? starRow(save.stars[i] || 0) : '<i class="lock"></i>'}</button>`).join('')}</div><div class="row"><button data-do="title" data-back>Back</button></div></div>`);
 }
 // How to play: one step at a time, a few words above a scene played by the real game.
 const WORDS = touch ? { move: '<b>pad</b>', yarn: 'Tap <b>Yarn</b>', swish: 'Tap <b>Swish</b>' } : { move: '<b>arrow keys</b> or <b>WASD</b>', yarn: 'Press <b>Space</b>', swish: 'Press <b>X</b>' };

@@ -149,9 +149,3 @@ export function drawTitle(c, now, w, h) {
   shade(mid + 20, F + 14, 18); g.drawImage(dogSprite('bulldog', 'down', 'sit', Math.floor(now / 3) % 2 ? 'pant' : 'on', 1), mid + 17, F - 11);
   if (w > 170) { shade(mid - 72, F + 13, 12); g.drawImage(pigeonSprite(0, false, Math.floor(now * 3) % 5 < 2 ? 'peck' : 'stand', 1), mid - 74, F); }
 }
-// A room's picture for the menu: its centrepiece on its own floor
-export function roomPicture(L) {
-  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 128; c.height = 128;
-  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = floor(L.theme, x, y); g.fillRect(x * T, y * T, T, T); }
-  under(g, L.hero.kind, 16, 20); g.drawImage(hero(L.hero.kind), 16 - over(L.hero.kind), 8); return c;
-}
