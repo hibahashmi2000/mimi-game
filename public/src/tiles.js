@@ -53,9 +53,13 @@ const BLOCK = {
   garden: m => joined(m, { top: HEDGE, rim: m.full ? null : [C.leaf[0], C.leaf[1]], front: HEDGE_FRONT, pal: { l: m.full ? '#468a20' : C.leaf[0], m: m.full ? C.leaf[2] : C.leaf[1], s: C.leaf[2], d: C.leaf[3] } }),
   party: m => joined(m, { top: [...CHECK, ...CHECK], front: CLOTH_FRONT, pal: { '#': INK, w: '#fff4ea', p: '#f2ab9b', r: '#dc6a5a', R: '#c4574c', k: DARK } }),
 };
-function armchair() {
-  const r = new Pix(16, 22);
-  r.half(0, 0, ['...#####', '..#lllll', '..#mmmmm', '..#mmmmm', '..#mmmmm', '..#mmmmm', '..#mmmmm', '..#mmmmm', '.##sssss', '#ll#ssss', '#mm#####', '#mm#llll', '#mm#mmmm', '#mm#mmmm', '#mm#ssss', '#mm#####', '#mm#ssss', '#mm#ssss', '#mm#ssss', '#ss#ssss', '########', '.##.....'], tones(C.walnut));
+function armchair() { // the couch's little brother: arched back, rolled arms, one deep seat
+  const r = new Pix(16, 22), W = C.walnut;
+  for (const x of [1, 11]) { r.rect(x, 18, 4, 4, INK); r.rect(x + 1, 18, 2, 3, C.gold[1]); r.rect(x + 2, 18, 1, 3, C.gold[2]); }
+  r.box(2, 16, 12, 4, C.gold, INK);
+  r.soft(1, 0, 14, 15, 5, W, INK); r.soft(3, 3, 10, 9, 3, W, INK);
+  r.soft(3, 9, 10, 9, 2, W, INK); r.rect(4, 14, 8, 1, INK); r.rect(4, 15, 8, 2, W[2]);
+  for (const x of [0, 12]) r.soft(x, 7, 4, 12, 2, W, INK);
   return r;
 }
 export const block = (theme, m, v) => memo(`b${theme}${+!!m.n}${+!!m.e}${+!!m.s}${+!!m.w}${+!!m.full}${v % 2}`, () => big(BLOCK[theme](m, v)));
@@ -82,7 +86,7 @@ export function walls(g, theme, w, h) {
 const FLOOR = { kitchen: ['#f6ead0', '#efdfbe'], living: ['#efcb98', '#e7be86'], bedroom: ['#b3cfc7', '#a7c5bd'], garden: ['#94cf52', '#8ac549'], party: ['#c6d0a6', '#bbc698'] };
 export const floor = (theme, x, y) => FLOOR[theme][(x + y) % 2];
 
-// ---- Centrepieces: 48 x 54 maps standing on 3 x 3 tiles, built from outlined panels ----
+// ---- Centrepieces: 48 x 54 maps (the couch is 52 wide) standing on 3 x 3 tiles, built from outlined panels ----
 // Soft things (cushions, pillows, quilts) have round corners, and wooden ones have curved tops and turned legs, so none looks like a crate.
 const arch = (x, y, steps) => { const d = Math.abs(x - 23.5), i = steps.findIndex(n => d < n); return y + (i < 0 ? steps.length : i); }; // a gently curved top edge: how far from the middle each step down comes
 const leg = (r, x, y, W) => r.art(x, y, ['#######', '#lmmms#', '#lmmms#', '.#sss#.', '.#lms#.', '.#lms#.', '.#lms#.', '.#lms#.', '..###..'], tones(W)); // turned wooden foot
@@ -106,16 +110,17 @@ const HERO = {
       rail(x, 28);
     }
   },
-  chair(r) { // blue two-seat couch: arched back, plump cushions, rolled arms
+  chair(r) { // blue two-seat couch: arched back, plump cushions, rolled arms. A little wider than its three tiles, so the seats have room
     const N = C.navy, W = C.gold, deep = [N[1], N[2], N[2]];
-    leg(r, 1, 45, W); leg(r, 40, 45, W); r.box(6, 42, 36, 7, W, INK);
-    r.form((x, y) => x > 3 && x < 44 && y >= arch(x, 0, [9, 14, 16, 17, 18, 18, 19, 19, 19]) && y < 32, N, INK);
-    r.rect(8, 9, 32, 34, N[2]);
-    r.soft(7, 5, 18, 24, 5, N, INK); r.soft(23, 5, 18, 24, 5, N, INK);
-    r.soft(7, 24, 18, 20, 4, deep, INK); r.soft(23, 24, 18, 20, 4, deep, INK);
-    r.soft(7, 24, 18, 14, 4, N, INK); r.soft(23, 24, 18, 14, 4, N, INK);
-    pillow(r, 15, 19, -.25, C.cream); pillow(r, 32, 19, .25, C.cream);
-    for (const x of [0, 38]) { r.soft(x, 16, 10, 31, 5, N, INK); r.rect(x + 1, 31, 8, 1, N[2]); r.rect(x + 2, 30, 6, 1, N[2]); r.rect(x + 2, 32, 6, 1, N[0]); }
+    leg(r, 1, 45, W); leg(r, 44, 45, W); r.box(4, 42, 44, 7, W, INK);
+    r.form((x, y) => x > 1 && x < 50 && y >= arch(x - 2, 3, [11, 17, 19, 20, 21, 21, 22, 22, 22]) && y < 32, N, INK);
+    r.rect(6, 12, 40, 31, N[2]);
+    r.soft(6, 8, 21, 21, 5, N, INK); r.soft(25, 8, 21, 21, 5, N, INK);
+    r.soft(5, 25, 22, 19, 4, deep, INK); r.soft(25, 25, 22, 19, 4, deep, INK);
+    r.soft(5, 25, 22, 13, 4, N, INK); r.soft(25, 25, 22, 13, 4, N, INK);
+    r.rect(24, 42, 4, 2, INK);
+    pillow(r, 13, 20, -.25, C.cream); pillow(r, 38, 20, .25, C.cream);
+    for (const x of [0, 44]) { r.soft(x, 17, 8, 30, 4, N, INK); r.rect(x + 1, 31, 6, 1, N[2]); r.rect(x + 2, 32, 4, 1, N[0]); }
   },
   bed(r) { // arched wooden ends, two plump pillows and a quilt
     const W = C.gold, Q = C.red, B = C.cream, ARCH = [7, 11, 14, 17];
@@ -130,19 +135,27 @@ const HERO = {
     r.soft(1, 21, 46, 8, 4, B, INK);
     r.form((x, y) => x > 3 && x < 44 && y >= arch(x, 42, ARCH) && y < 53, W, INK); post(0, 38, 16); post(41, 38, 16);
   },
-  stall(r) { // market stall: striped awning over a wooden counter
-    const p = (...a) => r.box(...a, INK), W = C.gold;
-    r.rect(5, 20, 38, 16, DARK); p(3, 18, 6, 18, W); p(39, 18, 6, 18, W);
-    p(3, 38, 42, 16, W); for (const x of [13, 23, 33]) r.rect(x, 40, 1, 12, W[2]); p(0, 33, 48, 7, W);
-    r.rr(0, 2, 48, 18, INK); for (let i = 0; i < 6; i++) { const x = i ? 1 + i * 8 - (i > 5) : 1, w = i === 5 ? 6 : 8, c = i % 2 ? C.cream : C.red; r.rect(x, 3, w, 16, c[1]); r.rect(x, 3, w, 1, c[0]); r.rect(x, 15, w, 1, c[2]); r.rect(x, 19, w, 1, INK); }
+  stall(r) { // market stall: striped awning with a scalloped edge over a wooden counter
+    const W = C.gold, post = x => { r.soft(x, 16, 7, 20, 1, W, INK); };
+    r.rect(6, 18, 36, 18, DARK); post(2); post(39);
+    leg(r, 3, 45, W); leg(r, 38, 45, W); r.box(2, 37, 44, 13, W, INK);
+    for (const x of [11, 19, 27, 35]) { r.rect(x, 40, 1, 8, W[2]); r.rect(x + 1, 40, 1, 8, W[0]); }
+    r.soft(0, 32, 48, 8, 3, W, INK);
+    const hem = x => 18 + [0, 2, 3, 3, 3, 3, 2, 0][x % 8], top = x => [4, 2, 1, 1][Math.min(x, 47 - x)] || 0;
+    r.form((x, y) => y >= top(x) && y <= hem(x), ['a', 'b', 'c'], INK);
+    for (let y = 0; y < 22; y++) for (let x = 0; x < 48; x++) { const t = 'abc'.indexOf(r.d[y * 48 + x] || '-'); if (t >= 0) r.px(x, y, (Math.floor(x / 8) % 2 ? C.cream : C.red)[y > 14 ? 2 : y < 4 ? 0 : 1]); }
+    r.paint(() => r.rect(1, 14, 46, 1, INK));
   },
-  tower(r) { // cat tree: one tall post, one cubby
-    const p = (...a) => r.box(...a, INK), F = C.cream, rope = (x, y, h) => { r.rect(x, y, 8, h, INK); for (let j = 0; j < h; j++) r.rect(x + 1, y + j, 6, 1, C.pine[j % 3 ? 1 : 2]); };
-    p(1, 43, 46, 11, F); rope(8, 12, 33); p(2, 7, 20, 8, F);
-    p(22, 24, 22, 21, C.teal); r.ell(32.5, 36, 6, 6, DARK); r.rect(27, 36, 12, 8, DARK); p(20, 18, 26, 8, F);
+  tower(r) { // cat tree: a rope post up to a round perch, and a cubby with a cushion on top
+    const F = C.cream, G = C.teal, rope = (x, y, h) => { r.rect(x, y, 9, h, INK); for (let j = 0; j < h; j++) for (let i = 0; i < 7; i++) r.px(x + 1 + i, y + j, C.pine[(j + [0, 1, 1, 1, 1, 1, 0][i]) % 4 === 0 ? 2 : i < 2 ? 0 : 1]); };
+    r.soft(0, 41, 48, 13, 5, F, INK); rope(7, 12, 33);
+    r.soft(0, 5, 23, 11, 5, G, INK); r.soft(1, 3, 21, 8, 4, F, INK);
+    r.soft(21, 21, 25, 26, 7, G, INK);
+    r.form((x, y) => Math.hypot(x - 33, Math.min(0, y - 36)) <= 7.4 && y < 46, [G[0], G[0], G[0]], INK); r.form((x, y) => Math.hypot(x - 33, Math.min(0, y - 36)) <= 5.4 && y < 46, [DARK, DARK, DARK], INK);
+    r.soft(19, 17, 29, 9, 4, F, INK);
   },
 };
-export const hero = kind => memo('h' + kind, () => { const r = new Pix(48, 54); HERO[kind](r); return big(r); });
+export const hero = kind => memo('h' + kind, () => { const r = new Pix(kind === 'chair' ? 52 : 48, 54); HERO[kind](r); return big(r); });
 
 // ---- Interface: dusty blue and cocoa ----
 // Every interface colour is here, so a new theme is one new line. line: outlines and text. frame: panel borders. edge, btn: plain buttons.

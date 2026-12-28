@@ -40,9 +40,10 @@ See README.md for controls and what each file does.
   (the bulldog only has a stub).
 - Furniture has the animals' level of detail, never more: drawn at half size and shown at 2x, flat surfaces, three tones,
   and one feature that says what it is (cupboard doors, books, a drawer handle). No wood grain, carving, fine patterns or trim.
-- The table, couch and bed are the exception: same pixel size, but softer and more detailed, after the cottage furniture sheet the user gave.
+- The centrepieces (table, couch, bed, market stall, cat tree) and the armchairs are the exception: same pixel size, but softer and more detailed, after the cottage furniture sheet the user gave.
   Cushions, pillows and arms are round and plump (`soft` and `form` in `pix.js`), wood has curved tops and turned legs, the table has a gingham cloth
-  and chairs tucked in, the bed a stitched quilt. Still three tones per material, no carving, and nothing standing on them. Their shadow shows between the legs.
+  and chairs tucked in, the bed a stitched quilt, the stall a scalloped awning. Still three tones per material, no carving, and nothing standing on them. Their shadow shows between the legs.
+  The couch is drawn two of its pixels wider than its three tiles on each side, so its seats aren't narrow; it still blocks 3 x 3 tiles.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
 - Laid yarn is a row of balls, one filling each tile, so rows and columns look the same and animals stop right against it. Never a thin strand, which looks odd as a wall.
   A ball lands with one small hop and then lies still.
