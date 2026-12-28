@@ -15,6 +15,7 @@ See README.md for controls and what each file does.
   Yarn only blocks the way. Mimi catches prey by touching it, never by shutting it in with yarn. Dogs get in her way or chase her, each breed in its own way.
 - When Mimi sits, a short press of a direction only turns her; holding it, or pressing the same way again, walks her (`TURN`, `SAT` in `game.js`).
   While she is walking there is no such wait, so she turns corners without a pause.
+  The wait must never be felt, or she feels sticky: keep it short, and after it she hurries over the first tile to make up for it (`late`).
 - Never go back to holding a key or walking a ring to use yarn: that was dull and hard to use.
 - Yarn has no limit and never rolls home by itself. It blocks Mimi too, and when she is stuck behind her own row she must face it and tap. Dogs can also break it.
 - One kind of catch at a time: a wave holds a single kind, and the next, harder kind comes only when it is all caught.
