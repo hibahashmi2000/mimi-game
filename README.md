@@ -8,6 +8,7 @@ livelier prey by touching it, and stay away from the dogs. Rows of yarn balls bl
 | Action | Keyboard | Touch |
 |---|---|---|
 | Move | Arrow keys or WASD | Pad on the left |
+| Turn without moving | A short press while Mimi sits. Hold, or press again, to walk | The same, on the pad |
 | Roll out a row of yarn, or roll it back | Space | "Yarn" |
 | Tail swish | X or Shift | "Swish" |
 | Pause | P | Button at the top |

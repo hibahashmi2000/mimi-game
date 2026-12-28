@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game, DIRS, SCARE, GHOST } from '../public/src/game.js';
+import { Game, DIRS, SCARE, GHOST, TURN, SAT } from '../public/src/game.js';
 import { LEVELS, KINDS, DOGS, W, H } from '../public/src/levels.js';
 import { LESSONS, Lesson } from '../public/src/lessons.js';
 import { upgrade, isOpen } from '../public/src/save.js';
@@ -551,4 +551,34 @@ test('every kind of catch has a sound of its own, and a catch says which kind it
     const g = empty(); g.critters.push(Object.assign(g.actor(4, 4, kind), { rest: 9, age: 0 })); g.contacts();
     assert.equal(g.events.find(e => e.type === 'pounce').kind, kind);
   }
+});
+
+// presses a direction and holds it for s seconds, as the keyboard does
+const press = (g, v, s) => { const input = { dirs: [v], tap: v }; for (let i = 0; i < Math.round(s * 60); i++) g.update(1 / 60, input); };
+const spot = g => [g.mimi.x, g.mimi.y, g.mimi.dir.n];
+
+test('a short press turns a sitting Mimi, and a second or longer one moves her', () => {
+  const g = empty(); g.mimi.dir = down;
+  press(g, right, TURN - .05); run(g, .5); assert.deepEqual(spot(g), [4, 4, 'right'], 'turned only');
+  press(g, right, .05); run(g, .5); assert.deepEqual(spot(g), [5, 4, 'right'], 'the second press moves her');
+  press(g, up, TURN + .1); run(g, .5); assert.deepEqual(spot(g), [5, 3, 'up'], 'a longer press turns and moves her');
+  press(g, left, .05); run(g, .03); press(g, left, .05); run(g, .5); assert.deepEqual(spot(g), [4, 3, 'left'], 'two quick presses');
+  press(g, up, .05); press(g, right, .05); run(g, .5); assert.deepEqual(spot(g), [4, 3, 'right'], 'two short presses in two directions');
+});
+
+test('Mimi turns corners without a pause while she walks', () => {
+  const g = empty(); g.mimi.dir = right;
+  press(g, right, .1); assert.ok(g.mimi.mv);
+  const input = { dirs: [down, right], tap: down };
+  while (g.mimi.x === 4) g.update(1 / 60, input);
+  assert.deepEqual([g.mimi.mv, g.mimi.y], [down, 4], 'pressed mid-step');
+  run(g, .25); press(g, left, .05); assert.equal(g.mimi.mv, left, `pressed less than ${SAT} seconds after she stopped`);
+});
+
+test('after a short press, yarn rolls the way Mimi has turned', () => {
+  const g = empty(); g.mimi.dir = down;
+  press(g, right, .05); g.update(1 / 60, { dirs: [], yarn: true }); run(g, .6);
+  assert.deepEqual(spot(g), [4, 4, 'right']); assert.deepEqual(at(g)[0], [5, 4]);
+  press(g, up, .05); g.update(1 / 60, { dirs: [down], tap: down, yarn: true }); run(g, .6);
+  assert.deepEqual(spot(g), [4, 4, 'down']); assert.ok(g.ball(4, 5), 'both keys at once');
 });
