@@ -89,22 +89,20 @@ export function music(name, over = false) {
 // While a lost life plays out the music is still, even if the room is paused in between.
 function still(v) { song.still = v; if (v) stop(); else if (song.name && !song.gain) start(); }
 
-// Mimi's catches. Each kind has a voice of its own and ends in a chime. Catches that follow each other quickly climb a scale that fits the tune.
-const STEPS = [0, 2, 4, 7, 9, 12, 14, 16, 19], STREAK = 2.5;
-let caught = -9, run = 0;
-const step = k => { const r = TUNES[song.last]?.root ?? 72; return hz(r + (r < 70 ? 12 : 0) + STEPS[Math.min(k, STEPS.length - 1)]); };
-const climb = () => { run = ac.currentTime - caught < STREAK ? Math.min(run + 1, 6) : 0; caught = ac.currentTime; return run; };
+// Mimi's catches. Each kind has a voice of its own and ends in a chime. The chime is always the same, in the key of the tune.
+const STEPS = [0, 2, 4, 7, 9, 12, 14];
+const step = k => { const r = TUNES[song.last]?.root ?? 72; return hz(r + (r < 70 ? 12 : 0) + STEPS[k]); };
 const bell = (f, at, len, vol) => { tone(f, at, len, vol, 'triangle'); tone(f * 2, at, len * .6, vol * .35, 'sine'); };
-const chime = (at, k) => { bell(step(k), at, .16, .16); bell(step(k + 2), at + .075, .32, .16); };
+const chime = at => { bell(step(0), at, .16, .16); bell(step(2), at + .075, .32, .16); };
 export const CATCH = {
-  fish: (at, k) => { tone(280, at, .07, .2, 'sine', 640); tone(420, at + .05, .07, .16, 'sine', 980); bell(step(k), at + .09, .18, .18); }, // bloop, out of the water
-  mouse: (at, k) => { tone(1500, at, .06, .09, 'triangle', 2500); tone(1900, at + .07, .07, .09, 'triangle', 2700); chime(at + .15, k); },
-  pigeon: (at, k) => { // coo-coo, with a roll in the throat
+  fish: at => { tone(280, at, .07, .2, 'sine', 640); tone(420, at + .05, .07, .16, 'sine', 980); bell(step(0), at + .09, .18, .18); }, // bloop, out of the water
+  mouse: at => { tone(1500, at, .06, .09, 'triangle', 2500); tone(1900, at + .07, .07, .09, 'triangle', 2700); chime(at + .15); },
+  pigeon: at => { // coo-coo, with a roll in the throat
     for (const [t, f, to, len] of [[0, 430, 560, .12], [.13, 540, 390, .2]]) { const o = tone(f, at + t, len, .24, 'triangle', to), wob = ac.createOscillator(), deep = ac.createGain(); wob.frequency.value = 26; deep.gain.value = 22; wob.connect(deep).connect(o.frequency); wob.start(at + t); wob.stop(at + t + len); }
-    chime(at + .29, k);
+    chime(at + .29);
   },
-  frog: (at, k) => { for (const [t, n, f] of [[0, 4, 190], [.11, 5, 260]]) for (let i = 0; i < n; i++) tone(f + i * 14, at + t + i * .021, .03, .2, 'lead', f * 1.5); chime(at + .24, k); }, // rib-bit: two quick rattles
-  dot: (at, k) => { for (let i = 0; i < 5; i++) tone(step(i + 2) * 2, at + i * .032, .11, .055, 'sine'); chime(at + .15, k); },
+  frog: at => { for (const [t, n, f] of [[0, 4, 190], [.11, 5, 260]]) for (let i = 0; i < n; i++) tone(f + i * 14, at + t + i * .021, .03, .2, 'lead', f * 1.5); chime(at + .24); }, // rib-bit: two quick rattles
+  dot: at => { for (let i = 0; i < 5; i++) tone(step(i + 2) * 2, at + i * .032, .11, .055, 'sine'); chime(at + .15); },
 };
 // A cat's yowl, shaped after recordings: the pitch arches up and sags, while two resonances rise as the mouth opens and sink as it shuts.
 function yowl() {
@@ -122,7 +120,7 @@ function yowl() {
 const seq = (notes, gap, len, vol, type, wait = 0) => notes.forEach((n, i) => tone(hz(n), ac.currentTime + wait + i * gap, len, vol, type));
 const AFTER = .3; // jingles let the chime of the last catch ring first
 const FX = {
-  treat: () => CATCH.fish(ac.currentTime, climb()), pounce: e => CATCH[e.kind](ac.currentTime, climb()),
+  treat: () => CATCH.fish(ac.currentTime), pounce: e => CATCH[e.kind](ac.currentTime),
   // the bowl: three crunches, then a happy run. A heart that comes back adds a warm bell.
   bowl: () => { for (let i = 0; i < 3; i++) puff(1300 + i * 250, ac.currentTime + i * .085, .06, .4); seq([76, 79, 84, 88], .06, .2, .14, 'lead', .27); },
   heal: () => [72, 76, 79].forEach(n => bell(hz(n), ac.currentTime + .56, .8, .08)),
