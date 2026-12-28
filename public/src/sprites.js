@@ -339,16 +339,16 @@ export const dotSprite = (f, k = 2) => memo(`dot${f}${k}`, () => {
   r.half(2, 4, f ? ['...ggg', '.ggggg', '.gggdd', 'gggdrr', 'ggdrlw', 'ggdrww', 'ggdrlw', 'gggdrr', '.gggdd', '.ggggg', '...ggg'] : ['......', '...ggg', '..ggdd', '.ggdrr', '.gdrlw', '.gdrww', '.gdrlw', '.ggdrr', '..ggdd', '...ggg'], p);
   return big(r, false, k);
 });
-// A cat's jingle ball, with the slot of a bell: yellow with stripes of one more colour, blue, pink or purple. Smaller than a ball of yarn, so the two are easy to tell apart.
+// A cat's hollow plastic ball: yellow with stripes of one more colour, blue, pink or purple. Slots are cut along the stripes, so it is dark inside and the bell shows through.
 const STRIPES = [['#7cc0ea', '#4a92cc', '#2f689c'], ['#ffa8cc', '#f27cae', '#bf4f82'], ['#c49af0', '#9a68d4', '#6c429e']], SUN = ['#fff0a0', '#ffd84e', '#dca032'];
 export const bellSprite = (hue, k = 2) => memo(`bell${hue}${k}`, () => {
-  const r = new Pix(16, 16), far = (x, y, a = 8, b = 9) => Math.hypot(x + .5 - a, y + .5 - b);
+  const r = new Pix(16, 16), far = (x, y, a, b) => Math.hypot(x + .5 - a, y + .5 - b);
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-    if (far(x, y) > 6.9) continue;
-    const tone = far(x, y, 5.5, 6) < 2.2 ? 0 : far(x, y, 6.4, 7) > 5.9 ? 2 : 1;
-    r.px(x, y, far(x, y) > 5.8 ? INK : Math.floor((x + y + 1) / 3) % 2 ? SUN[tone] : STRIPES[hue][tone]);
+    const rim = far(x, y, 8, 8.5), u = x + y - 15, along = Math.abs(x - y + .5); // u: across the stripes, along: along them, from the middle
+    if (rim > 7) continue;
+    const tone = far(x, y, 5.5, 5.5) < 2.2 ? 0 : far(x, y, 6.4, 6.5) > 5.9 ? 2 : 1, slot = [-4, -3, 3, 4].includes(u) && along < 5;
+    r.px(x, y, rim > 6 ? INK : slot ? (far(x, y, 10, 10) < 1.5 ? '#eef2f8' : '#3a2026') : Math.abs(u) < 2 || Math.abs(u) > 6 ? STRIPES[hue][tone] : SUN[tone]);
   }
-  r.art(5, 10, ['#....#', '######', '#....#'], { '#': INK }); // the slot of a jingle bell
   return big(r, false, k);
 });
 // A goldfish in a knotted plastic bag of water. It fills its whole tile and stands on the floor; only the tail flicks.
