@@ -129,7 +129,7 @@ const ROOMS = [
           'f oo ofo oo f',
           'ooo #ooo# ooo',
           ' f   oMo   f '] },
-  { name: 'Garden 1', theme: 'garden', hero: 'stall', max: 4, par: 95, nip: true,
+  { name: 'Garden 1', theme: 'garden', hero: 'fountain', max: 4, par: 95, nip: true,
     waves: [
       { kind: 'mouse', n: 4 },
       { kind: 'pigeon', n: 3 },
@@ -145,7 +145,7 @@ const ROOMS = [
           '             ',
           '  ##o   o##  ',
           '      M      '] },
-  { name: 'Garden 2', theme: 'garden', hero: 'stall', max: 4, par: 100, nip: true,
+  { name: 'Garden 2', theme: 'garden', hero: 'fountain', max: 4, par: 100, nip: true,
     waves: [
       { kind: 'mouse', n: 4 },
       { kind: 'pigeon', n: 4 },

@@ -7,6 +7,17 @@ export class Pix {
   rr(x, y, w, h, c) { this.rect(x + 1, y, w - 2, h, c); this.rect(x, y + 1, w, h - 2, c); }
   // outlined panel: dark rounded outline, light top edge, dark bottom edge
   box(x, y, w, h, [l, m, d], line) { this.rr(x, y, w, h, line); this.rect(x + 1, y + 1, w - 2, h - 2, m); this.rect(x + 1, y + 1, w - 2, 1, l); this.rect(x + 1, y + h - 2, w - 2, 1, d); }
+  // any outlined shape, given by a test for what is inside it: the light rim follows its top left edge, the dark rim its bottom right
+  form(inside, [l, m, d], line) {
+    const at = (x, y) => x >= 0 && y >= 0 && x < this.w && y < this.h && inside(x, y);
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (at(x, y))
+      this.px(x, y, !at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1) || !at(x, y + 1) ? line : !at(x + 1, y + 2) || !at(x + 2, y) ? d : !at(x - 1, y - 2) || !at(x - 2, y) ? l : m);
+  }
+  // cushion: an outlined panel with round corners of radius k
+  soft(x, y, w, h, k, ramp, line) {
+    const over = (p, n) => Math.max(k - p - .5, p + .5 - (n - k), 0);
+    this.form((i, j) => i >= x && j >= y && i < x + w && j < y + h && Math.hypot(over(i - x, w), over(j - y, h)) <= k, ramp, line);
+  }
   // the left half of a symmetrical picture, drawn with its mirror image
   half(x, y, rows, pal) { this.art(x, y, rows.map(r => r + [...r].reverse().join('')), pal); }
   ell(cx, cy, rx, ry, c) { this.blob(cx, cy, rx, ry, [c]); }
