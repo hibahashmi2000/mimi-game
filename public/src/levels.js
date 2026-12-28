@@ -6,6 +6,7 @@
 // Kinds come in the order of KINDS, easiest first, at most three a room. From room to room PACE makes the prey sharper.
 // The dogs do it by breed: each place has two rooms, the first with one new dog, the second with one dog more.
 // max: critters out at once. par: seconds for the speed star.
+// bowl: true and nip: true make food bowls and catnip turn up now and then. No room has them, or boxes, for now.
 export const W = 13, H = 11;
 export const KINDS = ['fish', 'mouse', 'pigeon', 'frog', 'dot'];
 export const MIMI = 5; // tiles a second
@@ -44,7 +45,7 @@ const PACE = [
   { mouse: { walk: 2.2, run: 5.7, sense: 3.8, breath: 1.4, rest: 1.1 }, pigeon: { speed: 2.6, rest: 1 }, frog: { speed: 7.5, sense: 3, rest: .42 }, dot: { speed: 9, rest: .38 } },
 ];
 const ROOMS = [
-  { name: 'Kitchen 1', theme: 'kitchen', hero: 'table', max: 2, par: 60, nip: false,
+  { name: 'Kitchen 1', theme: 'kitchen', hero: 'table', max: 2, par: 60,
     waves: [
       { kind: 'fish' },
       { kind: 'mouse', n: 3 }],
@@ -59,7 +60,7 @@ const ROOMS = [
           'f           f',
           'fff   f   fff',
           '    # M #    '] },
-  { name: 'Kitchen 2', theme: 'kitchen', hero: 'table', max: 3, par: 65, nip: false,
+  { name: 'Kitchen 2', theme: 'kitchen', hero: 'table', max: 3, par: 65,
     waves: [
       { kind: 'fish' },
       { kind: 'mouse', n: 4 }],
@@ -74,7 +75,7 @@ const ROOMS = [
           '#  f     f  #',
           '      o      ',
           'f   # M #   f'] },
-  { name: 'Living room 1', theme: 'living', hero: 'chair', max: 3, par: 75, nip: false,
+  { name: 'Living room 1', theme: 'living', hero: 'chair', max: 3, par: 75,
     waves: [
       { kind: 'fish' },
       { kind: 'mouse', n: 4 },
@@ -83,14 +84,14 @@ const ROOMS = [
           ' ##       ## ',
           '    f   f    ',
           'f   fHHHf   f',
-          'f B  HHH  B f',
+          'f    HHH    f',
           '    fHHHf    ',
           '    f   f    ',
           ' ooo     ooo ',
           '      f      ',
           ' ff #   # ff ',
           '      M      '] },
-  { name: 'Living room 2', theme: 'living', hero: 'chair', max: 3, par: 80, nip: false,
+  { name: 'Living room 2', theme: 'living', hero: 'chair', max: 3, par: 80,
     waves: [
       { kind: 'fish' },
       { kind: 'mouse', n: 4 },
@@ -101,12 +102,12 @@ const ROOMS = [
           ' o f HHH f o ',
           ' o   HHH   o ',
           'f    HHH    f',
-          ' B         B ',
+          '             ',
           '   o  f  o   ',
           '             ',
           ' ##f     f## ',
           'f     M     f'] },
-  { name: 'Bedroom 1', theme: 'bedroom', hero: 'bed', max: 4, par: 85, nip: true,
+  { name: 'Bedroom 1', theme: 'bedroom', hero: 'bed', max: 4, par: 85,
     waves: [
       { kind: 'fish' },
       { kind: 'mouse', n: 5 },
@@ -116,13 +117,13 @@ const ROOMS = [
           ' oo  HHH  oo ',
           '  f  HHH  f  ',
           'f    f f    f',
-          'f ##  B  ## f',
+          'f ##     ## f',
           '             ',
           '    oo oo    ',
           ' oo f   f oo ',
           'ff         ff',
           '      M      '] },
-  { name: 'Bedroom 2', theme: 'bedroom', hero: 'bed', max: 4, par: 90, nip: true,
+  { name: 'Bedroom 2', theme: 'bedroom', hero: 'bed', max: 4, par: 90,
     waves: [
       { kind: 'fish' },
       { kind: 'mouse', n: 5 },
@@ -133,12 +134,12 @@ const ROOMS = [
           'oooo     oooo',
           'f   oHHHo   f',
           'o  ooHHHoo  o',
-          ' ##oBHHHBo## ',
+          ' ##o HHH o## ',
           'ooo       ooo',
           'f oo ofo oo f',
           'ooo #ooo# ooo',
           ' f   oMo   f '] },
-  { name: 'Garden 1', theme: 'garden', hero: 'fountain', max: 4, par: 95, nip: true,
+  { name: 'Garden 1', theme: 'garden', hero: 'fountain', max: 4, par: 95,
     waves: [
       { kind: 'mouse', n: 4 },
       { kind: 'pigeon', n: 3 },
@@ -148,20 +149,20 @@ const ROOMS = [
           '             ',
           '             ',
           '  o  HHH  o  ',
-          '  oB HHH Bo  ',
+          '  o  HHH  o  ',
           '  o  HHH  o  ',
           '             ',
           '             ',
           '  ##o   o##  ',
           '      M      '] },
-  { name: 'Garden 2', theme: 'garden', hero: 'fountain', max: 4, par: 100, nip: true,
+  { name: 'Garden 2', theme: 'garden', hero: 'fountain', max: 4, par: 100,
     waves: [
       { kind: 'mouse', n: 4 },
       { kind: 'pigeon', n: 4 },
       { kind: 'frog', n: 3 }],
     map: [' 4   o#o   1 ',
           '  oo#ooo#oo  ',
-          ' # oBoooBo # ',
+          ' # o ooo o # ',
           'oo#oo   oo#oo',
           ' ooooHHHoooo ',
           '#ooo HHH ooo#',
@@ -170,7 +171,7 @@ const ROOMS = [
           'ooo oo oo ooo',
           ' oo#ooooo#oo ',
           '     oMo     '] },
-  { name: 'Party 1', theme: 'party', hero: 'tower', max: 5, par: 110, nip: true,
+  { name: 'Party 1', theme: 'party', hero: 'tower', max: 5, par: 110,
     waves: [
       { kind: 'pigeon', n: 4 },
       { kind: 'frog', n: 4 },
@@ -179,14 +180,14 @@ const ROOMS = [
           ' ## ## ## ## ',
           ' #         # ',
           '             ',
-          ' B   HHH   B ',
+          '     HHH     ',
           '#    HHH    #',
           '  #  HHH  #  ',
           '             ',
           ' #         # ',
           ' ## ## ## ## ',
           '      M      '] },
-  { name: 'Party 2', theme: 'party', hero: 'tower', max: 5, par: 120, nip: true,
+  { name: 'Party 2', theme: 'party', hero: 'tower', max: 5, par: 120,
     waves: [
       { kind: 'pigeon', n: 5 },
       { kind: 'frog', n: 4 },
@@ -196,7 +197,7 @@ const ROOMS = [
           '     ###     ',
           ' #         # ',
           ' #   HHH   # ',
-          '   B HHH B   ',
+          '     HHH     ',
           '#    HHH    #',
           '  #       #  ',
           ' ##  # #  ## ',
