@@ -147,5 +147,5 @@ export function drawTitle(c, w, h, top, k, blink) { // top: where the buttons en
   // Mimi with her yarn, as large as the space under the buttons allows, in whole screen pixels
   const cat = portraitSprite(blink), p = Math.max(1, Math.floor(Math.min((h - top - 3) * k / (cat.height + 3), (w - 1) * k / cat.width))) / k;
   const x = Math.round((w - cat.width * p) / 2 * k) / k, y = Math.round((h - (cat.height + 2) * p) * k) / k;
-  b(x + 6 * p, y + (cat.height - 2) * p, 54 * p, 2 * p, SHADE); g.drawImage(cat, x, y, cat.width * p, cat.height * p);
+  b(x + 6 * p, y + (cat.height - 2) * p, (cat.width - 12) * p, 2 * p, SHADE); g.drawImage(cat, x, y, cat.width * p, cat.height * p);
 }
