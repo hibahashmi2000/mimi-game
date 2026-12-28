@@ -4,6 +4,7 @@ export const DIRS = { up: { x: 0, y: -1, n: 'up' }, down: { x: 0, y: 1, n: 'down
 const D4 = Object.values(DIRS);
 export const SWISH_WAIT = 6, SCENT = 10; // seconds until Mimi's trail stops smelling
 export const SCARE = .6, GHOST = 1.2; // seconds: a caught Mimi stands frightened, then her ghost floats off
+export const TURN = .15, SAT = .1; // seconds: a key held this long after turning Mimi also moves her, and how long she must be still before a key only turns her
 const MIMI_SPEED = 5.4, ROLL = .035; // tiles a second, and seconds between one ball of a row and the next
 const key = (x, y) => y * W + x;
 const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
@@ -18,7 +19,7 @@ export class Game {
     for (let j = 0; j < L.hero.h; j++) for (let i = 0; i < L.hero.w; i++) this.solid.add(key(L.hero.x + i, L.hero.y + j));
     this.boxes = L.boxes.map(([x, y]) => ({ x, y, back: 0, used: 0 }));
     this.balls = (L.yarn || []).map(([x, y]) => ({ x, y, at: -1 })); // laid before the room starts, so they don't hop
-    this.mimi = this.actor(...L.mimi, 'mimi');
+    this.mimi = Object.assign(this.actor(...L.mimi, 'mimi'), { still: SAT, turn: 0 });
     this.dogs = L.dogs.map(([kind, x, y]) => Object.assign(this.actor(x, y, kind), { wait: 0, stun: 0, why: '', chase: DOGS[kind].chase, pant: 0, alert: 0, wary: 0, dig: null, hop: null })); // only the scenes in How to play make a dog wait
     this.freshScent();
     this.startWave(0);
@@ -126,12 +127,19 @@ export class Game {
       this.swish = SWISH_WAIT; this.emit('swish'); this.freshScent();
       for (const d of this.dogs) if (this.gap(d, m) < 2.6) { d.stun = Math.max(d.stun, 1.5); d.why ||= 'sneeze'; }
     }
+    // Sitting still, she only turns at first. Holding the key walks her on, and so does a second press, as she faces that way by then.
+    m.still = m.mv ? 0 : m.still + dt; m.turn = Math.max(0, m.turn - dt);
+    if (input.tap && !m.mv) {
+      m.turn = 0;
+      if (input.tap !== m.dir && m.still >= SAT) { m.dir = input.tap; m.turn = TURN; input.tap = null; }
+    }
     const back = m.mv && (input.tap || input.dirs[0]);
     if (back && back.x === -m.mv.x && back.y === -m.mv.y) { // turn round mid-step
       m.x += m.mv.x; m.y += m.mv.y; m.mv = m.dir = back; m.p = 1 - m.p; input.tap = null;
     }
-    if (input.yarn) this.tapYarn(input.tap || input.dirs[0] || m.dir);
+    if (input.yarn) this.tapYarn(m.turn ? m.dir : input.tap || input.dirs[0] || m.dir);
     this.move(m, dt, MIMI_SPEED * (this.zoom ? 1.45 : 1), () => {
+      if (m.turn) return null;
       const want = input.tap ? [input.tap, ...input.dirs] : input.dirs;
       input.tap = null;
       for (const v of want) if (this.clear(m.x + v.x, m.y + v.y)) return v;
