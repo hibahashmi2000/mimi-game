@@ -92,7 +92,7 @@ h2{font-size:30px}
 .plain button::before{left:14px}.plain button::after{right:14px}
 @keyframes nod{to{transform:translateY(-2px)}}
 .pause p{margin:6px 0 0;font-size:15px;color:var(--soft)}
-.card.result{width:min(480px,100%)}.result .stars{margin:12px 0}.result .stars i{width:56px;height:52px}.result .list{margin-top:16px}
+.card.result{width:min(480px,100%)}.result .stars{margin:12px 0}.result .stars i{width:56px;height:52px}
 .scores{display:grid;grid-template-columns:1fr auto;gap:4px 24px;width:min(260px,100%);margin:16px auto 20px;text-align:left;font-size:20px}.scores dd{margin:0;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
 .result .row{padding:0 4px}.result .row button{flex:1 1 0;max-width:210px;padding:0;white-space:nowrap}
 
@@ -111,7 +111,7 @@ main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#lives canvas{w
 #menu{padding:8px}.card{padding:2px 8px}
 .title h1{font-size:min(17vh,9vw);margin-top:9vh}.title h1 span{display:inline}.title .list{flex-direction:row}
 .levels h2{font-size:24px}.levels .row button{height:46px}.rooms{margin:18px 0 12px}.room{width:calc((100% - 32px)/5)}
-.pause .plain{margin:4px 0}.result .list{flex-direction:row;justify-content:center}.result .stars i{width:42px;height:39px}.result .stars{margin:6px 0}.card.result{width:min(700px,100%)}.scores{margin:8px auto 12px}.card p{margin:6px auto}
+.pause .plain{margin:4px 0}.result .stars i{width:42px;height:39px}.result .stars{margin:6px 0}.card.result{width:min(700px,100%)}.scores{margin:8px auto 12px}.card p{margin:6px auto}
 .help .card{padding:0}.say{padding:4px 10px 8px}.say h2{font-size:22px}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
 @media(pointer:coarse){.plain button{height:40px}} /* fingers need a little more */
 @media(max-width:380px){.result .row button{font-size:17px}}

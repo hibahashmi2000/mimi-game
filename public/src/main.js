@@ -1,5 +1,5 @@
 import { Game, DIRS } from './game.js';
-import { LEVELS, DOGS } from './levels.js';
+import { LEVELS } from './levels.js';
 import { LESSONS, SHOWN, Lesson } from './lessons.js';
 import { View, drawTitle, roomPicture, VW, VH } from './render.js';
 import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite } from './sprites.js';
@@ -145,22 +145,15 @@ function pause() {
   show('over', `<div class="card pause" role="dialog" aria-label="Paused"><h2>Paused</h2><div class="list plain"><button data-do="resume">Continue</button><button data-level="${game.index}">Restart</button><button data-do="help">How to play</button><button data-do="levels">Back to menu</button></div>${touch ? '' : '<p>Press <b>P</b> to continue</p>'}</div>`);
 }
 function resume() { mode = 'play'; scene = null; menu.innerHTML = ''; music(true); }
-// Advice after a lost room, about its cleverest dog
-const ADVICE = {
-  bulldog: 'The bulldog only turns when it bumps into something, so step out of its line or put yarn in its way.', puppy: 'Step round a corner when the puppy barks. It charges straight on, even through yarn.',
-  dachshund: 'Swish your tail and the dachshund loses your scent.', shepherd: 'The shepherd stops before it rips up a row of yarn. Use that moment to get away.', collie: 'Double back when the collie runs ahead of you, and run when it crouches: it is about to smash the yarn around it.',
-};
 function finish() {
   mode = 'over'; music(false); letGo();
   const i = game.index, won = game.state === 'won', more = i + 1 < LEVELS.length;
-  if (won) { save.stars[i] = Math.max(save.stars[i] || 0, game.stars); save.best[i] = Math.max(save.best[i] || 0, game.score); store(); }
-  const menuButton = '<button data-do="levels">Back to menu</button>';
-  setTimeout(() => { if (mode !== 'over') return; show('over', `<div class="card result" role="dialog" aria-label="${won ? 'Room cleared' : 'Room lost'}">${won
-    ? `<h2>${more ? 'Room cleared!' : 'The house is yours!'}</h2>${starRow(game.stars)}
-       <dl class="scores"><dt>Total score</dt><dd>${game.score}</dd><dt>Best score</dt><dd>${save.best[i]}</dd></dl>
-       <div class="row">${more ? `<button class="go" data-level="${i + 1}">Next room</button>` : ''}${menuButton}</div>`
-    : `<h2>The dogs win this time</h2><p>${game.level.waves.length - game.wave === 1 ? 'You reached the last wave.' : `You reached wave ${game.wave + 1} of ${game.level.waves.length}.`} ${ADVICE[Object.keys(DOGS).findLast(k => game.dogs.some(d => d.kind === k))]}</p>
-       <div class="list"><button class="go" data-level="${i}">Try again</button>${menuButton}</div>`}</div>`); }, 900);
+  if (won) save.stars[i] = Math.max(save.stars[i] || 0, game.stars);
+  save.best[i] = Math.max(save.best[i] || 0, game.score); store();
+  const name = won ? (more ? 'Room cleared!' : 'The house is yours!') : 'The dogs win this time', [next, label] = won ? [i + 1, 'Next room'] : [i, 'Try again'];
+  setTimeout(() => { if (mode !== 'over') return; show('over', `<div class="card result" role="dialog" aria-label="${name}"><h2>${name}</h2>${won ? starRow(game.stars) : ''}
+    <dl class="scores"><dt>Total score</dt><dd>${game.score}</dd><dt>Best score</dt><dd>${save.best[i]}</dd></dl>
+    <div class="row"><button data-do="levels">Back to menu</button>${won && !more ? '' : `<button class="go" data-level="${next}" data-first>${label}</button>`}</div></div>`); }, 900);
 }
 menu.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
