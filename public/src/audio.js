@@ -34,9 +34,12 @@ const FX = {
   swish: () => tone(260, ac.currentTime, .2, .09, 'triangle', 1300), hit: yowl, ghost: () => seq([76, 81, 86], .13, .5, .035, 'sine'),
   // each ball of a row pops a little higher than the one before
   ball: e => tone(hz(62 + e.n * 2), ac.currentTime, .06, .07, 'triangle', hz(69 + e.n * 2)), wind: () => tone(700, ac.currentTime, .16, .07, 'triangle', 260), dud: () => tone(150, ac.currentTime, .06, .05, 'triangle'),
-  burst: () => seq([50, 57], .05, .1, .09), bite: () => seq([50, 45], .07, .1, .09), nip: () => seq([72, 74, 76, 79, 81, 84, 88], .045, .12, .07),
+  // dogs and yarn: a low growl first, then one ball gone, a whole row, or everything around
+  warn: () => tone(95, ac.currentTime, .35, .09, 'triangle', 130), burst: () => seq([50, 57], .05, .1, .09), rip: () => seq([62, 58, 54, 50], .04, .09, .08), smash: () => tone(140, ac.currentTime, .3, .13, 'triangle', 45),
+  bite: () => seq([50, 45], .07, .1, .09), nip: () => seq([72, 74, 76, 79, 81, 84, 88], .045, .12, .07),
   bonk: () => tone(180, ac.currentTime, .18, .12, 'square', 70), hide: () => tone(420, ac.currentTime, .1, .05, 'triangle', 240), box: () => tone(160, ac.currentTime, .12, .07, 'sawtooth', 80),
-  wave: e => { if (e.n) seq([72, 79, 84], .07, .14, .07); if (e.woke) seq([45, 43], .14, .16, .1, 'sawtooth'); },
+  wave: e => { if (e.n) seq([72, 79, 84], .07, .14, .07); },
+  spot: () => seq([57, 62], .09, .12, .07), // the puppy's yip
   win: () => seq([72, 76, 79, 84, 79, 84, 88], .1, .25, .08), lose: () => seq([67, 64, 60, 55], .16, .3, .08),
 };
 export function play(e) { if (ac && !muted) FX[e.type]?.(e); }

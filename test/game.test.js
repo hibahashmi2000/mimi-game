@@ -1,135 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game, DIRS, SCARE, GHOST, YARN_MAX } from '../public/src/game.js';
-import { LEVELS, KINDS, W, H } from '../public/src/levels.js';
+import { Game, DIRS, SCARE, GHOST } from '../public/src/game.js';
+import { LEVELS, KINDS, DOGS, W, H } from '../public/src/levels.js';
+import { LESSONS, Lesson } from '../public/src/lessons.js';
+import { upgrade, isOpen } from '../public/src/save.js';
 
 const { up, down, left, right } = DIRS;
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const quiet = i => { const g = new Game(i, rng(7)); g.dogs = []; g.critters = []; g.treats = []; g.spawnIn = g.bowlIn = 1e9; return g; };
+const walk = (g, path) => { for (const v of path) { const m = g.mimi, to = [m.x + v.x, m.y + v.y]; for (let i = 0; i < 60 && (m.x !== to[0] || m.y !== to[1] || m.mv); i++) g.update(1 / 60, { dirs: m.mv ? [] : [v] }); } };
+
 const run = (g, s, input = {}) => { for (let i = 0; i < s * 60; i++) g.update(1 / 60, { dirs: [], ...input }); };
 // one tap of the yarn button in a direction, then time for the row to roll out
 const roll = (g, dir) => { g.mimi.dir = dir; g.update(1 / 60, { dirs: [], yarn: true }); run(g, .6); };
 const empty = (i = 0, x = 4, y = 4) => { const g = quiet(i); g.solid.clear(); Object.assign(g.mimi, { x, y }); g.left = 9; return g; };
 const at = g => g.balls.map(b => [b.x, b.y]);
 const put = (g, ...tiles) => { for (const [x, y] of tiles) g.balls.push({ x, y, at: 0 }); };
-const dog = (g, kind, x, y) => { const d = Object.assign(g.actor(x, y, kind), { asleep: false, stun: 0, why: '', wait: 0, chase: 99, pant: 0, wary: 0, dig: null }); g.dogs.push(d); return d; };
+const dog = (g, kind, x, y) => { const d = Object.assign(g.actor(x, y, kind), { wait: 0, stun: 0, why: '', chase: 99, pant: 0, alert: 0, wary: 0, dig: null, hop: null }); g.dogs.push(d); return d; };
 const prey = (g, kind, x, y, more = {}) => { const c = Object.assign(g.actor(x, y, kind), { breath: 1, tired: 0, balk: 0, rest: 99, run: 1, hue: 0, age: 0, ...more }); g.critters.push(c); return c; };
 
-test('one tap rolls a row of yarn to the first thing in the way, and another rolls it back', () => {
-  const g = empty(); g.solid.add(4 * W + 9);
-  roll(g, right);
-  assert.deepEqual(at(g), [[5, 4], [6, 4], [7, 4], [8, 4]]);
-  roll(g, right);
-  assert.deepEqual(at(g), []);
-  assert.deepEqual([g.mimi.x, g.mimi.y], [4, 4]);
-});
-
-test('a row stops short of fish, prey on the floor and dogs, but not of a pigeon overhead', () => {
-  const g = empty(0, 0, 5); g.stepCritter = g.stepDog = () => {};
-  g.treats = [{ x: 3, y: 5 }]; roll(g, right); assert.equal(g.balls.length, 2);
-  g.balls = []; g.treats = []; prey(g, 'mouse', 4, 5); roll(g, right); assert.equal(g.balls.length, 3);
-  g.balls = []; g.critters = []; dog(g, 'bulldog', 6, 4).mv = down; roll(g, right); assert.equal(g.balls.length, 5); // it is stepping onto the sixth tile
-  g.balls = []; g.dogs = []; prey(g, 'pigeon', 4, 5, { mv: { x: 4, y: 0 }, p: .2 }); roll(g, right); assert.equal(g.balls.length, 12);
-});
-
-test('yarn stops Mimi, and with a wall in front a tap does nothing', () => {
-  const g = empty(0, 0, 4); roll(g, right);
-  run(g, .5, { dirs: [right] });
-  assert.deepEqual([g.mimi.x, g.mimi.mv], [0, null]);
-  const was = g.balls.length; roll(g, left);
-  assert.equal(g.balls.length, was);
-  assert.ok(g.events.some(e => e.type === 'dud'));
-});
-
-test('a tap while running puts the row ahead of the step Mimi is taking', () => {
-  const g = empty();
-  run(g, .1, { dirs: [right] }); assert.ok(g.mimi.mv);
-  g.update(1 / 60, { dirs: [right], yarn: true }); run(g, .5, { dirs: [right] });
-  assert.equal(g.mimi.x, 5);
-  assert.deepEqual(at(g)[0], [6, 4]);
-});
-
-test('yarn never runs out: the oldest balls come back to be used again', () => {
-  const g = empty(0, 0, 0); roll(g, right);
-  g.mimi.y = 2; roll(g, right);
-  assert.equal(g.balls.length, YARN_MAX);
-  assert.equal(g.balls.filter(b => b.y === 2).length, 12);
-  assert.ok(!g.ball(1, 0) && g.ball(12, 0));
-});
-
-test('yarn alone catches nothing: Mimi has to touch her prey', () => {
-  const g = empty(0, 3, 0); g.stepCritter = () => {};
-  const c = prey(g, 'mouse', 1, 1); put(g, [0, 2], [1, 2], [2, 2]);
-  g.solid.add(3 * W + 3); roll(g, down); // the corner is now shut off by yarn and Mimi
-  assert.deepEqual([g.critters.length, g.balls.length], [1, 5]);
-  run(g, .3, { dirs: [left] }); Object.assign(g.mimi, { x: 1, y: 0, mv: null }); run(g, .3, { dirs: [down] });
-  assert.equal(g.critters.includes(c), false);
-});
-
-test('mice cannot get past yarn, even when scared', () => {
-  const g = empty(4, 3, 5); put(g, [5, 4], [6, 4], [7, 4], [7, 5], [7, 6], [6, 6], [5, 6]);
-  const c = prey(g, 'mouse', 6, 5, { rest: 0 });
-  let balked = false;
-  for (let i = 0; i < 600; i++) { g.stepCritter(c, 1 / 60); balked ||= c.balk > 0; assert.ok(!g.ball(c.x + (c.mv?.x || 0), c.y + (c.mv?.y || 0))); }
-  assert.ok(balked);
-});
-
-test('yarn is a wall to the bulldog, while the dachshund goes round or tears through, whichever is quicker', () => {
-  const cross = (kind, wall) => {
-    const g = empty(4, 9, 5); g.mimi.dir = right; put(g, ...wall); const d = dog(g, kind, 5, 5);
-    for (let i = 0; i < 1200 && d.x < 8; i++) { const was = g.balls.length; g.stepDog(d, 1 / 60); assert.ok(!g.ball(d.x, d.y)); assert.ok(was - g.balls.length <= 1); }
-    assert.equal(d.x, 8);
-    return wall.length - g.balls.length;
-  };
-  const one = [[7, 5]], row = [3, 4, 5, 6, 7].map(y => [7, y]), whole = Array.from({ length: H }, (_, y) => [7, y]);
-  assert.equal(cross('bulldog', one), 0);
-  assert.equal(cross('bulldog', row), 0);
-  assert.equal(cross('dachshund', one), 0);
-  assert.equal(cross('dachshund', row), 1);
-  assert.equal(cross('dachshund', whole), 1);
-});
-
-test('a bulldog shut off by yarn wanders on its own side, and sits still when boxed in', () => {
-  const g = empty(4, 9, 5), d = dog(g, 'bulldog', 5, 5), seen = new Set(); put(g, ...Array.from({ length: H }, (_, y) => [7, y]));
-  for (let i = 0; i < 3600; i++) { g.stepDog(d, 1 / 60); assert.ok(d.x < 7); seen.add(d.y * W + d.x); }
-  assert.ok(seen.size > 8); assert.equal(g.balls.length, H);
-  Object.assign(d, { x: 0, y: 0, mv: null, p: 0 }); g.balls = []; put(g, [1, 0], [0, 1]);
-  for (let i = 0; i < 600; i++) g.stepDog(d, 1 / 60);
-  assert.deepEqual([d.x, d.y, g.balls.length], [0, 0, 2]);
-});
-
-test('the puppy leaves Mimi for the nearest ball and sits down to chew it', () => {
-  const g = empty(3, 9, 5), d = dog(g, 'puppy', 6, 5); put(g, [4, 5]);
-  for (let i = 0; i < 120 && !d.stun; i++) g.stepDog(d, 1 / 60);
-  assert.deepEqual([d.x, d.why, g.balls.length], [5, 'chew', 0]);
-});
-
-test('the dachshund and the puppy run for a while, then stop to pant, at every pace', () => {
-  LEVELS.forEach((L, i) => {
-    const g = quiet(i), { chase, rest } = L.pace.dog, d = dog(g, i % 2 ? 'puppy' : 'dachshund', ...L.dogs[0].slice(1)), spells = []; d.chase = chase;
-    for (let n = 0, was = null; n < 60 * 40; n++) {
-      const { x, y, p } = d; g.stepDog(d, 1 / 60);
-      const still = d.pant > 0; if (still && was) assert.deepEqual([d.x, d.y, d.p, d.mv], [x, y, p, null]);
-      if (still !== was) spells.push([still, 0]); spells.at(-1)[1] += 1 / 60; was = still;
-    }
-    assert.ok(spells.length > 5, `${L.name} dog never rests`);
-    for (const [still, s] of spells.slice(0, -1)) assert.ok(Math.abs(s - (still ? rest : chase)) < .6, `${L.name} ${still ? 'rest' : 'run'} of ${s}`);
-  });
-});
-
-test('the bulldog never rests', () => {
-  LEVELS.forEach((L, i) => {
-    const g = quiet(i), d = dog(g, 'bulldog', ...L.dogs[0].slice(1)); d.chase = L.pace.dog.chase;
-    for (let n = 0; n < 60 * 40; n++) { g.stepDog(d, 1 / 60); assert.equal(d.pant, 0); }
-  });
-});
-
-test('nothing new turns up where yarn shuts Mimi out', () => {
-  const g = empty(0, 6, 5); put(g, ...Array.from({ length: W }, (_, x) => [x, 3]));
-  for (let i = 0; i < 300; i++) assert.ok(g.freeTile().y > 3);
-});
-
-const pounced = lives => { const g = new Game(0, rng(3)); g.lives = lives; Object.assign(g.dogs[0], { x: g.mimi.x, y: g.mimi.y, asleep: false }); g.update(1 / 60, { dirs: [] }); return g; };
+const pounced = lives => { const g = new Game(0, rng(3)); g.lives = lives; Object.assign(g.dogs[0], { x: g.mimi.x, y: g.mimi.y, wait: 0 }); g.update(1 / 60, { dirs: [] }); return g; };
 
 test('a dog costs one life: the room waits for the ghost, then Mimi is safe for a moment', () => {
   const g = pounced(3), { x, y } = g.mimi, { time } = g;
@@ -170,51 +60,48 @@ test('every room is fully reachable with no dead ends, and everything starts on 
     assert.ok(L.map.length === H && L.map.every(r => r.length === W), `${L.name} is off the grid`);
     for (const [x, y] of L.blocks) assert.ok(L.map[y][W - 1 - x] === '#', `${L.name} is not symmetrical at ${x},${y}`);
     for (const [, x, y] of L.dogs) assert.ok(g.open(x, y));
-    for (const [x, y] of L.treats) { assert.ok(g.open(x, y)); assert.ok(L.map[y][W - 1 - x] === L.map[y][x], `${L.name} fish are not symmetrical at ${x},${y}`); assert.ok(L.map[y + 1]?.[x] !== '#', `${L.name} fish at ${x},${y} is hidden by a block`); }
+    for (const [x, y] of L.treats) { assert.ok(g.open(x, y)); assert.ok(L.map[y][W - 1 - x] === L.map[y][x], `${L.name} fish are not symmetrical at ${x},${y}`); assert.ok(!'#H'.includes(L.map[y + 1]?.[x] ?? ' '), `${L.name} fish at ${x},${y} is hidden by furniture`); }
+    assert.deepEqual([L.hero.w, L.hero.h], [3, 3], `${L.name} centrepiece`);
     for (const [x, y] of L.boxes) assert.ok(g.open(x, y));
   });
 });
 
-test('the first room opens with still treats only, and its dog sleeps until the second wave', () => {
-  const g = new Game(0, rng(9)), d = g.dogs[0], at = [d.x, d.y];
-  assert.equal(g.critters.length, 0);
-  assert.deepEqual([g.kind, g.left], ['fish', g.treats.length]);
-  for (let i = 0; i < 600; i++) g.update(1 / 60, { dirs: [] });
-  assert.deepEqual([d.asleep, d.x, d.y, g.wave], [true, ...at, 0]);
-  Object.assign(g.mimi, { x: d.x, y: d.y }); g.update(1 / 60, { dirs: [] });
-  assert.equal(g.lives, 3); // a sleeping dog is harmless
-  for (const f of [...g.treats]) g.eat(f);
-  g.update(1 / 60, { dirs: [] });
-  assert.deepEqual([g.wave, d.asleep, g.state], [1, false, 'play']);
+test('every dog is up from the start, but stands still for three seconds and well away from Mimi', () => {
+  LEVELS.forEach((L, i) => {
+    const g = new Game(i, rng(9)), far = g.distances(...L.mimi), at = g.dogs.map(d => [d.x, d.y]);
+    for (const [x, y] of at) assert.ok(far[y * W + x] >= 6, `${L.name} has a dog ${far[y * W + x]} steps from Mimi`);
+    run(g, 2.8);
+    assert.deepEqual(g.dogs.map(d => [d.x, d.y, d.mv]), at.map(q => [...q, null]));
+    run(g, 1);
+    assert.ok(g.dogs.every(d => d.mv || d.alert > 0), `${L.name} has a dog that does not get going`);
+  });
 });
 
 test('clearing the last wave wins the room', () => {
-  const g = quiet(4); g.wave = LEVELS[4].waves.length - 1; g.left = 0;
+  const g = quiet(9); g.wave = LEVELS[9].waves.length - 1; g.left = 0;
   g.update(1 / 60, { dirs: [] });
   assert.equal(g.state, 'won');
 });
 
-test('prey and dogs get harder from room to room and from wave to wave', () => {
-  const awake = L => L.waves.map((_, n) => L.waves.slice(0, n + 1).flatMap(w => w.wake).length);
+test('prey gets harder from room to room and from wave to wave', () => {
   const prey = L => L.waves.reduce((n, w) => n + (w.kind === 'fish' ? 0 : w.n), 0);
   LEVELS.forEach((L, i) => {
-    assert.equal(awake(L).at(-1), L.dogs.length, `${L.name} has a dog that never wakes`);
     const order = L.waves.map(w => KINDS.indexOf(w.kind));
     assert.ok(order.every((k, n) => !n || k > order[n - 1]), `${L.name} does not go from easy to hard, one kind a wave`);
     assert.ok(order.length <= 3, `${L.name} has more than three kinds`);
     assert.equal(L.treats.length > 0, order[0] === 0, `${L.name} has fish on the map but no fish wave, or the other way round`);
     if (!i) return;
     const P = LEVELS[i - 1], a = P.pace, b = L.pace;
-    for (const [k, f] of [['mouse', 'walk'], ['mouse', 'run'], ['mouse', 'sense'], ['mouse', 'breath'], ['pigeon', 'speed'], ['dog', 'speed'], ['dog', 'sight'], ['dog', 'chase']]) assert.ok(b[k][f] > a[k][f], `${L.name} ${k} ${f}`);
-    for (const k of ['mouse', 'pigeon', 'dog']) assert.ok(b[k].rest < a[k].rest, `${L.name} ${k} rest`);
+    for (const [k, f] of [['mouse', 'walk'], ['mouse', 'run'], ['mouse', 'sense'], ['mouse', 'breath'], ['pigeon', 'speed']]) assert.ok(b[k][f] > a[k][f], `${L.name} ${k} ${f}`);
+    for (const k of ['mouse', 'pigeon']) assert.ok(b[k].rest < a[k].rest, `${L.name} ${k} rest`);
     for (const k of ['frog', 'dot']) { // these come later and may skip a room
       assert.equal(!!b[k], L.waves.some(w => w.kind === k), `${L.name} ${k} pace`);
       const seen = LEVELS.slice(0, i).findLast(R => R.pace[k])?.pace[k];
       if (b[k] && seen) assert.ok(b[k].speed > seen.speed && b[k].rest < seen.rest, `${L.name} ${k}`);
     }
     const mix = R => R.waves.reduce((t, w) => t + KINDS.indexOf(w.kind), 0) / R.waves.length;
-    assert.ok(mix(L) > mix(P), `${L.name} has an easier mix than ${P.name}`);
-    assert.ok(prey(L) > prey(P) && L.dogs.length >= P.dogs.length, `${L.name} is no harder than ${P.name}`);
+    assert.ok(i % 2 ? mix(L) === mix(P) : mix(L) > mix(P), `${L.name} has the wrong mix after ${P.name}`); // new kinds come with a new place
+    assert.ok(prey(L) > prey(P), `${L.name} is no harder than ${P.name}`);
   });
 });
 
@@ -233,8 +120,170 @@ test('only one kind of catch is out at a time, and the next comes when it is all
   });
 });
 
+test('the laser dot stays on open floor, slips past a paw on the move and is caught when it stops', () => {
+  const g = quiet(4), c = Object.assign(g.actor(...g.level.mimi, 'dot'), { rest: 0, run: 0, age: 0 }); g.critters.push(c); g.left = 2;
+  g.stepCritter(c, 1 / 60); assert.ok(c.mv);
+  g.contacts(); assert.equal(g.left, 2);
+  let stops = 0;
+  for (let i = 0; i < 3000; i++) { const was = c.rest; g.stepCritter(c, 1 / 60); assert.ok(g.open(c.x, c.y)); if (c.rest > was) stops++; }
+  assert.ok(stops > 5);
+  for (let i = 0; i < 300 && !(c.rest > 0); i++) g.stepCritter(c, 1 / 60);
+  Object.assign(g.mimi, { x: c.x, y: c.y }); g.contacts();
+  assert.equal(g.left, 1);
+});
+
+test('each place brings one cleverer dog, then one dog more', () => {
+  const breeds = Object.keys(DOGS), smart = L => Math.max(...L.dogs.map(([k]) => breeds.indexOf(k)));
+  assert.equal(LEVELS.length, breeds.length * 2);
+  LEVELS.forEach((L, i) => {
+    assert.equal(smart(L), i >> 1, `${L.name} has the wrong lead dog`);
+    assert.equal(L.dogs.length, 1 + i % 2, `${L.name} has the wrong number of dogs`);
+  });
+});
+
+// A bare room with one dog that is ready to go, and only that dog's rules running.
+const pen = (kind, x, y, mimi) => {
+  const g = quiet(0); g.solid.clear(); Object.assign(g.mimi, mimi); g.freshScent();
+  const d = Object.assign(g.actor(x, y, kind), { wait: 0, stun: 0, why: '', chase: DOGS[kind].chase, pant: 0, alert: 0, wary: 0 }); g.dogs.push(d);
+  return [g, d];
+};
+const paws = (g, d, s, each) => { const seen = [[d.x, d.y]]; for (let i = 0; i < s * 60; i++) { g.time += 1 / 60; g.stepDog(d, 1 / 60); each?.(); if (d.x !== seen.at(-1)[0] || d.y !== seen.at(-1)[1]) seen.push([d.x, d.y]); } return seen; };
+
+test('the bulldog turns only when something is in the way, and takes no notice of Mimi', () => {
+  const [g, d] = pen('bulldog', 3, 0, { x: 4, y: 3 });
+  const seen = paws(g, d, 40);
+  assert.deepEqual(seen.slice(0, 11), Array.from({ length: 11 }, (_, y) => [3, y])); // straight past her
+  let turns = 0;
+  seen.slice(1, -1).forEach(([x, y], i) => {
+    const [a, b] = seen[i], [e, f] = seen[i + 2];
+    if (e - x === x - a && f - y === y - b) return;
+    turns++; assert.ok(!g.open(2 * x - a, 2 * y - b), `turned in the open at ${x},${y}`);
+  });
+  assert.ok(turns > 3);
+});
+
+test('bulldogs get into the middle of their rooms instead of circling the edge', () => {
+  LEVELS.forEach((L, i) => L.dogs.filter(([k]) => k === 'bulldog').forEach(([, x, y]) => {
+    let edge = 0, late = 0, share = 0;
+    for (let n = 1; n <= 40; n++) {
+      const g = quiet(i); g.rnd = rng(n * 997);
+      const d = Object.assign(g.actor(x, y, 'bulldog'), { wait: 0, stun: 0, pant: 0, wary: 0 }), seen = paws(g, d, 85), end = seen.slice(100);
+      late += end.length; edge += end.filter(([a, b]) => !a || !b || a === W - 1 || b === H - 1).length;
+      share += new Set(seen.map(String)).size / (W * H - g.solid.size) / 40;
+    }
+    assert.ok(edge / late <= .65, `${L.name}: ${Math.round(100 * edge / late)}% of the time on the edge`);
+    assert.ok(share >= .5, `${L.name}: only ${Math.round(100 * share)}% of the floor`);
+  }));
+});
+
+test('the puppy charges to the end of the line where it saw Mimi, then has to catch its breath', () => {
+  const [g, d] = pen('puppy', 2, 5, { x: 6, y: 5 }); g.solid.add(5 * W + 11);
+  g.stepDog(d, 1 / 60);
+  assert.ok(d.alert > 0 && !d.mv); // a warning first
+  assert.ok(g.events.some(e => e.type === 'spot'));
+  Object.assign(g.mimi, { x: 6, y: 9 }); // she steps out of the way, and it runs on past
+  const seen = paws(g, d, 2.5);
+  assert.deepEqual(seen, [2, 3, 4, 5, 6, 7, 8, 9, 10].map(x => [x, 5]));
+  assert.ok(d.pant > 0);
+});
+
+test('the puppy does not see Mimi round a corner, past furniture, too far off or in a box', () => {
+  for (const [mimi, change] of [[{ x: 8, y: 6 }], [{ x: 8, y: 5 }, g => g.solid.add(5 * W + 5)], [{ x: 10, y: 5 }], [{ x: 8, y: 5 }, g => { g.hidden = true; }]]) {
+    const [g, d] = pen('puppy', 2, 5, mimi); change?.(g);
+    g.stepDog(d, 1 / 60);
+    assert.ok(!d.charging && d.mv);
+  }
+});
+
+test('the dachshund walks the path Mimi took, and loses it when she swishes', () => {
+  const [g, d] = pen('dachshund', 1, 0, { x: 1, y: 1 }), path = [right, right, right, down, down, left, left, down, down, right, right, right];
+  g.dogs = []; walk(g, path); g.dogs = [d];
+  const tiles = path.reduce((l, v) => [...l, [l.at(-1)[0] + v.x, l.at(-1)[1] + v.y]], [[1, 1]]);
+  assert.deepEqual(paws(g, d, 5), [[1, 0], ...tiles]); // no short cuts
+  Object.assign(d, { x: 3, y: 1, mv: null, nose: null });
+  g.stepDog(d, 1 / 60); assert.ok(d.nose);
+  g.swish = 0; g.update(1 / 60, { dirs: [], swish: true }); Object.assign(d, { stun: 0, mv: null, x: 3, y: 1 });
+  g.stepDog(d, 1 / 60); assert.equal(d.nose, undefined);
+});
+
+test('the dachshund leaves out a loop in the path', () => {
+  const [g, d] = pen('dachshund', 1, 4, { x: 2, y: 4 });
+  g.dogs = []; walk(g, [right, right, right, up, up, left, left, down, down, down, down]); g.dogs = [d]; // round and back over 3,4
+  assert.deepEqual(paws(g, d, 4), [[1, 4], [2, 4], [3, 4], [3, 5], [3, 6]]);
+});
+
+test('the scent fades, but not under Mimi herself', () => {
+  const g = quiet(0); g.solid.clear(); Object.assign(g.mimi, { x: 1, y: 1 }); g.freshScent();
+  walk(g, [right, right, right]);
+  assert.equal(g.path.length, 4);
+  run(g, 10.5);
+  assert.deepEqual(g.path.map(t => [t.x, t.y]), [[4, 1]]);
+});
+
+test('the shepherd takes a shortest way round, and rests between chases', () => {
+  const [g, d] = pen('shepherd', 1, 5, { x: 9, y: 5 });
+  for (const y of [3, 4, 5, 6]) g.solid.add(y * W + 5);
+  const far = g.distances(9, 5)[5 * W + 1], seen = paws(g, d, 5);
+  assert.deepEqual(seen.at(-1), [9, 5]);
+  assert.equal(seen.length - 1, far);
+  const [h, e] = pen('shepherd', 0, 0, { x: 12, y: 10 }), { chase, rest: pause } = DOGS.shepherd; let rest = 0;
+  paws(h, e, 3 * (chase + pause), () => { if (e.pant > 0) rest++; if (e.x + e.y > 18) Object.assign(h.mimi, { x: 0, y: 0 }); else if (e.x + e.y < 4) Object.assign(h.mimi, { x: 12, y: 10 }); });
+  assert.ok(Math.abs(rest / 60 - 3 * pause) < 1, `rested ${rest / 60} s in three rounds`);
+});
+
+test('one tap rolls a row of yarn to the first thing in the way, and another rolls it back', () => {
+  const g = empty(); g.solid.add(4 * W + 9);
+  roll(g, right);
+  assert.deepEqual(at(g), [[5, 4], [6, 4], [7, 4], [8, 4]]);
+  roll(g, right);
+  assert.deepEqual(at(g), []);
+  assert.deepEqual([g.mimi.x, g.mimi.y], [4, 4]);
+});
+
+test('a row stops short of fish, prey on the floor and dogs, but not of a pigeon overhead', () => {
+  const g = empty(0, 0, 5); g.stepCritter = g.stepDog = () => {};
+  g.treats = [{ x: 3, y: 5 }]; roll(g, right); assert.equal(g.balls.length, 2);
+  g.balls = []; g.treats = []; prey(g, 'mouse', 4, 5); roll(g, right); assert.equal(g.balls.length, 3);
+  g.balls = []; g.critters = []; dog(g, 'bulldog', 6, 4).mv = down; roll(g, right); assert.equal(g.balls.length, 5); // it is stepping onto the sixth tile
+  g.balls = []; g.dogs = []; prey(g, 'pigeon', 4, 5, { mv: { x: 4, y: 0 }, p: .2 }); roll(g, right); assert.equal(g.balls.length, 12);
+});
+
+test('yarn stops Mimi, and with a wall in front a tap does nothing', () => {
+  const g = empty(0, 0, 4); roll(g, right);
+  run(g, .5, { dirs: [right] });
+  assert.deepEqual([g.mimi.x, g.mimi.mv], [0, null]);
+  const was = g.balls.length; roll(g, left);
+  assert.equal(g.balls.length, was);
+  assert.ok(g.events.some(e => e.type === 'dud'));
+});
+
+test('a tap while running puts the row ahead of the step Mimi is taking', () => {
+  const g = empty();
+  run(g, .1, { dirs: [right] }); assert.ok(g.mimi.mv);
+  g.update(1 / 60, { dirs: [right], yarn: true }); run(g, .5, { dirs: [right] });
+  assert.equal(g.mimi.x, 5);
+  assert.deepEqual(at(g)[0], [6, 4]);
+});
+
+test('yarn alone catches nothing: Mimi has to touch her prey', () => {
+  const g = empty(0, 3, 0); g.stepCritter = () => {};
+  const c = prey(g, 'mouse', 1, 1); put(g, [0, 2], [1, 2], [2, 2]);
+  g.solid.add(3 * W + 3); roll(g, down); // the corner is now shut off by yarn and Mimi
+  assert.deepEqual([g.critters.length, g.balls.length], [1, 5]);
+  run(g, .3, { dirs: [left] }); Object.assign(g.mimi, { x: 1, y: 0, mv: null }); run(g, .3, { dirs: [down] });
+  assert.equal(g.critters.includes(c), false);
+});
+
+test('mice cannot get past yarn, even when scared', () => {
+  const g = empty(4, 3, 5); put(g, [5, 4], [6, 4], [7, 4], [7, 5], [7, 6], [6, 6], [5, 6]);
+  const c = prey(g, 'mouse', 6, 5, { rest: 0 });
+  let balked = false;
+  for (let i = 0; i < 600; i++) { g.stepCritter(c, 1 / 60); balked ||= c.balk > 0; assert.ok(!g.ball(c.x + (c.mv?.x || 0), c.y + (c.mv?.y || 0))); }
+  assert.ok(balked);
+});
+
 test('a frog leaps clear over yarn and furniture, and can be pounced on once it lands', () => {
-  const g = quiet(3); g.solid.clear(); g.solid.add(5 * W + 7); Object.assign(g.mimi, { x: 5, y: 5 }); g.left = 2;
+  const g = quiet(6); g.solid.clear(); g.solid.add(5 * W + 7); Object.assign(g.mimi, { x: 5, y: 5 }); g.left = 2;
   for (const [x, y] of [[6, 4], [6, 6], [5, 4], [5, 6]]) g.solid.add(y * W + x);
   put(g, [8, 5]);
   const c = Object.assign(g.actor(6, 5, 'frog'), { rest: 0 }); g.critters.push(c);
@@ -248,16 +297,153 @@ test('a frog leaps clear over yarn and furniture, and can be pounced on once it 
   assert.equal(g.left, 1);
 });
 
-test('the laser dot stays on open floor, slips past a paw on the move and is caught when it stops', () => {
-  const g = quiet(2), c = Object.assign(g.actor(...g.level.mimi, 'dot'), { rest: 0, run: 0, age: 0 }); g.critters.push(c); g.left = 2;
-  g.stepCritter(c, 1 / 60); assert.ok(c.mv);
-  g.contacts(); assert.equal(g.left, 2);
-  let stops = 0;
-  for (let i = 0; i < 3000; i++) { const was = c.rest; g.stepCritter(c, 1 / 60); assert.ok(g.open(c.x, c.y)); if (c.rest > was) stops++; }
-  assert.ok(stops > 5);
-  for (let i = 0; i < 300 && !(c.rest > 0); i++) g.stepCritter(c, 1 / 60);
-  Object.assign(g.mimi, { x: c.x, y: c.y }); g.contacts();
-  assert.equal(g.left, 1);
+test('a frog that comes down on yarn leaps straight on, and one fenced in goes over the top', () => {
+  const g = empty(6, 12, 10), c = prey(g, 'frog', 3, 5, { mv: { x: 2, y: 0 }, p: .99 }); put(g, [5, 5]);
+  g.stepFrog(c, 1 / 60); assert.deepEqual([c.x, c.rest], [5, 0]);
+  g.stepFrog(c, 1 / 60); assert.ok(c.mv && !g.ball(c.x + c.mv.x, c.y + c.mv.y));
+  Object.assign(c, { x: 5, y: 5, mv: null, p: 0, rest: 0, idle: 0 }); g.balls = []; put(g, [4, 5], [6, 5], [5, 4], [5, 6]);
+  g.stepFrog(c, 1 / 60); assert.equal(Math.hypot(c.mv.x, c.mv.y), 2);
+});
+
+test('the laser dot slips between balls but never stops under one', () => {
+  const g = empty(4, 0, 10), c = prey(g, 'dot', 6, 5, { rest: 0, run: 0 }); let under = 0;
+  put(g, ...Array.from({ length: H }, (_, y) => [6 + y % 2, y]));
+  for (let i = 0; i < 4000; i++) { g.stepCritter(c, 1 / 60); if (g.ball(c.x, c.y)) { under++; assert.ok(!(c.rest > 0)); } }
+  assert.ok(under > 20);
+});
+
+test('yarn has no limit, and none of it comes back without a tap', () => {
+  const g = empty(0, 0, 0);
+  for (let y = 0; y < H; y += 2) { Object.assign(g.mimi, { x: 0, y, mv: null }); roll(g, right); }
+  assert.equal(g.balls.length, 6 * 12);
+  run(g, 30); assert.equal(g.balls.length, 6 * 12);
+  roll(g, right); assert.equal(g.balls.length, 5 * 12); // only the row she faces
+});
+
+test('Mimi can always get out of her own yarn: she faces a row and taps', () => {
+  for (const [n, v] of Object.entries(DIRS)) {
+    const g = empty(0, 6, 5); for (const w of [up, down, left, right]) roll(g, w);
+    assert.equal(g.balls.length, 5 + 5 + 6 + 6);
+    run(g, .5, { dirs: [v] }); assert.deepEqual([g.mimi.x, g.mimi.y, g.mimi.dir], [6, 5, v], `${n} is blocked`);
+    roll(g, v); run(g, .5, { dirs: [v] });
+    assert.ok(g.mimi.x !== 6 || g.mimi.y !== 5, `${n} is open again`);
+  }
+});
+
+test('prey still turns up when Mimi has walled herself in', () => {
+  const g = empty(0, 6, 5); put(g, [5, 5], [7, 5], [6, 4], [6, 6]); g.toSpawn = 3; g.spawnIn = 0;
+  run(g, 5); assert.ok(g.critters.length > 0);
+});
+
+// The board as rows of text: # furniture, o yarn, . floor. Returns the game with a dog and Mimi on it.
+const board = (kind, rows) => {
+  const g = empty(0, 0, 0), find = c => { const y = rows.findIndex(r => r.includes(c)); return [rows[y].indexOf(c), y]; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = rows[y]?.[x] ?? '#'; if (c === '#') g.solid.add(y * W + x); if (c === 'o') put(g, [x, y]); }
+  const [mx, my] = find('M'); Object.assign(g.mimi, { x: mx, y: my, dir: right }); g.freshScent();
+  g.safe = 1e9;
+  return [g, dog(g, kind, ...find('D'))];
+};
+// Lets the dog loose until it reaches Mimi. Returns the seconds it took, or Infinity.
+const chase = (g, d, s = 20) => { for (let i = 0; i < s * 60; i++) { g.stepDog(d, 1 / 60); if (g.gap(d, g.mimi) < .3) return i / 60; } return Infinity; };
+const never = d => { d.chase = 1e9; return d; };
+
+test('the bulldog takes yarn for a wall, and sits still when it is boxed in', () => {
+  const [g, d] = board('bulldog', ['Do........M', 'o..........']);
+  for (let i = 0; i < 600; i++) g.stepDog(d, 1 / 60);
+  assert.deepEqual([d.x, d.y, g.balls.length], [0, 0, 2]);
+  const [h, e] = board('bulldog', ['D...o....M.', '....o......', '....o......']);
+  for (let i = 0; i < 3600; i++) { h.stepDog(e, 1 / 60); assert.ok(e.x < 4); }
+  assert.equal(h.balls.length, 3);
+});
+
+test('a charging puppy bursts through every row in its line without slowing down', () => {
+  const [g, d] = board('puppy', ['D.........M']);
+  Object.assign(g.mimi, { x: 6 }); g.stepDog(d, 1 / 60); assert.ok(d.charging);
+  Object.assign(g.mimi, { x: 10 }); put(g, [2, 0], [4, 0], [5, 0], [7, 0]);
+  const t = chase(g, d); assert.ok(t < DOGS.puppy.alert + 10 / DOGS.puppy.charge + .2, `${t} s`);
+  assert.deepEqual([g.balls.length, g.events.filter(e => e.type === 'burst').length], [0, 4]);
+});
+
+test('the puppy cannot see Mimi through yarn, and stops to chew it instead', () => {
+  const [g, d] = board('puppy', ['D..o..M']);
+  for (let i = 0; i < 120 && !d.stun; i++) g.stepDog(d, 1 / 60);
+  assert.deepEqual([d.why, d.stun, g.balls.length, d.x], ['chew', DOGS.puppy.chew, 0, 2]);
+});
+
+test('the dachshund tears up the yarn that lies on the trail, one ball at a time', () => {
+  const g = empty(0, 3, 4), d = dog(g, 'dachshund', 2, 4); g.freshScent(); g.dogs = [];
+  run(g, .9, { dirs: [right] }); g.dogs = [d]; // she has walked right along row 4
+  assert.ok(g.mimi.x > 6); put(g, [4, 4], [5, 4], [4, 5], [4, 3]);
+  for (let i = 0; i < 400 && g.gap(d, g.mimi) > 1.1; i++) g.stepDog(d, 1 / 60);
+  assert.deepEqual(at(g), [[4, 5], [4, 3]]);
+  assert.equal(g.events.filter(e => e.type === 'burst').length, 2);
+});
+
+test('the shepherd rips a whole row, or goes round a short one', () => {
+  const [g, d] = board('shepherd', ['.....o.....', '.....o.....', 'D....o....M', '.....o.....', '.....o.....']); never(d);
+  let held = 0; for (let i = 0; i < 600 && g.balls.length; i++) { g.stepDog(d, 1 / 60); if (d.dig) held += 1 / 60; }
+  assert.deepEqual([g.balls.length, g.events.filter(e => e.type === 'rip').length], [0, 1]);
+  assert.ok(Math.abs(held - DOGS.shepherd.tear) < .1);
+  const [h, e] = board('shepherd', ['...........', 'D....o....M', '...........']); never(e);
+  assert.ok(chase(h, e) < 6); assert.equal(h.balls.length, 1);
+});
+
+test('the shepherd rips only the row in its way, not one that crosses it', () => {
+  const [g] = board('shepherd', ['..o........', '..o........', 'DoooooM....', '..o........', '..o........', '..o........']);
+  assert.deepEqual(g.row(g.ball(4, 2)).map(b => b.y), [2, 2, 2, 2, 2]);
+  assert.equal(g.row(g.ball(2, 0)).length, 6);
+});
+
+test('the collie runs to where Mimi is going, and hops over a single row without touching it', () => {
+  const [g, d] = pen('collie', 6, 9, { x: 2, y: 1 }); g.mimi.dir = right;
+  assert.deepEqual(g.herd(d, Object.values(DIRS), DOGS.collie, Object.values(DIRS)), up); // four tiles in front of her is straight up
+  put(g, ...Array.from({ length: W }, (_, x) => [x, 6]));
+  for (let i = 0; i < 100; i++) { g.stepDog(d, 1 / 60); if (g.ball(d.x, d.y)) assert.ok(d.hop && !d.pant); }
+  assert.ok(d.y < 6);
+  assert.deepEqual([g.balls.length, d.stun], [W, 0]);
+});
+
+test('a collie shut in by yarn smashes everything around it', () => {
+  const tight = ['ooo........', 'oDo.......M', 'ooo........'], double = ['..oo.......', 'D.oo......M', '..oo.......'], pen = ['ooooooo....', '.....oo....', '.D...oo...M', '.....oo....', 'ooooooo....'], wall = ['.o#........', 'Do#.......M', '.oo........', '##.........'];
+  for (const rows of [double, pen, wall]) {
+    const [g, d] = board('collie', rows); never(d);
+    assert.ok(chase(g, d) < 8, rows.join('/')); assert.ok(g.events.some(e => e.type === 'smash'));
+  }
+  // a tight box of single balls is no trouble: it hops out. With furniture behind the balls it has to smash all eight.
+  const [h, e] = board('collie', tight); never(e); assert.ok(chase(h, e) < 6); assert.equal(h.balls.length, 8);
+  const [k, f] = board('collie', ['#####......', '#ooo#......', '#oDo#.....M', '#ooo#......', '#####......']); never(f); k.solid.delete(2 * W + 4); put(k, [4, 2]);
+  let held = 0; for (let i = 0; i < 300 && k.balls.length > 1; i++) { k.stepDog(f, 1 / 60); if (f.dig) held += 1 / 60; }
+  assert.equal(k.balls.length, 1); assert.ok(Math.abs(held - DOGS.collie.tear) < .1);
+  assert.ok(chase(k, f) < 8);
+});
+
+test('a swish stops a dog that is about to break yarn', () => {
+  const [g, d] = board('shepherd', ['.....o.....', 'D....o....M', '.....o.....']); never(d); g.safe = 1e9;
+  for (let i = 0; i < 300 && !d.dig; i++) g.stepDog(d, 1 / 60);
+  d.stun = 1.5; g.stepDog(d, 1 / 60);
+  assert.deepEqual([d.dig, g.balls.length], [null, 3]);
+});
+
+// Random play in every room: nobody ends up standing in yarn, except a collie in mid-hop.
+test('yarn never lands on anyone, in any room', () => {
+  LEVELS.forEach((L, i) => {
+    const rnd = rng(21 + i), g = new Game(i, rnd); let dirs = [];
+    for (let n = 0; n < 12000; n++) {
+      if (rnd() < .06) dirs = [Object.values(DIRS)[Math.floor(rnd() * 4)]];
+      g.lives = 3; g.left = Math.max(g.left, 1); if (!g.critters.length) g.toSpawn = Math.max(g.toSpawn, 1);
+      g.update(1 / 60, { dirs, yarn: rnd() < .04, swish: rnd() < .002 });
+      assert.equal(new Set(g.balls.map(b => b.y * W + b.x)).size, g.balls.length);
+      for (const e of [g.mimi, ...g.dogs, ...g.critters.filter(c => c.kind === 'mouse')]) if (!e.hop) assert.ok(!g.ball(e.x, e.y) && !(e.mv && g.ball(e.x + e.mv.x, e.y + e.mv.y)), `${L.name} ${e.kind} in yarn`);
+      for (const d of g.dogs) if (d.hop) assert.ok(!g.ball(d.hop.x, d.hop.y), `${L.name}: yarn where the collie lands`);
+    }
+  });
+});
+
+test('stars from the five-room version move to the first room of each place, once', () => {
+  const s = upgrade({ stars: { 0: 3, 1: 2 }, best: { 0: 400, 1: 90 }, muted: true });
+  assert.deepEqual(s, { stars: { 0: 3, 2: 2 }, best: { 0: 400, 2: 90 }, muted: true, rooms: 10 });
+  assert.equal(upgrade(s), s);
+  assert.deepEqual([0, 1, 2, 3, 4].map(i => isOpen(s, i)), [true, true, true, true, false]);
 });
 
 test('a pigeon is out of reach in the air and can be walked into once it lands on open floor', () => {
@@ -276,32 +462,17 @@ test('a pigeon is out of reach in the air and can be walked into once it lands o
   });
 });
 
-test('a frog that comes down on yarn leaps straight on, and one fenced in goes over the top', () => {
-  const g = empty(3, 12, 10), c = prey(g, 'frog', 3, 5, { mv: { x: 2, y: 0 }, p: .99 }); put(g, [5, 5]);
-  g.stepFrog(c, 1 / 60); assert.deepEqual([c.x, c.rest], [5, 0]);
-  g.stepFrog(c, 1 / 60); assert.ok(c.mv && !g.ball(c.x + c.mv.x, c.y + c.mv.y));
-  Object.assign(c, { x: 5, y: 5, mv: null, p: 0, rest: 0, idle: 0 }); g.balls = []; put(g, [4, 5], [6, 5], [5, 4], [5, 6]);
-  g.stepFrog(c, 1 / 60); assert.equal(Math.hypot(c.mv.x, c.mv.y), 2);
-});
-
-test('the laser dot slips between balls but never stops under one', () => {
-  const g = empty(2, 0, 10), c = prey(g, 'dot', 6, 5, { rest: 0, run: 0 }); let under = 0;
-  put(g, ...Array.from({ length: H }, (_, y) => [6 + y % 2, y]));
-  for (let i = 0; i < 4000; i++) { g.stepCritter(c, 1 / 60); if (g.ball(c.x, c.y)) { under++; assert.ok(!(c.rest > 0)); } }
-  assert.ok(under > 20);
-});
-
-// Random play: whatever is tapped, nobody ends up standing in a ball and Mimi is never stuck.
-test('yarn never lands on anyone, in any room', () => {
-  LEVELS.forEach((L, i) => {
-    const rnd = rng(21 + i), g = new Game(i, rnd); let dirs = [];
-    for (const d of g.dogs) d.asleep = false;
-    for (let n = 0; n < 12000; n++) {
-      if (rnd() < .06) dirs = [Object.values(DIRS)[Math.floor(rnd() * 4)]];
-      g.lives = 3; g.left = Math.max(g.left, 1); if (!g.critters.length) g.toSpawn = Math.max(g.toSpawn, 1);
-      g.update(1 / 60, { dirs, yarn: rnd() < .04 });
-      assert.ok(g.balls.length <= YARN_MAX && new Set(g.balls.map(b => b.y * W + b.x)).size === g.balls.length);
-      for (const e of [g.mimi, ...g.dogs, ...g.critters.filter(c => c.kind === 'mouse')]) assert.ok(!g.ball(e.x, e.y) && !(e.mv && g.ball(e.x + e.mv.x, e.y + e.mv.y)), `${L.name} ${e.kind} in yarn`);
-    }
+test('every how-to-play scene shows what its words promise', () => {
+  const promised = [[], ['swish', 'sneeze'], ['ball', 'wind'], ['spot'], ['treat', 'pounce', 'win']];
+  LESSONS.forEach((lesson, i) => {
+    const l = new Lesson(i), seen = {}, first = l.game;
+    const ways = new Set(); let turned = false;
+    for (let n = 0; n < 60 * 20 && l.game === first; n++) { for (const e of l.step(1 / 60)) (seen[e.type] ??= []).push(e); if (l.game.dogs[0]?.why === 'sneeze') seen.sneeze = true; if (l.game.mimi.mv) ways.add(l.game.mimi.dir.n); const d = l.game.dogs[0]; if (d && l.game.ball(d.x, d.y + 1) && d.mv?.x) turned = true; }
+    assert.notEqual(l.game, first, `${lesson.title} never ends`);
+    assert.ok(!seen.hit, `${lesson.title} costs Mimi a heart`);
+    assert.ok(lesson.text.length <= 70, `${lesson.title}: too many words`);
+    for (const type of promised[i]) assert.ok(seen[type], `${lesson.title}: no ${type}`);
+    if (i === 0) assert.equal(ways.size, 4);
+    if (i === 2) assert.ok(seen.ball.length > 4 && turned, 'the bulldog does not turn at the yarn');
   });
 });
