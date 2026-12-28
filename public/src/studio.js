@@ -202,7 +202,7 @@ function summary() { // score, findings and the list of rooms
     const b = el('button', {}, f.text, el('span', { textContent: shown === f ? 'Hide where' : 'Show where' })); pressed(b, shown === f);
     b.onclick = () => { shown = shown === f ? null : f; if (mode !== 'edit') mode = 'edit'; refresh(); }; li.append(b); return li;
   }) : [el('li', { textContent: 'Everything fits the rules.' })]));
-  $('which').replaceChildren(...all.map(([l, s], i) => el('option', { value: i, selected: i === now, textContent: `${l.name.startsWith('Room ') ? '' : `${i + 1}. `}${l.name}: ${s.total} of 100${changed(i) ? ' (changed)' : ''}` })));
+  $('which').replaceChildren(...all.map(([l, s], i) => el('option', { value: i, selected: i === now, textContent: `${l.name.startsWith('Room ') ? '' : `${i + 1}. `}${l.name}: ${s.total}/100${changed(i) ? ' (changed)' : ''}` })));
   const bad = list.some(f => f.bad), n = drafts.filter((_, i) => changed(i)).length;
   const b = document.querySelector('[data-mode=play]'); b.disabled = bad; b.title = bad ? 'The room can’t be played yet. See Check.' : '';
   $('copy').disabled = !n; $('copy').textContent = n ? `Copy changes (${n} ${n > 1 ? 'rooms' : 'room'})` : 'No changes yet';
