@@ -127,7 +127,8 @@ See README.md for controls and what each file does.
 
 ## Grid rules
 
-- A room is 13 x 11 tiles of 32 px, plus a one-tile wall ring. Rooms are text maps in `public/src/levels.js`.
+- A room is 13 x 11 tiles of 32 px unless the user gives it another size (`SIZE` in `levels.js`: 7 to 19 wide, always odd, and 7 to 15 high), plus a one-tile wall ring.
+  Its size is the size of its map. Never use `W` and `H` for a room's edges, only `w` and `h` of the level or game, and number tiles with `ROW`. Rooms are text maps in `public/src/levels.js`.
 - Blocks and critters fill one tile; items sit inside it. Centrepieces are 3 x 3 tiles. Block layouts are left-right symmetrical.
 - Dogs are drawn bulkier than Mimi.
 - A dog's collar is only as wide as its neck, never a band across the whole chest: 7 pixels for the bulldog, 5 for the others from the front (from the side 7 for the shepherd and pug too).

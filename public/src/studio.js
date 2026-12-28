@@ -1,10 +1,10 @@
 // The level studio: what is in a room on the left, and the room itself on the right, still, moving or being played.
 // It never changes how a dog or a catch behaves, only which there are and where they start. Changes stay in this browser until they are copied out.
 import { Game, DIRS } from './game.js';
-import { ROOMS, DOGS, KINDS, STILL, W, H, build } from './levels.js';
-import { open, close, text, put, find } from './draft.js';
+import { ROOMS, DOGS, KINDS, STILL, SIZE, W, H, build } from './levels.js';
+import { open, close, text, put, find, resize } from './draft.js';
 import { score, check, WEIGHTS } from './rules.js';
-import { View, VW, VH } from './render.js';
+import { View } from './render.js';
 import { item, dogSprite, mimiSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite } from './sprites.js';
 import { T, UI, block, hero } from './tiles.js';
 
@@ -44,7 +44,8 @@ let drafts = ROOMS.map(open), now = 0, wave = 0, tool = 'block', mode = 'edit', 
 const past = [], future = [];
 try {
   const kept = JSON.parse(localStorage.getItem(KEY) || '{}');
-  drafts = drafts.map((d, i) => { try { const k = kept[d.name]; if (!k) return d; score(build(close(k))); text(k); return k; } catch { return drafts[i]; } }); // a damaged one is dropped
+  drafts = drafts.map((d, i) => { try { const k = kept[d.name]; if (!k) return d; k.w ??= W; k.h ??= H; // kept before rooms could have another size
+    score(build(close(k))); text(k); return k; } catch { return drafts[i]; } }); // a damaged one is dropped
 } catch { /* storage is optional */ }
 const changed = i => text(drafts[i]) !== base[i];
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(drafts.filter((_, i) => changed(i)).map(d => [d.name, d])))); } catch { /* storage is optional */ } };
@@ -63,7 +64,6 @@ function travel(from, to) {
 // ---- The room on the right ----
 const view = new View($('game')), marks = $('marks').getContext('2d'), held = [], input = { tap: null, yarn: false, swish: false };
 let game = null, L = null, clock = 0, last = 0, hover = null, stroke = null;
-$('marks').width = VW; $('marks').height = VH;
 const quiet = L => ({ ...L, max: 0, bowl: false, nip: false });
 function setup(L, n) { // the room at the start of wave n
   const g = new Game(now, Math.random, L); if (n) { g.critters = []; g.startWave(n); }
@@ -71,18 +71,18 @@ function setup(L, n) { // the room at the start of wave n
 }
 function restart() {
   held.length = 0; Object.assign(input, { tap: null, yarn: false, swish: false });
-  L = level(now); game = setup(mode === 'edit' ? quiet(L) : L, wave); view.start(game); paint();
+  L = level(now); game = setup(mode === 'edit' ? quiet(L) : L, wave); view.start(game); $('marks').width = view.vw; $('marks').height = view.vh; paint();
 }
 function paint() { // outlines: where the piece would go, and what a finding is about
-  marks.clearRect(0, 0, VW, VH); if (mode !== 'edit') return;
+  marks.clearRect(0, 0, view.vw, view.vh); if (mode !== 'edit') return;
   const box = (x, y, c, n = 1, w = 3) => { marks.lineWidth = w + 3; marks.strokeStyle = '#fff'; marks.strokeRect((x + 1) * T + 2, (y + 1) * T + 2, n * T - 4, n * T - 4); marks.lineWidth = w; marks.strokeStyle = c; marks.strokeRect((x + 1) * T + 2, (y + 1) * T + 2, n * T - 4, n * T - 4); };
   for (const [x, y] of shown?.at || []) box(x, y, UI.go[0]);
   if (!hover) return;
-  if (tool === 'hero') box(Math.max(0, Math.min(W - 3, hover[0] - 1)), Math.max(0, Math.min(H - 3, hover[1] - 1)), UI.line, 3, 2); else for (const [x, y] of both(...hover)) box(x, y, UI.line, 1, 2);
+  if (tool === 'hero') box(Math.max(0, Math.min(room().w - 3, hover[0] - 1)), Math.max(0, Math.min(room().h - 3, hover[1] - 1)), UI.line, 3, 2); else for (const [x, y] of both(...hover)) box(x, y, UI.line, 1, 2);
 }
 const alone = t => t === 'mimi' || t === 'hero' || t in DOG; // pieces the mirror leaves alone
-const both = (x, y) => !$('mirror').checked || alone(tool) || x === W - 1 - x ? [[x, y]] : [[x, y], [W - 1 - x, y]];
-const tileAt = e => { const r = $('marks').getBoundingClientRect(), x = Math.floor((e.clientX - r.x) / r.width * (W + 2)) - 1, y = Math.floor((e.clientY - r.y) / r.height * (H + 2)) - 1; return x >= 0 && y >= 0 && x < W && y < H ? [x, y] : null; };
+const both = (x, y) => !$('mirror').checked || alone(tool) || x === room().w - 1 - x ? [[x, y]] : [[x, y], [room().w - 1 - x, y]];
+const tileAt = e => { const { w: W, h: H } = room(), r = $('marks').getBoundingClientRect(), x = Math.floor((e.clientX - r.x) / r.width * (W + 2)) - 1, y = Math.floor((e.clientY - r.y) / r.height * (H + 2)) - 1; return x >= 0 && y >= 0 && x < W && y < H ? [x, y] : null; };
 function dab(t) { // one tile of a stroke. A stroke that starts on the same piece takes it away.
   if (!t || (stroke.at && stroke.at[0] === t[0] && stroke.at[1] === t[1])) return;
   stroke.at = t; let any = false;
@@ -103,8 +103,8 @@ $('marks').addEventListener('pointerleave', () => { hover = null; paint(); });
 function fit() {
   if (mode === 'compare') return;
   const s = $('stage'), stacked = matchMedia('(max-width:1180px)').matches, dpr = devicePixelRatio || 1;
-  const k = Math.max(.5, Math.min((s.clientWidth - 4) / VW, (stacked ? Math.max(320, innerHeight - 170) : s.clientHeight - 4) / VH));
-  view.size(Math.max(1, Math.ceil(k * dpr))); $('game').style.width = VW * k + 'px'; $('game').style.height = VH * k + 'px'; $('board').style.margin = '2px';
+  const k = Math.max(.5, Math.min((s.clientWidth - 4) / view.vw, (stacked ? Math.max(320, innerHeight - 170) : s.clientHeight - 4) / view.vh));
+  view.size(Math.max(1, Math.ceil(k * dpr))); $('game').style.width = view.vw * k + 'px'; $('game').style.height = view.vh * k + 'px'; $('board').style.margin = '2px';
 }
 new ResizeObserver(fit).observe($('stage'));
 
@@ -168,6 +168,7 @@ function waves() {
   $('addWave').disabled = all.length >= 6;
 }
 $('addWave').onclick = () => { const used = room().waves.map(w => KINDS.indexOf(w.kind)), kind = KINDS[Math.min(KINDS.length - 1, Math.max(...used) + 1)]; wave = room().waves.length; tool = 'catch'; change(d => { d.waves.push({ kind, at: [] }); }); };
+for (const k of ['w', 'h']) { $(k).append(...SIZE[k].map(n => el('option', { value: n, textContent: n }))); $(k).onchange = () => { shown = null; change(d => resize(d, +$('w').value, +$('h').value)); }; }
 $('par').onchange = () => change(d => { d.par = Math.max(5, Math.min(600, Math.round(+$('par').value) || d.par)); });
 for (const k of ['bowl', 'nip']) $(k).onchange = () => change(d => { d[k] = $(k).checked; });
 
@@ -195,14 +196,14 @@ function hint() {
     : tool === 'hero' || tool === 'mimi' ? 'Click where it goes.' : tool === 'erase' ? 'Click or drag to take pieces away.' : 'Click or drag to place. Click the same piece again to take it away.';
 }
 function compare(all) {
-  const head = ['Room', '', 'Difficulty', 'Catches', 'Dogs', 'Blocks', 'Yarn', 'Star time'].map((t, i) => el('th', { textContent: t, scope: 'col', className: i > 4 ? 'num' : '' }));
+  const head = ['Room', '', 'Difficulty', 'Catches', 'Dogs', 'Size', 'Blocks', 'Yarn', 'Star time'].map((t, i) => el('th', { textContent: t, scope: 'col', className: i > 4 ? 'num' : '' }));
   const rows = all.map(([l, s], i) => {
     const c = el('canvas', { className: 'room' }), v = new View(c), g = new Game(i, () => .5, quiet(l)); v.size(1); v.start(g); v.draw(0);
     const b = el('button', { textContent: l.name }); b.onclick = () => { visit(i); go('edit'); };
     const many = l => { const d = el('div', { className: 'many' }); d.append(...l); return d; }, num = n => el('td', { className: 'num', textContent: n });
     return el('tr', {}, el('td', {}, b, ...(changed(i) ? [el('div', { className: 'small-text', textContent: 'changed' })] : [])), el('td', {}, c),
       el('td', {}, el('b', { textContent: s.total }), meter(s.total, 100), el('div', { className: 'small-text', textContent: Object.keys(PARTS).map(k => `${k} ${s.parts[k]}`).join(', ') })),
-      el('td', {}, many(l.waves.map(w => el('span', { title: CATCH[w.kind][0] }, copy(CATCH[w.kind][2](), 24), ` × ${w.n}`)))), el('td', {}, many(l.dogs.map(([k]) => el('span', { textContent: DOG[k][0] })))), num(l.blocks.length), num(l.yarn.length), num(time(l.par)));
+      el('td', {}, many(l.waves.map(w => el('span', { title: CATCH[w.kind][0] }, copy(CATCH[w.kind][2](), 24), ` × ${w.n}`)))), el('td', {}, many(l.dogs.map(([k]) => el('span', { textContent: DOG[k][0] })))), num(`${l.w} × ${l.h}`), num(l.blocks.length), num(l.yarn.length), num(time(l.par)));
   });
   $('compare').replaceChildren(el('table', {}, el('thead', {}, el('tr', {}, ...head)), el('tbody', {}, ...rows)));
 }
@@ -213,6 +214,7 @@ function refresh() {
   document.body.className = mode; $('work').hidden = mode === 'compare'; $('compare').hidden = mode !== 'compare';
   for (const b of $('modes').children) pressed(b, b.dataset.mode === mode);
   for (const b of document.querySelectorAll('[data-for]')) b.hidden = !b.dataset.for.split(' ').includes(mode);
+  for (const k of ['w', 'h']) $(k).value = room()[k];
   $('par').value = room().par; for (const k of ['bowl', 'nip']) $(k).checked = room()[k];
   palette(); waves(); hint();
   if (mode === 'compare') compare(all); else { restart(); fit(); }

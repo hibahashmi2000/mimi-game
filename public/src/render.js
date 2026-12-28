@@ -5,12 +5,12 @@ import { T, UP, INK, C, UI, block, walls, floor, hero, roundShade } from './tile
 import { Pix, memo } from './pix.js';
 
 // The room plus one ring of border tiles, so the whole picture is an exact grid.
-export const VW = (W + 2) * T, VH = (H + 2) * T;
+const across = L => ((L?.w ?? W) + 2) * T, down = L => ((L?.h ?? H) + 2) * T;
 const LINE = INK, SHADE = 'rgba(42,20,24,.26)', X = x => (x + 1) * T, Y = y => (y + 1) * T;
 
 // Neighbouring blocks join up, so each one needs to know who is beside it. The look repeats left to right.
 const isBlock = (L, x, y) => L.blocks.some(b => b[0] === x && b[1] === y);
-const look = L => new Map(L.blocks.map(([x, y]) => [`${x},${y}`, block(L.theme, { n: isBlock(L, x, y - 1), e: isBlock(L, x + 1, y), s: isBlock(L, x, y + 1), w: isBlock(L, x - 1, y) }, (Math.min(x, W - 1 - x) + y * 3) % 6)]));
+const look = L => new Map(L.blocks.map(([x, y]) => [`${x},${y}`, block(L.theme, { n: isBlock(L, x, y - 1), e: isBlock(L, x + 1, y), s: isBlock(L, x, y + 1), w: isBlock(L, x - 1, y) }, (Math.min(x, L.w - 1 - x) + y * 3) % 6)]));
 
 // How far a centrepiece sticks out over its three tiles on each side
 const over = kind => (hero(kind).width - 3 * T) / 2;
@@ -21,11 +21,11 @@ function under(g, kind, x, y) {
 }
 
 function room(g, L) {
-  const h = L.hero;
-  walls(g, L.theme, W, H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { g.fillStyle = floor(L.theme, x, y); g.fillRect(X(x), Y(y), T, T); }
+  const h = L.hero, { w = W, h: tall = H } = L;
+  walls(g, L.theme, w, tall);
+  for (let y = 0; y < tall; y++) for (let x = 0; x < w; x++) { g.fillStyle = floor(L.theme, x, y); g.fillRect(X(x), Y(y), T, T); }
   g.fillStyle = SHADE; g.beginPath(); // one path, so overlapping shadows don't darken twice
-  g.rect(X(0), Y(0), W * T, 6); g.rect(X(0), Y(0) + 6, 4, H * T - 6);
+  g.rect(X(0), Y(0), w * T, 6); g.rect(X(0), Y(0) + 6, 4, tall * T - 6);
   for (const [x, y] of L.blocks) { const l = isBlock(L, x - 1, y) ? 0 : 4; if (!isBlock(L, x, y + 1)) g.rect(X(x) + l, Y(y) + T - 4, T - l, 10); if (!isBlock(L, x + 1, y)) g.rect(X(x) + T, Y(y) + 4, 4, T + (isBlock(L, x, y + 1) ? -4 : 2)); }
   g.fill('nonzero'); under(g, h.kind, X(h.x), Y(h.y));
 }
@@ -41,14 +41,14 @@ function mark(g, text, x, y, c, k = 2) {
 const blot = w => memo('s' + w, () => { const r = new Pix(w, 8); r.ell(w / 2 - .5, 3.5, w / 2 - .5, 3.5, SHADE); return r.canvas(); });
 
 export class View {
-  // crop: the part of the room to show, in the room's own pixels
-  constructor(canvas, crop = [0, 0, VW, VH]) {
-    this.out = canvas; this.crop = crop; this.low = document.createElement('canvas'); this.low.width = VW; this.low.height = VH;
-    this.g = this.low.getContext('2d'); this.g.imageSmoothingEnabled = false; this.fx = []; this.size(2);
+  // crop: the part of the room to show, in the room's own pixels, or all of it. vw, vh: the size of the whole room
+  constructor(canvas, crop) {
+    this.out = canvas; this.part = crop; this.low = document.createElement('canvas'); this.g = this.low.getContext('2d'); this.fx = []; this.n = 2; this.room();
   }
+  room(L) { this.vw = this.low.width = across(L); this.vh = this.low.height = down(L); this.g.imageSmoothingEnabled = false; this.crop = this.part || [0, 0, this.vw, this.vh]; this.size(this.n); }
   // Draw at a whole-number scale, then let the browser shrink it, so every pixel comes out the same size.
-  size(n) { const [, , w, h] = this.crop; if (this.out.width !== w * n) { this.out.width = w * n; this.out.height = h * n; } this.og = this.out.getContext('2d'); this.og.imageSmoothingEnabled = false; }
-  start(game) { this.game = game; this.fx = []; this.bg = document.createElement('canvas'); this.bg.width = VW; this.bg.height = VH; room(this.bg.getContext('2d'), game.level); this.blocks = look(game.level); }
+  size(n) { this.n = n; const [, , w, h] = this.crop; if (this.out.width !== w * n) { this.out.width = w * n; this.out.height = h * n; } this.og = this.out.getContext('2d'); this.og.imageSmoothingEnabled = false; }
+  start(game) { this.game = game; this.fx = []; this.room(game.level); this.bg = document.createElement('canvas'); this.bg.width = this.vw; this.bg.height = this.vh; room(this.bg.getContext('2d'), game.level); this.blocks = look(game.level); }
   event(e) {
     if (e.type === 'home') e.balls.forEach((q, i) => this.fx.push({ k: 'home', x: q.x, y: q.y, t: -.02 * i, life: .22 }));
     if (['burst', 'rip', 'smash', 'scratch'].includes(e.type)) for (const q of e.balls) for (let i = 0; i < (e.type === 'scratch' ? 3 : 7); i++) this.bit(q.x, q.y, C.yarn[i % 3]);
@@ -81,14 +81,14 @@ export class View {
       else if (c.kind === 'chick') add(p.y, () => { this.shadow(b, p.x, p.y, 20); put(chickSprite(!!flip, Math.floor(c.walk * 4) % 2), X(p.x), Y(p.y)); });
       else if (c.kind === 'frog') add(p.y, () => { const up = c.mv ? Math.sin(c.p * Math.PI) * 9 : 0; this.shadow(b, p.x, p.y, up > 5 ? 16 : 22); put(frogSprite(!!flip, c.mv ? 1 : 0), X(p.x), Y(p.y) - up); });
       else if (c.kind === 'dot') { if (!(c.gone > 0) && (c.rest > .8 || Math.floor(c.rest * 5) % 2)) add(p.y - .4, () => put(dotSprite(Math.floor(now * 4) % 2), X(p.x), Y(p.y))); } // it blinks slowly before it is off again
-      else if (c.fly) add(p.y + H, () => { // above all furniture
+      else if (c.fly) add(p.y + G.h, () => { // above all furniture
         const up = Math.min(1, c.p * 3, (1 - c.p) * 3) * 18;
         this.shadow(b, p.x, p.y, up > 9 ? 16 : 22); put(pigeonSprite(c.hue, !!flip, Math.floor(now * 9 + c.hue) % 2 ? 'up' : 'down'), X(p.x), Y(p.y) - up);
       });
       else add(p.y, () => { this.shadow(b, p.x, p.y, 22); put(pigeonSprite(c.hue, !!flip, !c.mv && c.rest > .2 && Math.floor(now * 4 + c.hue) % 3 ? 'peck' : 'stand'), X(p.x), Y(p.y)); });
     }
     for (const d of G.dogs) { const p = G.pos(d); add(p.y + (d.under ? .03 : .01), () => this.dog(b, put, d, p, now)); } // the bump shows in front of Mimi, so she can see it come up under her
-    const m = G.mimi, p = G.pos(m); add(G.caught ? H : p.y + .02, () => this.mimi(b, put, m, p, now));
+    const m = G.mimi, p = G.pos(m); add(G.caught ? G.h : p.y + .02, () => this.mimi(b, put, m, p, now));
     list.sort((a, c) => a[0] - c[0]).forEach(l => l[1]());
     for (const f of this.fx) {
       if (f.k === 'bit') { b(f.x - 1, f.y - 1, 5, 5, LINE); b(f.x, f.y, 3, 3, f.c); }

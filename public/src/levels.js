@@ -1,4 +1,4 @@
-// Every room is a 13 x 11 grid, and everything in it takes up whole tiles.
+// A room is a grid, 13 x 11 unless its map is larger or smaller (see SIZE), and everything in it takes up whole tiles.
 //   #  block        H  centrepiece (one 3 x 3 square)    f  a still catch  B  cardboard box
 //   M  Mimi         1 to 9, a, b  a dog, by its key in DOGS          space  open floor
 //   o  a ball of yarn that is there from the start, just like one Mimi rolled out
@@ -9,7 +9,9 @@
 // at: on a wave, the tiles its catches start on, as [x, y]. They are all there when the wave starts. Without it, still catches fill every f,
 // and n of a moving kind turn up at random places, at most max at once. Rooms are easiest to lay out in the level studio, studio.html.
 // bowl: true and nip: true make food bowls and catnip turn up now and then. No room has them, or boxes, for now.
-export const W = 13, H = 11;
+export const W = 13, H = 11; // the usual size of a room
+export const SIZE = { w: [7, 9, 11, 13, 15, 17, 19], h: [7, 8, 9, 10, 11, 12, 13, 14, 15] }; // the sizes a room can have. Always an odd width, so it has a middle; larger, and its tiles get too small on a phone
+export const ROW = 32; // tiles are numbered y * ROW + x, whatever the size of the room
 export const KINDS = ['fish', 'bell', 'chick', 'pigeon', 'frog', 'dot', 'mouse'];
 export const STILL = ['fish', 'bell']; // these never move: a wave of them fills every f on the map
 export const MIMI = 5; // tiles a second
@@ -202,7 +204,7 @@ export const ROOMS = [
 const BREED = Object.fromEntries(Object.entries(DOGS).map(([kind, d]) => [d.key, kind]));
 // Turns a room as written above into what the game plays. The studio uses it too.
 export const build = r => {
-  const L = { ...r, blocks: [], yarn: [], treats: [], boxes: [], dogs: [], hero: null };
+  const L = { ...r, w: r.map[0].length, h: r.map.length, blocks: [], yarn: [], treats: [], boxes: [], dogs: [], hero: null };
   const h = [];
   r.map.forEach((row, y) => [...row].forEach((c, x) => {
     if (c === '#') L.blocks.push([x, y]);
@@ -221,6 +223,6 @@ export const build = r => {
 export const LEVELS = ROOMS.map(build);
 // The same room with other dogs, to try a breed out: they start where its own dogs do, then on the other side of the room.
 export const swapDogs = (L, kinds) => {
-  const spots = L.dogs.flatMap(([, x, y]) => [[x, y], [W - 1 - x, y]]).filter(([x, y], i, l) => l.findIndex(q => q[0] === x && q[1] === y) === i);
+  const spots = L.dogs.flatMap(([, x, y]) => [[x, y], [L.w - 1 - x, y]]).filter(([x, y], i, l) => l.findIndex(q => q[0] === x && q[1] === y) === i);
   return { ...L, dogs: kinds.map((kind, i) => [kind, ...spots[i % spots.length]]) };
 };

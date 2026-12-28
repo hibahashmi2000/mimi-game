@@ -100,6 +100,8 @@ There are five places with two rooms each. The first room of a place brings one 
 - **Difficulty**: an estimate from 1 to 100, made of catches, dogs and layout. It is plain arithmetic in `rules.js`, with every weight in `WEIGHTS`.
 - **Check**: what breaks a design rule. That is allowed. Only a room that can't be played is refused in Play.
 
+- **Size**: a room is 7 to 19 tiles wide, always an odd number so it has a middle, and 7 to 15 high. 13 x 11 is the usual size.
+
 Dogs and catches behave the same in every room, so the studio can't change how they move, only which there are and where they start.
 Changes stay in the browser and don't touch the game. *Copy changes* gives the changed rooms as text that goes into `ROOMS` in `levels.js` as it is.
 
@@ -125,7 +127,7 @@ To try any dogs, add `?dogs=pug,terrier`: they take the place of the dogs in eve
 ## Layout
 
 - `public/src/game.js`: the rules (movement, yarn, dog behaviour). No drawing, so it can be tested.
-- `public/src/levels.js`: rooms as 13 x 11 text maps, one character per tile. A wave can also list the tiles its catches start on (`at`). Start here to add a level.
+- `public/src/levels.js`: rooms as text maps, usually 13 x 11, one character per tile. A wave can also list the tiles its catches start on (`at`). Start here to add a level.
 - `public/src/pix.js`: the small pixel-drawing toolkit the art is made with.
 - `public/studio.html`, `public/studio.css`, `public/src/studio.js`: the level studio.
 - `public/src/draft.js`: a room as the studio edits it, and back to the text in `levels.js`.

@@ -33,6 +33,7 @@ label{cursor:pointer}
 #waves select{width:100%;padding:0 4px}
 #waves p{grid-column:1/-1;font-size:13px;color:var(--soft)}
 .line{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:38px}
+.size{display:flex;gap:16px}.size select{padding:0 6px;margin-left:4px}.tip{color:var(--soft);font-size:13px;margin-top:6px}
 input[type=number]{width:84px;background:#fff;cursor:text}
 
 /* Right: the room */
@@ -70,9 +71,9 @@ th{position:sticky;top:0;background:var(--paper);text-align:left;font-size:14px;
 th,td{padding:8px 12px;vertical-align:middle}
 tbody tr+tr{border-top:2px solid var(--edge)}
 td canvas{display:inline-block;vertical-align:middle}
-td canvas.room{width:120px;height:104px;image-rendering:auto}
+td canvas.room{width:120px;height:104px;object-fit:contain;image-rendering:auto}
 td .meter{width:110px;margin-top:4px}td button,td .small-text{white-space:nowrap}
-.num{text-align:right;font-variant-numeric:tabular-nums}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .many{display:flex;flex-wrap:wrap;gap:2px 12px}.many span{white-space:nowrap}
 .small-text{color:var(--soft);font-size:13px}
 
