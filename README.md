@@ -85,6 +85,7 @@ Clearing a room earns one star, losing no hearts a second, and beating the clock
 
 No build step and no dependencies. `npm start` serves `public/` at http://localhost:5173
 (needs Python 3), and `npm test` runs the rule tests.
+To try any room without winning your way there, add `?unlock` to the address.
 
 ## Layout
 
