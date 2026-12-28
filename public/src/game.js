@@ -268,8 +268,10 @@ export class Game {
     d.wary = Math.max(0, d.wary - dt);
     if (d.dig) return this.stepDig(d, dt);
     if (d.pant > 0) { if ((d.pant -= dt) <= 0) d.chase = chase; return; }
-    if (!d.mv && (d.chase -= dt) <= 0) { d.pant = rest; return; }
+    d.chase -= dt;
+    if (!d.mv && d.chase <= 0) { d.pant = rest; return; } // out of breath: it finishes its step, then sits and pants
     this.move(d, dt, DOG_SPEED[d.kind] * speed, () => {
+      if (d.chase <= 0) return null;
       const v = this.dogStep(d);
       if (!v || !this.ball(d.x + v.x, d.y + v.y)) return v;
       d.dir = v; d.dig = { x: d.x + v.x, y: d.y + v.y, t: DIG[d.kind] };

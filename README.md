@@ -19,6 +19,8 @@ There are 16 balls. When they are all out, the oldest roll home by themselves.
 
 Yarn never catches anything by itself: use it to cut off a mouse or hold up a dog, then touch the prey to catch it.
 
+Every dog runs for a few seconds, then stops to pant. It can still catch Mimi if she walks into it.
+
 | Dog | What it does about yarn |
 |---|---|
 | Bulldog | Shoves straight through, which takes a moment. |

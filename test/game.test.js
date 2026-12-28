@@ -101,6 +101,19 @@ test('the puppy leaves Mimi for the nearest ball and sits down to chew it', () =
   assert.deepEqual([d.x, d.why, g.balls.length], [5, 'chew', 0]);
 });
 
+test('dogs run for a while, then stop to pant, in every room', () => {
+  LEVELS.forEach((L, i) => {
+    const g = quiet(i), { chase, rest } = L.pace.dog, d = dog(g, 'bulldog', ...L.dogs[0].slice(1)), spells = []; d.chase = chase;
+    for (let n = 0, was = null; n < 60 * 40; n++) {
+      const { x, y, p } = d; g.stepDog(d, 1 / 60);
+      const still = d.pant > 0; if (still && was) assert.deepEqual([d.x, d.y, d.p, d.mv], [x, y, p, null]);
+      if (still !== was) spells.push([still, 0]); spells.at(-1)[1] += 1 / 60; was = still;
+    }
+    assert.ok(spells.length > 5, `${L.name} dog never rests`);
+    for (const [still, s] of spells.slice(0, -1)) assert.ok(Math.abs(s - (still ? rest : chase)) < .6, `${L.name} ${still ? 'rest' : 'run'} of ${s}`);
+  });
+});
+
 test('nothing new turns up where yarn shuts Mimi out', () => {
   const g = empty(0, 6, 5); put(g, ...Array.from({ length: W }, (_, x) => [x, 3]));
   for (let i = 0; i < 300; i++) assert.ok(g.freeTile().y > 3);
