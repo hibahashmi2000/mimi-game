@@ -1,7 +1,7 @@
 # Mimi's Yarn Chase
 
 A pixel-art browser game. You are Mimi, a grey tabby. Grab the goldfish in their bags of water, then hunt
-livelier prey by pouncing or shutting it in with rows of yarn balls, and stay away from the dogs. Yarn holds them up, but not for long.
+livelier prey by touching it, and stay away from the dogs. Rows of yarn balls cut off the prey and hold up the dogs, but not for long.
 
 ## Play
 
@@ -17,8 +17,7 @@ livelier prey by pouncing or shutting it in with rows of yarn balls, and stay aw
 One tap rolls a row of yarn balls straight ahead until something stops it. The row blocks the way, for Mimi too. Tap again while facing it to roll it back.
 There are 16 balls. When they are all out, the oldest roll home by themselves.
 
-Shut off a small area (12 tiles or fewer) with yarn, furniture and Mimi herself, and everything inside is caught, dogs included.
-Two rows often do it, and more prey at once scores far more.
+Yarn never catches anything by itself: use it to cut off a mouse or hold up a dog, then touch the prey to catch it.
 
 | Dog | What it does about yarn |
 |---|---|
@@ -34,9 +33,9 @@ One kind at a time: when the last one is caught, the next, harder kind appears.
 |---|---|---|
 | Bagged fish | 1, 2, 3 | Stays still. |
 | Mouse | 1, 2, 3, 4 | Runs from Mimi, tires, and can't get past yarn. |
-| Pigeon | 2, 4, 5 | Flies over yarn and furniture. Shut it in as it flies over, or walk into it once it lands. |
-| Laser dot | 3, 5 | Too fast to chase and slips between balls of yarn. Pounce while it holds still, or shut it in. |
-| Frog | 4, 5 | Leaps over yarn and furniture. Pounce when it lands, or shut it in. |
+| Pigeon | 2, 4, 5 | Flies over yarn and furniture. Walk into it once it lands. |
+| Laser dot | 3, 5 | Too fast to chase and slips between balls of yarn. Pounce while it holds still. |
+| Frog | 4, 5 | Leaps over yarn and furniture. Pounce when it lands. |
 
 A room has at most three kinds, so it stays short. Harder kinds take the place of easy ones in later rooms.
 

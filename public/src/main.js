@@ -71,7 +71,7 @@ function home() {
   mode = 'menu'; game = null; music(false); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true;
   const next = Math.min(LEVELS.length - 1, LEVELS.findIndex((_, i) => !save.stars[i]) < 0 ? 0 : LEVELS.findIndex((_, i) => !save.stars[i]));
   show(`<canvas class="scene" id="scene" width="300" height="170" role="img" aria-label="Mimi sitting with her balls of yarn next to a bulldog"></canvas>
-    <h1>Mimi's Yarn Chase</h1><p>Shut the mice in with yarn, and dodge the dogs.</p>
+    <h1>Mimi's Yarn Chase</h1><p>Corner the mice with yarn, and dodge the dogs.</p>
     <div class="row"><button class="go" data-level="${next}">Play</button><button data-do="help">How to play</button></div>
     <div class="rooms">${LEVELS.map((L, i) => `<button data-level="${i}" ${i && !save.stars[i - 1] ? 'disabled' : ''}>${L.name}<span class="stars" aria-label="${save.stars[i] || 0} of 3 stars">${starText(save.stars[i] || 0)}</span></button>`).join('')}</div>`, true);
 }
@@ -79,10 +79,10 @@ const HELP = () => `<h2>How to play</h2><div class="keys">${(touch
   ? [['Pad', 'Move'], ['Yarn', 'Roll out a row, or roll it back'], ['Swish', 'Make nearby dogs sneeze']]
   : [['Arrows or WASD', 'Move'], ['Space', 'Roll out a row of yarn, or roll it back'], ['X or Shift', 'Tail swish: nearby dogs sneeze'], ['P and M', 'Pause and mute']]).map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
   <p>A row rolls straight ahead until something stops it, and blocks the way for everyone, Mimi too. Face it and tap again to roll it back.</p>
-  <p>Shut off a small corner with yarn, furniture and Mimi herself, and everything inside is caught, dogs too. Two rows often do it. More critters at once score far more.</p>
+  <p>Mimi catches prey by touching it. Use yarn to cut off a mouse's way out, then walk into it.</p>
   <p>The bulldog shoves through yarn, the dachshund looks for a way round, and the puppy stops to chew it.</p>
-  <p>You hunt one thing at a time, and each is harder than the last. Fish stay still and mice run. Pigeons can be shut in as they fly over, or walked into once they land. Dogs wake up as you go.</p>
-  <p>Later rooms add laser dots, to pounce on when they stop, and frogs, which leap over yarn but rest when they land. Both can be shut in too.</p>
+  <p>You hunt one thing at a time, and each is harder than the last. Fish stay still and mice run. Pigeons can be walked into once they land. Dogs wake up as you go.</p>
+  <p>Later rooms add laser dots, to pounce on when they stop, and frogs, which leap over yarn but rest when they land.</p>
   <p>A full food bowl gives back a lost heart. Beat the clock for an extra star.</p>
   <p>Sit in a box to hide, and grab catnip to bowl dogs over.</p>`;
 function begin(i) {
@@ -167,7 +167,6 @@ function loop(t) {
         if (e.type === 'wave') { const { tip } = game.level.waves[e.n]; slots(); fit(); toast(touch ? tip.replace('Space', 'Yarn') : tip, touch && e.n ? 3 : 5); }
         if (e.type === 'hit') toastUntil = 0; // on a phone the message would cover the ghost
         if (SAY[e.type]) toast(SAY[e.type]);
-        if (e.type === 'loop' && e.n > 1) toast(`${e.n} at once!`);
       }
       if (game.state !== 'play') finish();
     }

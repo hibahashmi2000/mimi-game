@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game, DIRS, SCARE, GHOST, YARN_MAX, POCKET } from '../public/src/game.js';
+import { Game, DIRS, SCARE, GHOST, YARN_MAX } from '../public/src/game.js';
 import { LEVELS, KINDS, W, H } from '../public/src/levels.js';
 
 const { up, down, left, right } = DIRS;
@@ -57,31 +57,13 @@ test('yarn never runs out: the oldest balls come back to be used again', () => {
   assert.ok(!g.ball(1, 0) && g.ball(12, 0));
 });
 
-test('two rows and Mimi shut in a corner, and everything in it is caught', () => {
-  const g = empty(0, 3, 3); g.stepCritter = g.stepDog = () => {};
-  prey(g, 'mouse', 1, 1); prey(g, 'pigeon', 0, 1, { mv: { x: 1, y: 1 }, p: .5 }); g.treats = [{ x: 2, y: 2 }];
-  const d = dog(g, 'bulldog', 0, 0), out = prey(g, 'mouse', 8, 8);
-  roll(g, left); assert.equal(at(g).length, 3); assert.equal(g.critters.length, 3);
-  Object.assign(g.mimi, { x: 3, y: 0 }); put(g, [3, 1]); roll(g, down);
-  assert.equal(g.critters.length, 3, 'a tap on yarn rolls it back and catches nothing');
-  roll(g, down); // the row down to the first one closes the corner
-  assert.deepEqual([g.critters, g.treats.length, g.left, d.why], [[out], 0, 6, 'yarn']);
-  assert.deepEqual(at(g), []);
-});
-
-test('nothing is caught in an area that is too big, or by furniture alone', () => {
-  const g = empty(0, 6, 0); g.stepCritter = () => {}; prey(g, 'mouse', 1, 1);
-  roll(g, down); assert.ok(H * 6 > POCKET); assert.equal(g.critters.length, 1);
-  const k = quiet(0); k.left = 9; k.stepCritter = () => {}; k.solid.clear(); prey(k, 'mouse', 0, 0); k.solid.add(W); Object.assign(k.mimi, { x: 2, y: 0 }); put(k, [9, 9]);
-  k.critters[0].x = 0; k.seal(1, 0, { x: 1, y: 0 });
-  assert.equal(k.critters.length, 1);
-});
-
-test('stepping into the last gap shuts the trap too', () => {
-  const g = empty(0, 2, 1); g.stepCritter = () => {}; prey(g, 'mouse', 0, 0); put(g, [0, 1]);
-  run(g, .3, { dirs: [up] }); assert.equal(g.critters.length, 1);
-  g.update(1 / 60, { dirs: [], tap: left }); run(g, .3);
-  assert.deepEqual([g.mimi.x, g.mimi.y, g.critters.length], [1, 0, 0]);
+test('yarn alone catches nothing: Mimi has to touch her prey', () => {
+  const g = empty(0, 3, 0); g.stepCritter = () => {};
+  const c = prey(g, 'mouse', 1, 1); put(g, [0, 2], [1, 2], [2, 2]);
+  g.solid.add(3 * W + 3); roll(g, down); // the corner is now shut off by yarn and Mimi
+  assert.deepEqual([g.critters.length, g.balls.length], [1, 5]);
+  run(g, .3, { dirs: [left] }); Object.assign(g.mimi, { x: 1, y: 0, mv: null }); run(g, .3, { dirs: [down] });
+  assert.equal(g.critters.includes(c), false);
 });
 
 test('mice cannot get past yarn, even when scared', () => {
@@ -255,7 +237,7 @@ test('the laser dot stays on open floor, slips past a paw on the move and is cau
   assert.equal(g.left, 1);
 });
 
-test('a pigeon needs a loop in the air and can be walked into once it lands on open floor', () => {
+test('a pigeon is out of reach in the air and can be walked into once it lands on open floor', () => {
   LEVELS.forEach((L, i) => { if (!L.waves.some(w => w.kind === 'pigeon')) return;
   const g = quiet(i), c = Object.assign(g.actor(6, 8, 'pigeon'), { rest: 0, age: 0 }); g.critters.push(c); g.left = 2;
   g.stepCritter(c, 1 / 60); assert.ok(c.mv);

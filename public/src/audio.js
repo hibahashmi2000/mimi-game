@@ -31,7 +31,6 @@ function yowl() {
 const seq = (notes, gap, len, vol, type) => notes.forEach((n, i) => tone(hz(n), ac.currentTime + i * gap, len, vol, type));
 const FX = {
   pounce: () => tone(900, ac.currentTime, .12, .08, 'square', 1500), treat: () => tone(760, ac.currentTime, .07, .05, 'square', 1100), bowl: () => seq([76, 81, 88], .06, .14, .07),
-  loop: e => seq([72, 76, 79, 84, 88, 91].slice(0, 2 + e.n), .055, .16, .08),
   swish: () => tone(260, ac.currentTime, .2, .09, 'triangle', 1300), hit: yowl, ghost: () => seq([76, 81, 86], .13, .5, .035, 'sine'),
   // each ball of a row pops a little higher than the one before
   ball: e => tone(hz(62 + e.n * 2), ac.currentTime, .06, .07, 'triangle', hz(69 + e.n * 2)), wind: () => tone(700, ac.currentTime, .16, .07, 'triangle', 260), dud: () => tone(150, ac.currentTime, .06, .05, 'triangle'),

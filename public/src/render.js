@@ -43,7 +43,6 @@ export class View {
   start(game) { this.game = game; this.fx = []; this.bg = document.createElement('canvas'); this.bg.width = VW; this.bg.height = VH; room(this.bg.getContext('2d'), game.level); this.blocks = look(game.level); }
   event(e) {
     if (e.points) this.fx.push({ k: 'num', x: X(e.x) + 16, y: Y(e.y) - 10, t: 0, life: 1.1, text: '+' + e.points, c: e.points >= 50 ? '#ffd25e' : '#fff' });
-    if (e.type === 'loop') { this.fx.push({ k: 'loop', t: 0, life: .55, area: [...e.area] }); for (let i = 0; i < 6 + e.n * 5; i++) this.bit(e.x, e.y, [C.yarn[1], '#ffd25e', '#fff'][i % 3]); }
     if (e.type === 'home') e.balls.forEach((q, i) => this.fx.push({ k: 'home', x: q.x, y: q.y, t: -.02 * i, life: .22 }));
     if (e.type === 'swish') this.fx.push({ k: 'ring', t: 0, life: .4 });
     const c = { pounce: '#fff', bowl: '#ffd25e', treat: C.sky[0], bonk: '#fff', bite: C.yarn[1], burst: C.yarn[1], box: '#d9a45e' }[e.type];
@@ -56,11 +55,6 @@ export class View {
     const { g, game: G } = this, L = G.level, b = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
     const put = (c, x, y) => g.drawImage(c, Math.round(x), Math.round(y));
     put(this.bg, 0, 0);
-    for (const f of this.fx) if (f.k === 'loop') {
-      g.globalAlpha = .8 * (1 - f.t / f.life);
-      for (const id of f.area) { const x = X(id % W), y = Y(Math.floor(id / W)); b(x, y, T, T, C.yarn[0]); for (let i = 0; i < T; i += 8) { b(x + i, y + i, 8, 3, C.yarn[1]); b(x + T - 8 - i, y + i, 8, 3, '#fff'); } }
-      g.globalAlpha = 1;
-    }
     const to = G.pos(G.mimi); // balls on their way home roll along the floor to Mimi
     for (const f of this.fx) if (f.k === 'home') { const t = Math.max(0, f.t / f.life), x = f.x + (to.x - f.x) * t, y = f.y + (to.y - f.y) * t; this.shadow(b, x, y, 26); put(item('yarn'), X(x), Y(y) - 2); }
     const list = [], add = (y, f) => list.push([y, f]);
@@ -102,9 +96,8 @@ export class View {
     const x = X(p.x) - 8 + (d.why === 'sneeze' ? Math.sin(now * 50) : 0), y = Y(p.y) - 21, dig = d.dig && !d.stun, still = (!d.mv && !dig) || d.asleep || d.stun || d.pant > 0 || d.wait > 0;
     this.shadow(b, p.x, p.y, 28);
     put(dogSprite(d.kind, d.dir.n, still ? 'sit' : Math.floor(dig ? now * 8 : d.walk * 3) % 4, d.asleep ? 'sleep' : d.stun && d.why !== 'proud' && d.why !== 'chew' ? 'out' : d.pant > 0 || d.wait > 0 ? 'pant' : 'on'), x, y);
-    if (d.why === 'yarn') for (const [k, o] of [[21, 1], [36, 3], [42, 0]]) { const w = k > 30 && d.kind !== 'bulldog' ? 24 : 30, l = x + 23 - w / 2 + o; b(l, y + k, w, 5, C.yarn[3]); b(l + 1, y + k + 1, w - 2, 3, C.yarn[1]); for (let i = 3; i < w - 2; i += 4) b(l + i, y + k + 1, 2, 1, C.yarn[0]); }
     if (d.why === 'chew') put(item('yarn'), x + 14, y + 27);
-    if (d.why === 'yarn' || d.why === 'dizzy') for (let i = 0; i < 3; i++) { const a = now * 5 + i * 2.1, sx = x + 22 + Math.cos(a) * 17, sy = y + 6 + Math.sin(a) * 4; b(sx - 1, sy - 1, 6, 6, LINE); b(sx, sy, 4, 4, '#ffd25e'); }
+    if (d.why === 'dizzy') for (let i = 0; i < 3; i++) { const a = now * 5 + i * 2.1, sx = x + 22 + Math.cos(a) * 17, sy = y + 6 + Math.sin(a) * 4; b(sx - 1, sy - 1, 6, 6, LINE); b(sx, sy, 4, 4, '#ffd25e'); }
     if (d.asleep) for (const [i, k] of [[0, 2], [1, 3]]) { const t = (now * .5 + i * .5) % 1; digits(this.g, 'z', x + 42 + i * 6, y + 8 - t * 14, '#fff', k); }
     else if (this.game.hidden && !d.stun) digits(this.g, 'z', x + 44, y + 4 + Math.sin(now * 4) * 2, '#fff');
   }

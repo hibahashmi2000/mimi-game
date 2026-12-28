@@ -22,7 +22,7 @@ const ROOMS = [
   { name: 'The kitchen', theme: 'kitchen', hero: 'table', max: 2, par: 60, nip: false,
     waves: [
       { kind: 'fish', tip: 'Grab every bagged fish. Shh, the bulldog is asleep.' },
-      { kind: 'mouse', n: 3, wake: ['bulldog'], tip: 'Mice! Walk into one, or tap Space to shut it in with yarn.' }],
+      { kind: 'mouse', n: 3, wake: ['bulldog'], tip: 'Mice! Walk into one to catch it. Tap Space to block its way with yarn.' }],
     map: ['ff    1    ff',
           'f ##     ## f',
           '  #  f f  #  ',
@@ -38,7 +38,7 @@ const ROOMS = [
     waves: [
       { kind: 'fish', tip: 'Grab the fish while the bulldog sleeps. You can hide in the boxes later.' },
       { kind: 'mouse', n: 4, wake: ['bulldog'], tip: 'The bulldog is awake, and these mice run when you come close.' },
-      { kind: 'pigeon', n: 2, tip: 'New: pigeons! Shut them in with yarn, or grab them once they land.' }],
+      { kind: 'pigeon', n: 2, tip: 'New: pigeons! They fly over yarn. Grab them once they land.' }],
     map: ['f  f  1  f  f',
           ' ##  # #  ## ',
           ' #  f   f  # ',
@@ -86,7 +86,7 @@ const ROOMS = [
     waves: [
       { kind: 'pigeon', n: 4, wake: ['bulldog'], tip: 'Pigeons first. One dog up, two asleep: make the most of it.' },
       { kind: 'frog', n: 4, wake: ['dachshund'], tip: 'The frogs followed you in! Two dogs up: swish if they corner you.' },
-      { kind: 'dot', n: 4, wake: ['puppy'], tip: 'Laser dots, and all three dogs! Shut them in to tangle them.' }],
+      { kind: 'dot', n: 4, wake: ['puppy'], tip: 'Laser dots, and all three dogs! Use yarn to hold them up.' }],
     map: ['2     1     3',
           ' ## ## ## ## ',
           ' #         # ',

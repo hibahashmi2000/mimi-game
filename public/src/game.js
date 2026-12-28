@@ -3,7 +3,6 @@ import { LEVELS, W, H } from './levels.js';
 export const DIRS = { up: { x: 0, y: -1, n: 'up' }, down: { x: 0, y: 1, n: 'down' }, left: { x: -1, y: 0, n: 'left' }, right: { x: 1, y: 0, n: 'right' } };
 const D4 = Object.values(DIRS);
 export const YARN_MAX = 16, SWISH_WAIT = 6; // balls of yarn that can be out at once
-export const POCKET = 12; // the biggest area, in tiles, that yarn can close in on
 const ROLL = .035; // seconds between one ball of a row and the next
 const DIG = { bulldog: 1.5, dachshund: 2.2, puppy: .4 }, CHEW = 2.6; // seconds a dog needs to get a ball out of its way, and a puppy's chew after that
 export const SCARE = .6, GHOST = 1.2; // seconds: a caught Mimi stands frightened, then her ghost floats off
@@ -138,7 +137,7 @@ export class Game {
       for (const v of want) if (this.clear(m.x + v.x, m.y + v.y)) return v;
       if (want[0]) m.dir = want[0];
       return null;
-    }, () => { if (this.balls.length) this.seal(m.x, m.y, m); });
+    });
   }
   // One tap: a ball right in front of Mimi brings its row home, otherwise a new row rolls out ahead of her.
   tapYarn(dir) {
@@ -171,51 +170,10 @@ export class Game {
       this.balls.push({ x, y, at: this.time });
       for (const c of this.critters) if (c.kind === 'dot' && c.x === x && c.y === y) c.rest = 0; // it slips out from under
       this.emit('ball', { n: r.n });
-      if (this.seal(x, y, r.from)) this.roll = null;
     }
   }
   // These balls roll back to Mimi.
   home(balls) { this.balls = this.balls.filter(b => !balls.includes(b)); this.emit('home', { balls }); }
-  // The tiles around x, y that can be reached without crossing the fence, or null when there are too many to close in on.
-  pocket(x, y, fence) {
-    if (!this.open(x, y) || fence.has(key(x, y))) return null;
-    const seen = new Set([key(x, y)]), todo = [[x, y]];
-    while (todo.length) {
-      const [a, b] = todo.pop();
-      for (const v of D4) {
-        const c = a + v.x, d = b + v.y, k = key(c, d);
-        if (!this.open(c, d) || fence.has(k) || seen.has(k)) continue;
-        if (seen.size >= POCKET) return null;
-        seen.add(k); todo.push([c, d]);
-      }
-    }
-    return seen;
-  }
-  // Called with the piece of fence that just fell into place at x, y: a ball, or Mimi herself, who fills the gap she stands in.
-  // If that shuts off a small enough area with something in it, all of it is caught and the balls around it come home.
-  seal(x, y, mimi) {
-    const wool = this.wool, fence = new Set(wool).add(key(mimi.x, mimi.y)), area = new Set(), rim = new Set();
-    const on = e => { const t = this.tile(e); return key(t.x, t.y); }, prey = e => !e.asleep;
-    for (const v of D4) {
-      const inner = this.pocket(x + v.x, y + v.y, fence);
-      if (!inner || ![...this.critters, ...this.dogs.filter(prey), ...this.treats].some(e => inner.has(e.kind ? on(e) : key(e.x, e.y)))) continue;
-      const edge = [...inner].flatMap(k => D4.map(w => [k % W + w.x, Math.floor(k / W) + w.y])).filter(([a, b]) => inside(a, b) && wool.has(key(a, b)));
-      if (!edge.length) continue; // furniture alone is no trap
-      for (const k of inner) area.add(k);
-      for (const [a, b] of edge) rim.add(this.ball(a, b));
-    }
-    if (!area.size) return false;
-    const got = this.critters.filter(c => area.has(on(c))), dogs = this.dogs.filter(d => prey(d) && area.has(on(d)));
-    for (const f of this.treats.filter(f => area.has(key(f.x, f.y)))) this.eat(f);
-    for (const d of dogs) Object.assign(d, { stun: 5, why: 'yarn', dig: null });
-    const points = 10 * got.length * (got.length + 1) + 15 * dogs.length;
-    this.score += points;
-    for (const c of got) this.take(c);
-    this.home([...rim]);
-    const mid = [...area].reduce((a, k) => [a[0] + k % W / area.size, a[1] + Math.floor(k / W) / area.size], [0, 0]);
-    this.emit('loop', { area, n: got.length, dogs: dogs.length, points, x: mid[0], y: mid[1] });
-    return true;
-  }
   // a treat is worth a few points
   eat(f) {
     this.treats.splice(this.treats.indexOf(f), 1); this.left--;
@@ -362,7 +320,7 @@ export class Game {
   }
   contacts() {
     const m = this.mimi;
-    // pigeons, frogs and dots can be pounced on only while they are down and still; on the move they have to be shut in
+    // pigeons, frogs and dots can be pounced on only while they are down and still
     for (const c of [...this.critters]) if ((c.kind === 'mouse' || !c.mv) && this.gap(c, m) < .55) {
       this.take(c); this.score += 10; this.emit('pounce', { ...this.pos(c), points: 10 });
     }
