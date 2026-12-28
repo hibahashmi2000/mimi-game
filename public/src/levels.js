@@ -6,6 +6,8 @@
 // Kinds come in the order of KINDS, easiest first, at most three a room. From room to room there is more prey, and harder kinds.
 // The dogs do it by breed: each place has two rooms, the first with one new dog, the second with one dog more.
 // max: critters out at once. par: seconds for the speed star.
+// at: on a wave, the tiles its catches start on, as [x, y]. They are all there when the wave starts. Without it, still catches fill every f,
+// and n of a moving kind turn up at random places, at most max at once. Rooms are easiest to lay out in the level studio, studio.html.
 // bowl: true and nip: true make food bowls and catnip turn up now and then. No room has them, or boxes, for now.
 export const W = 13, H = 11;
 export const KINDS = ['fish', 'bell', 'chick', 'pigeon', 'frog', 'dot', 'mouse'];
@@ -37,7 +39,7 @@ export const PACE = {
   dot: { rest: 2.4 }, // cherry. rest: how long it holds still
   mouse: { speed: 1.9, sense: 3.1 }, // pear. This is its walk: it always runs exactly as fast as Mimi, so only yarn or a corner stops it
 };
-const ROOMS = [
+export const ROOMS = [
   { name: 'Kitchen 1', theme: 'kitchen', hero: 'table', max: 2, par: 60,
     waves: [
       { kind: 'fish' },
@@ -198,7 +200,8 @@ const ROOMS = [
           '      M      '] },
 ];
 const BREED = Object.fromEntries(Object.entries(DOGS).map(([kind, d]) => [d.key, kind]));
-export const LEVELS = ROOMS.map(r => {
+// Turns a room as written above into what the game plays. The studio uses it too.
+export const build = r => {
   const L = { ...r, blocks: [], yarn: [], treats: [], boxes: [], dogs: [], hero: null };
   const h = [];
   r.map.forEach((row, y) => [...row].forEach((c, x) => {
@@ -210,11 +213,12 @@ export const LEVELS = ROOMS.map(r => {
     if (c === 'M') L.mimi = [x, y];
     if (BREED[c]) L.dogs.push([BREED[c], x, y]);
   }));
-  L.waves = r.waves.map(w => ({ n: L.treats.length, ...w })); // a still wave uses every f on the map
+  L.waves = r.waves.map(w => w.at ? { ...w, n: w.at.length } : { n: L.treats.length, ...w }); // a still wave uses every f on the map
   const [x, y] = h[0], [a, b] = h.at(-1);
   L.hero = { kind: r.hero, x, y, w: a - x + 1, h: b - y + 1 };
   return L;
-});
+};
+export const LEVELS = ROOMS.map(build);
 // The same room with other dogs, to try a breed out: they start where its own dogs do, then on the other side of the room.
 export const swapDogs = (L, kinds) => {
   const spots = L.dogs.flatMap(([, x, y]) => [[x, y], [W - 1 - x, y]]).filter(([x, y], i, l) => l.findIndex(q => q[0] === x && q[1] === y) === i);

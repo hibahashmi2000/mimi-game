@@ -45,6 +45,7 @@ See README.md for controls and what each file does.
 - No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi. None of them rests between chases.
 - Waves go from easy to hard, and there is more prey from room to room. The tests check this.
 - Every kind of catch has one pace and one behaviour in all rooms (`PACE` in `levels.js`). Never make the same kind faster or sharper in later rooms.
+  The same goes for dogs. A room differs only in which pieces it has, how many, and where they start.
 - Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor
   (a food bowl), never loose fish. The treats are goldfish in knotted plastic bags of water, one bag filling one tile,
   and never on a tile right above a block, which would hide the fish. The fish are orange, red and white, or violet (black was too dull).
@@ -88,6 +89,14 @@ See README.md for controls and what each file does.
 - One near-black warm outline (`INK`), three tones per material from the palette `C` in `tiles.js`,
   clean shapes instead of speckle or gradients, warm rather than neon colours.
 - Furniture shows its top and its front. Neighbouring blocks join into one counter, table or hedge.
+
+## Level studio
+
+- `/studio.html`: the user lays out rooms there, sees how hard they are, and pastes the copied text into the chat. Put that text into `ROOMS` as it is, then change the tests and
+  these notes where the new layout breaks an old rule: the user's layout wins, but say which rule it broke.
+- It never offers speeds or behaviour, only which pieces there are and where they start. Rooms are chosen in a dropdown, not tabs, as there will be more of them. Nothing in it may assume ten rooms.
+- Placed catches (`at` on a wave) are all there when the wave starts. Rooms the user has not laid out yet still have moving catches at random places (`n`, `max`).
+- The difficulty score (`score` in `rules.js`) is an estimate by plain arithmetic, no simulation. When it feels wrong to the user in play, change `WEIGHTS`, nothing else.
 
 ## Interface
 

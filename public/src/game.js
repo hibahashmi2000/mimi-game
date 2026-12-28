@@ -29,8 +29,9 @@ export class Game {
     this.wave = n;
     this.kind = w.kind; this.left = w.n;
     const still = STILL.includes(w.kind);
-    this.treats = still ? L.treats.map(([x, y]) => ({ x, y, kind: w.kind, hue: (Math.min(x, W - 1 - x) + y) % 3 })) : []; // the colours are left-right symmetrical, like the room
+    this.treats = still ? (w.at || L.treats).map(([x, y]) => ({ x, y, kind: w.kind, hue: (Math.min(x, W - 1 - x) + y) % 3 })) : []; // the colours are left-right symmetrical, like the room
     this.toSpawn = still ? 0 : w.n;
+    if (!still) for (const [x, y] of w.at || []) this.spawn(this.bare(x, y) && this.gap(this.actor(x, y), this.mimi) >= 1 ? { x, y } : undefined); // a place that is taken by now is swapped for another
     while (this.critters.length < L.max && this.spawn());
     this.emit('wave', { n });
   }
@@ -71,8 +72,8 @@ export class Game {
     }
     return best;
   }
-  spawn() {
-    const dot = this.kind === 'dot', t = this.toSpawn && this.freeTile(5, dot ? 'plain' : 'bare'), wait = PACE[this.kind]?.rest ?? 0;
+  spawn(place) {
+    const dot = this.kind === 'dot', t = this.toSpawn && (place || this.freeTile(5, dot ? 'plain' : 'bare')), wait = PACE[this.kind]?.rest ?? 0;
     if (!t) return false;
     this.toSpawn--;
     this.critters.push(Object.assign(this.actor(t.x, t.y, this.kind), { rest: dot ? wait * (.7 + .3 * this.rnd()) : 0, due: wait * this.rnd(), balk: 0, gone: 0, hue: Math.floor(this.rnd() * 3) }));

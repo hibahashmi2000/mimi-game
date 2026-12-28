@@ -90,6 +90,19 @@ There are five places with two rooms each. The first room of a place brings one 
 | Garden | shepherd | shepherd, bulldog |
 | Party | collie | collie, puppy |
 
+## Level studio
+
+`/studio.html` is a page for laying out rooms and judging how hard they are. It is made for a computer, and nothing in the game links to it.
+
+- **Left**: the pieces. Pick a block, yarn, Mimi, a dog or a wave of catches, then click or drag in the room to place it. Clicking the same piece again takes it away.
+- **Right**: a dropdown for the room, and the room itself. *Edit* shows it standing still, *Watch* lets the others move while Mimi sits safe, *Play* plays it from the chosen wave,
+  and *Compare rooms* puts all rooms in one table.
+- **Difficulty**: an estimate from 1 to 100, made of catches, dogs and layout. It is plain arithmetic in `rules.js`, with every weight in `WEIGHTS`.
+- **Check**: what breaks a design rule. That is allowed. Only a room that can't be played is refused in Play.
+
+Dogs and catches behave the same in every room, so the studio can't change how they move, only which there are and where they start.
+Changes stay in the browser and don't touch the game. *Copy changes* gives the changed rooms as text that goes into `ROOMS` in `levels.js` as it is.
+
 ## Difficulty
 
 All of it is set in `public/src/levels.js`:
@@ -112,8 +125,11 @@ To try any dogs, add `?dogs=pug,terrier`: they take the place of the dogs in eve
 ## Layout
 
 - `public/src/game.js`: the rules (movement, yarn, dog behaviour). No drawing, so it can be tested.
-- `public/src/levels.js`: rooms as 13 x 11 text maps, one character per tile. Start here to add a level.
+- `public/src/levels.js`: rooms as 13 x 11 text maps, one character per tile. A wave can also list the tiles its catches start on (`at`). Start here to add a level.
 - `public/src/pix.js`: the small pixel-drawing toolkit the art is made with.
+- `public/studio.html`, `public/studio.css`, `public/src/studio.js`: the level studio.
+- `public/src/draft.js`: a room as the studio edits it, and back to the text in `levels.js`.
+- `public/src/rules.js`: the difficulty score and the check of a room.
 - `public/src/sprites.js`: characters and items.
 - `public/src/tiles.js`: the colour palette, blocks, walls, floors, centrepieces and interface frames.
 - `public/src/render.js`: draws the room and characters.

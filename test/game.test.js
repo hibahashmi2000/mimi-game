@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game, DIRS, SCARE, GHOST, TURN, SAT } from '../public/src/game.js';
-import { LEVELS, KINDS, STILL, PACE, DOGS, MIMI, W, H, swapDogs } from '../public/src/levels.js';
+import { LEVELS, KINDS, STILL, PACE, DOGS, MIMI, W, H, swapDogs, ROOMS, build } from '../public/src/levels.js';
 import { LESSONS, Lesson } from '../public/src/lessons.js';
 import { upgrade, isOpen } from '../public/src/save.js';
 import { TUNES, band, chord } from '../public/src/music.js';
 import { CATCH } from '../public/src/audio.js';
+import { open, close, text, put as place, find } from '../public/src/draft.js';
+import { score, check, threat } from '../public/src/rules.js';
 
 const { up, down, left, right } = DIRS;
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -638,4 +640,67 @@ test('after a short press, yarn rolls the way Mimi has turned', () => {
   assert.deepEqual(spot(g), [4, 4, 'right']); assert.deepEqual(at(g)[0], [5, 4]);
   press(g, up, .05); g.update(1 / 60, { dirs: [down], tap: down, yarn: true }); run(g, .6);
   assert.deepEqual(spot(g), [4, 4, 'down']); assert.ok(g.ball(4, 5), 'both keys at once');
+});
+
+test('catches with a place of their own all start there, and one whose place is taken goes elsewhere', () => {
+  const at = [[2, 2], [10, 2], [0, 9]], L = build({ ...ROOMS[0], map: LEVELS[0].map.map((r, y) => y === 2 ? '             ' : r), waves: [{ kind: 'bell', at: [[3, 6], [9, 6]] }, { kind: 'mouse', at }] });
+  assert.deepEqual(L.waves.map(w => w.n), [2, 3]);
+  const g = new Game(0, rng(5), L); g.dogs = [];
+  assert.deepEqual(g.treats.map(t => [t.x, t.y, t.kind]), [[3, 6, 'bell'], [9, 6, 'bell']]);
+  put(g, [2, 2]); Object.assign(g.mimi, { x: 0, y: 9 }); g.treats = []; g.startWave(1);
+  assert.deepEqual([g.critters.length, g.toSpawn, g.left], [3, 0, 3]); // more than L.max at once
+  const spots = g.critters.map(c => [c.x, c.y]);
+  assert.ok(spots.some(([x, y]) => x === 10 && y === 2) && spots.every(([x, y]) => g.open(x, y) && !g.ball(x, y) && !(x === 0 && y === 9)));
+});
+
+test('the studio opens and closes every room without changing it, and its text can be put in levels.js as it is', () => {
+  for (const r of ROOMS) { assert.deepEqual(close(open(r)), r); assert.deepEqual(Function(`return [${text(open(r))}]`)(), [r]); }
+  const d = open(ROOMS[1]); place(d, 'terrier', 6, 7); place(d, 'catch', 3, 1, 1); place(d, 'catch', 9, 1, 1); d.nip = true;
+  const [r] = Function(`return [${text(d)}]`)(), L = build(r);
+  assert.deepEqual(r.waves, [{ kind: 'fish' }, { kind: 'chick', at: [[3, 1], [9, 1]] }]); assert.equal(r.nip, true);
+  assert.ok(L.dogs.some(d => d.join() === 'terrier,6,7')); assert.equal(L.treats.length, LEVELS[1].treats.length - 1); // the dog took the place of a fish
+  assert.deepEqual(open(r), open(close(open(r))));
+});
+
+test('two waves of still catches in one room keep their own places', () => {
+  const d = open(ROOMS[0]); d.waves = [{ kind: 'fish', at: [[2, 6]] }, { kind: 'bell', at: [[2, 6], [10, 6]] }];
+  const L = build(close(d)), g = new Game(0, rng(3), L);
+  assert.equal(g.treats.length, 1); g.startWave(1); assert.deepEqual(g.treats.map(t => [t.x, t.y]), [[2, 6], [10, 6]]);
+});
+
+test('in the studio a tile holds one piece, and Mimi and the centrepiece can be moved but not covered or erased', () => {
+  const d = open(ROOMS[0]), [mx, my] = d.mimi;
+  for (const piece of ['block', 'erase', 'pug', 'catch']) { assert.equal(place(d, piece, mx, my), false); assert.equal(place(d, piece, d.hero.x + 1, d.hero.y), false); }
+  assert.ok(place(d, 'block', 0, 0)); assert.equal(find(d, 0, 0, 0), 'block'); assert.ok(!d.waves[0].at.some(([x, y]) => !x && !y));
+  assert.ok(place(d, 'yarn', 0, 0)); assert.ok(!d.blocks.some(([x, y]) => !x && !y)); assert.ok(place(d, 'erase', 0, 0)); assert.equal(find(d, 0, 0, 0), null);
+  assert.ok(place(d, 'hero', 0, 0)); assert.deepEqual([d.hero.x, d.hero.y], [0, 0]); // pushed inside the room
+  assert.equal(place(d, 'hero', mx, my), false); assert.equal(place(d, 'yarn', 13, 0), false);
+  assert.ok(place(d, 'mimi', 6, 5)); assert.deepEqual(d.mimi, [6, 5]);
+});
+
+test('the difficulty score rises with every catch and dog, and with harder ones', () => {
+  LEVELS.forEach(L => { const s = score(L); assert.ok(s.total >= 1 && s.total <= 100 && s.total === s.parts.catches + s.parts.dogs + s.parts.layout, L.name); });
+  assert.ok(score(LEVELS[9]).total > score(LEVELS[0]).total * 2 - 10);
+  for (let i = 0; i < 8; i++) assert.ok(score(LEVELS[i + 2]).total >= score(LEVELS[i]).total, `${LEVELS[i + 2].name} is easier than ${LEVELS[i].name}`);
+  const L = LEVELS[0], wave = (kind, n) => score({ ...L, waves: [{ kind, n }] }).parts.catches, dogs = (...l) => score({ ...L, dogs: l.map((k, i) => [k, i, 0]) }).parts.dogs;
+  assert.ok(wave('mouse', 4) > wave('mouse', 2)); KINDS.slice(1).forEach((k, i) => assert.ok(wave(k, 20) > wave(KINDS[i], 20), k));
+  assert.ok(dogs('pug', 'pug') > dogs('pug') && dogs('dalmatian') > dogs('pug') && dogs('pug') > dogs('puppy') && !dogs());
+  for (const k of Object.keys(DOGS)) assert.ok(threat(k) > 0, k);
+});
+
+test('the check finds what is wrong with a room, and nothing in the rooms of the game', () => {
+  LEVELS.forEach((L, i) => assert.deepEqual(check(L), [], L.name));
+  const said = f => { const d = open(ROOMS[0]); f(d); return check(build(close(d))); }, finds = (f, words, bad = false) => { const l = said(f); assert.ok(l.some(q => q.text.includes(words) && q.bad === bad), `${words}: ${l.map(q => q.text)}`); };
+  finds(d => { d.waves = [{ kind: 'mouse', at: [] }]; }, 'nothing to catch', true);
+  finds(d => { place(d, 'block', 0, 1); place(d, 'block', 1, 0); }, 'can’t reach', true);
+  finds(d => { d.waves[1] = { kind: 'dot', at: [] }; }, 'is empty');
+  finds(d => { d.waves.reverse(); }, 'easy to hard');
+  finds(d => { place(d, 'block', 1, 0); }, 'Dead end');
+  finds(d => { place(d, 'block', 2, 6); }, 'left and the right');
+  finds(d => { place(d, 'catch', 4, 9); }, 'hides');
+  finds(d => { for (let x = 0; x < 13; x += 2) place(d, 'block', x, 7); }, '11 at most');
+  finds(d => { place(d, 'pug', 6, 8); }, 'less than 6 steps');
+  finds(d => { d.dogs = []; }, 'no dog');
+  finds(d => { place(d, 'pug', 0, 2); place(d, 'pug', 12, 2); }, 'two at most');
+  assert.ok(check(LEVELS[0], LEVELS[9]).some(f => f.text.includes('Easier')));
 });
