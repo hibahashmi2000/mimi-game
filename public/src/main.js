@@ -4,7 +4,7 @@ import { LESSONS, SHOWN, Lesson } from './lessons.js';
 import { View, drawTitle, VW, VH } from './render.js';
 import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite } from './sprites.js';
 import { T, UI, frame, paws, sign } from './tiles.js';
-import { play, music, mute, unlock } from './audio.js';
+import { play, music, turn, unlock } from './audio.js';
 import { upgrade, isOpen } from './save.js';
 
 const $ = id => document.getElementById(id);
@@ -14,7 +14,7 @@ const view = new View($('game')), menu = $('menu');
 let game = null, mode = 'menu', last = 0, clock = 0, shownLives = -1, scene = null;
 
 const KEY = 'mimi-yarn-chase';
-const save = { stars: {}, best: {}, muted: false, rooms: 10 };
+const save = { stars: {}, best: {}, music: true, sound: true, rooms: 10 };
 try { const old = localStorage.getItem(KEY); if (old) Object.assign(save, upgrade(JSON.parse(old))); } catch { /* storage is optional */ }
 const unlocked = new URLSearchParams(location.search).has('unlock'); // for testing: every room is open, and nothing about that is saved
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* storage is optional */ } };
@@ -29,6 +29,7 @@ const paint = (c, s) => { c.width = s.width; c.height = s.height; c.getContext('
 const copy = s => paint(document.createElement('canvas'), s);
 const icon = rows => { const c = document.createElement('canvas'); c.width = c.height = 12; const g = c.getContext('2d'); g.fillStyle = UI.line; rows.forEach((q, y) => [...q].forEach((v, x) => { if (v === 'x') g.fillRect(x, y, 1, 1); })); return c; };
 const ON = ['....x.......', '...xx...x...', '..xxx.x..x..', 'xxxxx..x.x..', 'xxxxx..x.x..', 'xxxxx..x.x..', 'xxxxx..x.x..', '..xxx.x..x..', '...xx...x...', '....x.......'], OFF = ['....x.......', '...xx.......', '..xxx.x...x.', 'xxxxx..x.x..', 'xxxxx...x...', 'xxxxx...x...', 'xxxxx..x.x..', '..xxx.x...x.', '...xx.......', '....x.......'];
+const NOTE = ['...xxxxxxx..', '...xxxxxxx..', '...x.....x..', '...x.....x..', '...x.....x..', '...x.....x..', '.xxx...xxx..', 'xxxx..xxxx..', '.xx....xx...'], NONOTE = ['....x.......', '....xx......', '....xxx.....', '....x.x.....', '....x.......', '....x..x...x', '.xxxx...x.x.', 'xxxxx....x..', 'xxxxx...x.x.', '.xxx...x...x'];
 $('pause').append(icon(['', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...']));
 const ARROW = icon(['', '', '.....xx.....', '....xxxx....', '...xxxxxx...', '..xxxxxxxx..', '.xxxxxxxxxx.']);
 [...$('pad').children].forEach((c, i) => { const a = copy(ARROW); a.style.transform = `rotate(${[0, 180, 270, 90][i]}deg)`; c.append(a); });
@@ -43,14 +44,14 @@ const release = n => { const i = held.indexOf(DIRS[n]); if (i >= 0) held.splice(
 const letGo = () => { held.length = 0; Object.assign(input, { tap: null, swish: false, yarn: false }); };
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.code === 'KeyM') return setMute(!save.muted);
+  if (e.code === 'KeyM' || e.code === 'KeyN') return e.repeat ? 0 : flip(e.code === 'KeyM' ? 'music' : 'sound');
   if (e.code === 'Escape' && scene) return step(-1); // out of How to play, back to where it was opened
   if (e.code === 'KeyP' || e.code === 'Escape') { if (mode === 'play') pause(); else if (mode === 'pause') resume(); else if (e.code === 'Escape') menu.querySelector('[data-back]')?.click(); return; }
   if (mode !== 'play') { // menus work with the same keys as the game
     if (KEYS[e.code] || e.code === 'Tab') menu.toggleAttribute('data-keys', true);
     if (KEYS[e.code]) { e.preventDefault(); roam(DIRS[KEYS[e.code]]); }
     // only a fresh press counts: Space may still be down from rolling out yarn when a menu opens
-    if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) document.activeElement?.closest?.('#menu button')?.click(); }
+    if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) document.activeElement?.closest?.('#menu button, #switches button')?.click(); }
     return;
   }
   if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) press(KEYS[e.code]); }
@@ -59,7 +60,8 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (KEYS[e.code]) release(KEYS[e.code]); if (e.code === 'Space') e.preventDefault(); });
 addEventListener('blur', () => { letGo(); if (mode === 'play') pause(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pause(); else if (mode === 'menu') music(document.hidden ? null : 'menu'); });
+for (const e of ['pointerup', 'click', 'keydown']) addEventListener(e, unlock, true); // sound is only allowed from the first click or key on
 
 const pad = $('pad'), arrows = ['up', 'down', 'left', 'right'];
 let padDir = null;
@@ -93,7 +95,7 @@ menu.addEventListener('pointermove', e => { // a new screen under a resting mous
 });
 const starRow = n => `<span class="stars" role="img" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 function show(kind, html) { scene = null; menu.className = kind; menu.innerHTML = html; (menu.querySelector('[data-first]') || menu.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); }
-function leave() { mode = 'menu'; game = null; music(false); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true; }
+function leave() { mode = 'menu'; game = null; music('menu'); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true; }
 function title() {
   leave();
   show('title', `<canvas id="room" role="img" aria-label="Mimi with one paw on her ball of yarn"></canvas>
@@ -127,7 +129,7 @@ let shownStep = 0;
 function begin(i) {
   game = new Game(i); view.start(game); letGo(); shownLives = -1; mode = 'play'; scene = null; menu.innerHTML = '';
   $('hud').hidden = $('tray').hidden = $('stage').hidden = false; $('touch').hidden = !touch;
-  unlock(); music(true); slots(); fit();
+  music(game.level.theme, true); slots(); fit();
 }
 // The tray shows what this wave still needs: bagged fish as a number, prey as one picture each.
 const CATCH = {
@@ -141,12 +143,12 @@ function slots() {
   $('slots').dataset.n = '';
 }
 function pause() {
-  mode = 'pause'; letGo(); music(false);
+  mode = 'pause'; letGo(); music(null);
   show('over', `<div class="card pause" role="dialog" aria-label="Paused"><h2>Paused</h2><div class="list plain"><button data-do="resume">Continue</button><button data-level="${game.index}">Restart</button><button data-do="help">How to play</button><button data-do="levels">Back to menu</button></div>${touch ? '' : '<p>Press <b>P</b> to continue</p>'}</div>`);
 }
-function resume() { mode = 'play'; scene = null; menu.innerHTML = ''; music(true); }
+function resume() { mode = 'play'; scene = null; menu.innerHTML = ''; music(game.level.theme); }
 function finish() {
-  mode = 'over'; music(false); letGo();
+  mode = 'over'; music(null); letGo();
   const i = game.index, won = game.state === 'won', more = i + 1 < LEVELS.length;
   if (won) save.stars[i] = Math.max(save.stars[i] || 0, game.stars);
   save.best[i] = Math.max(save.best[i] || 0, game.score); store();
@@ -157,13 +159,16 @@ function finish() {
 }
 menu.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  play({ type: 'tick' });
   if (b.dataset.level) return begin(+b.dataset.level);
   if (b.dataset.step) return step(+b.dataset.step);
   ({ title, levels, resume, help: () => step(0) })[b.dataset.do]?.();
 });
-$('pause').addEventListener('click', () => { if (mode === 'play') pause(); });
-function setMute(v) { save.muted = v; store(); mute(v); $('mute').replaceChildren(icon(v ? OFF : ON)); $('mute').setAttribute('aria-pressed', v); }
-$('mute').addEventListener('click', () => { setMute(!save.muted); $('mute').blur(); });
+$('pause').addEventListener('click', () => { if (mode === 'play') { play({ type: 'tick' }); pause(); } });
+// The music and sound switches sit in the corner of every menu. The menu keeps the keyboard focus when they are clicked.
+function set(k, v) { save[k] = v; turn(k, v); $(k).replaceChildren(icon(k === 'music' ? (v ? NOTE : NONOTE) : (v ? ON : OFF))); $(k).setAttribute('aria-pressed', v); }
+function flip(k) { set(k, !save[k]); store(); play({ type: 'tick' }); }
+for (const k of ['music', 'sound']) { $(k).addEventListener('mousedown', e => e.preventDefault()); $(k).addEventListener('click', () => flip(k)); }
 
 function fit() {
   if ($('stage').hidden) return;
@@ -218,4 +223,4 @@ function loop(t) {
   }
   requestAnimationFrame(loop);
 }
-setMute(save.muted); title(); requestAnimationFrame(loop);
+set('music', save.music); set('sound', save.sound); title(); requestAnimationFrame(loop);

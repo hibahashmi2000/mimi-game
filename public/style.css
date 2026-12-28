@@ -14,7 +14,7 @@ button{position:relative;font:inherit;font-weight:800;color:var(--ink);border-wi
 button:active{transform:translateY(2px)}
 button:focus{outline:none}
 button:hover:not(:disabled){filter:brightness(1.06)}
-[data-keys] button:focus,#hud button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[data-keys] button:focus,#hud button:focus-visible,#switches button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 button.go{border-image-source:var(--go);color:#fff}
 button:disabled{cursor:default}
 
@@ -25,8 +25,8 @@ button:disabled{cursor:default}
 #score,#clock{font-variant-numeric:tabular-nums}
 #score{font-size:26px;letter-spacing:1px;flex:1}
 #time{display:flex;align-items:center;gap:6px;font-size:24px}#time.late{opacity:.55}
-#hud button{width:44px;padding:0;display:grid;place-items:center}
-#hud button canvas{width:24px;height:24px}
+#hud button,#switches button{width:44px;padding:0;display:grid;place-items:center}
+#hud button canvas,#switches canvas{width:24px;height:24px}
 #slots{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;flex:1}
 #slots canvas{width:32px;height:32px}#slots #wave{margin-right:8px;color:var(--soft)}#slots #treats{margin-right:8px;min-width:2ch}
 #slots .prey{filter:brightness(0);opacity:.2}
@@ -45,6 +45,7 @@ button:disabled{cursor:default}
 /* Menus. Every button in a list or row is the same size; colour alone marks the main one. */
 #menu{position:fixed;inset:0;display:flex;overflow:auto;padding:16px;touch-action:pan-y}
 #menu:empty{display:none}
+#switches{position:fixed;top:12px;right:12px;display:flex;gap:6px}#menu:empty+#switches,#menu:has(.result)+#switches{display:none}
 #menu.over{background:color-mix(in srgb,var(--ink) 60%,transparent)}
 .card{margin:auto;width:min(640px,100%);border-width:15px;border-image:var(--panel) 5 fill/15px;text-align:center;padding:14px}
 h1,h2{margin:0;line-height:1.1}
@@ -102,10 +103,11 @@ main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#lives canvas{w
 .say{padding:6px 10px 10px}.say p{font-size:17px}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
 @media(max-height:480px) and (orientation:landscape){
 #hud,#tray{position:fixed;top:6px;width:176px;height:auto;flex-wrap:wrap;gap:4px 8px;padding:0}#hud{left:6px}#tray{right:6px;min-height:0}
-#lives{flex:1 0 100%}#lives canvas{width:24px;height:24px}#score{font-size:18px;letter-spacing:0;flex:1 0 40%}#time{font-size:18px;gap:2px}#time canvas{width:20px;height:20px}#hud button{height:40px;min-height:40px}#mute{margin-left:auto}
+#lives{flex:1 0 100%}#lives canvas{width:24px;height:24px}#score{font-size:18px;letter-spacing:0;flex:1 0 40%}#time{font-size:18px;gap:2px}#time canvas{width:20px;height:20px}#hud button{height:40px;min-height:40px}#pause{margin-left:auto}
 #slots{flex:1 0 100%}#slots canvas{width:22px;height:22px}
 #touch{position:fixed;left:0;bottom:6px;padding:0 12px;pointer-events:none}#touch>*{pointer-events:auto}#pad{width:150px;height:150px}#touch button{width:80px;height:80px;margin:0 0 0 4px}
 #menu{padding:8px}.card{padding:2px 8px}
+#switches{top:auto;right:24px;bottom:22px}#menu.levels+#switches{right:max(24px,calc(50vw - 318px));bottom:max(18px,calc(50vh - 138px))} /* the top corner belongs to the title there, and Choose a room fills the screen, so they sit in its card */
 .title h1{font-size:min(17vh,9vw);margin-top:9vh}.title h1 span{display:inline}.title .list{flex-direction:row}
 .levels h2{font-size:24px}.levels .row button{height:46px}.rooms{gap:10px;margin:14px 0 12px}.room{height:86px;gap:5px}.room b{font-size:32px}
 .pause .plain{margin:4px 0}.result .stars i{width:42px;height:39px}.face{width:51px;height:39px;margin-top:6px}.result .stars{margin:6px 0}.card.result{width:min(700px,100%)}.scores{margin:8px auto 12px}.card p{margin:6px auto}

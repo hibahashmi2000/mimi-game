@@ -408,7 +408,7 @@ export class Game {
     const m = this.mimi;
     // pigeons, frogs and dots can be pounced on only while they are down and still
     for (const c of [...this.critters]) if ((c.kind === 'mouse' || !c.mv) && this.gap(c, m) < .55) {
-      this.take(c); this.score += 10; this.emit('pounce', this.pos(c));
+      this.take(c); this.score += 10; this.emit('pounce', { ...this.pos(c), kind: c.kind });
     }
     for (const d of this.dogs) {
       if (d.wait > 0 || d.stun || this.hidden || this.gap(d, m) > .55) continue;
