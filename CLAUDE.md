@@ -28,6 +28,9 @@ See README.md for controls and what each file does.
 - Every room before the party rooms is kept open, with at most 11 blocks, so yarn has room to roll and is what stops the dogs.
   They start with a few balls of yarn already lying there (`o` in the map) in place of furniture, never right above a block, which would hide them. It is ordinary yarn: Mimi can roll it back, the puppy chews it, the dachshund leaves it alone unless it is on her scent, and the shepherd mostly runs round it.
   The party rooms are fuller and start without yarn. The tests check this.
+- Bedroom 2 and Garden 2 are packed with yarn, after the ice-filled levels of Bad Ice Cream: Mimi starts shut in and has to clear her way.
+  Each is the second room of its place, so a new dog is met in an open room first. The dachshunds come down the very tunnel she opens, and the shepherd rips whole rows to reach her.
+  Never pack a puppy room: puppies go for yarn first and would leave Mimi alone.
 - No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi, and the two cleverest rest between chases. The puppy never rests, but barks before each charge.
 - Waves go from easy to hard, and prey gets sharper from room to room (`PACE` in `levels.js`). The tests check that it never gets easier.
 - Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor
