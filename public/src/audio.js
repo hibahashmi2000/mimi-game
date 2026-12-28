@@ -130,9 +130,13 @@ const FX = {
   // each ball of a row pops a little higher than the one before
   ball: e => tone(hz(62 + e.n * 2), ac.currentTime, .06, .09, 'triangle', hz(69 + e.n * 2)), wind: () => tone(700, ac.currentTime, .16, .08, 'triangle', 260), dud: () => tone(150, ac.currentTime, .06, .07, 'triangle'),
   // dogs and yarn: a low growl first, then one ball gone, a whole row, or everything around
-  warn: () => tone(95, ac.currentTime, .35, .12, 'triangle', 130), burst: () => seq([50, 57], .05, .1, .09), rip: () => seq([62, 58, 54, 50], .04, .09, .08), smash: () => tone(140, ac.currentTime, .3, .15, 'triangle', 45),
+  warn: () => tone(95, ac.currentTime, .35, .12, 'triangle', 130), burst: () => seq([50, 57], .05, .1, .09), rip: () => seq([62, 58, 54, 50], .04, .09, .08), 
+  smash: () => { for (const t of [0, .13]) { tone(330, ac.currentTime + t, .09, .16, 'triangle', 150); puff(900, ac.currentTime + t, .07, .3); } tone(140, ac.currentTime + .13, .3, .13, 'triangle', 45); }, // the shepherd's woof-woof
+  scratch: () => { for (const t of [0, .06]) puff(1700, ac.currentTime + t, .04, .22); }, thud: () => tone(120, ac.currentTime, .12, .13, 'triangle', 55),
+  // the terrier: quick digging, a rumble where it is about to come up, and out it pops
+  dig: () => { for (let i = 0; i < 5; i++) puff(700 + i % 2 * 300, ac.currentTime + i * .1, .06, .25); }, rumble: () => { for (let i = 0; i < 5; i++) tone(80 + i * 6, ac.currentTime + i * .14, .1, .13, 'triangle', 60); }, pop: () => tone(240, ac.currentTime, .1, .13, 'triangle', 620),
   bonk: () => tone(180, ac.currentTime, .18, .12, 'square', 70), hide: () => tone(420, ac.currentTime, .1, .07, 'triangle', 240), box: () => tone(160, ac.currentTime, .12, .07, 'sawtooth', 80),
-  spot: () => seq([57, 62], .09, .12, .07), // the puppy's yip
+  spot: () => seq([57, 62], .09, .12, .07), scent: () => seq([55, 60], .14, .3, .05), // the greyhound's yip, and the beagle's howl
   wave: e => { if (e.n) seq([67, 72, 76, 79], .075, .18, .13, 'lead', AFTER); },
   win: () => { seq([67, 64, 67, 72, 76, 74, 76, 79], .11, .24, .16, 'lead', AFTER); seq([48, 52, 55, 60], .22, .3, .16, 'triangle', AFTER); for (const n of [72, 76, 79, 84]) bell(hz(n), ac.currentTime + AFTER + .9, .9, .06); }, // Mimi's call, all the way up
   lose: () => { seq([67, 64, 67, 60], .2, .4, .13, 'lead'); seq([48, 43], .4, .5, .16, 'triangle'); }, // her call again, but it sinks

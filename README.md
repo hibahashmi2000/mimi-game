@@ -1,7 +1,7 @@
 # Mimi's Yarn Chase
 
 A pixel-art browser game. You are Mimi, a grey tabby. Grab the goldfish in their bags of water, then hunt
-livelier prey by touching it, and stay away from the dogs. Rows of yarn balls block the way, but the cleverer dogs get through.
+livelier prey by touching it, and stay away from the dogs. Rows of yarn balls block the way, but some dogs get through.
 
 ## Play
 
@@ -42,23 +42,35 @@ A room has at most three kinds, so it stays short. Harder kinds take the place o
 
 ## Things to find
 
-A full food bowl gives back a lost heart. Catnip lets Mimi bowl dogs over for a while. Sitting still in a box hides her and wipes her scent.
+A full food bowl gives back a lost heart. Catnip lets Mimi bowl dogs over for a while. Sitting still in a box hides her.
 
 ## The dogs
 
-Each breed has its own brain, from the simplest to the cleverest.
+Each breed has its own brain, after one of the enemies in Bad Ice Cream. Speeds are shares of Mimi's, who runs at 5 tiles a second.
+The key is the character that puts the dog on a room's map in `levels.js`.
 
-| Dog | Brain | What it does about yarn | How to beat it |
-|---|---|---|---|
-| Bulldog | Walks straight until it bumps into something, then turns any way. Never looks for Mimi, never rests. | Nothing: it is a wall. | Stay out of its line, or put yarn in it. |
-| Puppy | When it sees Mimi down a clear row or column, charges straight on until something is in the way, then looks for her again at once. Can't see her through yarn. | Bursts through every ball while charging. Otherwise runs to nearby yarn and chews it. | Step round a corner, or distract it with yarn. |
-| Dachshund | Finds Mimi's scent and follows her path, skipping any loops in it. | Tears up balls on the trail, half a second each. | Swish or hide in a box to wipe the scent, or outrun it: scent fades after 10 seconds. |
-| German shepherd | Takes the shortest way to Mimi, with rests. | Goes round, or stops for a moment and rips the whole row. | Get away while it stops to rip, or hide. |
-| Border collie | Runs to where Mimi is going, with rests. | Hops over single balls. If yarn still shuts it off from Mimi, it crouches and smashes every ball around it. | Double back, and run when it crouches. |
+| Dog | Key | After | Speed | Brain | What it does about yarn |
+|---|---|---|---|---|---|
+| Bulldog | `1` | Troll | 0.85 | Straight on until something is in the way, then always right, so it walks squares. Never looks for Mimi. | Can't break it |
+| Puppy | `2` | Black and white cow | 0.6 | Straight on until something is in the way, then any way at all. Never looks for Mimi. | Can't break it |
+| Pug | `6` | Blue cow | 0.65 | Chases her by the shortest open way, and wanders when there is none. | Can't break it |
+| Dalmatian | `7` | Yellow cow | 0.9 | The same, but fast. | Can't break it |
+| Dachshund | `3` | Orange squid | 0.6 | Goes straight for her. | One ball at a time, in three goes of 0.5 s |
+| German shepherd | `4` | Green squid | 0.7 | Chases her by the shortest open way. | If there is no open way, growls for 1 s, smashes every ball around it, and needs 1 s to find her again |
+| Border collie | `5` | Blue squid | 0.85 | Goes straight for her. | Winds up for 1.5 s, destroys the whole row, recovers for 0.5 s |
+| Beagle | `8` | Pot creature | 0.6 and 0.9 | Wanders for 6 s, then its tail goes up and it chases for 6 s, over and over. | Can't break it |
+| Greyhound | `9` | Log man | 0.7 and 1.5 | Wanders until it sees her down a clear row or column, yips, and charges until something is in the way. Then it stands still for 0.45 s. | Can't break it or see through it |
+| Poodle | `a` | Duck | 0.5 and 1.25 | Chases her by the shortest way, jumps included. | Jumps over single balls. Two thick stops it |
+| Jack Russell | `b` | Jumping ball tower | 0.65 and 0.7 | Hops after her by the shortest open way. | If there is no open way, tunnels under it |
 
-A swish and catnip work on every dog. All dogs are up and moving from the start.
+The terrier's tunnel shows as a bump of earth. It comes up two or three tiles from Mimi, or right under her if she has sat still for 1.5 seconds.
+The bump shakes for 0.8 seconds before it does, so there is time to get away.
+
+A swish and catnip work on every dog that is above ground. All dogs are up and moving from the start.
 
 ## Rooms
+
+The rooms use the first five breeds so far.
 
 There are five places with two rooms each. The first room of a place brings one new dog, alone. The second adds one more dog.
 
@@ -77,7 +89,7 @@ All of it is set in `public/src/levels.js`:
 - **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchens have two waves, every other room three.
 - **From room to room**, there is more prey and it gets sharper (`PACE`): mice run faster and notice Mimi sooner, pigeons fly faster and stay down for less time,
   frogs and laser dots pause for less time.
-- **From place to place**, the dogs get cleverer (`DOGS`). To make a dog easier, lengthen its `rest` first (only the shepherd and the collie have one), then lower its `speed`.
+- **From place to place**, there is a new dog (`DOGS`).
 
 ## Stars
 
@@ -88,6 +100,7 @@ Clearing a room earns one star, losing no hearts a second, and beating the clock
 No build step and no dependencies. `npm start` serves `public/` at http://localhost:5173
 (needs Python 3), and `npm test` runs the rule tests.
 To try any room without winning your way there, add `?unlock` to the address.
+To try any dogs, add `?dogs=pug,terrier`: they take the place of the dogs in every room, all rooms are open, and nothing is saved.
 
 ## Layout
 

@@ -21,19 +21,24 @@ See README.md for controls and what each file does.
   Order, easiest first (`KINDS` in `levels.js`): bagged fish, mouse, pigeon, frog, laser dot.
   At most three kinds a room, so no room gets too long. Later rooms swap easy kinds for harder ones: pigeons unlock in the
   living room, laser dots in the bedroom, frogs in the garden, and the party rooms have the three hardest.
-- Dogs differ in how clever they are, after real-life impressions of the breeds (`DOGS` in `levels.js`, one brain each in `game.js`).
-  In order: bulldog walks straight and turns only when blocked, puppy charges down the row or column where it saw Mimi until something is in the way, then looks again,
-  dachshund follows her path by scent but skips its loops,
-  German shepherd takes the shortest way, border collie cuts her off.
+- Eleven breeds, each after one enemy of Bad Ice Cream, from the user's own table (`DOGS` in `levels.js`, one brain each in `game.js`).
+  Speeds are shares of Mimi's, who runs at 5 tiles a second (`MIMI`).
+  - Never look for her: bulldog (troll, 0.85) goes straight on and always turns right when blocked, so it walks squares; puppy (black and white cow, 0.6) turns any way.
+  - Chase by the open way and can't break yarn: pug (blue cow, 0.65), dalmatian (yellow cow, 0.9), and the beagle (pot creature), which wanders 6 s at 0.6 and then chases 6 s at 0.9 with its tail up.
+  - Go straight for her, through yarn: dachshund (orange squid, 0.6), collie (blue squid, 0.85). Goes round, and breaks yarn only when shut off: German shepherd (green squid, 0.7).
+  - Greyhound (log man): wanders at 0.7, and when she is in a clear line it yips and charges at 1.5 until something is in the way. The impact stops it for 0.45 s, and it walks on a tile before it looks again.
+  - Poodle (duck): 0.5, and jumps single balls of yarn at 1.25.
+  - Jack Russell (jumping ball tower): hops at 0.65, and tunnels under yarn at 0.7 when shut off.
+- Only the first five breeds are in the rooms so far; the user will redo the rooms. `?dogs=pug,terrier` in the address puts any breeds in every room, to try them out.
 - Ten rooms, two for each place. As in Bad Ice Cream, a new dog comes alone, and the next room has one dog more.
-  One breed a room until the shepherd; at most two dogs a room, because cleverer dogs count for more.
+  At most two dogs a room.
 - Every room before the party rooms is kept open, with at most 11 blocks, so yarn has room to roll and is what stops the dogs.
-  They start with a few balls of yarn already lying there (`o` in the map) in place of furniture, never right above a block, which would hide them. It is ordinary yarn: Mimi can roll it back, the puppy chews it, the dachshund leaves it alone unless it is on her scent, and the shepherd mostly runs round it.
+  They start with a few balls of yarn already lying there (`o` in the map) in place of furniture, never right above a block, which would hide them. It is ordinary yarn: Mimi can roll it back, and dogs treat it like any other.
   The party rooms are fuller and start without yarn. The tests check this.
 - Bedroom 2 and Garden 2 are packed with yarn, after the ice-filled levels of Bad Ice Cream: Mimi starts shut in and has to clear her way.
-  Each is the second room of its place, so a new dog is met in an open room first. The dachshunds come down the very tunnel she opens, and the shepherd rips whole rows to reach her.
-  Never pack a puppy room: puppies go for yarn first and would leave Mimi alone.
-- No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi, and the two cleverest rest between chases. The puppy never rests, but barks before each charge.
+  Each is the second room of its place, so a new dog is met in an open room first. The dachshunds dig straight for her, and the shepherd smashes its way to her.
+  Pack a room only if it has a dog that gets through yarn, or no dog will reach her.
+- No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi. None of them rests between chases.
 - Waves go from easy to hard, and prey gets sharper from room to room (`PACE` in `levels.js`). The tests check that it never gets easier.
 - Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor
   (a food bowl), never loose fish. The treats are goldfish in knotted plastic bags of water, one bag filling one tile,
@@ -45,7 +50,7 @@ See README.md for controls and what each file does.
   near-black outline, tiny two-pixel eyes, few tones. Every animal and item keeps that same pixel size and level of detail.
 - Mimi and the dogs sit (facing forward or backward) only when they are still, on a body no wider than the head. Walking up or down they stand, with the head
   clearly bigger than the small body and the legs side by side, with at most a sliver of floor between them. The tail is raised
-  (the bulldog only has a stub).
+  (the bulldog only has a stub, the greyhound's hangs, and the beagle's hangs until it chases).
 - Furniture has the animals' level of detail, never more: drawn at half size and shown at 2x, flat surfaces, three tones,
   and one feature that says what it is (cupboard doors, books, a drawer handle). No wood grain, carving, fine patterns or trim.
 - The centrepieces (table, couch, bed, stone fountain, cat tree) and the armchairs are the exception: same pixel size, but softer and more detailed, after the cottage furniture sheet the user gave.
@@ -55,13 +60,14 @@ See README.md for controls and what each file does.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
 - Laid yarn is a row of balls, one filling each tile, so rows and columns look the same and animals stop right against it. Never a thin strand, which looks odd as a wall.
   A ball lands with one small hop and then lies still.
-- Dogs get through yarn as cleverly as they hunt, after the ice breakers in Bad Ice Cream (`tear`, `tears`, `chew` in `DOGS`):
-  the bulldog can't break it and just turns, and it never rests;
-  the puppy bursts through every ball in its line while it charges, and otherwise runs to nearby yarn to chew it;
-  the dachshund tears up any ball lying on Mimi's scent, one at a time;
-  the shepherd goes round, or rips a whole row, whichever is quicker;
-  the collie hops over single balls, and when yarn still shuts it off from Mimi it smashes all eight tiles around itself, so it can never be penned in.
-- A dog about to break a lot of yarn at once stops first, with a "!" and a growl, so there is time to get away.
+- What dogs do about yarn, after the ice breakers in Bad Ice Cream (`tear`, `digs`, `tears`, `pause` in `DOGS`):
+  the dachshund has one ball in 1.5 s, in three goes of 0.5 s;
+  the shepherd growls for 1 s, barks and smashes all eight tiles around itself, then sits for 1 s with a "?" to find Mimi again;
+  the collie winds up for 1.5 s, destroys the whole row, and recovers for 0.5 s;
+  the poodle jumps over single balls, so it takes two rows side by side to stop it;
+  the terrier digs in and runs under it. All the others can't get past it.
+- The terrier's tunnel: a bump of earth shows where it is, it never runs under furniture, and below ground it can't touch Mimi, nor can a swish reach it.
+  It comes up two or three tiles from her, but right under her if she has sat still for 1.5 s, even walled in. The bump shakes with a "!" for 0.8 s first, and that spot is then fixed.
 - Mice can't get past yarn. Pigeons fly over it, frogs leap over it, and the laser dot slips between the balls. None of them stops on it.
 - A flying pigeon is out of reach. It lands on open floor only, never right above a block, which would hide it, and then Mimi catches it by walking into it.
 - The laser dot is light, so it alone has a soft glow in place of an outline, and no shadow.
@@ -103,7 +109,7 @@ See README.md for controls and what each file does.
 - A room is 13 x 11 tiles of 32 px, plus a one-tile wall ring. Rooms are text maps in `public/src/levels.js`.
 - Blocks and critters fill one tile; items sit inside it. Centrepieces are 3 x 3 tiles. Block layouts are left-right symmetrical.
 - Dogs are drawn bulkier than Mimi.
-- Rooms with a bulldog need blocks on the outer edge, or it circles the room for ever and never visits the middle. The tests check this.
+- Rooms with a bulldog need blocks on the outer edge, or its squares go round the edge for ever and never through the middle. The tests check this.
 - No dead ends: every open tile needs at least two open neighbours, or a dog can trap Mimi. The tests check this.
 
 ## Code notes
