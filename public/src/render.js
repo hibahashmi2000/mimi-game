@@ -68,7 +68,7 @@ export class View {
     const list = [], add = (y, f) => list.push([y, f]);
     for (const [x, y] of L.blocks) add(y, () => put(this.blocks.get(`${x},${y}`), X(x), Y(y) - UP));
     const h = L.hero; add(h.y + h.h - 1, () => put(hero(h.kind, now), X(h.x) - over(h.kind), Y(h.y + h.h) - 108));
-    for (const f of G.treats) add(f.y - .3, () => { this.shadow(b, f.x, f.y, f.kind === 'bell' ? 26 : 32); put(f.kind === 'bell' ? bellSprite(f.hue) : bagSprite((Math.floor(now * 2.5) + f.x + f.y) % 2, f.hue), X(f.x), Y(f.y)); });
+    for (const f of G.treats) add(f.y - .3, () => { const bell = f.kind === 'bell'; this.shadow(b, f.x, f.y, bell ? 22 : 32); put(bell ? bellSprite(f.hue) : bagSprite((Math.floor(now * 2.5) + f.x + f.y) % 2, f.hue), X(f.x) + (bell ? 1 : 0), Y(f.y)); });
     for (const x of G.boxes) if (x.back <= 0 && !x.used) add(x.y - .3, () => { this.shadow(b, x.x, x.y, 28); put(item('box'), X(x.x), Y(x.y) + 1); });
     for (const k of ['bowl', 'nip']) if (G[k] && (G[k].t > 2 || Math.floor(now * 8) % 2)) add(G[k].y, () => { this.shadow(b, G[k].x, G[k].y, 26); put(item(k), X(G[k].x), Y(G[k].y)); const s = Math.floor(now * 6) % 4; for (const [i, a, c] of [[0, 3, 4], [1, 27, 8], [2, 24, 26], [3, 5, 24]]) if (s === i) { b(X(G[k].x) + a - 2, Y(G[k].y) + c, 5, 1, '#fff'); b(X(G[k].x) + a, Y(G[k].y) + c - 2, 1, 5, '#fff'); } });
     for (const q of G.balls) add(q.y, () => { // each ball lands with one small hop, and shakes while a dog works on it

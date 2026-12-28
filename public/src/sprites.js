@@ -342,12 +342,12 @@ export const dotSprite = (f, k = 2) => memo(`dot${f}${k}`, () => {
 // A cat's hollow plastic ball: yellow with stripes of one more colour, blue, pink or purple. Slots are cut along the stripes, so it is dark inside and the bell shows through.
 const STRIPES = [['#7cc0ea', '#4a92cc', '#2f689c'], ['#ffa8cc', '#f27cae', '#bf4f82'], ['#c49af0', '#9a68d4', '#6c429e']], SUN = ['#fff0a0', '#ffd84e', '#dca032'];
 export const bellSprite = (hue, k = 2) => memo(`bell${hue}${k}`, () => {
-  const r = new Pix(16, 16), far = (x, y, a, b) => Math.hypot(x + .5 - a, y + .5 - b);
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-    const rim = far(x, y, 8, 8.5), u = x + y - 15, along = Math.abs(x - y + .5); // u: across the stripes, along: along them, from the middle
-    if (rim > 7) continue;
-    const tone = far(x, y, 5.5, 5.5) < 2.2 ? 0 : far(x, y, 6.4, 6.5) > 5.9 ? 2 : 1, slot = [-4, -3, 3, 4].includes(u) && along < 5;
-    r.px(x, y, rim > 6 ? INK : slot ? (far(x, y, 10, 10) < 1.5 ? '#eef2f8' : '#3a2026') : Math.abs(u) < 2 || Math.abs(u) > 6 ? STRIPES[hue][tone] : SUN[tone]);
+  const r = new Pix(16, 16), far = (x, y, a, b) => Math.hypot(x - a, y - b); // 11 pixels wide, clearly smaller than yarn, so the two are easy to tell apart
+  for (let y = 4; y < 15; y++) for (let x = 2; x < 13; x++) {
+    const rim = far(x, y, 7, 9), u = x + y - 16, along = Math.abs(x - y + 2); // u: across the stripes, along: along them, from the middle
+    if (rim > 5.5) continue;
+    const tone = far(x, y, 5, 7) < 1.5 ? 0 : far(x, y, 6, 8) > 4.4 ? 2 : 1, slot = Math.abs(u) === 3 && along < 4;
+    r.px(x, y, rim > 4.5 ? INK : slot ? (u > 0 && along < 2 ? '#eef2f8' : '#3a2026') : Math.abs(u) < 2 || Math.abs(u) > 5 ? STRIPES[hue][tone] : SUN[tone]);
   }
   return big(r, false, k);
 });

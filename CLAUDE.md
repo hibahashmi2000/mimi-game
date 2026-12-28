@@ -49,7 +49,7 @@ See README.md for controls and what each file does.
 - Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor
   (a food bowl), never loose fish. The treats are goldfish in knotted plastic bags of water, one bag filling one tile,
   and never on a tile right above a block, which would hide the fish. The fish are orange, red and white, or violet (black was too dull).
-  In the living rooms striped bell balls take their place: yellow with blue, pink or purple, a bit smaller than yarn, hollow, after the cat toy in the user's picture:
+  In the living rooms striped bell balls take their place: yellow with blue, pink or purple, clearly smaller than yarn (11 of its pixels wide; at 14 they looked too much like yarn), hollow, after the cat toy in the user's picture:
   dark slots cut along the stripes, with a glint of the bell in one of them. One bell in the middle of one round slot looks like an eye.
   The three colours are mixed in a room, the same on the left as on the right.
 - Style: cosy cottage pixel art, as in the user's reference pictures (laid dining table, wooden furniture,
