@@ -84,6 +84,17 @@ See README.md for controls and what each file does.
   Keep it simple: only moving, the swish, yarn, avoiding dogs and catching all prey, each in one or two short sentences. Each step (`LESSONS` in
   `lessons.js`) has a moving scene played by the real rules, and the tests check that it shows what its words promise.
 
+## Sound
+
+- Cute, cheerful retro chiptune, all made in code: tunes in `music.js`, player and effects in `audio.js`. No sound files.
+- Each place has its own tune and the menus have a softer one. All are played by the same small band (rounded pulse lead, hopping bass, light drums)
+  and open with Mimi's call, 5 3 5 1', so they sound like one family. Never raw square waves for music: they are harsh.
+- Each kind of catch has its own voice (fish bloop, mouse squeak, pigeon coo, frog ribbit, laser dot sparkle) and ends in a small chime in the key of the tune.
+  Catches in quick succession climb in pitch. The fish sound stays the shortest, because there are many.
+- Catches and finds are the clearest sounds and the music stays under them. Jingles wait until the last catch has rung.
+- Menu buttons tick when chosen, never on hover. The music is silent in the pause menu, on the panels after a room and while a lost life plays out.
+- Music and sounds have a switch each, in the corner of the menus and the pause screen, not in the bar over the room, which is too narrow on a phone. `M` and `N` always work.
+
 ## Grid rules
 
 - A room is 13 x 11 tiles of 32 px, plus a one-tile wall ring. Rooms are text maps in `public/src/levels.js`.

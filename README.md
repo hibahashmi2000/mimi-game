@@ -10,7 +10,8 @@ livelier prey by touching it, and stay away from the dogs. Rows of yarn balls bl
 | Move | Arrow keys or WASD | Pad on the left |
 | Roll out a row of yarn, or roll it back | Space | "Yarn" |
 | Tail swish | X or Shift | "Swish" |
-| Pause / mute | P / M | Buttons at the top |
+| Pause | P | Button at the top |
+| Music / sounds on or off | M / N, at any time | Two buttons in the corner of every menu and the pause screen |
 | Menus | Arrow keys or WASD, then Space or Enter. Esc goes back | Tap |
 
 The title screen leads to How to play and to Choose a room, where each cleared room unlocks the next.
@@ -98,7 +99,8 @@ To try any room without winning your way there, add `?unlock` to the address.
 - `public/src/lessons.js`: the How to play steps: their words, and a small scripted scene for each that runs on the real rules.
 - `public/src/main.js`: input, menus and the game loop.
 - `public/src/save.js`: carries stars over from the first, five-room version.
-- `public/src/audio.js`: sound effects and music.
+- `public/src/music.js`: the tunes, written as text. Start here to change a melody.
+- `public/src/audio.js`: plays the tunes and makes the sound effects.
 
 The font is M PLUS Rounded 1c, kept in `public/fonts/` with its licence (SIL Open Font License).
 

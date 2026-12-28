@@ -1,24 +1,115 @@
-let ac, out, timer, step = 0, muted = false, hush = 0;
-const LEAD = [76, 0, 79, 0, 81, 79, 76, 0, 74, 0, 76, 79, 76, 0, 0, 0, 72, 0, 76, 0, 79, 76, 74, 0, 71, 0, 74, 76, 74, 0, 0, 0];
-const BASS = [48, 55, 52, 55, 45, 52, 48, 52, 53, 60, 57, 60, 43, 50, 47, 50];
+import { TUNES, band } from './music.js';
+
+// Everything is made here from simple waves. Music and sounds each have their own volume, and a soft limiter keeps them from distorting together.
+const VOLUME = { music: .46, sound: 1.3 }, on = { music: true, sound: true };
+const AHEAD = .15; // seconds of music queued in advance, so a busy moment on screen never makes it stumble
+let ac, out = {}, hiss, wave;
 const hz = n => 440 * 2 ** ((n - 69) / 12);
-function tone(f, at, len, vol, type = 'square', to) {
+
+// Browsers allow sound only after a click or a key, so this is called on each of those until it works.
+export function unlock() {
+  try {
+    if (!ac) {
+      ac = new AudioContext();
+      const limit = ac.createDynamicsCompressor(); limit.threshold.value = -8; limit.ratio.value = 12; limit.attack.value = .003; limit.release.value = .15; limit.connect(ac.destination);
+      for (const k in VOLUME) { out[k] = ac.createGain(); out[k].gain.value = on[k] ? VOLUME[k] : 0; out[k].connect(limit); }
+      const b = hiss = ac.createBuffer(1, ac.sampleRate / 2, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      // the lead: the pulse wave of an old game console, with its sharpest overtones taken off
+      const over = Array.from({ length: 14 }, (_, n) => (n ? 2 / (n * Math.PI) * Math.sin(n * Math.PI * .25) * Math.exp(-n / 6) : 0));
+      wave = ac.createPeriodicWave(new Float32Array(over), new Float32Array(14));
+    }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    if (song.name && !song.gain && !song.still) start();
+  } catch { ac = null; }
+}
+export function turn(k, v) { on[k] = v; if (ac) out[k].gain.setTargetAtTime(v ? VOLUME[k] : 0, ac.currentTime, .02); }
+
+// One note: it slides from f to `to` if that is given, starts softly enough not to click, and dies away.
+function tone(f, at, len, vol, type = 'square', to, into = out.sound) {
   const o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, at); if (to) o.frequency.exponentialRampToValueAtTime(to, at + len);
-  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + len);
-  o.connect(g).connect(out); o.start(at); o.stop(at + len);
+  if (type === 'lead') o.setPeriodicWave(wave); else o.type = type;
+  o.frequency.setValueAtTime(f, at); if (to) o.frequency.exponentialRampToValueAtTime(to, at + len);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .004); g.gain.exponentialRampToValueAtTime(.001, at + len);
+  o.connect(g).connect(into); o.start(at); o.stop(at + len);
+  return o;
 }
-export function unlock() { try { ac ??= new AudioContext(); if (!out) { out = ac.createGain(); out.connect(ac.destination); out.gain.value = muted ? 0 : 1; } ac.resume().catch(() => {}); } catch { ac = null; } }
-export function mute(v) { muted = v; if (out) out.gain.value = v ? 0 : 1; }
-export function music(on) {
-  clearInterval(timer); if (!on || !ac) return;
-  timer = setInterval(() => { if (ac.currentTime < hush) return; const t = ac.currentTime + .03, n = LEAD[step % 32]; if (n) tone(hz(n), t, .13, .022); if (step % 2 === 0) tone(hz(BASS[(step / 2) % 16]), t, .2, .05, 'triangle'); step++; }, 150);
+// A puff of noise around one pitch: drums, crunches.
+function puff(f, at, len, vol, kind = 'bandpass', into = out.sound) {
+  const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = hiss; q.type = kind; q.frequency.value = f; g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + len);
+  s.connect(q).connect(g).connect(into); s.start(at, Math.random() * .2); s.stop(at + len);
 }
+
+// Music. A song waits (name set, no gain) until sound is allowed. After a pause it goes on from the start of the bar it was in.
+const song = { name: '', last: '', gain: null, still: false, notes: [], next: 0, from: 0, at: 0, timer: 0 }, ready = {};
+const BAND = {
+  lead(n, at, len, to) { // holds its note, and long notes tremble a little
+    const o = ac.createOscillator(), g = ac.createGain(), end = at + Math.max(.09, len * .92), vol = .13;
+    o.setPeriodicWave(wave); o.frequency.value = hz(n);
+    if (len > .4) { const wob = ac.createOscillator(), deep = ac.createGain(); wob.frequency.value = 5.5; deep.gain.setValueAtTime(0, at + .18); deep.gain.linearRampToValueAtTime(12, at + .4); wob.connect(deep).connect(o.detune); wob.start(at); wob.stop(end); }
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .008); g.gain.exponentialRampToValueAtTime(vol * .55, at + .12); g.gain.setValueAtTime(vol * .55, Math.max(at + .12, end - .04)); g.gain.linearRampToValueAtTime(0, Math.max(at + .16, end));
+    o.connect(g).connect(to); o.start(at); o.stop(Math.max(at + .16, end));
+  },
+  chords: (n, at, len, to) => tone(hz(n), at, Math.min(.22, len * 1.3), .042, 'lead', 0, to),
+  bass: (n, at, len, to) => tone(hz(n), at, Math.min(.4, len), .2, 'triangle', 0, to),
+  kick: (n, at, len, to) => tone(150, at, .11, .2, 'sine', 48, to),
+  snare: (n, at, len, to) => puff(1900, at, .09, .11, 'bandpass', to),
+  hat: (n, at, len, to) => puff(8000, at, .035, .035, 'highpass', to),
+};
+function queue() {
+  const { tune, gain, notes } = song, until = ac.currentTime + AHEAD;
+  if (ac.state !== 'running') return;
+  for (;;) {
+    if (song.next === notes.length) { song.next = 0; song.from += tune.length; }
+    const e = notes[song.next], at = song.from + e.t;
+    if (at > until) return;
+    song.next++;
+    if (at > ac.currentTime - .05) BAND[e.v](e.n, Math.max(at, ac.currentTime), e.len, gain); // whatever a sleeping page missed is left out
+  }
+}
+function start() {
+  song.tune = ready[song.name] ??= band(TUNES[song.name]);
+  song.notes = song.tune.notes; song.next = song.notes.findIndex(e => e.t >= song.at - .001); song.from = ac.currentTime + .06 - song.at;
+  song.gain = ac.createGain(); song.gain.connect(out.music); queue();
+  song.timer = setInterval(queue, 25);
+}
+function stop() {
+  if (!song.gain) return;
+  const { gain, tune } = song, played = ac.currentTime - song.from; // up to a bar is heard again
+  clearInterval(song.timer); song.at = Math.max(0, Math.floor(played / tune.bar) * tune.bar) % tune.length; song.gain = null;
+  gain.gain.setTargetAtTime(0, ac.currentTime, .025); setTimeout(() => gain.disconnect(), 400);
+}
+// Plays a tune from TUNES, or nothing. The tune that is already playing just goes on, unless it should start over.
+export function music(name, over = false) {
+  if (name !== song.name || over) stop();
+  if (name && (name !== song.last || over)) { song.at = 0; song.still = false; song.last = name; }
+  song.name = name || '';
+  if (name && ac && !song.gain && !song.still) start();
+}
+// While a lost life plays out the music is still, even if the room is paused in between.
+function still(v) { song.still = v; if (v) stop(); else if (song.name && !song.gain) start(); }
+
+// Mimi's catches. Each kind has a voice of its own and ends in a chime. Catches that follow each other quickly climb a scale that fits the tune.
+const STEPS = [0, 2, 4, 7, 9, 12, 14, 16, 19], STREAK = 2.5;
+let caught = -9, run = 0;
+const step = k => { const r = TUNES[song.last]?.root ?? 72; return hz(r + (r < 70 ? 12 : 0) + STEPS[Math.min(k, STEPS.length - 1)]); };
+const climb = () => { run = ac.currentTime - caught < STREAK ? Math.min(run + 1, 6) : 0; caught = ac.currentTime; return run; };
+const bell = (f, at, len, vol) => { tone(f, at, len, vol, 'triangle'); tone(f * 2, at, len * .6, vol * .35, 'sine'); };
+const chime = (at, k) => { bell(step(k), at, .16, .16); bell(step(k + 2), at + .075, .32, .16); };
+export const CATCH = {
+  fish: (at, k) => { tone(280, at, .07, .2, 'sine', 640); tone(420, at + .05, .07, .16, 'sine', 980); bell(step(k), at + .09, .18, .18); }, // bloop, out of the water
+  mouse: (at, k) => { tone(1500, at, .06, .09, 'triangle', 2500); tone(1900, at + .07, .07, .09, 'triangle', 2700); chime(at + .15, k); },
+  pigeon: (at, k) => { // coo-coo, with a roll in the throat
+    for (const [t, f, to, len] of [[0, 430, 560, .12], [.13, 540, 390, .2]]) { const o = tone(f, at + t, len, .24, 'triangle', to), wob = ac.createOscillator(), deep = ac.createGain(); wob.frequency.value = 26; deep.gain.value = 22; wob.connect(deep).connect(o.frequency); wob.start(at + t); wob.stop(at + t + len); }
+    chime(at + .29, k);
+  },
+  frog: (at, k) => { for (const [t, n, f] of [[0, 4, 190], [.11, 5, 260]]) for (let i = 0; i < n; i++) tone(f + i * 14, at + t + i * .021, .03, .2, 'lead', f * 1.5); chime(at + .24, k); }, // rib-bit: two quick rattles
+  dot: (at, k) => { for (let i = 0; i < 5; i++) tone(step(i + 2) * 2, at + i * .032, .11, .055, 'sine'); chime(at + .15, k); },
+};
 // A cat's yowl, shaped after recordings: the pitch arches up and sags, while two resonances rise as the mouth opens and sink as it shuts.
 function yowl() {
   const at = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), wob = ac.createOscillator(), depth = ac.createGain();
   const glide = (p, points) => points.forEach(([t, v], i) => (i ? p.linearRampToValueAtTime(v, at + t) : p.setValueAtTime(v, at)));
-  hush = at + 1.8; // the music holds its breath until Mimi is back
   o.type = 'sawtooth'; glide(o.frequency, [[0, 410], [.06, 530], [.17, 620], [.3, 585], [.45, 480], [.6, 360]]);
   wob.frequency.value = 9; glide(depth.gain, [[0, 0], [.18, 6], [.48, 14]]); wob.connect(depth).connect(o.frequency);
   glide(g.gain, [[0, 0], [.04, .1], [.14, .2], [.32, .18], [.48, .09], [.6, 0]]);
@@ -26,20 +117,31 @@ function yowl() {
     const f = ac.createBiquadFilter(), v = ac.createGain();
     f.type = 'bandpass'; f.Q.value = q; glide(f.frequency, points); v.gain.value = vol; o.connect(f).connect(v).connect(g);
   }
-  g.connect(out); for (const n of [o, wob]) { n.start(at); n.stop(at + .6); }
+  g.connect(out.sound); for (const n of [o, wob]) { n.start(at); n.stop(at + .6); }
 }
-const seq = (notes, gap, len, vol, type) => notes.forEach((n, i) => tone(hz(n), ac.currentTime + i * gap, len, vol, type));
+const seq = (notes, gap, len, vol, type, wait = 0) => notes.forEach((n, i) => tone(hz(n), ac.currentTime + wait + i * gap, len, vol, type));
+const AFTER = .3; // jingles let the chime of the last catch ring first
 const FX = {
-  pounce: () => tone(900, ac.currentTime, .12, .08, 'square', 1500), treat: () => tone(760, ac.currentTime, .07, .05, 'square', 1100), bowl: () => seq([76, 81, 88], .06, .14, .07),
-  swish: () => tone(260, ac.currentTime, .2, .09, 'triangle', 1300), hit: yowl, ghost: () => seq([76, 81, 86], .13, .5, .035, 'sine'),
+  treat: () => CATCH.fish(ac.currentTime, climb()), pounce: e => CATCH[e.kind](ac.currentTime, climb()),
+  // the bowl: three crunches, then a happy run. A heart that comes back adds a warm bell.
+  bowl: () => { for (let i = 0; i < 3; i++) puff(1300 + i * 250, ac.currentTime + i * .085, .06, .4); seq([76, 79, 84, 88], .06, .2, .14, 'lead', .27); },
+  heal: () => [72, 76, 79].forEach(n => bell(hz(n), ac.currentTime + .56, .8, .08)),
+  nip: () => [72, 76, 74, 79, 76, 84, 79, 88, 84, 91].forEach((n, i) => tone(hz(n), ac.currentTime + i * .045, .13, .12, 'lead', hz(n + 1))), // giddy: every note slides up a little
+  swish: () => tone(260, ac.currentTime, .2, .09, 'triangle', 1300), ghost: () => seq([76, 81, 86], .13, .5, .035, 'sine'),
+  hit: yowl,
   // each ball of a row pops a little higher than the one before
-  ball: e => tone(hz(62 + e.n * 2), ac.currentTime, .06, .07, 'triangle', hz(69 + e.n * 2)), wind: () => tone(700, ac.currentTime, .16, .07, 'triangle', 260), dud: () => tone(150, ac.currentTime, .06, .05, 'triangle'),
+  ball: e => tone(hz(62 + e.n * 2), ac.currentTime, .06, .09, 'triangle', hz(69 + e.n * 2)), wind: () => tone(700, ac.currentTime, .16, .08, 'triangle', 260), dud: () => tone(150, ac.currentTime, .06, .07, 'triangle'),
   // dogs and yarn: a low growl first, then one ball gone, a whole row, or everything around
-  warn: () => tone(95, ac.currentTime, .35, .09, 'triangle', 130), burst: () => seq([50, 57], .05, .1, .09), rip: () => seq([62, 58, 54, 50], .04, .09, .08), smash: () => tone(140, ac.currentTime, .3, .13, 'triangle', 45),
-  bite: () => seq([50, 45], .07, .1, .09), nip: () => seq([72, 74, 76, 79, 81, 84, 88], .045, .12, .07),
-  bonk: () => tone(180, ac.currentTime, .18, .12, 'square', 70), hide: () => tone(420, ac.currentTime, .1, .05, 'triangle', 240), box: () => tone(160, ac.currentTime, .12, .07, 'sawtooth', 80),
-  wave: e => { if (e.n) seq([72, 79, 84], .07, .14, .07); },
+  warn: () => tone(95, ac.currentTime, .35, .12, 'triangle', 130), burst: () => seq([50, 57], .05, .1, .09), rip: () => seq([62, 58, 54, 50], .04, .09, .08), smash: () => tone(140, ac.currentTime, .3, .15, 'triangle', 45),
+  bonk: () => tone(180, ac.currentTime, .18, .12, 'square', 70), hide: () => tone(420, ac.currentTime, .1, .07, 'triangle', 240), box: () => tone(160, ac.currentTime, .12, .07, 'sawtooth', 80),
   spot: () => seq([57, 62], .09, .12, .07), // the puppy's yip
-  win: () => seq([72, 76, 79, 84, 79, 84, 88], .1, .25, .08), lose: () => seq([67, 64, 60, 55], .16, .3, .08),
+  wave: e => { if (e.n) seq([67, 72, 76, 79], .075, .18, .13, 'lead', AFTER); },
+  win: () => { seq([67, 64, 67, 72, 76, 74, 76, 79], .11, .24, .16, 'lead', AFTER); seq([48, 52, 55, 60], .22, .3, .16, 'triangle', AFTER); for (const n of [72, 76, 79, 84]) bell(hz(n), ac.currentTime + AFTER + .9, .9, .06); }, // Mimi's call, all the way up
+  lose: () => { seq([67, 64, 67, 60], .2, .4, .13, 'lead'); seq([48, 43], .4, .5, .16, 'triangle'); }, // her call again, but it sinks
+  tick: () => tone(660, ac.currentTime, .05, .1, 'triangle', 880),
 };
-export function play(e) { if (ac && !muted) FX[e.type]?.(e); }
+export function play(e) {
+  if (!ac) return;
+  if (e.type === 'hit') still(true); else if (e.type === 'back') still(false);
+  if (on.sound) FX[e.type]?.(e);
+}

@@ -4,6 +4,8 @@ import { Game, DIRS, SCARE, GHOST } from '../public/src/game.js';
 import { LEVELS, KINDS, DOGS, W, H } from '../public/src/levels.js';
 import { LESSONS, Lesson } from '../public/src/lessons.js';
 import { upgrade, isOpen } from '../public/src/save.js';
+import { TUNES, band, chord } from '../public/src/music.js';
+import { CATCH } from '../public/src/audio.js';
 
 const { up, down, left, right } = DIRS;
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -482,8 +484,9 @@ test('yarn never lands on anyone, in any room', () => {
 
 test('stars from the five-room version move to the first room of each place, once', () => {
   const s = upgrade({ stars: { 0: 3, 1: 2 }, best: { 0: 400, 1: 90 }, muted: true });
-  assert.deepEqual(s, { stars: { 0: 3, 2: 2 }, best: { 0: 400, 2: 90 }, muted: true, rooms: 10 });
-  assert.equal(upgrade(s), s);
+  assert.deepEqual(s, { stars: { 0: 3, 2: 2 }, best: { 0: 400, 2: 90 }, music: false, sound: false, rooms: 10 });
+  assert.deepEqual(upgrade(s), s);
+  assert.deepEqual(upgrade({ stars: {}, best: {}, muted: false, rooms: 10 }), { stars: {}, best: {}, rooms: 10 }); // the switches keep their default, on
   assert.deepEqual([0, 1, 2, 3, 4].map(i => isOpen(s, i)), [true, true, true, true, false]);
 });
 
@@ -516,4 +519,35 @@ test('every how-to-play scene shows what its words promise', () => {
     if (i === 0) assert.equal(ways.size, 4);
     if (i === 2) assert.ok(seen.ball.length > 4 && turned, 'the bulldog does not turn at the yarn');
   });
+});
+
+test('every place and the menus have a tune of their own, with whole bars, in key and in a comfortable range', () => {
+  assert.deepEqual(new Set(Object.keys(TUNES)), new Set(['menu', ...LEVELS.map(L => L.theme)]));
+  for (const [name, T] of Object.entries(TUNES)) {
+    const size = T.bass.length, { notes, length, bar } = band(T);
+    assert.ok(length >= 20 && length <= 45, `${name} lasts ${length} seconds`);
+    for (const k of ['chords', 'kick', 'snare', 'hat']) if (T[k]) assert.equal(T[k].length, size, `${name} ${k}`);
+    for (const [k, [chords, lead]] of Object.entries(T.parts)) {
+      const bars = lead.split('|').map(b => b.trim().split(/\s+/));
+      assert.equal(bars.length, chords.split('|').length, `${name} ${k}`);
+      bars.forEach((b, i) => assert.equal(b.length, size, `${name} ${k}, bar ${i + 1}`));
+      // the note a bar starts on belongs to its chord, or the tune sounds wrong
+      chords.split('|').forEach((c, i) => { const [first] = bars[i], at = '1 2 3 4 5 6 7'.split(' ').indexOf(first[0]), n = [0, 2, 4, 5, 7, 9, 11][at] + (first[1] === 'b' ? -1 : first[1] === '#' ? 1 : 0); assert.ok(chord(c.trim().split('/')[0]).some(m => (m - n) % 12 === 0), `${name} ${k}, bar ${i + 1} starts on ${first}`); });
+    }
+    assert.match(T.parts.a[1].replace(/[-. ]/g, ''), /^5351'/, `${name} opens with Mimi's call`);
+    for (const e of notes) {
+      assert.ok(e.t >= 0 && e.t < length && e.len > 0 && e.t + (e.v === 'lead' ? e.len : 0) <= length + 1e-9);
+      if (e.v === 'lead') assert.ok(e.n >= 62 && e.n <= 89, `${name}: ${e.n}`);
+      if (e.v === 'bass') assert.ok(e.n >= 41 && e.n <= 64, `${name}: ${e.n}`);
+    }
+    assert.ok(notes.every((e, i) => !i || e.t >= notes[i - 1].t) && bar > 1);
+  }
+});
+
+test('every kind of catch has a sound of its own, and a catch says which kind it was', () => {
+  assert.deepEqual(Object.keys(CATCH), KINDS);
+  for (const kind of KINDS.slice(1)) {
+    const g = empty(); g.critters.push(Object.assign(g.actor(4, 4, kind), { rest: 9, age: 0 })); g.contacts();
+    assert.equal(g.events.find(e => e.type === 'pounce').kind, kind);
+  }
 });
