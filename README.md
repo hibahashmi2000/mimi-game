@@ -102,7 +102,7 @@ There are five places with two rooms each. The first room of a place brings one 
 - **Setting**: kitchen, living room, bedroom, garden or party. It changes the floor, the walls, the look of the blocks and the music, and nothing moves.
 - **Set pieces**: table, couch, bed, fountain and cat tree, 3 x 3 tiles each. A room can have none, one or several, in any setting. Click to place one, drag it to move it,
   click it to take it away, or click it with another kind chosen to swap it.
-- **Size**: a room is 7 to 19 tiles wide, always an odd number so it has a middle, and 7 to 15 high. 13 x 11 is the usual size.
+- **Size**: a room is 7 to 16 tiles wide and 7 to 16 high. 13 x 11 is the usual size. An even width has no middle column, so there Mimi or a set piece stands half a tile off the centre.
 
 Dogs and catches behave the same in every room, so the studio can't change how they move, only which there are and where they start.
 Changes stay in the browser and don't touch the game. *Copy changes* gives the changed rooms as text that goes into `ROOMS` in `levels.js` as it is.

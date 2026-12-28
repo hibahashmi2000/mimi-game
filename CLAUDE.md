@@ -128,7 +128,7 @@ See README.md for controls and what each file does.
 
 ## Grid rules
 
-- A room is 13 x 11 tiles of 32 px unless the user gives it another size (`SIZE` in `levels.js`: 7 to 19 wide, always odd, and 7 to 15 high), plus a one-tile wall ring.
+- A room is 13 x 11 tiles of 32 px unless the user gives it another size (`SIZE` in `levels.js`: 7 to 16 both ways; an even width has no middle column, so a set piece half a tile off the centre counts as centred), plus a one-tile wall ring.
   Its size is the size of its map. Never use `W` and `H` for a room's edges, only `w` and `h` of the level or game, and number tiles with `ROW`. Rooms are text maps in `public/src/levels.js`.
 - Blocks and critters fill one tile; items sit inside it. The centrepieces, called set pieces in the studio, are 3 x 3 tiles. A room can have none, one or several (`heroes` of a level), of any kind and in any setting.
   Each has its letter on the map (`PIECES` in `levels.js`). Never write code that counts on exactly one, or on a kind going with a setting. Block layouts are left-right symmetrical.

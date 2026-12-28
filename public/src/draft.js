@@ -86,10 +86,10 @@ export function put(d, piece, x, y, wave = 0) {
   return true;
 }
 
-// Another size. Columns come and go on both sides, so the middle stays the middle, and rows at the bottom. What stood on a lost tile goes with it,
+// Another size. Columns come and go on both sides in turn, the first one more on the right, so the middle stays the middle or half a tile beside it, and rows at the bottom. What stood on a lost tile goes with it,
 // but Mimi and the set pieces move in. A set piece that then has no room beside another goes too.
 export function resize(d, w, h) {
-  const by = (w - d.w) / 2, keep = l => l.map(([x, y]) => [x + by, y]).filter(([x, y]) => x >= 0 && x < w && y < h);
+  const mid = n => Math.floor((n - 1) / 2), by = mid(w) - mid(d.w), keep = l => l.map(([x, y]) => [x + by, y]).filter(([x, y]) => x >= 0 && x < w && y < h);
   for (const list of Object.values(LISTS)) d[list] = keep(d[list]);
   d.dogs = d.dogs.map(([k, x, y]) => [k, x + by, y]).filter(([, x, y]) => x >= 0 && x < w && y < h);
   for (const v of d.waves) if (v.at) v.at = keep(v.at);

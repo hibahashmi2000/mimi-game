@@ -10,7 +10,7 @@
 // and n of a moving kind turn up at random places, at most max at once. Rooms are easiest to lay out in the level studio, studio.html.
 // bowl: true and nip: true make food bowls and catnip turn up now and then. No room has them, or boxes, for now.
 export const W = 13, H = 11; // the usual size of a room
-export const SIZE = { w: [7, 9, 11, 13, 15, 17, 19], h: [7, 8, 9, 10, 11, 12, 13, 14, 15] }; // the sizes a room can have. Always an odd width, so it has a middle; larger, and its tiles get too small on a phone
+export const SIZE = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16]; // how many tiles a room can have, across and down. Larger, and they get too small on a phone. An even width has no middle column
 export const ROW = 32; // tiles are numbered y * ROW + x, whatever the size of the room
 export const KINDS = ['fish', 'bell', 'chick', 'pigeon', 'frog', 'dot', 'mouse'];
 export const STILL = ['fish', 'bell']; // these never move: a wave of them fills every f on the map

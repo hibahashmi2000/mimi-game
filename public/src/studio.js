@@ -186,7 +186,7 @@ function waves() {
 $('addWave').onclick = () => { const used = room().waves.map(w => KINDS.indexOf(w.kind)), kind = KINDS[Math.min(KINDS.length - 1, Math.max(...used) + 1)]; wave = room().waves.length; tool = 'catch'; change(d => { d.waves.push({ kind, at: [] }); }); };
 $('theme').append(...Object.entries(PLACES).map(([k, name]) => el('option', { value: k, textContent: name })));
 $('theme').onchange = () => change(d => settle(d, $('theme').value, ROOMS[now], now));
-for (const k of ['w', 'h']) { $(k).append(...SIZE[k].map(n => el('option', { value: n, textContent: n }))); $(k).onchange = () => { shown = null; change(d => resize(d, +$('w').value, +$('h').value)); }; }
+for (const k of ['w', 'h']) { $(k).onchange = () => { shown = null; change(d => resize(d, +$('w').value, +$('h').value)); }; }
 $('par').onchange = () => change(d => { d.par = Math.max(5, Math.min(600, Math.round(+$('par').value) || d.par)); });
 for (const k of ['bowl', 'nip']) $(k).onchange = () => change(d => { d[k] = $(k).checked; });
 
@@ -232,6 +232,7 @@ function refresh() {
   document.body.className = mode; $('work').hidden = mode === 'compare'; $('compare').hidden = mode !== 'compare';
   for (const b of $('modes').children) pressed(b, b.dataset.mode === mode);
   for (const b of document.querySelectorAll('[data-for]')) b.hidden = !b.dataset.for.split(' ').includes(mode);
+  for (const k of ['w', 'h']) $(k).replaceChildren(...[...new Set([...SIZE, room()[k]])].map(n => el('option', { value: n, textContent: n }))); // a kept room can have a size that is no longer offered
   for (const k of ['w', 'h', 'theme']) $(k).value = room()[k];
   $('par').value = room().par; for (const k of ['bowl', 'nip']) $(k).checked = room()[k];
   palette(); waves(); hint();

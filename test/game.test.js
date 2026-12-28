@@ -73,7 +73,7 @@ test('every room is fully reachable with no dead ends, and everything starts on 
       }
     }
     for (const [x, y] of L.yarn) { assert.ok(L.map[y][W - 1 - x] === 'o', `${L.name} yarn is not symmetrical at ${x},${y}`); assert.ok(!'#TCDFW'.includes(L.map[y + 1]?.[x] ?? ' '), `${L.name} yarn at ${x},${y} is hidden by furniture`); }
-    assert.ok(SIZE.w.includes(W) && SIZE.h.includes(H) && L.map.every(r => r.length === W), `${L.name} is off the grid`);
+    assert.ok(SIZE.includes(W) && SIZE.includes(H) && L.map.every(r => r.length === W), `${L.name} is off the grid`);
     for (const [x, y] of L.blocks) assert.ok(L.map[y][W - 1 - x] === '#', `${L.name} is not symmetrical at ${x},${y}`);
     for (const [, x, y] of L.dogs) assert.ok(g.open(x, y));
     for (const [x, y] of L.treats) { assert.ok(g.open(x, y)); assert.ok(L.map[y][W - 1 - x] === L.map[y][x], `${L.name} fish are not symmetrical at ${x},${y}`); assert.ok(!'#TCDFW'.includes(L.map[y + 1]?.[x] ?? ' '), `${L.name} fish at ${x},${y} is hidden by furniture`); }
@@ -712,12 +712,12 @@ test('the check finds what is wrong with a room, and nothing in the rooms of the
 });
 
 test('a room can have another size: its middle stays the middle, and only what stood on a lost tile goes', () => {
-  const d = open(ROOMS[0]); resize(d, 19, 15);
-  assert.deepEqual([d.heroes[0].x, d.heroes[0].y, d.mimi], [8, 3, [9, 10]]); assert.equal(d.blocks.length, LEVELS[0].blocks.length);
+  const d = open(ROOMS[0]); resize(d, 15, 16);
+  assert.deepEqual([d.heroes[0].x, d.heroes[0].y, d.mimi], [6, 3, [7, 10]]); assert.equal(d.blocks.length, LEVELS[0].blocks.length);
   resize(d, 13, 11); assert.deepEqual(close(d), ROOMS[0]);
-  for (const r of ROOMS) for (const w of SIZE.w) for (const h of SIZE.h) {
+  for (const r of ROOMS) for (const w of SIZE) for (const h of SIZE) {
     const d = open(r); resize(d, w, h); const L = build(close(d)), all = [...L.blocks, ...L.yarn, ...L.treats, ...L.dogs.map(q => q.slice(1)), L.mimi];
-    assert.deepEqual([L.w, L.h, L.heroes.length, L.heroes[0].x * 2 + 3], [w, h, 1, w]);
+    assert.deepEqual([L.w, L.h, L.heroes.length], [w, h, 1]); assert.ok(Math.abs(L.heroes[0].x * 2 + 3 - w) <= 1 && all.flat().every(Number.isInteger));
     assert.ok(all.every(([x, y]) => x >= 0 && y >= 0 && x < w && y < h && !L.heroes.some(q => x >= q.x && x < q.x + 3 && y >= q.y && y < q.y + 3)));
     assert.equal(new Set(all.map(String)).size, all.length); assert.deepEqual(open(close(d)), open(close(open(close(d)))));
     const s = score(L); assert.ok(s.total >= 1 && s.total <= 100); check(L);
@@ -725,7 +725,7 @@ test('a room can have another size: its middle stays the middle, and only what s
 });
 
 test('the largest and the smallest room play by the same rules, out to their edges', () => {
-  for (const [w, h] of [[19, 15], [7, 7]]) {
+  for (const [w, h] of [[16, 16], [16, 7], [7, 7]]) {
     const d = open(ROOMS[0]); resize(d, w, h); Object.assign(d, { blocks: [], yarn: [], dogs: [] }); const g = new Game(0, rng(3), build(close(d)));
     g.treats = []; g.left = 9; Object.assign(g.mimi, { x: 0, y: h - 1 });
     roll(g, right); assert.equal(g.balls.length, w - 1); g.balls = [];
@@ -784,4 +784,13 @@ test('another setting changes how a room looks and sounds and what it is called,
 test('a draft from an older studio is carried over', () => {
   const { w, h, heroes, ...old } = open(ROOMS[2]); assert.deepEqual(renew({ ...old, hero: heroes[0] }), open(ROOMS[2]));
   assert.deepEqual(renew(open(ROOMS[2])), open(ROOMS[2])); assert.deepEqual(renew(bare()).heroes, []);
+});
+
+test('a room can be an even number of tiles wide, and it makes no difference in how many steps it gets there', () => {
+  assert.deepEqual([SIZE[0], SIZE.at(-1), SIZE.length], [7, 16, 10]);
+  const to = (...w) => { const d = open(ROOMS[0]); for (const n of w) resize(d, n, 11); return close(d); };
+  assert.deepEqual(to(14, 15, 16), to(16)); assert.deepEqual(to(14, 15), to(15)); assert.deepEqual(to(14, 13), ROOMS[0]); assert.deepEqual(to(16, 13), ROOMS[0]);
+  assert.deepEqual(to(14).map, ROOMS[0].map.map(r => r + ' ')); assert.deepEqual(to(15).map, ROOMS[0].map.map(r => ` ${r} `));
+  const uneven = (x, w) => { const d = bare(['bed', x, 0]); d.w = w; return check(build(close(d))).some(f => /left and the right/.test(f.text)); };
+  assert.deepEqual([4, 5, 6, 7].map(x => uneven(x, 14)), [true, false, false, true]); assert.deepEqual([4, 5, 6].map(x => uneven(x, 13)), [true, false, true]);
 });
