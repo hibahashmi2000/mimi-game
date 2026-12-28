@@ -1,9 +1,10 @@
 import { Game, DIRS, YARN_MAX } from './game.js';
-import { LEVELS } from './levels.js';
+import { LEVELS, DOGS } from './levels.js';
 import { View, drawTitle, VW, VH } from './render.js';
 import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite } from './sprites.js';
 import { frame, blanket } from './tiles.js';
 import { play, music, mute, unlock } from './audio.js';
+import { upgrade, isOpen } from './save.js';
 
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,8 +13,8 @@ const view = new View($('game')), menu = $('menu');
 let game = null, mode = 'menu', last = 0, clock = 0, shownLives = -1, toastUntil = 0;
 
 const KEY = 'mimi-yarn-chase';
-const save = { stars: {}, best: {}, muted: false };
-try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* storage is optional */ }
+const save = { stars: {}, best: {}, muted: false, rooms: 10 };
+try { const old = localStorage.getItem(KEY); if (old) Object.assign(save, upgrade(JSON.parse(old))); } catch { /* storage is optional */ }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* storage is optional */ } };
 
 // Interface art: wooden frames, a woven flower pattern behind everything, and icons
@@ -74,17 +75,18 @@ function home() {
   show(`<canvas class="scene" id="scene" width="300" height="170" role="img" aria-label="Mimi sitting on her yarn next to a bulldog"></canvas>
     <h1>Mimi's Yarn Chase</h1><p>Loop yarn round the mice. Don't let the dogs catch you.</p>
     <div class="row"><button class="go" data-level="${next}">Play</button><button data-do="help">How to play</button></div>
-    <div class="rooms">${LEVELS.map((L, i) => `<button data-level="${i}" ${i && !save.stars[i - 1] ? 'disabled' : ''}>${L.name}<span class="stars" aria-label="${save.stars[i] || 0} of 3 stars">${starText(save.stars[i] || 0)}</span></button>`).join('')}</div>`, true);
+    <div class="rooms">${LEVELS.map((L, i) => `<button data-level="${i}" ${isOpen(save, i) ? '' : 'disabled'}>${L.name.replace(/ (\d)/, '\u00a0$1')}<span class="stars" aria-label="${save.stars[i] || 0} of 3 stars">${starText(save.stars[i] || 0)}</span></button>`).join('')}</div>`, true);
 }
 const HELP = () => `<h2>How to play</h2><div class="keys">${(touch
   ? [['Pad', 'Move'], ['Hold Yarn', 'Leave a trail'], ['Swish', 'Make nearby dogs sneeze']]
   : [['Arrows or WASD', 'Move'], ['Hold Space', 'Leave a yarn trail'], ['X or Shift', 'Tail swish: nearby dogs sneeze'], ['P and M', 'Pause and mute']]).map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
   <p>Walk back onto your own trail to close the loop. Everything inside is caught, and dogs get tangled. More critters in one loop score far more.</p>
-  <p>Mice won't cross your yarn, so you can fence them in. Dogs trip over it, but that snaps it.</p>
-  <p>You hunt one thing at a time, and each is harder than the last. Fish stay still and mice run. Pigeons need a loop in the air, but you can walk into them once they land. Dogs wake up as you go.</p>
+  <p>Mice won't cross your yarn, so you can fence them in. Most dogs trip over it, but that snaps it.</p>
+  <p>You hunt one thing at a time, and each is harder than the last. Fish stay still and mice run. Pigeons need a loop in the air, but you can walk into them once they land.</p>
+  <p>Every dog thinks differently. The bulldog just walks straight ahead, the puppy charges when it sees you, the dachshund sniffs out your path, the shepherd takes the shortest way, and the collie cuts you off.</p>
   <p>Later rooms add laser dots, to pounce on when they stop, and frogs, which leap over yarn but rest when they land.</p>
   <p>A full food bowl gives back a lost heart. Beat the clock for an extra star.</p>
-  <p>Sit in a box to hide, and grab catnip to bowl dogs over.</p>`;
+  <p>Sit in a box to hide, and grab catnip to bowl dogs over. A box or a swish also wipes your scent.</p>`;
 function begin(i) {
   game = new Game(i); view.start(game); letGo(); shownLives = -1; mode = 'play'; menu.innerHTML = '';
   $('hud').hidden = $('tray').hidden = $('stage').hidden = false; $('touch').hidden = !touch;
@@ -103,6 +105,11 @@ function slots() {
 }
 function pause() { mode = 'pause'; letGo(); music(false); show(`<h2>Paused</h2><div class="row"><button class="go" data-do="resume">Keep playing</button><button data-level="${game.index}">Restart</button><button data-do="home">All rooms</button></div>${HELP().replace('<h2>How to play</h2>', '')}`); }
 function resume() { mode = 'play'; menu.innerHTML = ''; music(true); }
+// Advice after a lost room, about its cleverest dog
+const ADVICE = {
+  bulldog: 'The bulldog only turns when it bumps into something, so step out of its line.', puppy: 'Step round a corner when the puppy barks. It charges straight on until it bumps into something.',
+  dachshund: 'Swish your tail and the dachshund loses your scent.', shepherd: "Run across the shepherd's path with yarn out and it will trip.", collie: 'Double back when the collie runs ahead of you, or close a loop round it.',
+};
 function finish() {
   mode = 'over'; music(false); letGo();
   const i = game.index, won = game.state === 'won', more = i + 1 < LEVELS.length;
@@ -112,7 +119,7 @@ function finish() {
        <p>${game.score} points, including ${game.bonus} for speed. Your best here is ${save.best[i]}.</p>
        <p>Stars: clear the room, lose no lives${game.hits ? ' (missed)' : ''}, finish within ${game.level.par} seconds${game.time > game.level.par ? ` (took ${Math.round(game.time)})` : ''}.</p>
        <div class="row">${more ? `<button class="go" data-level="${i + 1}">Next room</button>` : ''}<button data-level="${i}">Play again</button><button data-do="home">All rooms</button></div>`
-    : `<h2>The dogs win this time</h2><p>${game.level.waves.length - game.wave === 1 ? 'You reached the last wave.' : `You reached wave ${game.wave + 1} of ${game.level.waves.length}.`} Run across a dog's path with yarn out and it will trip.</p>
+    : `<h2>The dogs win this time</h2><p>${game.level.waves.length - game.wave === 1 ? 'You reached the last wave.' : `You reached wave ${game.wave + 1} of ${game.level.waves.length}.`} ${ADVICE[Object.keys(DOGS).findLast(k => game.dogs.some(d => d.kind === k))]}</p>
        <div class="row"><button class="go" data-level="${i}">Try again</button><button data-do="home">All rooms</button></div>`); }, 900);
 }
 menu.addEventListener('click', e => {

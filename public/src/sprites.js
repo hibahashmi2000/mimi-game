@@ -136,49 +136,57 @@ export const ghostSprite = (f, k = 2) => memo(`ghost${f}${k}`, () => {
 });
 
 // ---- Dogs: left halves up to and including the middle column ----
-// a coat, l lit coat, s shaded coat, b ears, w light fur, c shaded light fur, W eye white, r collar, y tag
+// a coat, l lit coat, s shaded coat, b ears, w light fur, c shaded light fur, m muzzle, W eye white, r collar, y tag
+// eye, ey: where the left eye is. neck: rows of head. cut: how much shorter than the longest dog it is from the side.
+// tail: its colour, and tip: how many rows of it are white (the bulldog has only a stub). side: patches on the flank as [x, y, w, h, colour].
 const whole = rows => rows.map(q => q + [...q.slice(0, -1)].reverse().join(''));
 const DOGS = {
-  bulldog: { eye: 5, ey: 6, neck: 12, pal: { '#': '#1a0c0a', k: '#1a0c0a', W: '#ffffff', l: '#f2b569', a: '#dd9548', s: '#b56b2d', b: '#8f4f2a', w: '#fff5e6', c: '#e6ccb2', r: '#d2483f', y: '#f6c64a' }, art: whole([
+  bulldog: { eye: 5, ey: 6, neck: 12, cut: 2, side: [[1, 1, 3, 1, 's'], [1, 2, 4, 1, 's'], [2, 3, 2, 1, 's']], pal: { '#': '#1a0c0a', k: '#1a0c0a', W: '#ffffff', l: '#f2b569', a: '#dd9548', s: '#b56b2d', b: '#8f4f2a', w: '#fff5e6', c: '#e6ccb2', r: '#d2483f', y: '#f6c64a' }, art: whole([
     '..###....', '.#bb#####', '.#bs#llww', '..##laaww', '..#laaaww', '..#akkaww', '..#aWkaww', '.##aaawww', '.#aaawwkk', '.#aawwwwk', '.#sawwkkk', '..#scwwww', '..##rryry', '.#laarrrr', '.#laacwww', '.#asacwww', '.#s#aa#ww', '.#s#ww#cw', '..#######']) },
-  dachshund: { eye: 6, ey: 5, neck: 12, pal: { '#': '#160a0a', k: '#160a0a', l: '#b06c43', a: '#8d4e2e', s: '#673520', b: '#5a2c1a', w: '#ecba7c', c: '#c98d50', r: '#2fa08a', y: '#f6c64a' }, art: whole([
+  dachshund: { eye: 6, ey: 5, neck: 12, cut: 0, tail: 'a', pal: { '#': '#160a0a', k: '#160a0a', l: '#b06c43', a: '#8d4e2e', s: '#673520', b: '#5a2c1a', w: '#ecba7c', c: '#c98d50', r: '#2fa08a', y: '#f6c64a' }, art: whole([
     '....#####', '..##lllll', '.#b#laaaa', '#bb#aaaaa', '#bb#awwaa', '#bb#aakaa', '#bb#aakaa', '#bb#aawww', '#bb#swwkk', '#bs#cwwwk', '.#s#scwww', '..###sccc', '...##rrrr', '...#arrry', '...#aawww', '...#sacww', '...#s#aa#', '...#s#ww#', '....#####']) },
-  puppy: { eye: 6, ey: 5, neck: 11, pal: { '#': '#17101a', k: '#17101a', l: '#ffffff', a: '#fbf1e9', s: '#d8c5bf', b: '#e9a746', B: '#c57f2c', w: '#ffffff', c: '#e4d2ca', r: '#4a72c4', y: '#f6c64a' }, art: whole([
+  puppy: { eye: 6, ey: 5, neck: 11, cut: 3, tail: 'b', side: [[2, 1, 4, 2, 'b']], pal: { '#': '#17101a', k: '#17101a', l: '#ffffff', a: '#fbf1e9', s: '#d8c5bf', b: '#e9a746', B: '#c57f2c', w: '#ffffff', c: '#e4d2ca', r: '#4a72c4', y: '#f6c64a' }, art: whole([
     '....#####', '..##lllll', '.#b#laaaa', '#bb#aaaaa', '#bb#aaaaa', '#bb#aakaa', '#bb#aakaa', '#bB#aaaaa', '.#B#aaakk', '..##saaak', '...#ssaaa', '...##rrrr', '...#arrry', '...#aaaaa', '...#saaaa', '...#s#aa#', '...#s#ww#', '....#####']) },
+  shepherd: { eye: 6, ey: 7, neck: 13, cut: 0, tail: 'b', back: 'b', side: [[1, 1, 13, 2, 'b'], [2, 3, 10, 1, 'b']], pal: { '#': '#150d0c', k: '#150d0c', l: '#e9b56f', a: '#d0954f', s: '#a06a34', b: '#4d3830', m: '#4d3830', w: '#f3d9a6', c: '#d9b67c', r: '#5b8f3c', y: '#f6c64a' }, art: whole([
+    '..##.....', '..#b#....', '..#bb#...', '..#bcb###', '..#bcbbbb', '..#aabbbb', '..#aaaabb', '..#aaakaa', '..#aaakaa', '..#laaamm', '..##aamkk', '...#sammk', '....#smmm', '...##rrrr', '...#arrry', '...#aawww', '...#sacww', '...#s#aa#', '...#s#aa#', '....#####']) },
+  collie: { eye: 6, ey: 6, neck: 12, cut: 1, tail: 'a', tip: 2, cross: 'w', side: [[11, 1, 4, 3, 'w']], pal: { '#': '#120e16', k: '#120e16', l: '#6d6878', a: '#4c4756', s: '#37323f', b: '#37323f', w: '#ffffff', c: '#d9d3dc', e: '#e0a04a', r: '#e2703a', y: '#f6c64a' }, art: whole([
+    '.####....', '.#bbb#...', '..##aa#..', '..#aaa###', '..#laaaww', '..#aaeeww', '..#aaakww', '..#aaakww', '..#sawwww', '..##wwwkk', '...#wwwwk', '....#cwww', '...##rrrr', '...#wrrry', '...#wwwww', '...#acwww', '...#s#ww#', '...#s#ww#', '....#####']) },
 };
 // Walking down or up: a body narrower than the head, and two straight legs close together (their width, and where the left one starts).
 const DOG_STAND = {
   bulldog: { w: 3, at: 3, body: whole(['..##rryry', '..##rrrrr', '...#acwww', '...#aacww', '...#saaa#']) },
   dachshund: { w: 2, at: 4, body: whole(['...##rrrr', '...##rrry', '....#awww', '....#aaww', '....#saa#']) },
   puppy: { w: 2, at: 4, body: whole(['...##rrrr', '...##rrry', '....#aaaa', '....#aaaa', '....#saa#']) },
+  shepherd: { w: 3, at: 3, body: whole(['...##rrrr', '...#arrry', '...#aawww', '...#aacww', '...#saaa#']) },
+  collie: { w: 2, at: 4, body: whole(['...##rrrr', '...##rrry', '....#wwww', '....#awww', '....#sww#']) },
 };
 // Side view: a body behind the same head. Shorter dogs leave out some columns of the belly.
 const DOG_BODY = ['.################.', '#laaaaaaaaaaaaaaa#', '#aaaaaaaaaaaaaaaa#', '#aaaaaaaaaaaaaaaa#', '#saaaawwwwwaaaaaa#', '#sa#aa#####sa#aa#.', '#ww#ww#...#ww#ww#.', '.#####.....#####..'];
 const DOG_TAIL = ['.#...', '#a#..', '#a#..', '#aa#.', '.#aa#'];
 function dog(kind, dir, step, mood) {
-  const { pal, art, eye, ey, neck } = DOGS[kind], { w: wide, at, body } = DOG_STAND[kind], sit = step === 'sit', f = sit ? 0 : step, r = new Pix(24, 28), pup = kind === 'puppy', bull = kind === 'bulldog', line = pal['#'];
+  const { pal, art, eye, ey, neck, cut, tail, tip = 0, back, cross = '#', side = [] } = DOGS[kind], { w: wide, at, body } = DOG_STAND[kind], sit = step === 'sit', f = sit ? 0 : step, r = new Pix(24, 28), pup = kind === 'puppy', line = pal['#'];
+  const brush = q => q.map((v, i) => v.replace(/a/g, i && i <= tip ? 'w' : tail));
   const rows = sit ? art : [...art.slice(0, neck), ...body], top = sit ? 26 - art.length : 23 - rows.length - f % 2, feet = sit ? art.length - 2 : rows.length;
   const head = (x, y) => {
     r.art(x, y, art.slice(0, neck), pal);
     if (pup) for (let j = 3; j < 7; j++) for (let i = 9; i < 13; i++) if (r.d[(y + j) * 24 + x + i] === pal.a) r.px(x + i, y + j, pal.b); // patch over one eye
-    if (mood === 'out') for (const a of [eye, 16 - eye]) { r.rect(x + a - 1, y + ey - 1, 3, 3, pup && a > 8 ? pal.b : pal.a); for (const [i, j] of [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]) r.px(x + a + i, y + ey + j, line); }
-    if (mood === 'sleep') for (const a of [eye, 16 - eye]) { r.rect(x + a - 1, y + ey - 1, 3, 3, pup && a > 8 ? pal.b : pal.a); r.rect(x + a - 1, y + ey + 1, 3, 1, line); }
+    if (mood === 'out') for (const a of [eye, 16 - eye]) { r.rect(x + a - 1, y + ey - 1, 3, 3, pup && a > 8 ? pal.b : pal.a); for (const [i, j] of [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]) r.px(x + a + i, y + ey + j, pal[cross]); }
     if (mood === 'pant') { const q = y + neck - (pup ? 1 : 2); r.rect(x + 7, q, 3, 3, line); r.rect(x + 8, q, 1, 2, '#f08c8c'); }
   };
   if (dir === 'side') {
-    const cut = { bulldog: 2, dachshund: 0, puppy: 3 }[kind], x = cut, bob = f % 2, y = 18, hy = 19 - neck - bob;
-    if (bull) r.art(x - 2, y + 1, ['###', '#aa', '###'], pal); else r.art(x + bob, y - 4, DOG_TAIL.map(q => (pup ? q.replace(/a/g, 'b') : q)), pal);
+    const x = cut, bob = f % 2, y = 18, hy = 19 - neck - bob;
+    if (tail) r.art(x + bob, y - 4, brush(DOG_TAIL), pal); else r.art(x - 2, y + 1, ['###', '#aa', '###'], pal);
     r.art(x, y, DOG_BODY.map(q => q.slice(0, 7) + q.slice(7 + cut)), pal);
-    if (pup) r.rect(x + 2, y + 1, 4, 2, pal.b); if (bull) r.art(x + 1, y + 1, ['sss.', 'ssss', '.ss.'], pal);
+    for (const [i, j, w, h, c] of side) r.rect(x + i, y + j, w, h, pal[c]);
     if (f % 2) for (const a of f === 1 ? [1, 11 - cut] : [4, 14 - cut]) { r.rect(x + a, 25, 2, 1, null); r.rect(x + a, 24, 2, 1, line); } // alternate feet up
-    head(7, hy); r.rect(10, 19 - bob, 11, 3, line); r.rect(11, 19 - bob, 9, 2, pal.r); r.px(15, 20 - bob, pal.y); if (bull) for (const a of [11, 13, 17, 19]) r.px(a, 20 - bob, pal.y);
+    head(7, hy); r.rect(10, 19 - bob, 11, 3, line); r.rect(11, 19 - bob, 9, 2, pal.r); r.px(15, 20 - bob, pal.y); if (!tail) for (const a of [11, 13, 17, 19]) r.px(a, 20 - bob, pal.y);
     return r;
   }
   if (dir === 'up') {
-    r.art(3, top, rows.map((q, i) => (i < neck ? q.replace(/[kwcW]/g, 'a') : i > neck + 1 && i < feet ? q.replace(/[wc]/g, 'a') : q.replace(/y/g, 'r'))), pal);
+    r.art(3, top, rows.map((q, i) => (i < neck ? q.replace(/[kwcWme]/g, 'a') : i > neck + 1 && i < feet ? q.replace(/[wc]/g, 'a').replace(/a/g, back || 'a') : q.replace(/y/g, 'r'))), pal);
     if (pup) { r.rect(12, top + 3, 3, 3, pal.b); r.rect(sit ? 7 : 8, top + 13, sit ? 3 : 2, sit ? 2 : 3, pal.b); }
     r.rect(8, top + neck - 2, 7, 1, pal.s); const w = [0, 1, 0, -1][f];
-    if (bull) r.art(10 + w, sit ? 20 : top + 13, ['###', '#a#', '###'], pal); else r.art(10 + w, sit ? 16 : top + neck - 4, ['.#.', ...Array(sit ? 5 : 7).fill('#a#'), '.#.'].map(q => (pup ? q.replace('a', 'b') : q)), pal);
+    if (tail) r.art(10 + w, sit ? 16 : top + neck - 4, brush(['.#.', ...Array(sit ? 5 : 7).fill('#a#'), '.#.']), pal); else r.art(10 + w, sit ? 20 : top + 13, ['###', '#a#', '###'], pal);
   } else { r.art(3, top, rows, pal); head(3, top); }
   if (!sit) stand(r, [3 + at, 18 - at - wide], top + rows.length, wide, f, 'a', 'w', pal);
   return r;

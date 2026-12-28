@@ -12,13 +12,19 @@ See README.md for controls and what each file does.
 
 - The player is Mimi, a real cat: grey tabby with cream patches, green-yellow eyes, pink nose, fluffy tail.
 - Core loop: hold Space to lay yarn, step back onto the trail to close a loop, everything inside is caught.
-  Dogs chase Mimi and can be tangled in the yarn.
+  Dogs get in her way or chase her, each breed in its own way, and can be tangled in the yarn.
 - One kind of catch at a time: a wave holds a single kind, and the next, harder kind comes only when it is all caught.
   Order, easiest first (`KINDS` in `levels.js`): bagged fish, mouse, pigeon, frog, laser dot.
   At most three kinds a room, so no room gets too long. Later rooms swap easy kinds for harder ones: pigeons unlock in the
-  living room, laser dots in the bedroom, frogs in the garden, and the last room has the three hardest.
-- Difficulty is layered: waves go from easy to hard, dogs asleep until their wave.
-  Prey and dogs also get sharper from room to room (`PACE` in `levels.js`). The tests check that neither ever gets easier.
+  living room, laser dots in the bedroom, frogs in the garden, and the party rooms have the three hardest.
+- Dogs differ in how clever they are, after real-life impressions of the breeds (`DOGS` in `levels.js`, one brain each in `game.js`).
+  In order: bulldog walks straight and turns only when blocked, puppy charges down the row or column where it saw Mimi until something is in the way,
+  dachshund follows her path by scent but skips its loops,
+  German shepherd takes the shortest way, border collie cuts her off and hops over yarn.
+- Ten rooms, two for each place. As in Bad Ice Cream, a new dog comes alone, and the next room has one dog more.
+  One breed a room until the shepherd; at most two dogs a room, because cleverer dogs count for more.
+- No sleeping dogs: all are up from the start. In return they stand still for three seconds, start far from Mimi, and the two cleverest rest between chases.
+- Waves go from easy to hard, and prey gets sharper from room to room (`PACE` in `levels.js`). The tests check that it never gets easier.
 - Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor
   (a food bowl), never loose fish. The treats are goldfish in knotted plastic bags of water, one bag filling one tile,
   and never on a tile right above a block, which would hide the fish.
@@ -34,7 +40,7 @@ See README.md for controls and what each file does.
   and one feature that says what it is (cupboard doors, books, a drawer handle). No wood grain, carving, fine patterns or trim.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
 - Laid yarn is one thin twisted strand, a quarter of a tile wide, running from the ball to Mimi. It is not a wall of blocks.
-- Animals react to the strand: mice won't cross it (Mimi can), the bulldog and dachshund trip on it and snap it, the puppy bites it.
+- Animals react to the strand: mice won't cross it (Mimi can), the bulldog, dachshund and shepherd trip on it and snap it, the puppy bites it, the collie hops over it.
   Pigeons fly over it, frogs leap over it, and the laser dot slips under it. After a trip a dog steps over yarn for two seconds. Mimi keeps the piece of yarn behind her.
 - A flying pigeon can only be caught in a yarn loop. It lands on open floor only, never right above a block, which would hide it, and once landed Mimi can also catch it by walking into it.
 - The laser dot is light, so it alone has a soft glow in place of an outline, and no shadow.
@@ -50,10 +56,12 @@ See README.md for controls and what each file does.
 - A room is 13 x 11 tiles of 32 px, plus a one-tile wall ring. Rooms are text maps in `public/src/levels.js`.
 - Blocks and critters fill one tile; items sit inside it. Centrepieces are 3 x 3 tiles. Block layouts are left-right symmetrical.
 - Dogs are drawn bulkier than Mimi.
+- Rooms with a bulldog need blocks on the outer edge, or it circles the room for ever and never visits the middle. The tests check this.
 - No dead ends: every open tile needs at least two open neighbours, or a dog can trap Mimi. The tests check this.
 
 ## Code notes
 
 - `game.js` holds rules only and never draws, so it can be tested without a browser.
 - All art is drawn in code (`pix.js`, `sprites.js`, `tiles.js`). There are no image files.
+- On phones the tips stay off the board, or they would hide the dogs, which start at the top.
 - Check interface changes on desktop, a portrait phone and a landscape phone; each has its own layout in `style.css`.
