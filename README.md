@@ -29,6 +29,10 @@ One kind at a time: when the last one is caught, the next, harder kind appears.
 
 A room has at most three kinds, so it stays short. Harder kinds take the place of easy ones in later rooms.
 
+## Things to find
+
+A full food bowl gives back a lost heart. Catnip lets Mimi bowl dogs over for a while. Sitting still in a box hides her and wipes her scent.
+
 ## The dogs
 
 Each breed has its own brain, from the simplest to the cleverest.

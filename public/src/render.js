@@ -151,9 +151,9 @@ export class View {
 export function drawTitle(c, now, w, h) {
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   const g = c.getContext('2d'), b = (x, y, a, d, q) => { g.fillStyle = q; g.fillRect(x, y, a, d); }, F = h - 24, mid = Math.floor(w / 2); // F: where the floor starts
-  b(0, 0, w, F, '#f9d0da'); for (let x = mid % 24 - 24; x < w; x += 24) b(x, 0, 12, F, '#fbdce4');
-  b(0, F - 7, w, 7, UI.line); b(0, F - 6, w, 5, UI.milk); b(0, F - 2, w, 1, UI.pink[1]);
-  for (let y = 0; y < 3; y++) for (let x = -1; x < w / 16 + 1; x++) b(x * 16 + mid % 16 - 8, F + y * 16, 16, 16, (x + y) % 2 ? '#c99a84' : '#bd8c76');
+  b(0, 0, w, F, UI.page[0]); for (let x = mid % 24 - 24; x < w; x += 24) b(x, 0, 12, F, UI.page[1]);
+  b(0, F - 7, w, 7, UI.line); b(0, F - 6, w, 5, UI.paper); b(0, F - 2, w, 1, UI.edge[1]);
+  for (let y = 0; y < 3; y++) for (let x = -1; x < w / 16 + 1; x++) b(x * 16 + mid % 16 - 8, F + y * 16, 16, 16, (x + y) % 2 ? UI.floor[0] : UI.floor[1]);
   const shade = (x, y, a) => b(x, y, a, 3, SHADE), yarn = mid - 38;
   const run = Math.round((now * 24 + mid * .3) % (w + 120)) - 40; shade(run + 3, F + 3, 10); g.drawImage(mouseSprite(false, Math.floor(now * 8) % 2, false, 1), run, F - 9);
   for (const s of [SHADE, '']) for (let x = 0; x < 2; x++) g.drawImage(strand(x ? 'w' : '', 'e', s, 1), yarn + x * 16, F - 1);

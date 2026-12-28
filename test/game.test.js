@@ -348,16 +348,16 @@ test('a loop catches a pigeon flying over it', () => {
 });
 
 test('every how-to-play scene shows what its words promise', () => {
-  const promised = [['treat'], [], ['loop'], ['trip'], ['spot'], ['swish', 'sneeze'], ['pounce'], ['heal', 'nip', 'bonk', 'hide']];
+  const promised = [[], ['swish', 'sneeze'], ['loop'], ['spot'], ['treat', 'pounce', 'win']];
   LESSONS.forEach((lesson, i) => {
     const l = new Lesson(i), seen = {}, first = l.game;
-    let longest = 0;
-    for (let n = 0; n < 60 * 20 && l.game === first; n++) { for (const e of l.step(1 / 60)) (seen[e.type] ??= []).push(e); if (l.game.dogs[0]?.why === 'sneeze') seen.sneeze = true; longest = Math.max(longest, l.game.trail.length); }
+    const ways = new Set();
+    for (let n = 0; n < 60 * 20 && l.game === first; n++) { for (const e of l.step(1 / 60)) (seen[e.type] ??= []).push(e); if (l.game.dogs[0]?.why === 'sneeze') seen.sneeze = true; if (l.game.mimi.mv) ways.add(l.game.mimi.dir.n); }
     assert.notEqual(l.game, first, `${lesson.title} never ends`);
     assert.ok(!seen.hit, `${lesson.title} costs Mimi a heart`);
-    if (i === 1) { assert.ok(longest > 8); assert.ok(!seen.empty && !seen.loop); } else for (const type of promised[i]) assert.ok(seen[type], `${lesson.title}: no ${type}`);
-    if (i === 0) assert.equal(seen.treat.length, lesson.room.treats.length);
+    assert.ok(lesson.text.length <= 70, `${lesson.title}: too many words`);
+    for (const type of promised[i]) assert.ok(seen[type], `${lesson.title}: no ${type}`);
+    if (i === 0) assert.equal(ways.size, 4);
     if (i === 2) assert.equal(seen.loop[0].n, 2);
-    if (i === 6) assert.equal(seen.pounce.length, 3);
   });
 });

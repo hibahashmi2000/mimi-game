@@ -2,8 +2,8 @@ import { Game, DIRS, YARN_MAX } from './game.js';
 import { LEVELS, DOGS } from './levels.js';
 import { LESSONS, SHOWN, Lesson } from './lessons.js';
 import { View, drawTitle, roomPicture, VW, VH } from './render.js';
-import { item, dogSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite } from './sprites.js';
-import { T, frame, paws, sign } from './tiles.js';
+import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite } from './sprites.js';
+import { T, UI, frame, paws, sign } from './tiles.js';
 import { play, music, mute, unlock } from './audio.js';
 import { upgrade, isOpen } from './save.js';
 
@@ -18,14 +18,15 @@ const save = { stars: {}, best: {}, muted: false, rooms: 10 };
 try { const old = localStorage.getItem(KEY); if (old) Object.assign(save, upgrade(JSON.parse(old))); } catch { /* storage is optional */ }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* storage is optional */ } };
 
-// Interface art: pink and chocolate frames, paw prints behind everything, and small signs
+// Interface art: frames, paw prints behind everything, and small signs
 const root = document.documentElement.style;
-for (const k of ['btn', 'go', 'panel', 'tray']) root.setProperty('--' + k, `url(${frame(k)})`);
+for (const k of ['btn', 'go', 'shut', 'panel', 'tray']) root.setProperty('--' + k, `url(${frame(k)})`);
 for (const k of ['cat', 'star', 'nostar', 'lock']) root.setProperty('--' + k, `url(${sign(k)})`);
+for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], deep: UI.edge[2], soft: UI.soft, pale: UI.pale, hole: UI.hole })) root.setProperty('--' + k, v);
 document.body.style.background = `url(${paws()}) 0 0 / 168px`; document.body.style.imageRendering = 'pixelated';
 const paint = (c, s) => { c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
 const copy = s => paint(document.createElement('canvas'), s);
-const icon = rows => { const c = document.createElement('canvas'); c.width = c.height = 12; const g = c.getContext('2d'); g.fillStyle = '#4b2a20'; rows.forEach((q, y) => [...q].forEach((v, x) => { if (v === 'x') g.fillRect(x, y, 1, 1); })); return c; };
+const icon = rows => { const c = document.createElement('canvas'); c.width = c.height = 12; const g = c.getContext('2d'); g.fillStyle = UI.line; rows.forEach((q, y) => [...q].forEach((v, x) => { if (v === 'x') g.fillRect(x, y, 1, 1); })); return c; };
 const ON = ['....x.......', '...xx...x...', '..xxx.x..x..', 'xxxxx..x.x..', 'xxxxx..x.x..', 'xxxxx..x.x..', 'xxxxx..x.x..', '..xxx.x..x..', '...xx...x...', '....x.......'], OFF = ['....x.......', '...xx.......', '..xxx.x...x.', 'xxxxx..x.x..', 'xxxxx...x...', 'xxxxx...x...', 'xxxxx..x.x..', '..xxx.x...x.', '...xx.......', '....x.......'];
 $('pause').append(icon(['', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...', '.xxx..xxx...']));
 const ARROW = icon(['', '', '.....xx.....', '....xxxx....', '...xxxxxx...', '..xxxxxxxx..', '.xxxxxxxxxx.']);
@@ -45,6 +46,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' && scene) return step(-1); // out of How to play, back to where it was opened
   if (e.code === 'KeyP' || e.code === 'Escape') { if (mode === 'play') pause(); else if (mode === 'pause') resume(); else if (e.code === 'Escape') menu.querySelector('[data-back]')?.click(); return; }
   if (mode !== 'play') { // menus work with the same keys as the game
+    if (KEYS[e.code] || e.code === 'Tab') menu.toggleAttribute('data-keys', true);
     if (KEYS[e.code]) { e.preventDefault(); roam(DIRS[KEYS[e.code]]); }
     // only a fresh press counts: Space may still be held down for yarn when a menu opens
     if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) document.activeElement?.closest?.('#menu button')?.click(); }
@@ -75,7 +77,7 @@ for (const t of ['pointerup', 'pointercancel']) $('bYarn').addEventListener(t, (
 $('bSwish').addEventListener('pointerdown', () => { input.swish = true; });
 addEventListener('contextmenu', e => { if (touch) e.preventDefault(); });
 
-// Screens. The chosen button has the keyboard focus, which is what shows the cat faces.
+// Screens. The chosen button has the keyboard focus. The pause menu marks it with cat faces, the others with a ring once the keyboard is used.
 function roam(v) {
   const all = [...menu.querySelectorAll('button:not(:disabled)')], from = document.activeElement;
   if (!all.includes(from)) return all[0]?.focus();
@@ -84,7 +86,11 @@ function roam(v) {
   for (const e of all) { const [a, b] = at(e), on = (a - x) * v.x + (b - y) * v.y, off = Math.abs((a - x) * v.y) + Math.abs((b - y) * v.x); if (on > 4 && on + off * 2 < least) { least = on + off * 2; best = e; } }
   best?.focus();
 }
-menu.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') e.target.closest('button:not(:disabled)')?.focus({ preventScroll: true }); });
+let mouseAt = '';
+menu.addEventListener('pointermove', e => { // a new screen under a resting mouse also counts as a move, so check that it really went somewhere
+  const at = `${e.clientX},${e.clientY}`; if (e.pointerType !== 'mouse' || at === mouseAt) return;
+  mouseAt = at; menu.toggleAttribute('data-keys', false); e.target.closest('button:not(:disabled)')?.focus({ preventScroll: true });
+});
 const starRow = n => `<span class="stars" role="img" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 function show(kind, html) { scene = null; menu.className = kind; menu.innerHTML = html; (menu.querySelector('[data-first]') || menu.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); }
 function leave() { mode = 'menu'; game = null; music(false); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true; }
@@ -100,29 +106,22 @@ function levels() {
     <span class="pic"></span><b>${L.name.replace(/ (\d)/, '\u00a0$1')}</b>${open[i] ? starRow(save.stars[i] || 0) : '<span class="stars">Locked</span>'}</button>`).join('')}</div><div class="row"><button data-do="title" data-back>Back</button></div></div>`);
   [...menu.querySelectorAll('.pic')].forEach((e, i) => { if (open[i]) e.append(roomPicture(LEVELS[i])); });
 }
-// How to play: one step at a time, each with a scene played by the real game and the keys lighting up as they are used.
-const WORDS = touch ? { move: 'pad', hold: 'Hold <b>Yarn</b>', swish: 'Tap <b>Swish</b>' } : { move: 'arrow keys or WASD', hold: 'Hold <b>Space</b>', swish: 'Press <b>X</b> or <b>Shift</b>' };
-const FINDS = { pigeon: () => pigeonSprite(0, false, 'stand'), frog: () => frogSprite(false, 0), dot: () => dotSprite(1) };
-const found = k => (DOGS[k] ? dogSprite(k, 'down', 'sit', 'on') : FINDS[k]?.() || item(k));
+// How to play: one step at a time, a few words above a scene played by the real game.
+const WORDS = touch ? { move: '<b>pad</b>', hold: 'Hold <b>Yarn</b>', swish: 'Tap <b>Swish</b>' } : { move: '<b>arrow keys</b> or <b>WASD</b>', hold: 'Hold <b>Space</b>', swish: 'Press <b>X</b>' };
 function help(n = 0, back = false) {
-  const { title: name, text, list } = LESSONS[n], end = n === LESSONS.length - 1;
+  const { title: name, text, still } = LESSONS[n], end = n === LESSONS.length - 1;
   show(mode === 'pause' ? 'help over' : 'help', `<div class="card" role="dialog" aria-label="How to play, step ${n + 1} of ${LESSONS.length}">
+    <div class="say" id="say"><h2>${name}</h2><p>${text.replace(/{(\w+)}/g, (_, k) => WORDS[k])}</p></div>
     <canvas id="scene" role="img" aria-label="An example of this step"></canvas>
-    <div class="keys" aria-hidden="true"><span class="arrows"><kbd></kbd><kbd></kbd><kbd></kbd><kbd></kbd></span><kbd class="long">${touch ? 'Yarn' : 'Space'}</kbd><kbd class="${touch ? 'long' : ''}">${touch ? 'Swish' : 'X'}</kbd></div>
-    <div class="say" id="say"><h2>${n + 1}. ${name}</h2>${list ? `<ul>${list.map(([k, t]) => `<li data-pic="${k}">${t}</li>`).join('')}</ul>` : `<p>${text.replace(/{(\w+)}/g, (_, k) => WORDS[k])}</p>`}</div>
     <div class="row"><button data-step="${n - 1}" ${back ? 'data-first' : ''}>Back</button><span class="dots" aria-hidden="true">${LESSONS.map((_, i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</span><button class="go" data-step="${n + 1}" ${back ? '' : 'data-first'} aria-describedby="say">${end ? 'Got it' : 'Next'}</button></div></div>`);
-  for (const e of menu.querySelectorAll('[data-pic]')) e.prepend(copy(found(e.dataset.pic)));
-  [...menu.querySelectorAll('.arrows kbd')].forEach((e, i) => { const a = copy(ARROW); a.style.transform = `rotate(${[0, 180, 270, 90][i]}deg)`; e.append(a); });
-  scene = { lesson: new Lesson(n), view: new View($('scene'), [(SHOWN.x + 1) * T, (SHOWN.y + 1) * T, SHOWN.w * T, SHOWN.h * T]), keys: [...menu.querySelectorAll('kbd')] };
-  if (calm) while (scene.lesson.t < LESSONS[n].still) playScene(1 / 60); // less motion: one telling moment, held still
+  scene = { lesson: new Lesson(n), view: new View($('scene'), [(SHOWN.x + 1) * T, (SHOWN.y + 1) * T, SHOWN.w * T, SHOWN.h * T]) };
+  if (calm) while (scene.lesson.t < still) playScene(1 / 60); // less motion: one telling moment, held still
 }
 function playScene(dt) {
-  const { lesson, view: v, keys } = scene;
-  const events = lesson.step(dt); if (v.game !== lesson.game) v.start(lesson.game);
+  const { lesson, view: v } = scene, events = lesson.step(dt);
+  if (v.game !== lesson.game) v.start(lesson.game);
   for (const e of events) v.event(e);
   v.tick(dt);
-  const dir = lesson.now?.v; [DIRS.up, DIRS.down, DIRS.left, DIRS.right].forEach((d, i) => keys[i].classList.toggle('on', d === dir));
-  keys[4].classList.toggle('on', lesson.yarn); keys[5].classList.toggle('on', lesson.pawed > 0);
 }
 function step(n) { if (LESSONS[n]) help(n, n < shownStep); else if (mode === 'pause') pause(); else title(); shownStep = n; }
 let shownStep = 0;

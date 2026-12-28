@@ -53,14 +53,15 @@ See README.md for controls and what each file does.
 
 ## Interface
 
-- Colours are pastel pink and chocolate brown (`UI` in `tiles.js`), never red and beige. Frames and signs are pixel art.
+- Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige. Frames and signs are pixel art.
 - The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
-- No captions or messages over a room while it is played. What a player needs to know goes in How to play.
+- No captions or messages over a room while it is played.
 - Title screen, then Choose a room, then the room: separate screens. Pause is a small panel with a plain list.
 - Buttons in one list or row are all the same size. The main one differs by colour only.
-- The chosen button (hover or keyboard focus) has Mimi's simple face at both ends. On a room card, or where there is no space, one face looks over the top.
-- How to play goes in steps (`LESSONS` in `lessons.js`): a moving scene played by the real rules, keys that light up, and a few left-aligned words.
-  The tests play every scene and check it shows what its words promise.
+- Mimi's simple face at both ends of the chosen line is for the pause menu only. Other buttons brighten on hover, and get a ring once the keyboard is used.
+- How to play is a square card, the words (left-aligned) above the picture, on every screen size. No pictures of keys.
+  Keep it simple: only moving, the swish, yarn, avoiding dogs and catching all prey, each in one or two short sentences. Each step (`LESSONS` in
+  `lessons.js`) has a moving scene played by the real rules, and the tests check that it shows what its words promise.
 
 ## Grid rules
 
