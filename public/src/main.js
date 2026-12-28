@@ -154,14 +154,13 @@ function finish() {
   mode = 'over'; music(false); letGo();
   const i = game.index, won = game.state === 'won', more = i + 1 < LEVELS.length;
   if (won) { save.stars[i] = Math.max(save.stars[i] || 0, game.stars); save.best[i] = Math.max(save.best[i] || 0, game.score); store(); }
-  const buttons = more => `<div class="list">${more}<button data-do="levels">Back to menu</button></div>`;
+  const menuButton = '<button data-do="levels">Back to menu</button>';
   setTimeout(() => { if (mode !== 'over') return; show('over', `<div class="card result" role="dialog" aria-label="${won ? 'Room cleared' : 'Room lost'}">${won
     ? `<h2>${more ? 'Room cleared!' : 'The house is yours!'}</h2>${starRow(game.stars)}
-       <p>${game.score} points, including ${game.bonus} for speed. Your best here is ${save.best[i]}.</p>
-       <p>Stars: clear the room, lose no hearts${game.hits ? ' (missed)' : ''}, finish within ${game.level.par} seconds${game.time > game.level.par ? ` (took ${Math.round(game.time)})` : ''}.</p>
-       ${buttons(`${more ? `<button class="go" data-level="${i + 1}">Next room</button>` : ''}<button data-level="${i}">Play again</button>`)}`
+       <dl class="scores"><dt>Total score</dt><dd>${game.score}</dd><dt>Best score</dt><dd>${save.best[i]}</dd></dl>
+       <div class="row">${more ? `<button class="go" data-level="${i + 1}">Next room</button>` : ''}${menuButton}</div>`
     : `<h2>The dogs win this time</h2><p>${game.level.waves.length - game.wave === 1 ? 'You reached the last wave.' : `You reached wave ${game.wave + 1} of ${game.level.waves.length}.`} ${ADVICE[Object.keys(DOGS).findLast(k => game.dogs.some(d => d.kind === k))]}</p>
-       ${buttons(`<button class="go" data-level="${i}">Try again</button>`)}`}</div>`); }, 900);
+       <div class="list"><button class="go" data-level="${i}">Try again</button>${menuButton}</div>`}</div>`); }, 900);
 }
 menu.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;

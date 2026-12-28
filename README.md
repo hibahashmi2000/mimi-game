@@ -75,6 +75,10 @@ All of it is set in `public/src/levels.js`:
   frogs and laser dots pause for less time.
 - **From place to place**, the dogs get cleverer (`DOGS`). To make a dog easier, lengthen its `rest` first, then lower its `speed`.
 
+## Stars
+
+Clearing a room earns one star, losing no hearts a second, and beating the clock a third.
+
 ## Run it
 
 No build step and no dependencies. `npm start` serves `public/` at http://localhost:5173

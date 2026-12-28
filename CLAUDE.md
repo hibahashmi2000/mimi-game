@@ -66,6 +66,7 @@ See README.md for controls and what each file does.
 - The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
 - No captions or messages over a room while it is played.
 - Title screen, then Choose a room, then the room: separate screens. Pause is a small panel with a plain list.
+- The room cleared panel stays short: stars, total score and best score in two rows, and Next room beside Back to menu. No explaining text.
 - Buttons in one list or row are all the same size. The main one differs by colour only.
 - Mimi's simple face at both ends of the chosen line is for the pause menu only. Other buttons brighten on hover, and get a ring once the keyboard is used.
 - How to play is a square card, the words (left-aligned) above the picture, on every screen size. No pictures of keys.
