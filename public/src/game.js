@@ -4,7 +4,7 @@ export const DIRS = { up: { x: 0, y: -1, n: 'up' }, down: { x: 0, y: 1, n: 'down
 const D4 = Object.values(DIRS), CLOCK = [DIRS.up, DIRS.right, DIRS.down, DIRS.left];
 export const SWISH_WAIT = 6; // seconds
 export const SCARE = .6, GHOST = 1.2; // seconds: a caught Mimi stands frightened, then her ghost floats off
-export const TURN = .1, SAT = .15; // seconds: a key held this long after turning Mimi also moves her, and how long she must be still before a key only turns her
+export const TURN = .07, SAT = .15; // seconds: a key held this long after turning Mimi also moves her, and how long she must be still before a key only turns her
 const ROLL = .035, GONE = .25, FLUTTER = 3; // seconds between one ball of a row and the next, seconds a laser dot is nowhere while it jumps, and a pigeon's flying speed
 const key = (x, y) => y * W + x;
 const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;

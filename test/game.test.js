@@ -616,7 +616,7 @@ const spot = g => [g.mimi.x, g.mimi.y, g.mimi.dir.n];
 
 test('a short press turns a sitting Mimi, and a second or longer one moves her', () => {
   const g = empty(); g.mimi.dir = down;
-  press(g, right, TURN - .05); run(g, .5); assert.deepEqual(spot(g), [4, 4, 'right'], 'turned only');
+  press(g, right, TURN - .02); run(g, .5); assert.deepEqual(spot(g), [4, 4, 'right'], 'turned only');
   press(g, right, .05); run(g, .5); assert.deepEqual(spot(g), [5, 4, 'right'], 'the second press moves her');
   press(g, up, TURN + .1); run(g, .5); assert.deepEqual(spot(g), [5, 3, 'up'], 'a longer press turns and moves her');
   press(g, left, .05); run(g, .03); press(g, left, .05); run(g, .5); assert.deepEqual(spot(g), [4, 3, 'left'], 'two quick presses');
