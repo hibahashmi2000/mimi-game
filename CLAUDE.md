@@ -53,7 +53,7 @@ See README.md for controls and what each file does.
 
 ## Interface
 
-- Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige. Frames and signs are pixel art.
+- Colours are dusty blue and cocoa brown, neutral and calm. Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige, and no pink theme. Frames and signs are pixel art.
 - The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
 - No captions or messages over a room while it is played.
 - Title screen, then Choose a room, then the room: separate screens. Pause is a small panel with a plain list.

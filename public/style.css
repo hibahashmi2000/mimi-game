@@ -87,8 +87,8 @@ h2{font-size:30px}
 
 /* Paused: a small panel with a plain list */
 .card.pause{width:min(340px,100%)}
-.plain{gap:2px;margin:12px 0 6px}
-.plain button{width:100%;height:46px;border-image:none;font-size:21px;border-width:0}
+.plain{gap:0;margin:10px 0 4px}
+.plain button{width:100%;height:36px;min-height:0;border-image:none;font-size:21px;border-width:0}
 /* Mimi's face at both ends of the chosen line */
 .plain button:focus{outline:none!important}
 .plain button:focus::before,.plain button:focus::after{content:"";position:absolute;top:50%;width:26px;height:22px;margin-top:-11px;background:var(--cat) 0 0/100% 100%;image-rendering:pixelated;animation:nod .7s steps(2,jump-none) infinite alternate}
@@ -114,4 +114,5 @@ main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#lives canvas{w
 .levels h2{font-size:24px}.levels .row button{height:46px}.rooms{margin:18px 0 12px}.room{width:calc((100% - 32px)/5)}
 .pause .plain{margin:4px 0}.result .list{flex-direction:row;justify-content:center}.result .stars i{width:42px;height:39px}.result .stars{margin:6px 0}.card.result{width:min(700px,100%)}.card p{margin:6px auto}
 .help .card{padding:0}.say{padding:4px 10px 8px}.say h2{font-size:22px}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
+@media(pointer:coarse){.plain button{height:40px}} /* fingers need a little more */
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}

@@ -117,10 +117,10 @@ const HERO = {
 };
 export const hero = kind => memo('h' + kind, () => { const r = new Pix(48, 54); HERO[kind](r); return big(r); });
 
-// ---- Interface: strawberry milk and chocolate ----
+// ---- Interface: dusty blue and cocoa ----
 // Every interface colour is here, so a new theme is one new line. line: outlines and text. frame: panel borders. edge, btn: plain buttons.
 // go: the main button. hole: hollows and padlock pictures. paper: panels. page: background and its pattern. floor: the title room. soft: quiet text. pale: text on dark.
-export const UI = { line: '#4b2a20', frame: ['#b98672', '#8a5a48', '#643b2d'], edge: ['#ffe9ef', '#f7bccb', '#e592a9'], btn: ['#ffdbe4', '#f9c6d3'], go: ['#7a4a39', '#6b3f30'], hole: '#5a3226', paper: '#fff5f7', page: ['#f9d0da', '#fbdee5'], floor: ['#c99a84', '#bd8c76'], soft: '#8a5a48', pale: '#f3cbd5' };
+export const UI = { line: '#33282a', frame: ['#a98775', '#7b5a4b', '#573c31'], edge: ['#eef4f8', '#bfd2df', '#8aa7ba'], btn: ['#dbe7ef', '#c6d8e4'], go: ['#6c4d40', '#5e4135'], hole: '#46312a', paper: '#f8fafb', page: ['#c6d8e3', '#d3e1ea'], floor: ['#bf9c86', '#b38f79'], soft: '#6d5b55', pale: '#dbe7ef' };
 // 9-slice frames. panel: a frame round paper. btn: a plain button. go: the main one. shut: a locked room. tray: the hollow of a meter.
 export const frame = kind => {
   const [fl, fm, fd] = UI.frame, r = new Pix(24, 24);
