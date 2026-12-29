@@ -339,12 +339,13 @@ const ITEMS = {
   clock: r => { r.art(1, 1, ['.##........##.', '#oo########oo#', '#o##......##o#'], { '#': INK, o: C.honey[1] }); r.ell(7.5, 8.5, 6.4, 6.4, INK); r.orb(7.5, 8.5, 5.4, 5.4, C.honey); r.ell(7.5, 8.5, 3.8, 3.8, '#fffaf0'); r.rect(7, 6, 1, 3, INK); r.rect(7, 8, 3, 1, INK); },
 };
 export const item = (k, n = 2) => memo(`i${k}${n}`, () => { const r = new Pix(16, 16); ITEMS[k](r); return big(r, false, n); });
-// Mimi's cardboard box, its two flaps closed: ten rows of top above eight of front. It fills its tile and is only two rows taller, so it hides nothing behind it.
-export const boxSprite = () => memo('box', () => {
-  const r = new Pix(16, 18), [l, m, s, h] = C.card;
+// Mimi's cardboard box, its two flaps closed: twelve rows of top above six of front. It fills its tile and is only two rows taller, so it hides nothing behind it.
+// more: another box stands right below it, so only its top is seen, and just the lowest box of a column shows its front.
+export const boxSprite = more => memo('box' + !!more, () => {
+  const r = new Pix(16, 18), [l, m, s, h] = C.card, n = more ? 17 : 11; // n: rows of flap
   r.rr(0, 0, 16, 18, INK);
-  r.rect(1, 1, 14, 8, l); r.rect(1, 1, 1, 8, h); r.rect(7, 1, 1, 8, s); r.rect(8, 1, 1, 8, h); // left flap, seam, right flap
-  r.rect(1, 9, 14, 1, s); r.rect(1, 10, 14, 6, m); r.rect(1, 16, 14, 1, s);
+  r.rect(1, 1, 14, n, l); r.rect(1, 1, 14, 1, h); r.rect(1, 1, 1, n, h); r.rect(7, 2, 1, more ? 12 : n - 1, s); r.rect(8, 2, 1, more ? 12 : n - 1, h); // left flap, seam, right flap. The seam stops short of the next box, or a column looks like planks
+  if (!more) { r.rect(1, 12, 14, 1, s); r.rect(1, 13, 14, 3, m); r.rect(1, 16, 14, 1, s); }
   return big(r);
 });
 // The same box folded flat, on its way back to Mimi

@@ -71,7 +71,7 @@ See README.md for controls and what each file does.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
 - Mimi's boxes are cubes of cardboard with their flaps closed (`boxSprite` in `sprites.js`): a pale top where two flaps meet in a seam, a darker front, nothing else. Pink tape was tried and removed.
   Wooden furniture is deep brown (`oak`, `walnut`, `gold` in `C`), so that it never looks like a box: keep cardboard the only light brown thing that blocks the way.
-  Each keeps its own outline, so rows and columns look the same and never like one counter. A box fills its tile and is only 4 pixels taller, much lower than furniture, so it hides no fish or prey behind it.
+  In a column only the tops are seen, as from above, and just the lowest box shows its front, like the ice in Bad Ice Cream. Each keeps its own outline and lit edge, and the seam stops short of the next box, so a column never looks like one counter or a plank. A box fills its tile and is only 4 pixels taller, much lower than furniture, so it hides no fish or prey behind it.
   It lands with one small hop and then stands still. Taken back, the boxes fold flat and slide to Mimi.
 - What dogs do about boxes, after the ice breakers in Bad Ice Cream (`tear`, `digs`, `tears`, `pause` in `DOGS`):
   the dachshund has one box in 1.5 s, in three goes of 0.5 s;
