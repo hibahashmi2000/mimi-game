@@ -23,8 +23,16 @@ function mimi(g, t) {
   const at = MIMI.map(p => turn(p, neck, nod * ease((-172 - p[1]) / 45) * ease((p[0] - 15) / 45)));
   const skin = new Path2D(), half = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; skin.moveTo(...half(at.at(-1), at[0]));
   at.forEach((p, i) => skin.quadraticCurveTo(...p, ...half(p, at[(i + 1) % at.length]))); skin.closePath(); g.fill(skin);
-  // Her thick, fluffy tail curls up beside her. It must not lie along the box, or the flat top is hidden and the box looks open
-  g.fill(limb(s => [...curve([[-22, -10], [-132, 16], [-134, -66], [-98 + wag * 5, -112 + wag * 2]], s), s < .7 ? mix(16, 20, s / .7) : mix(7, 20, Math.sqrt(1 - ((s - .7) / .3) ** 2))], 160));
+  // Her long tail curls up beside her, a thick brush towards the end. It must not lie along the box, or the flat top is hidden and the box looks open
+  const spine = s => curve([[-22, -9], [-146, 22], [-158, -78], [-108 + wag * 6, -140 + wag * 3]], s), size = s => s < .72 ? mix(16, 24, ease(s / .72)) : mix(4, 24, Math.sqrt(1 - ((s - .72) / .28) ** 1.7));
+  g.fill(limb(s => [...spine(s), size(s)], 160));
+  const tufts = new Path2D(); // loose fur along both edges, lying towards the tip
+  for (let i = 0; i < 44; i++) {
+    const s = .24 + i / 44 * .64, [x, y] = spine(s), [u, v] = spine(s + .01), l = Math.hypot(u - x, v - y), [a, b] = [(u - x) / l, (v - y) / l], r = size(s), side = i % 2 ? 1 : -1, end = Math.max(0, 1 - (44 - i) / 10), long = 10 + i * 7 % 5 * 2.4, out = 3 + i * 11 % 7 * .7;
+    const at = (off, on) => [x - b * side * off + a * on, y + a * side * off + b * on];
+    tufts.moveTo(...at(r - 5, -7)); tufts.quadraticCurveTo(...at(r + out - 1 - end * 5, 1), ...at(r + out - end * 12, long)); tufts.quadraticCurveTo(...at(r - 1, 6), ...at(r - 6, 7)); tufts.closePath();
+  }
+  g.fill(tufts);
   g.save(); g.translate(...neck); g.rotate(nod); g.translate(-neck[0], -neck[1]); g.lineWidth = 1.2; g.stroke(WHISKERS); g.restore();
 }
 
