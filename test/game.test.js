@@ -65,7 +65,7 @@ test('every room is fully reachable with no dead ends, and everything starts on 
     for (const balls of packed(L) ? [[]] : [yarn, []]) { // with the yarn it starts with, unless that is there to be cleared, and once it is gone
       g.balls = balls;
       const all = Array.from({ length: W * H }, (_, k) => [k % W, Math.floor(k / W)]).filter(([x, y]) => g.walk(x, y)), start = L.mimi[1] * W + L.mimi[0];
-      const ways = (x, y) => Object.values(DIRS).filter(v => g.walk(x + v.x, y + v.y)), steps = (x, y) => { const v = g.carried(Object.assign(g.mimi, { x, y })); return v ? [v] : ways(x, y); }; // from a rug there is one way on
+      const ways = (x, y) => Object.values(DIRS).filter(v => g.walk(x + v.x, y + v.y)), steps = (x, y) => { const v = g.carried(Object.assign(g.mimi, { x, y })); return v ? [v] : ways(x, y); }; // from an arrow there is one way on
       const next = new Map(all.map(([x, y]) => [y * W + x, steps(x, y).map(v => (y + v.y) * W + x + v.x)])), back = new Map(all.map(([x, y]) => [y * W + x, []]));
       for (const [k, l] of next) for (const n of l) back.get(n).push(k);
       const flood = m => { const seen = new Set([start]); for (const k of seen) for (const n of m.get(k)) seen.add(n); return seen; }, there = flood(next), home = flood(back);
@@ -666,7 +666,7 @@ test('every set piece has a key of its own and the size it should have, and a ma
   const room = map => ({ ...LEVELS[0], name: 'Test', map: [...map, '      M      '] });
   assert.deepEqual(build(room([' UUUU ', ' UUUU '])).pieces.map(p => p.x), [1, 3], 'two side by side');
   assert.throws(() => build(room([' UU ', ' U  '])), /well at 1,0 must be 2 x 2/); assert.throws(() => build(room([' UUU ', ' UUU '])), /must be 2 x 2/); assert.throws(() => build(room([' ? '])), /key \?/);
-  assert.deepEqual(new Set(SAMPLES.flatMap(L => L.pieces.map(p => p.kind))).size, keys.length - 1, 'the sample rooms show them all, but for the rug to the left');
+  assert.deepEqual(new Set(SAMPLES.flatMap(L => L.pieces.map(p => p.kind))).size, keys.length - 1, 'the sample rooms show them all, but for the arrow to the left');
 });
 
 test('nothing gets through a blocker, and no dog breaks it', () => {
@@ -720,20 +720,20 @@ test('a vent puffs away the ball on it and leaves the rest of the row', () => {
   const h = set(['vent', 5, 4]); run(h, 1, { dirs: [right] }); assert.ok(h.mimi.x > 5 && h.lives === 3);
 });
 
-test('a rug carries Mimi, dogs and prey the way it points, and lets them off when that way is shut', () => {
-  const rugs = [['rugUp', 6, 4], ['rugUp', 6, 3], ['rugUp', 6, 2]], g = set(...rugs); let most = 0;
+test('an arrow carries Mimi, dogs and prey the way it points, and lets them off when that way is shut', () => {
+  const arrows = [['arrowUp', 6, 4], ['arrowUp', 6, 3], ['arrowUp', 6, 2]], g = set(...arrows); let most = 0;
   for (let i = 0; i < 120; i++) { g.update(1 / 60, { dirs: g.mimi.y === 4 ? [right] : [down] }); most = Math.max(most, g.mimi.x); if (g.mimi.y === 1) break; }
   assert.deepEqual([g.mimi.x, g.mimi.y, most], [6, 1, 6], 'she can neither stop nor turn back on it');
-  for (const kind of ['bulldog', 'pug', 'shepherd']) { const h = set(...rugs), d = dog(h, kind, 6, 4); Object.assign(h.mimi, { x: 6, y: 9 }); while (d.x === 6 && d.y > 1) { const was = d.y; h.stepDog(d, 1 / 60); assert.ok(d.y <= was, kind); } assert.deepEqual([d.x, d.y], [6, 1], kind); }
-  const p = set(...rugs), c = prey(p, 'mouse', 6, 4, { rest: 9 }); for (let i = 0; i < 100; i++) p.stepCritter(c, 1 / 60); assert.deepEqual([c.x, c.y], [6, 1]);
-  const s = set(['rugUp', 4, 4]); put(s, [4, 3]); run(s, .5); assert.equal(s.mimi.y, 4); run(s, .5, { dirs: [right] }); assert.ok(s.mimi.x > 4);
+  for (const kind of ['bulldog', 'pug', 'shepherd']) { const h = set(...arrows), d = dog(h, kind, 6, 4); Object.assign(h.mimi, { x: 6, y: 9 }); while (d.x === 6 && d.y > 1) { const was = d.y; h.stepDog(d, 1 / 60); assert.ok(d.y <= was, kind); } assert.deepEqual([d.x, d.y], [6, 1], kind); }
+  const p = set(...arrows), c = prey(p, 'mouse', 6, 4, { rest: 9 }); for (let i = 0; i < 100; i++) p.stepCritter(c, 1 / 60); assert.deepEqual([c.x, c.y], [6, 1]);
+  const s = set(['arrowUp', 4, 4]); put(s, [4, 3]); run(s, .5); assert.equal(s.mimi.y, 4); run(s, .5, { dirs: [right] }); assert.ok(s.mimi.x > 4);
   s.balls = []; Object.assign(s.mimi, { x: 4, y: 4, mv: null }); run(s, .5); assert.equal(s.mimi.y, 3, 'carried on once the way is free');
 });
 
-test('dogs know which way rugs run, so they find a way round one that comes towards them', () => {
+test('dogs know which way arrows run, so they find a way round one that comes towards them', () => {
   for (const kind of ['pug', 'dalmatian', 'shepherd', 'dachshund', 'collie', 'poodle', 'terrier']) {
     const [g, d] = board(kind, ['..........', 'D........M', '..........']); g.safe = 1e9;
-    for (const x of [4, 5]) for (const y of [0, 1]) g.rugs.set(y * W + x, left);
+    for (const x of [4, 5]) for (const y of [0, 1]) g.arrows.set(y * W + x, left);
     assert.ok(chase(g, d, 12) < 12, kind);
   }
 });

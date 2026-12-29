@@ -1,5 +1,5 @@
 import { W, H, DOGS, PIECES } from './levels.js';
-import { SCARE, GHOST, DIRS } from './game.js';
+import { SCARE, GHOST } from './game.js';
 import { mimiSprite, portraitSprite, scaredSprite, ghostSprite, dogSprite, moundSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite, item } from './sprites.js';
 import { T, UP, INK, C, UI, block, walls, floor, piece, joins, roundShade, vacuum, VACUUM, dust, DUST, flatPiece, glint } from './tiles.js';
 import { Pix, memo } from './pix.js';
@@ -18,16 +18,14 @@ const kindAt = (L, x, y) => L.pieces.find(p => x >= p.x && x < p.x + p.w && y >=
 const around = (L, p) => beside((i, j) => kindAt(L, p.x + i, p.y + j) === p.kind);
 const stands = p => PIECES[p.kind].rule === 'block';
 function lay(g, L, p) {
-  const { rule, dir } = PIECES[p.kind]; let m = {};
-  if (rule === 'wet') m = around(L, p);
-  if (rule === 'rug') { const v = DIRS[dir], rug = s => PIECES[kindAt(L, p.x + v.x * s, p.y + v.y * s)]?.rule === 'rug'; m = { front: rug(1), back: rug(-1) }; }
+  const { rule, dir } = PIECES[p.kind], m = rule === 'wet' ? around(L, p) : {};
   g.drawImage(flatPiece(rule === 'wet' ? 'puddle' : rule, m, dir), X(p.x), Y(p.y));
 }
 
 function room(g, L) {
   walls(g, L.theme, W, H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { g.fillStyle = floor(L.theme, x, y); g.fillRect(X(x), Y(y), T, T); }
-  for (const p of L.pieces) if (['vent', 'wet', 'rug'].includes(PIECES[p.kind].rule)) lay(g, L, p);
+  for (const p of L.pieces) if (['vent', 'wet', 'arrow'].includes(PIECES[p.kind].rule)) lay(g, L, p);
   g.fillStyle = SHADE; g.beginPath(); // one path, so overlapping shadows don't darken twice
   g.rect(X(0), Y(0), W * T, 6); g.rect(X(0), Y(0) + 6, 4, H * T - 6);
   for (const [x, y] of L.blocks) { const l = isBlock(L, x - 1, y) ? 0 : 4; if (!isBlock(L, x, y + 1)) g.rect(X(x) + l, Y(y) + T - 4, T - l, 10); if (!isBlock(L, x + 1, y)) g.rect(X(x) + T, Y(y) + 4, 4, T + (isBlock(L, x, y + 1) ? -4 : 2)); }

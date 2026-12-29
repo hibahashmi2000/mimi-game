@@ -32,7 +32,7 @@ export const DOGS = {
 };
 // The set pieces, after those of Bad Ice Cream. key: its character on a room's map. w, h: its size in tiles.
 // rule: what it does. block: nothing gets through it, and nothing breaks it. The rest is in game.js:
-// vacuum: hurts Mimi, but yarn jams it for a while. vent: puffs away yarn that lies on it. wet: stops Mimi and yarn, no one else. rug: carries everyone one tile along dir.
+// vacuum: hurts Mimi, but yarn jams it for a while. vent: puffs away yarn that lies on it. wet: stops Mimi and yarn, no one else. arrow: carries everyone one tile along dir.
 export const PIECES = {
   table: { key: 'T', w: 4, h: 4, rule: 'block' }, // igloo
   fountain: { key: 'W', w: 4, h: 4, rule: 'block' },
@@ -50,10 +50,10 @@ export const PIECES = {
   vacuum: { key: '*', w: 1, h: 1, rule: 'vacuum' }, // campfire
   vent: { key: '=', w: 1, h: 1, rule: 'vent' }, // hot tile
   puddle: { key: '~', w: 1, h: 1, rule: 'wet' }, // invisible block
-  rugUp: { key: '^', w: 1, h: 1, rule: 'rug', dir: 'up' }, // arrow tiles
-  rugDown: { key: 'v', w: 1, h: 1, rule: 'rug', dir: 'down' },
-  rugLeft: { key: '<', w: 1, h: 1, rule: 'rug', dir: 'left' },
-  rugRight: { key: '>', w: 1, h: 1, rule: 'rug', dir: 'right' },
+  arrowUp: { key: '^', w: 1, h: 1, rule: 'arrow', dir: 'up' },
+  arrowDown: { key: 'v', w: 1, h: 1, rule: 'arrow', dir: 'down' },
+  arrowLeft: { key: '<', w: 1, h: 1, rule: 'arrow', dir: 'left' },
+  arrowRight: { key: '>', w: 1, h: 1, rule: 'arrow', dir: 'right' },
 };
 // Speeds are tiles a second, distances are tiles, the rest is seconds. Each kind of prey is as hard as one of the fruits in Bad Ice Cream, and the same in every room.
 export const PACE = {

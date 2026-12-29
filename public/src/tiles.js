@@ -241,6 +241,7 @@ export const dust = f => memo('dust' + f, () => {
 
 // ---- Flat things, part of the floor ----
 const WATER = { rim: 'rgba(42,124,176,.75)', deep: 'rgba(38,140,215,.6)', clear: 'rgba(64,176,240,.46)', shine: 'rgba(255,255,255,.6)' };
+const ARROW = ['#4d6173', '#6f8799', '#33404d', C.honey[1]]; // face, lit edge, border, arrows
 const FLAT = {
   vent(r) { // a floor grate, with warm air underneath
     r.rr(1, 1, 14, 14, INK); r.rect(2, 2, 12, 12, C.stone[1]); r.rect(2, 2, 12, 1, C.stone[0]); r.rect(2, 13, 12, 1, C.stone[2]);
@@ -252,22 +253,18 @@ const FLAT = {
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (wet(x, y))
       r.px(x, y, !wet(x + 1, y) || !wet(x, y + 1) ? WATER.shine : !wet(x - 1, y) || !wet(x, y - 1) ? WATER.rim : !wet(x - 2, y) || !wet(x, y - 2) ? WATER.deep : WATER.clear);
   },
-  rug(r, m, dir) { // a woven runner. Its arrows are drawn pointing up, and the whole rug is then turned
-    const [l, c, d] = C.red, W = C.cream;
-    r.rect(1, 0, 14, 16, INK); r.rect(2, 0, 12, 16, c); r.rect(3, 0, 1, 16, W[1]); r.rect(12, 0, 1, 16, W[1]);
-    r.art(4, 2, ['...ww...', '..wwww..', '.ww..ww.', 'ww....ww', '........', '...ww...', '..wwww..', '.ww..ww.', 'ww....ww'], { w: W[0] });
-    if (!m.front) { r.rect(1, 0, 14, 1, null); r.rect(1, 1, 14, 1, INK); for (let x = 2; x < 14; x += 2) r.px(x, 0, W[2]); }
-    if (!m.back) { r.rect(1, 15, 14, 1, null); r.rect(1, 14, 14, 1, INK); for (let x = 2; x < 14; x += 2) r.px(x, 15, W[2]); }
+  arrow(r, m, dir) { // a floor tile with two bold arrows, the same on every tile, so a row of them reads as one path
+    const [face, lit, edge, mark] = ARROW;
+    r.rect(0, 0, 16, 16, edge); r.rect(1, 1, 14, 14, face); r.rect(1, 1, 14, 1, lit);
+    for (let y = 2; y < 14; y++) for (let x = 2; x < 14; x++) {
+      const [on, side] = { up: [y, x], down: [15 - y, x], left: [x, y], right: [15 - x, y] }[dir]; // how far from the edge it points to, and from the side
+      const k = on - 2 - Math.floor(Math.abs(side - 7.5)); if ((k >= 0 && k < 3) || (k >= 6 && k < 9)) r.px(x, y, mark);
+    }
   },
 };
 // The light on a puddle: two glints that drift slowly to and fro. f: 0 to 3
 export const glint = f => memo('glint' + f, () => { const r = new Pix(16, 16), k = [0, 1, 2, 1][f]; r.rect(4 + k, 5, 4, 1, 'rgba(255,255,255,.85)'); r.rect(5 + k, 6, 1, 1, 'rgba(255,255,255,.5)'); r.rect(8 - k, 10, 4, 1, 'rgba(255,255,255,.55)'); return big(r); });
-const TURNS = { up: 0, right: 1, down: 2, left: 3 };
-export const flatPiece = (rule, m, dir) => memo(`f${rule}${dir}${JSON.stringify(m)}`, () => {
-  let r = new Pix(16, 16); FLAT[rule](r, m, dir);
-  for (let i = 0; i < (TURNS[dir] || 0); i++) { const q = new Pix(16, 16); r.d.forEach((c, k) => { q.d[(k % 16) * 16 + 15 - Math.floor(k / 16)] = c; }); r = q; }
-  return big(r);
-});
+export const flatPiece = (rule, m, dir) => memo(`f${rule}${dir}${JSON.stringify(m)}`, () => { const r = new Pix(16, 16); FLAT[rule](r, m, dir); return big(r); });
 
 // ---- Interface: dusty blue and cocoa ----
 // Every interface colour is here, so a new theme is one new line. line: outlines and text. frame: panel borders. edge, btn: plain buttons.

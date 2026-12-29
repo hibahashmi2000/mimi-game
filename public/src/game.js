@@ -17,13 +17,13 @@ export class Game {
       swish: 0, zoom: 0, safe: 0, hidden: false, critters: [], timers: [], bowl: null, nip: null, bowlIn: L.bowl ? 14 : Infinity, nipIn: L.nip ? 18 : Infinity, spawnIn: 0 });
     this.solid = new Set();
     for (const [x, y] of L.blocks) this.solid.add(key(x, y));
-    this.vacuums = []; this.vents = new Set(); this.wet = new Set(); this.rugs = new Map(); // the set pieces that do something
+    this.vacuums = []; this.vents = new Set(); this.wet = new Set(); this.arrows = new Map(); // the set pieces that do something
     for (const { kind, x, y, w, h } of L.pieces) {
       const { rule, dir } = PIECES[kind], k = key(x, y);
       if (rule === 'vacuum') this.vacuums.push({ x, y, state: 'run', t: 0 });
       if (rule === 'vent') this.vents.add(k);
       if (rule === 'wet') this.wet.add(k);
-      if (rule === 'rug') this.rugs.set(k, DIRS[dir]);
+      if (rule === 'arrow') this.arrows.set(k, DIRS[dir]);
       if (rule === 'block' || rule === 'vacuum') for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.solid.add(key(x + i, y + j)); // only Mimi and yarn get onto a vacuum
     }
     this.boxes = L.boxes.map(([x, y]) => ({ x, y, back: 0, used: 0 }));
@@ -56,15 +56,15 @@ export class Game {
   emit(type, data = {}) { this.events.push({ type, ...data }); }
   gap(a, b) { const p = this.pos(a), q = this.pos(b); return Math.hypot(p.x - q.x, p.y - q.y); }
 
-  // How many steps it is from each tile to tx, ty. From a rug there is only one way on. way: 1 to walk there, -1 to walk from there, 0 to take no notice of rugs.
+  // How many steps it is from each tile to tx, ty. From an arrow there is only one way on. way: 1 to walk there, -1 to walk from there, 0 to take no notice of arrows.
   distances(tx, ty, blocked, way = 1) {
     const d = new Int16Array(W * H).fill(-1), q = [[tx, ty]];
     d[key(tx, ty)] = 0;
     for (let i = 0; i < q.length; i++) {
       const [x, y] = q[i];
       for (const v of D4) {
-        const a = x + v.x, b = y + v.y, k = key(a, b), rug = way && (way > 0 ? this.rugs.get(k) : i ? this.rugs.get(key(x, y)) : null);
-        if (rug && (rug.x !== -v.x * way || rug.y !== -v.y * way)) continue;
+        const a = x + v.x, b = y + v.y, k = key(a, b), arrow = way && (way > 0 ? this.arrows.get(k) : i ? this.arrows.get(key(x, y)) : null);
+        if (arrow && (arrow.x !== -v.x * way || arrow.y !== -v.y * way)) continue;
         if (d[k] < 0 && this.open(a, b) && !blocked?.has(k)) { d[k] = d[key(x, y)] + 1; q.push([a, b]); }
       }
     }
@@ -103,9 +103,9 @@ export class Game {
     }
   }
 
-  // The way a rug carries whoever is on it, unless something is in the way there: then they can step off any side.
+  // The way an arrow tile carries whoever is on it, unless something is in the way there: then they can step off any side.
   carried(e) {
-    const v = this.rugs.get(key(e.x, e.y));
+    const v = this.arrows.get(key(e.x, e.y));
     return v && !e.hop && !e.under && (e === this.mimi ? this.walk(e.x + v.x, e.y + v.y) : this.clear(e.x + v.x, e.y + v.y)) ? v : null;
   }
 
@@ -155,7 +155,7 @@ export class Game {
       if (input.tap !== m.dir && m.still >= SAT) { m.dir = input.tap; m.turn = TURN; input.tap = null; }
     }
     const back = m.mv && (input.tap || input.dirs[0]);
-    if (back && back.x === -m.mv.x && back.y === -m.mv.y && this.rugs.get(key(m.x, m.y)) !== m.mv) { // turn round mid-step
+    if (back && back.x === -m.mv.x && back.y === -m.mv.y && this.arrows.get(key(m.x, m.y)) !== m.mv) { // turn round mid-step
       m.x += m.mv.x; m.y += m.mv.y; m.mv = m.dir = back; m.p = 1 - m.p; input.tap = null;
     }
     if (input.yarn) this.tapYarn(m.turn ? m.dir : input.tap || input.dirs[0] || m.dir);
@@ -426,8 +426,8 @@ export class Game {
       for (let i = 0; i < todo.length; i++) {
         const [x, y] = todo[i], n = f.get(key(x, y));
         for (const [v, k] of from(x, y)) {
-          const a = x + v.x * k, b = y + v.y * k, q = key(a, b), rug = this.rugs.get(q);
-          if (rug && (k > 1 || rug.x !== -v.x || rug.y !== -v.y)) continue; // from a rug there is only one way on
+          const a = x + v.x * k, b = y + v.y * k, q = key(a, b), arrow = this.arrows.get(q);
+          if (arrow && (k > 1 || arrow.x !== -v.x || arrow.y !== -v.y)) continue; // from an arrow there is only one way on
           if (!block.has(q) && !(f.get(q) <= n + k)) { f.set(q, n + k); todo.push([a, b]); }
         }
       }

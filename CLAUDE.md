@@ -46,7 +46,7 @@ See README.md for controls and what each file does.
     Every 1x1 blocker fills its tile edge to edge, so a few along the edge of a room look like an even wall.
   - Upright vacuum (campfire): costs a heart, on its own tile only; the tiles beside it are safe. Yarn jams it. Left there, the ball is sucked up after 3 s; taken off sooner, the vacuum is in a spasm for 3 s, which is the time to cross. Either way it runs again (`JAM`, `SPASM` in `game.js`).
     Dogs and prey always go round it.
-  - Floor vent (hot tile): puffs away the ball on it after 1 s (`VENT`). Runner rug (arrow tile): carries everyone the way it points. Puddle (invisible block): stops Mimi and yarn, but no dog and no prey, and it is never invisible.
+  - Floor vent (hot tile): puffs away the ball on it after 1 s (`VENT`). Arrow tile: carries everyone the way it points. Puddle (invisible block): stops Mimi and yarn, but no dog and no prey, and it is never invisible.
   - Only the large pieces are in the rooms so far. `?pieces` in the address swaps the rooms for three that show every piece.
 - No cardboard boxes, catnip or food bowls in the ten rooms for now: the user will add them back after planning each room in more detail.
   Their rules, art and sounds stay in the code (`B` on a map, `nip` and `bowl` on a room in `levels.js`). The tests check that no room has them.
@@ -76,7 +76,7 @@ See README.md for controls and what each file does.
 - Toy bricks have studs, but no logo or name on them.
 - The vacuum must look dangerous: a small robot vacuum was tried and looked harmless. Like a campfire in Bad Ice Cream it is taller than its tile, with a ring of dust two tiles wide around it:
   an upright with teeth, a glaring headlight and an orange bag that swells and shrinks. The dust turns only while it is dangerous. Its light is red while it runs, off while it is jammed, and blinks amber in a spasm, faster at the end.
-- Vents, puddles and rugs are flat: part of the floor, without a shadow. Puddles are clear water: the floor shows through, with slow glints on top, and those next to each other run together.
+- Vents, puddles and arrow tiles are flat: part of the floor, without a shadow. Arrow tiles are plain, modern square tiles in slate blue, filled by two bold yellow arrows (a woven runner rug was tried and looked odd). Puddles are clear water: the floor shows through, with slow glints on top, and those next to each other run together.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
 - Laid yarn is a row of balls, one filling each tile, so rows and columns look the same and animals stop right against it. Never a thin strand, which looks odd as a wall.
   A ball lands with one small hop and then lies still.
@@ -135,7 +135,7 @@ See README.md for controls and what each file does.
 - Dogs are drawn bulkier than Mimi.
 - A dog's collar is only as wide as its neck, never a band across the whole chest: 7 pixels for the bulldog, 5 for the others from the front (from the side 7 for the shepherd and pug too).
 - Rooms with a bulldog need blocks on the outer edge, or its squares go round the edge for ever and never through the middle. The tests check this.
-- No dead ends: every tile Mimi can walk on needs at least two such neighbours, or a dog can trap her. Rugs must never carry her somewhere she can't get away from. The tests check this.
+- No dead ends: every tile Mimi can walk on needs at least two such neighbours, or a dog can trap her. Arrow tiles must never carry her somewhere she can't get away from. The tests check this.
 
 ## Code notes
 
