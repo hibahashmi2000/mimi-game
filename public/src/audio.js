@@ -139,6 +139,10 @@ const FX = {
   scratch: () => { for (const t of [0, .06]) puff(1700, ac.currentTime + t, .04, .22); }, thud: () => tone(120, ac.currentTime, .12, .13, 'triangle', 55),
   // the terrier: quick digging, a rumble where it is about to come up, and out it pops
   dig: () => { for (let i = 0; i < 5; i++) puff(700 + i % 2 * 300, ac.currentTime + i * .1, .06, .25); }, rumble: () => { for (let i = 0; i < 5; i++) tone(80 + i * 6, ac.currentTime + i * .14, .1, .13, 'triangle', 60); }, pop: () => tone(240, ac.currentTime, .1, .13, 'triangle', 620),
+  // the campfire: a box puts it out with a hiss, it crackles among the embers, flares up again, and burns the box on it. The vent: a blast of air, then the flap of the box as it falls flat
+  hiss: () => { puff(5200, ac.currentTime, .3, .2); puff(3600, ac.currentTime + .08, .3, .12); }, crackle: () => { for (const [t, f] of [[0, 2600], [.09, 1900], [.14, 3000], [.27, 2200], [.4, 2700]]) puff(f, ac.currentTime + t, .02, .24); },
+  flare: () => { puff(620, ac.currentTime, .28, .26); tone(110, ac.currentTime, .26, .1, 'triangle', 240); }, scorch: () => torn(6),
+  blast: () => { puff(1500, ac.currentTime, .12, .3); puff(850, ac.currentTime + .05, .3, .32); tone(170, ac.currentTime, .2, .1, 'triangle', 520); for (const [t, f] of [[.5, 1000], [.57, 620]]) puff(f, ac.currentTime + t, .05, .26); },
   bonk: () => tone(180, ac.currentTime, .18, .12, 'square', 70),
   spot: () => seq([57, 62], .09, .12, .07), scent: () => seq([55, 60], .14, .3, .05), // the greyhound's yip, and the beagle's howl
   wave: e => { if (e.n) seq([67, 72, 76, 79], .075, .18, .13, 'lead', AFTER); },

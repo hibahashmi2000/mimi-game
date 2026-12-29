@@ -1,10 +1,11 @@
-import { LEVELS, DOGS, MIMI, STILL, PACE, W, H } from './levels.js';
+import { LEVELS, DOGS, PIECES, MIMI, STILL, PACE, W, H } from './levels.js';
 
 export const DIRS = { up: { x: 0, y: -1, n: 'up' }, down: { x: 0, y: 1, n: 'down' }, left: { x: -1, y: 0, n: 'left' }, right: { x: 1, y: 0, n: 'right' } };
 const D4 = Object.values(DIRS), CLOCK = [DIRS.up, DIRS.right, DIRS.down, DIRS.left];
 export const SWISH_WAIT = 6; // seconds
 export const SCARE = .6, GHOST = 1.2; // seconds: a caught Mimi stands frightened, then her ghost floats off
 export const TURN = .06, SAT = .15; // seconds: a key held this long after turning Mimi also moves her, and how long she must be still before a key only turns her
+export const BURN = 3, EMBERS = 3, VENT = 1; // seconds: until a campfire has burned the box on it, how long it only smoulders once a box is taken off it, and until a vent has blown a box away
 const LAY = .035, GONE = .25, FLUTTER = 3; // seconds between one box of a row and the next, seconds a laser dot is nowhere while it jumps, and a pigeon's flying speed
 const key = (x, y) => y * W + x;
 const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
@@ -16,7 +17,15 @@ export class Game {
       swish: 0, zoom: 0, safe: 0, critters: [], timers: [], bowl: null, nip: null, bowlIn: L.bowl ? 14 : Infinity, nipIn: L.nip ? 18 : Infinity, spawnIn: 0 });
     this.solid = new Set();
     for (const [x, y] of L.blocks) this.solid.add(key(x, y));
-    for (let j = 0; j < L.hero.h; j++) for (let i = 0; i < L.hero.w; i++) this.solid.add(key(L.hero.x + i, L.hero.y + j));
+    this.fires = []; this.vents = new Set(); this.wet = new Set(); this.arrows = new Map(); // the set pieces that do something
+    for (const { kind, x, y, w, h } of L.pieces) {
+      const { rule, dir } = PIECES[kind], k = key(x, y);
+      if (rule === 'fire') this.fires.push({ x, y, state: 'burn', t: 0 });
+      if (rule === 'vent') this.vents.add(k);
+      if (rule === 'wet') this.wet.add(k);
+      if (rule === 'arrow') this.arrows.set(k, DIRS[dir]);
+      if (rule === 'block' || rule === 'fire') for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.solid.add(key(x + i, y + j)); // only Mimi and her boxes get onto a campfire
+    }
     this.boxes = (L.boxes || []).map(([x, y]) => ({ x, y, at: -1 })); // laid before the room starts, so they don't hop
     this.mimi = Object.assign(this.actor(...L.mimi, 'mimi'), { still: SAT, turn: 0 });
     this.dogs = L.dogs.map(d => this.dog(...d));
@@ -40,23 +49,27 @@ export class Game {
   open(x, y) { return inside(x, y) && !this.solid.has(key(x, y)); }
   box(x, y) { return this.boxes.find(b => b.x === x && b.y === y); }
   clear(x, y) { return this.open(x, y) && !this.box(x, y); }
+  fire(x, y) { return this.fires.find(f => f.x === x && f.y === y); }
+  // Where Mimi can step: not into a puddle, but onto a campfire, even a burning one. Only while she is safe after a lost life does that stop her.
+  walk(x, y) { const f = this.fire(x, y); return f ? !this.box(x, y) && !(f.state === 'burn' && this.safe) : this.clear(x, y) && !this.wet.has(key(x, y)); }
   emit(type, data = {}) { this.events.push({ type, ...data }); }
   gap(a, b) { const p = this.pos(a), q = this.pos(b); return Math.hypot(p.x - q.x, p.y - q.y); }
 
-  // How many steps each tile is from tx, ty.
-  distances(tx, ty, blocked) {
+  // How many steps it is from each tile to tx, ty. From an arrow there is only one way on. way: 1 to walk there, -1 to walk from there, 0 to take no notice of arrows.
+  distances(tx, ty, blocked, way = 1) {
     const d = new Int16Array(W * H).fill(-1), q = [[tx, ty]];
     d[key(tx, ty)] = 0;
     for (let i = 0; i < q.length; i++) {
       const [x, y] = q[i];
       for (const v of D4) {
-        const a = x + v.x, b = y + v.y, k = key(a, b);
+        const a = x + v.x, b = y + v.y, k = key(a, b), arrow = way && (way > 0 ? this.arrows.get(k) : i ? this.arrows.get(key(x, y)) : null);
+        if (arrow && (arrow.x !== -v.x * way || arrow.y !== -v.y * way)) continue;
         if (d[k] < 0 && this.open(a, b) && !blocked?.has(k)) { d[k] = d[key(x, y)] + 1; q.push([a, b]); }
       }
     }
     return d;
   }
-  bare(x, y) { return this.clear(x, y) && !this.treats.some(t => t.x === x && t.y === y); }
+  bare(x, y) { return this.clear(x, y) && !this.wet.has(key(x, y)) && !this.treats.some(t => t.x === x && t.y === y); }
   // Bare floor in plain sight: a block hides the tile above it
   plain(x, y) { return this.bare(x, y) && !this.solid.has(key(x, y + 1)); }
   freeTile(far = 5, ok = 'bare') {
@@ -80,13 +93,19 @@ export class Game {
   move(e, dt, speed, choose, arrive) {
     let d = speed * dt;
     while (d > 0) {
-      if (!e.mv) { const v = choose(); if (!v) return; e.mv = e.dir = v; e.p = 0; }
+      if (!e.mv) { const v = this.carried(e) || choose(); if (!v) return; e.mv = e.dir = v; e.p = 0; }
       const need = 1 - e.p;
       e.walk += Math.min(d, need);
       if (d < need) { e.p += d; return; }
       d -= need; e.x += e.mv.x; e.y += e.mv.y; e.mv = null; e.p = 0;
       arrive?.();
     }
+  }
+
+  // The way an arrow tile carries whoever is on it, unless something is in the way there: then they can step off any side.
+  carried(e) {
+    const v = this.arrows.get(key(e.x, e.y));
+    return v && !e.hop && !e.under && (e === this.mimi ? this.walk(e.x + v.x, e.y + v.y) : this.clear(e.x + v.x, e.y + v.y)) ? v : null;
   }
 
   // input: { dirs: held directions, newest first; tap: a direction pressed since the last step; box, swish: pressed since the last step }
@@ -97,6 +116,7 @@ export class Game {
     for (const k of ['swish', 'zoom', 'safe']) this[k] = Math.max(0, this[k] - dt);
     this.stepMimi(dt, input);
     this.stepLay(dt);
+    this.stepTiles(dt);
     for (const c of this.critters) this.stepCritter(c, dt);
     for (const d of this.dogs) this.stepDog(d, dt);
     this.contacts();
@@ -133,7 +153,7 @@ export class Game {
       if (input.tap !== m.dir && m.still >= SAT) { m.dir = input.tap; m.turn = TURN; input.tap = null; }
     }
     const back = m.mv && (input.tap || input.dirs[0]);
-    if (back && back.x === -m.mv.x && back.y === -m.mv.y) { // turn round mid-step
+    if (back && back.x === -m.mv.x && back.y === -m.mv.y && this.arrows.get(key(m.x, m.y)) !== m.mv) { // turn round mid-step
       m.x += m.mv.x; m.y += m.mv.y; m.mv = m.dir = back; m.p = 1 - m.p; input.tap = null;
     }
     if (input.box) this.tapBox(m.turn ? m.dir : input.tap || input.dirs[0] || m.dir);
@@ -141,7 +161,7 @@ export class Game {
       if (m.turn) return null;
       const want = input.tap ? [input.tap, ...input.dirs] : input.dirs;
       input.tap = null;
-      for (const v of want) if (this.clear(m.x + v.x, m.y + v.y)) return v;
+      for (const v of want) if (this.walk(m.x + v.x, m.y + v.y)) return v;
       if (want[0]) m.dir = want[0];
       return null;
     });
@@ -164,7 +184,7 @@ export class Game {
   // A box can go on bare floor with no one on it, stepping onto it or about to land there. A pigeon in the air doesn't count, nor does the laser dot, which is only light, nor a dog running along under the floor.
   vacant(x, y) {
     const on = e => (e.x === x && e.y === y) || (e.mv && e.x + e.mv.x === x && e.y + e.mv.y === y);
-    return this.bare(x, y) && ![this.bowl, this.nip].some(i => i?.x === x && i.y === y) && !on(this.mimi) && !this.dogs.some(d => (on(d) && d.under?.at !== 'run') || (d.hop?.x === x && d.hop.y === y))
+    return (this.fire(x, y) ? !this.box(x, y) : this.bare(x, y)) && ![this.bowl, this.nip].some(i => i?.x === x && i.y === y) && !on(this.mimi) && !this.dogs.some(d => (on(d) && d.under?.at !== 'run') || (d.hop?.x === x && d.hop.y === y))
       && !this.critters.some(c => c.kind !== 'dot' && !c.fly && on(c));
   }
   stepLay(dt) {
@@ -177,6 +197,18 @@ export class Game {
       this.boxes.push({ x, y, at: this.time });
       for (const c of this.critters) if (c.kind === 'dot' && c.x === x && c.y === y) this.vanish(c); // it slips out from under
       this.emit('lay', { n: r.n });
+    }
+  }
+  // A box on a vent is blown away. A box on a campfire puts it out: left there it is burned, and taken off sooner it leaves the fire smouldering,
+  // which is the time to cross. Either way the fire soon burns again.
+  stepTiles(dt) {
+    const gone = this.boxes.filter(b => this.vents.has(key(b.x, b.y)) && this.time - b.at >= VENT);
+    if (gone.length) this.wreck(gone, 'blast', gone[0]);
+    for (const f of this.fires) {
+      const b = this.box(f.x, f.y), to = (state, t, type) => { Object.assign(f, { state, t }); this.emit(type, { x: f.x, y: f.y }); };
+      if (b && f.state !== 'out') to('out', BURN, 'hiss');
+      else if (!b && f.state === 'out') to('embers', EMBERS, 'crackle');
+      else if (f.state !== 'burn' && (f.t -= dt) <= 0) { if (b) this.wreck([b], 'scorch', f); to('burn', 0, 'flare'); }
     }
   }
   // These boxes fold flat and slide back to Mimi.
@@ -199,7 +231,7 @@ export class Game {
   scared(c, sense) { return this.gap(c, this.mimi) < sense; }
   // The way that leads farthest from Mimi
   flee(c, o) {
-    const d = this.distances(this.mimi.x, this.mimi.y), at = v => d[key(c.x + v.x, c.y + v.y)];
+    const d = this.distances(this.mimi.x, this.mimi.y, null, -1), at = v => d[key(c.x + v.x, c.y + v.y)];
     return o.reduce((a, b) => !a || at(b) > at(a) ? b : a, null);
   }
   // A clockwork chick trundles straight on until something is in the way, then turns any way. It is a toy, so it never notices Mimi.
@@ -228,7 +260,7 @@ export class Game {
     const scared = this.scared(c, sense);
     if (scared && c.lazy) { c.lazy = false; c.rest = Math.min(c.rest, rest); }
     this.move(c, dt, speed, () => c.rest > 0 ? null : scared ? this.flee(c, this.ways(c)) : this.roam(c, this.ways(c)),
-      () => { c.lazy = !scared; c.rest = scared ? rest : 1 + this.rnd() * 1.5; });
+      () => { c.lazy = !scared; c.rest = scared || this.wet.has(key(c.x, c.y)) ? rest : 1 + this.rnd() * 1.5; }); // never a long rest in a puddle, where Mimi can't get at it
   }
   // The laser dot holds still, then is gone for a moment and turns up somewhere else.
   dot(c, dt, { rest }) {
@@ -249,7 +281,7 @@ export class Game {
       const v = this.flee(c, o);
       if (this.flee(c, D4.filter(v => this.open(c.x + v.x, c.y + v.y))) !== v) c.balk = .4; // a box is in its way
       return v;
-    }, () => { if (!scared && this.rnd() < .3) c.rest = .6; });
+    }, () => { if (!scared && !this.wet.has(key(c.x, c.y)) && this.rnd() < .3) c.rest = .6; });
   }
   below(d) { return !!d.under && d.under.at !== 'down'; }
   stepDog(d, dt) {
@@ -305,7 +337,7 @@ export class Game {
       this.move(d, dt, MIMI * B.tunnel, () => {
         const t = this.exit(d, B);
         if (!t || (t.x === d.x && t.y === d.y)) { if (t) { u.at = 'up'; u.t = B.up; this.emit('rumble'); } return null; }
-        const far = this.distances(t.x, t.y), at = v => far[key(d.x + v.x, d.y + v.y)];
+        const far = this.distances(t.x, t.y, null, 0), at = v => far[key(d.x + v.x, d.y + v.y)];
         return D4.filter(v => this.open(d.x + v.x, d.y + v.y)).reduce((a, b) => at(b) < at(a) ? b : a);
       });
     } else if ((u.t -= dt) <= 0) {
@@ -316,8 +348,8 @@ export class Game {
   // Where the terrier will come up: under Mimi if she just sits there, otherwise on the nearest clear floor two or three tiles from her, on her side of the boxes if there is room.
   exit(d, B) {
     const m = this.mimi;
-    if (m.still >= B.sat) return m;
-    const far = this.distances(d.x, d.y), near = this.distances(m.x, m.y, this.laid());
+    if (m.still >= B.sat && this.open(m.x, m.y)) return m;
+    const far = this.distances(d.x, d.y, null, 0), near = this.distances(m.x, m.y, this.laid());
     const pick = ok => { let best = null; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const n = far[key(x, y)]; if (n >= 0 && this.clear(x, y) && ok(x, y) && !(best?.n <= n)) best = { x, y, n }; } return best; };
     const by = (x, y) => Math.abs(x - m.x) + Math.abs(y - m.y);
     return pick((x, y) => near[key(x, y)] === 2 || near[key(x, y)] === 3) || pick((x, y) => by(x, y) === 2 || by(x, y) === 3) || pick((x, y) => by(x, y) > 1);
@@ -374,11 +406,12 @@ export class Game {
   over(d, t) {
     for (const block of [new Set(this.pack(d)), new Set()]) {
       const f = new Map([[key(t.x, t.y), 0]]), todo = [[t.x, t.y]];
-      const from = (x, y) => D4.flatMap(v => this.clear(x + v.x, y + v.y) ? [[v, 1]] : this.box(x + v.x, y + v.y) && this.clear(x + 2 * v.x, y + 2 * v.y) ? [[v, 2]] : []);
+      const from = (x, y) => D4.flatMap(v => this.clear(x + v.x, y + v.y) ? [[v, 1]] : this.open(x + v.x, y + v.y) && this.clear(x + 2 * v.x, y + 2 * v.y) ? [[v, 2]] : []);
       for (let i = 0; i < todo.length; i++) {
         const [x, y] = todo[i], n = f.get(key(x, y));
         for (const [v, k] of from(x, y)) {
-          const a = x + v.x * k, b = y + v.y * k, q = key(a, b);
+          const a = x + v.x * k, b = y + v.y * k, q = key(a, b), arrow = this.arrows.get(q);
+          if (arrow && (k > 1 || arrow.x !== -v.x || arrow.y !== -v.y)) continue; // from an arrow there is only one way on
           if (!block.has(q) && !(f.get(q) <= n + k)) { f.set(q, n + k); todo.push([a, b]); }
         }
       }
@@ -421,12 +454,19 @@ export class Game {
       if (d.wait > 0 || d.stun || this.below(d) || this.gap(d, m) > .55) continue;
       if (this.zoom) { d.stun = 3; d.why = 'dizzy'; this.score += 30; this.emit('bonk', this.pos(d)); continue; }
       if (this.safe) continue;
-      this.lives--; this.hits++; this.safe = 2.2; this.lay = null;
-      for (const e of this.dogs) { e.stun = Math.max(e.stun, 1.5); e.why ||= 'proud'; }
-      this.caught = { t: 0, left: this.pos(d).x < this.pos(m).x }; // she turns to face the dog
-      this.emit('hit');
-      return;
+      return this.hurt(d);
     }
+    const f = !this.safe && this.fires.find(f => f.state === 'burn' && this.gap(f, m) < .55);
+    if (!f) return;
+    this.hurt(f);
+    if (m.mv) { if (m.x === f.x && m.y === f.y) { m.x += m.mv.x; m.y += m.mv.y; } m.mv = null; m.p = 0; } // back to the tile she came from, or on to the one she was leaving for
+  }
+  // Mimi loses a life to a dog or a campfire.
+  hurt(by) {
+    this.lives--; this.hits++; this.safe = 2.2; this.lay = null;
+    for (const e of this.dogs) { e.stun = Math.max(e.stun, 1.5); e.why ||= 'proud'; }
+    this.caught = { t: 0, left: this.pos(by).x < this.pos(this.mimi).x }; // she turns to face it
+    this.emit('hit');
   }
   extras(dt) {
     const bite = this.treats.find(f => this.gap(f, this.mimi) < .5);

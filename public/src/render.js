@@ -1,7 +1,7 @@
-import { W, H, DOGS } from './levels.js';
-import { SCARE, GHOST } from './game.js';
-import { mimiSprite, outlineSprite, FACE_W, FACE_H, scaredSprite, ghostSprite, dogSprite, moundSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite, boxSprite, SIDE_ROWS, flatSprite, item } from './sprites.js';
-import { T, UP, INK, C, UI, block, walls, floor, hero, roundShade } from './tiles.js';
+import { W, H, DOGS, PIECES } from './levels.js';
+import { SCARE, GHOST, BURN, VENT } from './game.js';
+import { mimiSprite, outlineSprite, FACE_W, FACE_H, scaredSprite, ghostSprite, dogSprite, moundSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite, boxSprite, SIDE_ROWS, openSprite, flatSprite, item } from './sprites.js';
+import { T, UP, INK, C, UI, block, walls, floor, piece, joins, roundShade, fire, FIRE, stones, RING, smoke, charred, flatPiece, glint } from './tiles.js';
 import { big, Pix, memo } from './pix.js';
 
 // The room plus one ring of border tiles, so the whole picture is an exact grid.
@@ -12,12 +12,20 @@ const SHADE = '#2a1418', DIM = .26, FALL = 8, SHADE_DIM = 'rgba(42,20,24,.26)';
 
 // Neighbouring blocks join up, so each one needs to know who is beside it. The look repeats left to right.
 const isBlock = (L, x, y) => L.blocks.some(b => b[0] === x && b[1] === y);
+const beside = is => ({ n: is(0, -1), e: is(1, 0), s: is(0, 1), w: is(-1, 0), ne: is(1, -1), se: is(1, 1), sw: is(-1, 1), nw: is(-1, -1) });
 const variant = (x, y) => (Math.min(x, W - 1 - x) + y * 3) % 6;
 const isArmchair = (L, x, y) => variant(x, y) % 2 && ![[0, -1], [1, 0], [0, 1], [-1, 0]].some(([a, c]) => isBlock(L, x + a, y + c)); // as in BLOCK.living
-const look = L => new Map(L.blocks.map(([x, y]) => [`${x},${y}`, block(L.theme, { n: isBlock(L, x, y - 1), e: isBlock(L, x + 1, y), s: isBlock(L, x, y + 1), w: isBlock(L, x - 1, y) }, variant(x, y))]));
+const look = L => new Map(L.blocks.map(([x, y]) => [`${x},${y}`, block(L.theme, beside((i, j) => isBlock(L, x + i, y + j)), variant(x, y))]));
 
-// How far a centrepiece sticks out over its three tiles on each side
-const over = kind => (hero(kind).width - 3 * T) / 2;
+// Set pieces that stand on the floor, and flat ones that are part of it
+const kindAt = (L, x, y) => L.pieces.find(p => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h)?.kind;
+const around = (L, p) => beside((i, j) => kindAt(L, p.x + i, p.y + j) === p.kind);
+const stands = p => PIECES[p.kind].rule === 'block';
+function lay(g, L, p) {
+  const { rule, dir } = PIECES[p.kind], m = rule === 'wet' ? around(L, p) : {};
+  g.drawImage(flatPiece(rule === 'wet' ? 'puddle' : rule, m, dir), X(p.x), Y(p.y));
+}
+
 // The shadow of something that stands on the floor: w wide, from `up` above its foot to FALL below it. left, right: how round its lower corners are, in art pixels
 const strip = (w, up, left, right = left) => memo(`p${w},${up},${left},${right}`, () => {
   const a = w / 2, d = (up + FALL) / 2, r = new Pix(a, d);
@@ -27,22 +35,24 @@ const strip = (w, up, left, right = left) => memo(`p${w},${up},${left},${right}`
   }
   return big(r);
 });
-const ROUND = { table: 2, chair: 4, bed: 2, tower: 5 }; // how round the centrepieces are. The fountain's shadow has its own shape
+const ROUND = { table: 2, couch: 4, bed: 2, tower: 5 }; // how round the large pieces are. The fountain's and the well's shadows have their own shape
 // The shadows of all that never moves
 function shades(g, L) {
-  const h = L.hero, x = X(h.x), y = Y(h.y), o = over(h.kind);
   g.fillStyle = SHADE; g.fillRect(X(0), Y(0), W * T, FALL); // of the top wall
-  for (const [x, y] of L.blocks) if (!isBlock(L, x, y + 1)) {
-    const w = isBlock(L, x - 1, y), e = isBlock(L, x + 1, y), k = L.theme === 'living' && isArmchair(L, x, y) ? 4 : 1;
-    g.drawImage(strip(T, 8, w ? 0 : k, e ? 0 : k), X(x), Y(y) + T - 8);
+  const small = (is, x, y, k = 1) => { if (!is(x, y + 1)) g.drawImage(strip(T, 8, is(x - 1, y) ? 0 : k, is(x + 1, y) ? 0 : k), X(x), Y(y) + T - 8); }; // one tile, in a row with those beside it
+  for (const [x, y] of L.blocks) small((x, y) => isBlock(L, x, y), x, y, L.theme === 'living' && isArmchair(L, x, y) ? 4 : 1);
+  for (const p of L.pieces.filter(stands)) {
+    const round = roundShade(p.kind, p.w, p.h, SHADE), x = X(p.x), y = Y(p.y);
+    if (round) g.drawImage(round, x, y - 12 + FALL);
+    else if (p.w * p.h === 1) small((x, y) => { const q = L.pieces.find(q => q.x === x && q.y === y); return !!q && q.w * q.h === 1 && stands(q); }, p.x, p.y);
+    else g.drawImage(strip(p.w * T, 22, ROUND[p.kind] || 1), x, y + p.h * T - 22);
   }
-  if (h.kind === 'fountain') g.drawImage(roundShade(SHADE), x, y - 12 + FALL);
-  else g.drawImage(strip(3 * T + o * 2, 22, ROUND[h.kind]), x - o, y + 3 * T - 22);
 }
 
 function room(g, L) {
   walls(g, L.theme, W, H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { g.fillStyle = floor(L.theme, x, y); g.fillRect(X(x), Y(y), T, T); }
+  for (const p of L.pieces) if (['vent', 'wet', 'arrow'].includes(PIECES[p.kind].rule)) lay(g, L, p);
 }
 
 const GLYPH = { '!': [2, 2, 2, 0, 2], '?': [7, 1, 3, 0, 2] };
@@ -67,13 +77,18 @@ export class View {
   start(game) { this.game = game; this.fx = []; this.bg = document.createElement('canvas'); this.bg.width = VW; this.bg.height = VH; room(this.bg.getContext('2d'), game.level); this.still = document.createElement('canvas'); this.still.width = VW; this.still.height = VH; shades(this.still.getContext('2d'), game.level); this.blocks = look(game.level); }
   event(e) {
     if (e.type === 'home') e.boxes.forEach((q, i) => this.fx.push({ k: 'home', x: q.x, y: q.y, t: -.02 * i, life: .22 }));
-    if (['burst', 'rip', 'smash', 'scratch'].includes(e.type)) for (const q of e.boxes) for (let i = 0; i < (e.type === 'scratch' ? 3 : 7); i++) this.bit(q.x, q.y, [C.card[0], C.card[1], C.tape[0]][i % 3]);
+    if (['burst', 'rip', 'smash', 'scratch', 'blast'].includes(e.type)) for (const q of e.boxes) for (let i = 0; i < (e.type === 'scratch' ? 3 : 7); i++) this.bit(q.x, q.y, [C.card[0], C.card[1], C.tape[0]][i % 3]);
+    if (e.type === 'blast') for (const q of e.boxes) this.fx.push({ k: 'blast', x: q.x, y: q.y, t: 0, life: .75 });
+    if (e.type === 'scorch') { this.fx.push({ k: 'scorch', x: e.x, y: e.y, t: 0, life: .35 }); for (let i = 0; i < 12; i++) this.bit(e.x, e.y, [INK, C.card[2], C.honey[1]][i % 3]); }
     if (e.type === 'swish') this.fx.push({ k: 'ring', t: 0, life: .4 });
     const c = { pounce: '#fff', bowl: '#ffd25e', treat: C.sky[0], bonk: '#fff', dive: '#95683f', pop: '#95683f' }[e.type];
     if (c) for (let i = 0; i < (e.type === 'treat' ? 4 : 7); i++) this.bit(e.x, e.y, c);
   }
   bit(x, y, c) { const a = Math.random() * 7; this.fx.push({ k: 'bit', x: X(x) + 16, y: Y(y) + 14, vx: Math.cos(a) * 66, vy: Math.sin(a) * 50 - 40, c, t: 0, life: .5 + Math.random() * .3 }); }
-  tick(dt) { for (const f of this.fx) { f.t += dt; if (f.k === 'bit') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 210 * dt; } } this.fx = this.fx.filter(f => f.t < f.life); }
+  tick(dt) {
+    for (const f of this.game?.fires || []) if (Math.random() < dt * (f.state === 'burn' ? 3 : f.t < .8 ? 14 : 0)) this.spark(f.x, f.y);
+    for (const f of this.fx) { f.t += dt; if (f.k === 'bit') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 210 * dt; } } this.fx = this.fx.filter(f => f.t < f.life);
+  }
 
   draw(now) {
     const { g, game: G } = this, L = G.level, b = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -85,13 +100,25 @@ export class View {
     for (const f of this.fx) if (f.k === 'home') { const t = Math.max(0, f.t / f.life), x = f.x + (to.x - f.x) * t, y = f.y + (to.y - f.y) * t; dim.drawImage(strip(T, 8, 1), Math.round(X(x)), Math.round(Y(y)) + 20); add(-1, () => put(flatSprite(), X(x), Y(y) + 12)); }
     for (const { x, y } of G.boxes) if (G.clear(x, y + 1)) dim.drawImage(strip(T, 8, 0), X(x), Y(y) + T - 8); // their shadows, like the furniture's, only where there is floor below
     for (const [x, y] of L.blocks) add(y, () => put(this.blocks.get(`${x},${y}`), X(x), Y(y) - UP));
-    const h = L.hero; add(h.y + h.h - 1, () => put(hero(h.kind, now), X(h.x) - over(h.kind), Y(h.y + h.h) - 108));
+    for (const p of L.pieces) if (stands(p)) add(p.y + p.h - 1, () => put(piece(p.kind, p.w, p.h, now, joins(p.kind) ? around(L, p) : undefined), X(p.x), Y(p.y) - UP));
+    for (const f of G.fires) { add(f.y + .003, () => this.fire(put, f, now)); if (f.state !== 'burn') add(f.y + .3, () => this.smoke(put, f, now)); } // in front of the furniture beside it, but behind Mimi and a box on its tile
     for (const f of G.treats) { cast(f.x, f.y, 28, f.kind === 'bell' ? 29 : 31); add(f.y - .3, () => put(f.kind === 'bell' ? bellSprite(f.hue) : bagSprite((Math.floor(now * 2.5) + f.x + f.y) % 2, f.hue), X(f.x), Y(f.y))); }
     for (const k of ['bowl', 'nip']) if (G[k] && (G[k].t > 2 || Math.floor(now * 8) % 2)) { cast(G[k].x, G[k].y, 28, k === 'bowl' ? 25 : 29); add(G[k].y, () => { put(item(k), X(G[k].x), Y(G[k].y)); const s = Math.floor(now * 6) % 4; for (const [i, a, c] of [[0, 3, 4], [1, 27, 8], [2, 24, 26], [3, 5, 24]]) if (s === i) { b(X(G[k].x) + a - 2, Y(G[k].y) + c, 5, 1, '#fff'); b(X(G[k].x) + a, Y(G[k].y) + c - 2, 1, 5, '#fff'); } }); }
-    for (const q of G.boxes) add(q.y, () => { // each box lands with one small hop, and shakes while a dog works on it
-      const hop = Math.sin(Math.min(1, (G.time - q.at) / .14) * Math.PI) * 8, dug = G.dogs.some(d => d.dig?.x === q.x && d.dig.y === q.y);
-      put(boxSprite(G.box(q.x, q.y + 1)), X(q.x) + (dug ? Math.floor(now * 12) % 2 * 2 : 0), Y(q.y) - SIDE_ROWS * 2 - hop);
+    for (const q of G.boxes) add(q.y + (G.fire(q.x, q.y) ? .006 : 0), () => { // each box lands with one small hop, and shakes while a dog works on it
+      const hop = Math.sin(Math.min(1, (G.time - q.at) / .14) * Math.PI) * 8, more = G.box(q.x, q.y + 1), f = G.fire(q.x, q.y), air = G.vents.has(q.y * W + q.x) ? Math.max(0, G.time - q.at - .4) / (VENT - .4) : 0; // air: a vent is lifting it
+      const dug = air || G.dogs.some(d => d.dig?.x === q.x && d.dig.y === q.y) || (f?.state === 'out' && f.t < .8), x = X(q.x) + (dug ? Math.floor(now * 12) % 2 * 2 : 0), y = Y(q.y) - SIDE_ROWS * 2 - hop - Math.round(air * 5) * 2;
+      if (air) this.gust(b, q, now, 6 + air * 8);
+      put(boxSprite(more && !air), x, y); if (f?.state === 'out') put(charred(Math.min(7, 1 + Math.floor((1 - f.t / BURN) * 7))), x, y + (more ? T : T + SIDE_ROWS * 2) - 18);
     });
+    for (const f of this.fx) {
+      if (f.k === 'scorch') add(f.y + .002, () => { const s = boxSprite(), h = Math.max(2, Math.round((1 - f.t / f.life) * 20) * 2); g.drawImage(s, 0, 0, T, h, X(f.x), Y(f.y) + T - h, T, h); put(charred(7), X(f.x), Y(f.y) + T - 18); }); // the box sinks into the flames
+      if (f.k === 'blast') cast(f.x, f.y, 28);
+      if (f.k === 'blast') add(f.y + H, () => { // the box shoots up, opens and falls down flat
+        const t = f.t / f.life, up = t < .3 ? 12 + Math.sin(t / .3 * Math.PI / 2) * 34 : 46 * (1 - ((t - .3) / .7) ** 2);
+        if (t < .55) this.gust(b, f, now, 44 * (1 - t));
+        if (t < .15) put(boxSprite(), X(f.x), Y(f.y) - 8 - up); else if (t < .5) put(openSprite(), X(f.x) - 10, Y(f.y) - 6 - up); else put(flatSprite(), X(f.x) + Math.round(Math.sin(t * 14) * 2) * 2, Y(f.y) + 12 - up);
+      });
+    }
     for (const c of G.critters) {
       const p = G.pos(c), flip = c.dir.x < 0 || (c.flip && !c.dir.x); c.flip = flip;
       const up = c.kind === 'frog' && c.mv ? Math.sin(c.p * Math.PI) * 9 : 0;
@@ -110,7 +137,12 @@ export class View {
     const m = G.mimi, p = G.pos(m), ghost = G.caught?.t >= SCARE, blink = !G.caught && G.safe > .5 && Math.floor((2.2 - G.safe) * 6) % 3 === 2; // blink: back with a new life, slowly, while she is safe
     if (!ghost && !blink) cast(p.x, p.y, 32);
     if (!blink) add(G.caught ? H : p.y + .02, () => this.mimi(b, put, m, p, now));
-    put(this.bg, 0, 0); g.globalAlpha = DIM; g.drawImage(this.dim, T, T, W * T, H * T, T, T, W * T, H * T); g.globalAlpha = 1; // only on the floor, never on the walls
+    put(this.bg, 0, 0);
+    for (const p of L.pieces) if (p.kind === 'puddle') put(glint(Math.floor(now * 1.5 + p.x + p.y * 2) % 4), X(p.x), Y(p.y));
+    if (G.fires.length) { // the stones lie on the floor, under everything else, and only inside the room
+      g.save(); g.beginPath(); g.rect(X(0), Y(0), W * T, H * T); g.clip(); for (const f of G.fires) put(stones(), X(f.x) + 16 - RING.w, Y(f.y) + 18 - RING.h); g.restore();
+    }
+    g.globalAlpha = DIM; g.drawImage(this.dim, T, T, W * T, H * T, T, T, W * T, H * T); g.globalAlpha = 1; // only on the floor, never on the walls
     list.sort((a, c) => a[0] - c[0]).forEach(l => l[1]());
     for (const f of this.fx) {
       if (f.k === 'bit') { b(f.x - 1, f.y - 1, 5, 5, LINE); b(f.x, f.y, 3, 3, f.c); }
@@ -118,6 +150,19 @@ export class View {
     }
     this.og.drawImage(this.low, ...this.crop, 0, 0, this.out.width, this.out.height);
   }
+  // A campfire: burning, only embers, or catching again just before it burns. Under a box there is nothing to see but the stones and the smoke.
+  fire(put, f, now) {
+    if (f.state === 'out') return;
+    const beat = Math.floor(now * 7 + f.x) % 4, size = f.state === 'burn' ? 1 : f.t < .4 ? .45 : f.t < .8 ? .3 : 0;
+    put(fire(size ? beat : Math.floor(now * 2) % 2, size), X(f.x) + 16 - FIRE.w, Y(f.y) + T - 2 - FIRE.h * 2);
+  }
+  // Smoke rises from the embers, or from both sides of the box on them.
+  smoke(put, f, now) {
+    for (let i = 0; i < 3; i++) { const t = (now * .7 + i / 3) % 1, side = f.state === 'out' ? (i % 2 ? 17 : -17) : (i - 1) * 6, n = t < .25 ? 0 : t < .6 ? 1 : 2; if (t < .9) put(smoke(n), X(f.x) + 13 - n + side + Math.sin(t * 6 + i) * 3, Y(f.y) + 14 - t * 34); }
+  }
+  spark(x, y) { this.fx.push({ k: 'bit', x: X(x) + 8 + Math.random() * 16, y: Y(y) + 6, vx: (Math.random() - .5) * 60, vy: -60 - Math.random() * 40, c: C.honey[Math.random() < .5 ? 0 : 1], t: 0, life: .45 }); }
+  // Air rushing up out of a vent, h pixels high
+  gust(b, q, now, h) { for (let i = 0; i < 5; i++) { const t = (now * 5 + i * .37) % 1, l = 6 + Math.round(h * .2) * 2; b(X(q.x) + 2 + i * 6, Y(q.y) + T - 2 - t * h - l, i % 2 ? 4 : 2, l, i % 2 ? '#ffffff' : C.sky[0]); } for (const s of [-1, 1]) for (let i = 0; i < 2; i++) { const t = (now * 4 + i * .5) % 1; b(X(q.x) + 14 + s * (16 + t * 9), Y(q.y) + 24 + i * 5, 6, 2, i ? '#ffffff' : C.sky[0]); } }
   // feet: the lowest row of the sprite in its tile. With no layer given it is drawn right away, over whatever is there: for those in the air
   shadow(x, y, w, feet = 31, layer) {
     const s = oval(w), g = layer || this.g; if (!layer) g.globalAlpha = DIM;

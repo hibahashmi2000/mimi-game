@@ -350,6 +350,13 @@ export const boxSprite = more => memo('box' + !!more, () => {
   if (!more) { r.rect(0, 16, 16, SIDE_ROWS, rim); r.rect(1, 16, 14, SIDE_ROWS - 1, side); r.rect(6, 16, 4, SIDE_ROWS - 2, fold); }
   return big(r);
 });
+// The same box with its flaps thrown open, in the air above a vent
+export const openSprite = () => memo('open', () => {
+  const r = new Pix(26, 18), [l, m, s, line] = C.card;
+  for (const x of [0, 20]) { r.rect(x, 3, 6, 9, line); r.rect(x + 1, 4, 4, 7, l); r.rect(x + (x ? 1 : 4), 4, 1, 7, m); }
+  r.rect(5, 0, 16, 18, line); r.rect(6, 1, 14, 9, s); r.rect(6, 1, 14, 2, line); r.rect(6, 10, 14, 7, C.side[0]); r.rect(6, 10, 14, 1, l); r.rect(11, 11, 4, 3, C.side[1]);
+  return big(r);
+});
 // The same box folded flat, on its way back to Mimi
 export const flatSprite = () => memo('flat', () => {
   const r = new Pix(16, 9), [l, , s, line] = C.card;
