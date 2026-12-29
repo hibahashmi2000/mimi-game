@@ -15,7 +15,7 @@ livelier prey by touching it, and stay away from the dogs. Rows of cardboard box
 | Music / sounds on or off | M / N, at any time | Two icons beside the pause button, and in the corner of every menu |
 | Menus | Arrow keys or WASD, then Space or Enter. Esc goes back | Tap |
 
-The title screen leads to How to play and to Choose a room, where each cleared room unlocks the next.
+The title screen leads to How to play (the question mark) and to Choose a room (the triangle), where each cleared room unlocks the next.
 
 ## Boxes
 

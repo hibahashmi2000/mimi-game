@@ -288,7 +288,11 @@ export const paws = () => {
 };
 // Small signs: Mimi's face in few pixels marks the chosen line of the pause menu, plus stars and a padlock
 const FACE = { '#': UI.line, m: '#b9b6bd', d: '#8a8790', w: '#fff5e4', p: '#e9a3a2', b: '#f3c3bd', t: '#5b9fd0' }; // Mimi's face after a room, won or lost
+// A plump sign for the title screen, white with a thick dark line round it, like the name above it
+const plump = (r, rows) => { const on = []; rows.forEach((q, y) => [...q].forEach((c, x) => { if (c === '#') on.push([x + 5, y + 2]); })); for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) if (on.some(([a, b]) => Math.hypot(x - a, y - b) < 2.3)) r.px(x, y, UI.line); for (const [x, y] of on) r.px(x, y, '#fff'); };
 const SIGN = {
+  play: [19, 19, r => plump(r, [2, 4, 5, 7, 8, 9, 10, 11, 10, 9, 8, 7, 5, 4, 2].map(n => '#'.repeat(n)))],
+  ask: [19, 19, r => plump(r, ['..#####..', '.#######.', '###...###', '###...###', '......###', '.....###.', '....###..', '...###...', '...###...', '...###...', '', '', '...###...', '...###...', '...###...'])],
   // The glossy arrow and frame that mark the wave being played. The frame is a round cushion with a window cut out
   point: [13, 9, r => r.art(0, 0, ['..#########..', '.#lllllllll#.', '#lwwwwmmmmmd#', '#lwwmmmmmmdd#', '.#lmmmmmmdd#.', '..#mmmmmdd#..', '...#mmmdd#...', '....#mdd#....', '.....###.....'], { '#': UI.line, w: '#fff', l: UI.mark[0], m: UI.mark[1], d: UI.mark[2] })],
   mark: [24, 24, r => {

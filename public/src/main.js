@@ -25,7 +25,7 @@ const store = () => { if (!kennel.length && !showroom) try { localStorage.setIte
 // Interface art: frames, paw prints behind everything, and small signs
 const root = document.documentElement.style;
 for (const k of ['btn', 'go', 'shut', 'panel']) root.setProperty('--' + k, `url(${frame(k)})`);
-for (const k of ['cat', 'happy', 'sad', 'star', 'nostar', 'lock', 'point', 'mark']) root.setProperty('--' + k, `url(${sign(k)})`);
+for (const k of ['cat', 'happy', 'sad', 'star', 'nostar', 'lock', 'point', 'mark', 'play', 'ask']) root.setProperty('--' + k, `url(${sign(k)})`);
 for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], deep: C.card[2], soft: UI.soft, pale: UI.pale, key: UI.frame[1], hole: UI.hole })) root.setProperty('--' + k, v);
 root.setProperty('--ring', Array.from({ length: 32 }, (_, i) => `${(Math.cos(i * Math.PI / 16) * .1).toFixed(3)}em ${(Math.sin(i * Math.PI / 16) * .1).toFixed(3)}em ${UI.line}`).join()); // the thick outline of the name. A text stroke has spikes at sharp corners
 document.body.style.background = `url(${paws()}) 0 0 / 168px`; document.body.style.imageRendering = 'pixelated';
@@ -103,7 +103,7 @@ function leave() { menu.after($('switches')); mode = 'menu'; game = null; music(
 function title() {
   leave();
   show('title', `<canvas id="room"></canvas><div class="crate"><i id="face" role="img" aria-label="A cat's face drawn on a cardboard box"></i>
-    <div class="front"><h1>mimi <span>mayhem</span></h1><div class="list"><button class="go" data-do="levels">Play</button><button data-do="help">How to play</button></div></div></div>`);
+    <div class="front"><h1>mimi <span>mayhem</span></h1><div class="icons"><button data-do="help" aria-label="How to play" title="How to play" style="--sign:var(--ask)"></button><button data-do="levels" data-first aria-label="Play" title="Play" style="--sign:var(--play)"></button></div></div></div>`);
 }
 function levels() {
   leave();
