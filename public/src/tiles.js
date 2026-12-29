@@ -9,7 +9,7 @@ export const C = {
   gold: ['#a9783a', '#825523', '#5b3815'], walnut: ['#8e593b', '#6c3d28', '#4b2718'], pine: ['#fbd9a8', '#eab77c', '#cb8c55'], oak: ['#b96c40', '#914a2a', '#69301a'],
   sage: ['#b4c396', '#8fa178', '#647859'], cream: ['#fffaf0', '#fbe9d9', '#e5cbb9'], red: ['#f5a28d', '#dc5f4e', '#ab3530'],
   leaf: ['#8cc63e', '#539524', '#37771d', '#235c18'], navy: ['#7f9bd6', '#4c69b4', '#354a8c'], teal: ['#46c79a', '#259a75', '#1c7363'],
-  stone: ['#ece3d3', '#c9bdac', '#96897b'], sky: ['#bfe6f2', '#5cb3d9', '#2a7cb0'], card: ['#efc78e', '#d29b5a', '#935e2d', '#f8dcae'], // a box's top, its front, the lines, and the lit edge of a flap
+  stone: ['#ece3d3', '#c9bdac', '#96897b'], sky: ['#bfe6f2', '#5cb3d9', '#2a7cb0'], card: ['#e8b878', '#c98f4e', '#935e2d'], tape: ['#f5dcb0', '#deba85', '#c2935a'], // tape: beige packing tape, where it folds down, and the seam showing through it
   honey: ['#ffe08a', '#f6b843', '#cf7f2a'],
 };
 const DARK = '#3a1a12';

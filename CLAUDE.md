@@ -69,10 +69,12 @@ See README.md for controls and what each file does.
   and chairs tucked in, the bed a stitched quilt, the fountain a round basin and a small bowl, and only its water moves, slowly. Still three tones per material, no carving, and nothing standing on them. Their shadow shows between the legs.
   The couch is drawn two of its pixels wider than its three tiles on each side, so its seats aren't narrow; it still blocks 3 x 3 tiles.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
-- Mimi's boxes are cubes of cardboard with their flaps closed (`boxSprite` in `sprites.js`): a pale top where two flaps meet in a seam, a darker front, nothing else. Pink tape was tried and removed.
+- Mimi's boxes are cubes of cardboard, seen from above (`boxSprite` in `sprites.js`): two closed flaps under a strip of beige packing tape, the seam showing through it from edge to edge. Pink tape was tried and removed, and so was bright beige, which made a packed room look striped.
+  Every top is exactly one tile, always the same, so the lines of a block of boxes meet. Never make one top shorter than another.
+  In a column only the tops are seen, and just the lowest box shows its front, which hangs below its top, like the ice in Bad Ice Cream.
+  A box stands only 6 pixels up into the tile above, half as much as furniture, so fish and prey behind it stay easy to see.
   Wooden furniture is deep brown (`oak`, `walnut`, `gold` in `C`), so that it never looks like a box: keep cardboard the only light brown thing that blocks the way.
-  In a column only the tops are seen, as from above, and just the lowest box shows its front, like the ice in Bad Ice Cream. Each keeps its own outline and lit edge, and the seam stops short of the next box, so a column never looks like one counter or a plank. A box fills its tile and is only 4 pixels taller, much lower than furniture, so it hides no fish or prey behind it.
-  It lands with one small hop and then stands still. Taken back, the boxes fold flat and slide to Mimi.
+  A box lands with one small hop and then stands still. Taken back, the boxes fold flat and slide to Mimi.
 - What dogs do about boxes, after the ice breakers in Bad Ice Cream (`tear`, `digs`, `tears`, `pause` in `DOGS`):
   the dachshund has one box in 1.5 s, in three goes of 0.5 s;
   the shepherd growls for 1 s, barks and smashes all eight tiles around itself, then sits for 1 s with a "?" to find Mimi again;
@@ -99,7 +101,7 @@ See README.md for controls and what each file does.
 - Colours are dusty blue and cocoa brown, neutral and calm. Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige, and no pink theme. Frames and signs are pixel art.
 - The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
 - No captions or messages over a room while it is played, and no "+5" when Mimi catches something: points show only in the score in the corner.
-- Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures. The title screen is one big cardboard box, its flaps closed like the ones in the rooms, standing in a plain room, with everything on it: a cat's face, the name and the two buttons (`drawTitle` in `render.js`).
+- Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures. The title screen is one big cardboard box, taped like the ones in the rooms, standing in a plain room, with everything on it: a cat's face, the name and the two buttons (`drawTitle` in `render.js`).
   One big shape that carries the title is an idea from Bad Ice Cream's title screen, but nothing of its art or lettering is copied. The face is only an outline (`outlineSprite` in `sprites.js`), one bold dark line as if drawn with a thick pen: ears, eyes, nose, a small smile, whiskers and three stripes, no fill and no shading. It blinks. Keep it simple.
   On a landscape phone the face is to the left of the name and buttons. Pause is a small panel with a plain list.
 - The panels after a room, won or lost, look the same and stay short: Mimi's face under the title (happy if it was won, one tear if it was lost), stars if it was won, total score and best score in two rows, two buttons. No explaining text.
