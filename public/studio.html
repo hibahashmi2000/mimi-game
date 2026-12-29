@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Level studio, Mimi Mayhem</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<aside id="pieces" aria-label="What is in the room">
+  <h1>Level studio</h1>
+  <section><h2>Setting and size</h2><div class="size"><label class="all"><select id="theme" aria-label="Setting"></select></label><label>Wide <select id="w"></select></label><label>High <select id="h"></select></label></div>
+    <p class="tip">A smaller room loses its outer pieces. Undo brings them back.</p></section>
+  <section><h2>Room</h2><div class="grid" id="room"></div></section>
+  <section><h2>Large pieces</h2><div class="grid" id="large"></div></section>
+  <section><h2>Small blocks</h2><div class="grid" id="small"></div></section>
+  <section><h2>Special tiles</h2><div class="grid" id="special"></div></section>
+  <section><h2>Dogs</h2><div class="grid" id="dogs"></div></section>
+  <section><h2>Catches</h2><ol id="waves"></ol><button id="addWave">Add a wave</button></section>
+  <section><h2>Room settings</h2>
+    <label class="line">Seconds for the speed star <input id="par" type="number" min="5" max="600" step="5"></label>
+    <label class="line">Food bowls turn up <input id="bowl" type="checkbox"></label>
+    <label class="line">Catnip turns up <input id="nip" type="checkbox"></label>
+  </section>
+</aside>
+<main>
+  <header>
+    <div class="set"><button id="prev" aria-label="Room before" title="Room before (Page Up)">‹</button><select id="which" aria-label="Room"></select><button id="next" aria-label="Next room" title="Next room (Page Down)">›</button></div>
+    <div class="set" id="modes" role="group" aria-label="View"><button data-mode="edit">Edit</button><button data-mode="watch">Watch</button><button data-mode="play">Play</button><button data-mode="compare">Compare</button></div>
+    <div class="set last"><button id="paste">Paste rooms</button><button id="copy" class="go">Copy changes</button></div>
+  </header>
+  <div id="work">
+    <div id="left">
+      <div class="bar" data-for="edit"><button id="undo" title="Undo (Ctrl Z)">Undo</button><button id="redo" title="Redo (Ctrl Shift Z)">Redo</button><button id="reset">Reset room</button><label><input id="mirror" type="checkbox" checked> Mirror left and right</label></div>
+      <div class="bar" data-for="watch play"><button id="again">Start again</button><label data-for="play"><input id="endless" type="checkbox"> Never lose a life</label><span id="status" role="status"></span></div>
+      <div id="stage"><div id="board"><canvas id="game" aria-label="The room"></canvas><canvas id="marks"></canvas></div></div>
+      <p id="hint"></p>
+      <p id="note" aria-live="polite" data-for="edit"></p>
+    </div>
+    <div id="info">
+      <section id="news" hidden><h2>Changed since you planned it</h2><p id="newsText"></p><button id="seen">Got it</button></section>
+      <section id="score"></section>
+      <section><h2>Check</h2><ul id="found"></ul></section>
+    </div>
+  </div>
+  <div id="compare" hidden></div>
+</main>
+<dialog id="out"><h2 id="outTitle"></h2><p id="outText"></p><textarea readonly spellcheck="false" aria-label="The changed rooms"></textarea><form method="dialog"><button class="go">Done</button></form></dialog>
+<dialog id="in"><h2>Paste rooms</h2><p>Paste a text from Copy changes, also one from the older studio with yarn. The rooms in it take the place of the same rooms here. Undo brings those back.</p><textarea spellcheck="false" aria-label="The rooms to paste"></textarea><p id="wrong" role="alert"></p><div class="ends"><button id="leave">Cancel</button><button id="take" class="go">Use these rooms</button></div></dialog>
+<script type="module" src="src/studio.js"></script>
+</body>
+</html>
