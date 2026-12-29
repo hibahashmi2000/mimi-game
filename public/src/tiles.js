@@ -6,10 +6,11 @@ export const INK = '#2a1418';
 
 // Materials: light, middle, dark
 export const C = {
-  gold: ['#ecca80', '#c99f50', '#96702f'], walnut: ['#c98a58', '#9c5f36', '#74401f'], pine: ['#fbd9a8', '#eab77c', '#cb8c55'], oak: ['#f9c48a', '#e59a55', '#bd6a33'],
+  gold: ['#a9783a', '#825523', '#5b3815'], walnut: ['#8e593b', '#6c3d28', '#4b2718'], pine: ['#fbd9a8', '#eab77c', '#cb8c55'], oak: ['#b96c40', '#914a2a', '#69301a'],
   sage: ['#b4c396', '#8fa178', '#647859'], cream: ['#fffaf0', '#fbe9d9', '#e5cbb9'], red: ['#f5a28d', '#dc5f4e', '#ab3530'],
   leaf: ['#8cc63e', '#539524', '#37771d', '#235c18'], navy: ['#7f9bd6', '#4c69b4', '#354a8c'], teal: ['#46c79a', '#259a75', '#1c7363'],
-  stone: ['#ece3d3', '#c9bdac', '#96897b'], sky: ['#bfe6f2', '#5cb3d9', '#2a7cb0'], yarn: ['#fab6bb', '#e0506a', '#a92b4a', '#611a2e'], honey: ['#ffe08a', '#f6b843', '#cf7f2a'],
+  stone: ['#ece3d3', '#c9bdac', '#96897b'], sky: ['#bfe6f2', '#5cb3d9', '#2a7cb0'], card: ['#efc78e', '#d29b5a', '#935e2d', '#f8dcae'], // a box's top, its front, the lines, and the lit edge of a flap
+  honey: ['#ffe08a', '#f6b843', '#cf7f2a'],
 };
 const DARK = '#3a1a12';
 
@@ -98,7 +99,7 @@ const CLOTH = [['#fffaf0', '#f2ab9b', '#dc6a5a'], ['#e5cbb9', '#d98d7e', '#b9493
 const basin = (x, y, k = 0) => Math.abs((x - 23.5) / (24 - k)) ** 2.5 + Math.abs((y - 30) / (17.6 - k)) ** 2.5 <= 1; // the fountain's rim, or k pixels inside it
 const HERO = {
   table(r) { // gingham cloth with a wavy hem, and four chairs tucked in
-    const W = C.pine, O = C.oak, rail = (x, y) => r.form((i, j) => i >= x && i < x + 15 && j < y + 8 && j >= y + [2, 1, 1, 0, 0, 0, 0, 0][Math.min(i - x, x + 14 - i)] && (j < y + 7 || (i > x && i < x + 14)), O, INK);
+    const W = C.oak, O = C.oak, rail = (x, y) => r.form((i, j) => i >= x && i < x + 15 && j < y + 8 && j >= y + [2, 1, 1, 0, 0, 0, 0, 0][Math.min(i - x, x + 14 - i)] && (j < y + 7 || (i > x && i < x + 14)), O, INK);
     const bar = (x, y, w, h) => { r.rect(x, y, w, h, INK); r.rect(x + 1, y, w - 2, h - 1, O[1]); r.rect(x + 1, y, 1, h - 1, O[0]); };
     for (const x of [7, 26]) { for (const i of [1, 4, 7, 10]) bar(x + i, 6, 4, 7); rail(x, 0); } // the far chairs, only their backs in sight
     leg(r, 1, 43, W); leg(r, 40, 43, W);

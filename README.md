@@ -1,7 +1,7 @@
-# Mimi's Yarn Chase
+# Mimi Mayhem
 
 A pixel-art browser game. You are Mimi, a grey tabby. Grab the goldfish in their bags of water and the bell balls, then hunt
-livelier prey by touching it, and stay away from the dogs. Rows of yarn balls block the way, but some dogs get through.
+livelier prey by touching it, and stay away from the dogs. Rows of cardboard boxes block the way, but some dogs get through.
 
 ## Play
 
@@ -9,7 +9,7 @@ livelier prey by touching it, and stay away from the dogs. Rows of yarn balls bl
 |---|---|---|
 | Move | Arrow keys or WASD | Pad on the left |
 | Turn without moving | A short press while Mimi sits. Hold, or press again, to walk | The same, on the pad |
-| Roll out a row of yarn, or roll it back | Space | "Yarn" |
+| Lay down a row of boxes, or take it back | Space | "Box" |
 | Tail swish | X or Shift | "Swish" |
 | Pause | P | Button at the top |
 | Music / sounds on or off | M / N, at any time | Two buttons in the corner of every menu and the pause screen |
@@ -17,14 +17,14 @@ livelier prey by touching it, and stay away from the dogs. Rows of yarn balls bl
 
 The title screen leads to How to play and to Choose a room, where each cleared room unlocks the next.
 
-## Yarn
+## Boxes
 
-One tap rolls a row of yarn balls straight ahead until something stops it. The row blocks the way, for Mimi too. Face it and tap again to roll it back.
-There is no limit to how much yarn is out, and it stays until Mimi rolls it back or a dog breaks it.
-Every room except the two party rooms starts with some yarn already on the floor. It works just the same.
-Bedroom 2 and Garden 2 are packed with it, so Mimi has to clear her way through.
+One tap lays a row of cardboard boxes straight ahead until something stops it. The row blocks the way, for Mimi too. Face it and tap again to take it back.
+There is no limit to how many boxes are out, and they stay until Mimi takes them back or a dog breaks them.
+Every room except the two party rooms starts with some boxes already on the floor. They work just the same.
+Bedroom 2 and Garden 2 are packed with them, so Mimi has to clear her way through.
 
-Yarn never catches anything by itself: use it to cut off a mouse or slow a dog down, then touch the prey to catch it.
+Boxes never catch anything by themselves: use them to cut off a mouse or slow a dog down, then touch the prey to catch it.
 
 ## What Mimi catches
 
@@ -35,10 +35,10 @@ One kind at a time: when the last one is caught, the next, harder kind appears.
 | Bagged fish | 1, 2, 5, 6 | Stays still. Orange, red and white, or violet. |
 | Bell ball | 3, 4 | Stays still. Yellow with blue, pink or purple stripes. |
 | Wind-up chick | 1 to 4 | Trundles slowly straight on and turns when something is in the way. Never notices Mimi. |
-| Pigeon | 3, 4, 7, 8 | Struts about. Now and then it flutters over a single ball or block, but never over two in a row. Out of reach in the air. |
-| Frog | 7 to 10 | Hops away when Mimi comes near, a little slower than her. Can't get past yarn. |
-| Laser dot | 5, 6, 9, 10 | Holds still for a few seconds, blinks, then turns up somewhere else. Yarn doesn't hold it. |
-| Mouse | 5 to 10 | Runs from Mimi exactly as fast as she does and never tires. Cut it off with yarn. |
+| Pigeon | 3, 4, 7, 8 | Struts about. Now and then it flutters over a single box or block, but never over two in a row. Out of reach in the air. |
+| Frog | 7 to 10 | Hops away when Mimi comes near, a little slower than her. Can't get past boxes. |
+| Laser dot | 5, 6, 9, 10 | Holds still for a few seconds, blinks, then turns up somewhere else. Boxes don't hold it. |
+| Mouse | 5 to 10 | Runs from Mimi exactly as fast as she does and never tires. Cut it off with boxes. |
 
 They are listed from easiest to hardest. Each kind behaves the same, at the same pace, in every room.
 
@@ -50,26 +50,25 @@ None of the ten rooms has any of these for now. The rules for them are still the
 
 - `bowl: true`: a full food bowl turns up now and then and gives back a lost heart.
 - `nip: true`: catnip turns up now and then and lets Mimi bowl dogs over for a while.
-- `B` on the map: a cardboard box, which hides Mimi while she sits still in it.
 
 ## The dogs
 
 Each breed has its own brain, after one of the enemies in Bad Ice Cream. Speeds are shares of Mimi's, who runs at 5 tiles a second.
 The key is the character that puts the dog on a room's map in `levels.js`.
 
-| Dog | Key | After | Speed | Brain | What it does about yarn |
+| Dog | Key | After | Speed | Brain | What it does about boxes |
 |---|---|---|---|---|---|
-| Bulldog | `1` | Troll | 0.85 | Straight on until something is in the way, then always right, so it walks squares. Never looks for Mimi. | Can't break it |
-| Puppy | `2` | Black and white cow | 0.6 | Straight on until something is in the way, then any way at all. Never looks for Mimi. | Can't break it |
-| Pug | `6` | Blue cow | 0.65 | Chases her by the shortest open way, and wanders when there is none. | Can't break it |
-| Dalmatian | `7` | Yellow cow | 0.9 | The same, but fast. | Can't break it |
-| Dachshund | `3` | Orange squid | 0.6 | Goes straight for her. | One ball at a time, in three goes of 0.5 s |
-| German shepherd | `4` | Green squid | 0.7 | Chases her by the shortest open way. | If there is no open way, growls for 1 s, smashes every ball around it, and needs 1 s to find her again |
+| Bulldog | `1` | Troll | 0.85 | Straight on until something is in the way, then always right, so it walks squares. Never looks for Mimi. | Can't break them |
+| Puppy | `2` | Black and white cow | 0.6 | Straight on until something is in the way, then any way at all. Never looks for Mimi. | Can't break them |
+| Pug | `6` | Blue cow | 0.65 | Chases her by the shortest open way, and wanders when there is none. | Can't break them |
+| Dalmatian | `7` | Yellow cow | 0.9 | The same, but fast. | Can't break them |
+| Dachshund | `3` | Orange squid | 0.6 | Goes straight for her. | One box at a time, in three goes of 0.5 s |
+| German shepherd | `4` | Green squid | 0.7 | Chases her by the shortest open way. | If there is no open way, growls for 1 s, smashes every box around it, and needs 1 s to find her again |
 | Border collie | `5` | Blue squid | 0.85 | Goes straight for her. | Winds up for 1.5 s, destroys the whole row, recovers for 0.5 s |
-| Beagle | `8` | Pot creature | 0.6 and 0.9 | Wanders for 6 s, then its tail goes up and it chases for 6 s, over and over. | Can't break it |
-| Greyhound | `9` | Log man | 0.7 and 1.5 | Wanders until it sees her down a clear row or column, yips, and charges until something is in the way. Then it stands still for 0.45 s. | Can't break it or see through it |
-| Poodle | `a` | Duck | 0.5 and 1.25 | Chases her by the shortest way, jumps included. | Jumps over single balls. Two thick stops it |
-| Jack Russell | `b` | Jumping ball tower | 0.65 and 0.7 | Hops after her by the shortest open way. | If there is no open way, tunnels under it |
+| Beagle | `8` | Pot creature | 0.6 and 0.9 | Wanders for 6 s, then its tail goes up and it chases for 6 s, over and over. | Can't break them |
+| Greyhound | `9` | Log man | 0.7 and 1.5 | Wanders until it sees her down a clear row or column, yips, and charges until something is in the way. Then it stands still for 0.45 s. | Can't break them or see through them |
+| Poodle | `a` | Duck | 0.5 and 1.25 | Chases her by the shortest way, jumps included. | Jumps over single boxes. Two thick stops it |
+| Jack Russell | `b` | Jumping ball tower | 0.65 and 0.7 | Hops after her by the shortest open way. | If there is no open way, tunnels under them |
 
 The terrier's tunnel shows as a bump of earth. It comes up two or three tiles from Mimi, or right under her if she has sat still for 1.5 seconds.
 The bump shakes for 0.8 seconds before it does, so there is time to get away.
@@ -111,7 +110,7 @@ To try any dogs, add `?dogs=pug,terrier`: they take the place of the dogs in eve
 
 ## Layout
 
-- `public/src/game.js`: the rules (movement, yarn, dog behaviour). No drawing, so it can be tested.
+- `public/src/game.js`: the rules (movement, boxes, dog behaviour). No drawing, so it can be tested.
 - `public/src/levels.js`: rooms as 13 x 11 text maps, one character per tile. Start here to add a level.
 - `public/src/pix.js`: the small pixel-drawing toolkit the art is made with.
 - `public/src/sprites.js`: characters and items.

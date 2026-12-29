@@ -120,6 +120,7 @@ function yowl() {
   g.connect(out.sound); for (const n of [o, wob]) { n.start(at); n.stop(at + .6); }
 }
 const seq = (notes, gap, len, vol, type, wait = 0) => notes.forEach((n, i) => tone(hz(n), ac.currentTime + wait + i * gap, len, vol, type));
+const torn = n => { for (let i = 0; i < n; i++) puff(1500 - i * 130, ac.currentTime + i * .03, .035, .24); }; // cardboard ripping
 const AFTER = .3; // jingles let the chime of the last catch ring first
 const FX = {
   treat: e => CATCH[e.kind](ac.currentTime), pounce: e => CATCH[e.kind](ac.currentTime),
@@ -129,15 +130,16 @@ const FX = {
   nip: () => [72, 76, 74, 79, 76, 84, 79, 88, 84, 91].forEach((n, i) => tone(hz(n), ac.currentTime + i * .045, .13, .12, 'lead', hz(n + 1))), // giddy: every note slides up a little
   swish: () => tone(260, ac.currentTime, .2, .09, 'triangle', 1300), ghost: () => seq([76, 81, 86], .13, .5, .035, 'sine'),
   hit: yowl,
-  // each ball of a row pops a little higher than the one before
-  ball: e => tone(hz(62 + e.n * 2), ac.currentTime, .06, .09, 'triangle', hz(69 + e.n * 2)), wind: () => tone(700, ac.currentTime, .16, .08, 'triangle', 260), dud: () => tone(150, ac.currentTime, .06, .07, 'triangle'),
-  // dogs and yarn: a low growl first, then one ball gone, a whole row, or everything around
-  warn: () => tone(95, ac.currentTime, .35, .12, 'triangle', 130), burst: () => seq([50, 57], .05, .1, .09), rip: () => seq([62, 58, 54, 50], .04, .09, .08), 
+  // boxes: a soft thump on the floor, each one of a row a little higher than the one before. Taken back, the flaps fold in: flap-flap
+  lay: e => { tone(hz(57 + e.n * 2), ac.currentTime, .07, .12, 'triangle', hz(50 + e.n * 2)); puff(620 + e.n * 45, ac.currentTime, .035, .14); },
+  wind: () => { for (const [t, f] of [[0, 1100], [.055, 800]]) puff(f, ac.currentTime + t, .045, .26); tone(420, ac.currentTime, .13, .07, 'triangle', 210); }, dud: () => tone(150, ac.currentTime, .06, .07, 'triangle'),
+  // dogs and boxes: a low growl first, then one box torn open, a whole row, or everything around
+  warn: () => tone(95, ac.currentTime, .35, .12, 'triangle', 130), burst: () => { torn(3); seq([50, 57], .05, .1, .09); }, rip: () => { torn(7); seq([62, 58, 54, 50], .04, .09, .08); },
   smash: () => { for (const t of [0, .13]) { tone(330, ac.currentTime + t, .09, .16, 'triangle', 150); puff(900, ac.currentTime + t, .07, .3); } tone(140, ac.currentTime + .13, .3, .13, 'triangle', 45); }, // the shepherd's woof-woof
   scratch: () => { for (const t of [0, .06]) puff(1700, ac.currentTime + t, .04, .22); }, thud: () => tone(120, ac.currentTime, .12, .13, 'triangle', 55),
   // the terrier: quick digging, a rumble where it is about to come up, and out it pops
   dig: () => { for (let i = 0; i < 5; i++) puff(700 + i % 2 * 300, ac.currentTime + i * .1, .06, .25); }, rumble: () => { for (let i = 0; i < 5; i++) tone(80 + i * 6, ac.currentTime + i * .14, .1, .13, 'triangle', 60); }, pop: () => tone(240, ac.currentTime, .1, .13, 'triangle', 620),
-  bonk: () => tone(180, ac.currentTime, .18, .12, 'square', 70), hide: () => tone(420, ac.currentTime, .1, .07, 'triangle', 240), box: () => tone(160, ac.currentTime, .12, .07, 'sawtooth', 80),
+  bonk: () => tone(180, ac.currentTime, .18, .12, 'square', 70),
   spot: () => seq([57, 62], .09, .12, .07), scent: () => seq([55, 60], .14, .3, .05), // the greyhound's yip, and the beagle's howl
   wave: e => { if (e.n) seq([67, 72, 76, 79], .075, .18, .13, 'lead', AFTER); },
   win: () => { seq([67, 64, 67, 72, 76, 74, 76, 79], .11, .24, .16, 'lead', AFTER); seq([48, 52, 55, 60], .22, .3, .16, 'triangle', AFTER); for (const n of [72, 76, 79, 84]) bell(hz(n), ac.currentTime + AFTER + .9, .9, .06); }, // Mimi's call, all the way up

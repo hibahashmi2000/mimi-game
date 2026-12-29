@@ -239,62 +239,18 @@ export const moundSprite = f => memo('mound' + f, () => {
   return big(r, false);
 });
 
-// ---- Mimi on the title screen only: a large drawing with one paw on her yarn, in the same coat, eyes and yarn colours ----
-const PORTRAIT = [
-  '.................................###....................',
-  '................................#lll#...................',
-  '...............................#lllls#..................',
-  '..................###..........#lllll#..................',
-  '.................#lll#........#llppll#..................',
-  '................#lllls#.......#llpppll#.................',
-  '................#lplll#.......#llppplll#................',
-  '...............#llppll#......#llpppppll#................',
-  '..............#llppplll#######llllllllll#...............',
-  '..............#llpppplllllddlddlllmmmmmmm#..............',
-  '..............#llppppllddlddlddmmmmmmmmmm#..............',
-  '..............#llplllllddmddmmdmmmmmmmmmmm#.............',
-  '.............#lllmmmmmmddmmdmmdmmmmmmmmmmmm#............',
-  '.............#mmmmmmmmmmdmmdmmmmmmmmmmmmmdd#............',
-  '.............#mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm#...........',
-  '.............#mmmmmmmmmmmmmmmmmmmmeeeeemmmmm#...........',
-  '............#mmmmmmmmmmmmmmmwmmmmee###eemmddd#..........',
-  '............#mmmmmmeeeeemmmwwwmmme#####emmmdd#....#.....',
-  '............#ddmmmee###eemmwwwmmme#####emmmmm#.###......',
-  '............#mmmmme#####emmwwwwmme#####emmmm###.........',
-  '............#mmmmme#####emwwwwwwmee###eemmmmss#.........',
-  '............#ddmmme#####emwwwwwwwweeeeempppmss#.........',
-  '............#dmmmmee###eewwwwwwwwwwwwmmppppms#..........',
-  '............#mmmmmmeeeeewwwwnnnwwwwwwwmmpppss######.....',
-  '........#######mmmmmmmwwwwwwwnwwwwwwwwmmmmsss#..........',
-  '............#mmmmppmmwwwwww#w#w#wwwwwwmmmsss#...........',
-  '.............#mmppppmwwwwwww#w#wwwwwwmmmsss#............',
-  '.............#smpppmmwwwwwwwwwwwwwwwmmssss#.............',
-  '............###smmmmmmwwwwwwwwwwwwwssssss#..............',
-  '..........##...#ssmmmmmmwwwwwwwwwssssss##...............',
-  '.........#......#sssssssssssssssssss###s#..........###..',
-  '.................##sssssssssssssssssmmmm#.........#lll#.',
-  '...................###########sssmmmmmmms#.......#lllll#',
-  '.......................#mddmmmmwwmmmmmmmms#......#lllll#',
-  '......................#dmmddmmwwwwmmmmmmms#......#smlmm#',
-  '...................II#mddmm#mmwwwwmmmmmmmdd#......#mmmm#',
-  '..................IAR#mmdm#I#wwwwwmmmmmmdds#......#dddd#',
-  '.................IRRA#mmm#II#wwwwwmmmmmmmmss#.....#mddd#',
-  '................IDARDR###DII#wwww#mmdd#mmmdd#....#dmms#.',
-  '................IRRHRARDRIDI#wwww#mddd#mmddd#...##ddms#.',
-  '................IRHDRRDRDDDI#mwww#mmmm#mmsss####mmddd#..',
-  '..IIIII.........IADRADRAADII#mwww#mmdd#mssss#mddmmssd#..',
-  '.IRRRRRII.......IDRARRARDIDI.#sww#mddd#ssss#sssddsss#...',
-  'IRRIIIRRRI......IDARDADDIDDI..#ss#mmmm#sss#dsssdds##....',
-  'IRI...IRRI.......IDDIDDIDDI....###mmmm############......',
-  'IRI....IRRI......IIIDDIDDI........####..................',
-  'IRRII...IRRII.IIIRRIIIIII...............................',
-  '.IRRRI..IRRRRIRRRRI.....................................',
-  '..IRRI...IIRRRRRII......................................',
-  '...II......IIIII........................................'];
-export const portraitSprite = blink => memo(`portrait${blink}`, () => {
-  const r = new Pix(PORTRAIT[0].length, PORTRAIT.length);
-  r.art(0, 0, PORTRAIT, { ...M, H: '#ffffff', A: '#f08a99', R: C.yarn[1], D: C.yarn[2], I: C.yarn[3] });
-  if (blink) for (const [x, y] of [[21, 20], [36, 18]]) { for (const [i, w, h] of [[2, 5, 7], [3, 7, 5]]) r.rect(x - i, y - (h >> 1), w, h, M.m); r.art(x - 3, y + 1, ['#.....#', '.#####.'], M); }
+// ---- The title screen only: a cat's face as one bold line, as if drawn on the cardboard with a thick pen ----
+export const FACE_W = 60, FACE_H = 41;
+export const outlineSprite = blink => memo(`outline${blink}`, () => {
+  const r = new Pix(FACE_W, FACE_H), mid = (FACE_W - 1) / 2, two = (x, y, w, h) => { r.rect(x, y, w, h, INK); r.rect(FACE_W - x - w, y, w, h, INK); };
+  const head = (x, y) => (Math.abs(x - mid) / 22.6) ** 2.2 + (Math.abs(y - 24) / 16) ** 2.2 <= 1;
+  const ear = (x, y) => { const d = Math.abs(x - mid), t = (y - 2) / 15; return y >= 2 && y < 20 && d > 15.4 - t * 10 + (y < 3) && d < 18.6 + t * 3 - (y < 3); }; // an ear with a rounded tip, its outer edge nearly straight
+  const inside = (x, y) => head(x, y) || ear(x, y), near = [[0, 1], [1, 0], [0, -1], [-1, 0], [0, 2], [2, 0], [0, -2], [-2, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  for (let y = 0; y < FACE_H; y++) for (let x = 0; x < FACE_W; x++) if (inside(x, y) && near.some(([a, b]) => !inside(x + a, y + b))) r.px(x, y, INK);
+  if (blink) { two(17, 23, 7, 2); two(16, 22, 2, 2); two(23, 22, 2, 2); } else { two(18, 19, 5, 8); two(19, 18, 3, 10); }
+  two(28, 27, 2, 3); two(27, 27, 1, 2); two(29, 30, 1, 2); two(25, 32, 4, 2); two(24, 31, 2, 2); // nose and a small smile
+  two(2, 24, 9, 2); two(3, 30, 9, 2); // whiskers
+  two(29, 11, 1, 5); two(24, 11, 2, 4); // a tabby's stripes
   return big(r, false, 1);
 });
 
@@ -379,22 +335,21 @@ export const bagSprite = (f, hue = 0, k = 2) => memo(`bag${f}${hue}${k}`, () => 
 const ITEMS = {
   bowl: r => r.art(1, 2, ['....######....', '..##olomoo##..', '.#oloomololo#.', '#wooloomoolow#', '#lwwwwwwwwwwd#', '#lmmmmmmmmmmd#', '#lmmmmwwmmmmd#', '.#lmmmwwmmmd#.', '.#lmmmmmmmmd#.', '..#dddddddd#..', '..##########..'], { '#': INK, o: C.oak[2], l: C.sky[0], m: C.sky[1], d: C.sky[2], w: '#fffaf0' }),
   nip: r => r.art(1, 1, ['......##......', '.....#vV#.....', '.....#Vv#.....', '..##.#vV#.##..', '.#ll##Vv##ll#.', '.#mll####lmm#.', '..#mm#ll#mm#..', '.##d#lmmm#d##.', '#ll##mmmm##ll#', '#mlml#mm#lmlm#', '.#mmmd##dmmm#.', '..##d#mm#d##..', '....##mm##....', '.....####.....'], { '#': '#0f2010', l: C.leaf[0], m: C.leaf[1], d: C.leaf[2], v: '#a678c8', V: '#d5b0ec' }),
-  box: r => r.art(0, 2, ['...##########...', '.##oooooooooo##.', '#l#oooooooooo#m#', '#ll##########mm#', '.##llllttllll##.', '..#mmmmttmmmm#..', '..#mmmmttmmmm#..', '..#mmmmmmmmmm#..', '..#mmmmmmmmmm#..', '..#mmmmmmmmmm#..', '..#mmmmmmmmmm#..', '..#ssssssssss#..', '..############..'], { '#': INK, l: '#efc98c', m: '#d6a05a', s: '#b0783c', o: '#55301f', t: '#fbe8c4' }),
   heart: r => r.art(1, 2, ['..###....###..', '.#llm#..#mmm#.', '#lwlmm##mmmmm#', '#llmmmmmmmmmd#', '#lmmmmmmmmmmd#', '#mmmmmmmmmmdd#', '.#mmmmmmmmdd#.', '..#mmmmmmdd#..', '...#mmmmdd#...', '....#mmdd#....', '.....#dd#.....', '......##......'], { '#': INK, l: '#ffb6c8', m: '#f0799a', d: '#c4517a', w: '#ffffff' }),
   clock: r => { r.art(1, 1, ['.##........##.', '#oo########oo#', '#o##......##o#'], { '#': INK, o: C.honey[1] }); r.ell(7.5, 8.5, 6.4, 6.4, INK); r.orb(7.5, 8.5, 5.4, 5.4, C.honey); r.ell(7.5, 8.5, 3.8, 3.8, '#fffaf0'); r.rect(7, 6, 1, 3, INK); r.rect(7, 8, 3, 1, INK); },
-  yarn, // the ball: three sets of strands wound over each other
 };
-const Y = C.yarn;
-function strands(r, x0, y0, w, h, inside) { // lays wound yarn wherever inside(x, y) says so
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inside(x, y)) {
-    const u = x - y, over = Math.abs(u) < 4, k = (over ? x + y : u + 40) % 4; // a band of strands crosses over the ones beneath
-    r.px(x0 + x, y0 + y, Math.abs(u) === 4 ? Y[2] : k === 0 ? Y[2] : k === 2 ? (over ? Y[0] : '#f08a99') : Y[1]);
-  }
-}
-function yarn(r) {
-  const inside = (x, y, q) => (x - 6.5) ** 2 + (y - 6.5) ** 2 <= q * q;
-  r.ell(7.5, 7.5, 7.4, 7.4, Y[3]); strands(r, 1, 1, 14, 14, (x, y) => inside(x, y, 6.7));
-  r.paint(() => { for (let y = 0; y < 14; y++) for (let x = 0; x < 14; x++) if (inside(x, y, 6.7) && !inside(x + 1.6, y + 2, 6.9)) r.px(x + 1, y + 1, (x + y) % 3 ? Y[2] : '#7f1f3a'); });
-  r.rect(4, 3, 3, 1, '#ffe3e2'); r.rect(3, 4, 1, 2, '#ffe3e2');
-}
 export const item = (k, n = 2) => memo(`i${k}${n}`, () => { const r = new Pix(16, 16); ITEMS[k](r); return big(r, false, n); });
+// Mimi's cardboard box, its two flaps closed: ten rows of top above eight of front. It fills its tile and is only two rows taller, so it hides nothing behind it.
+export const boxSprite = () => memo('box', () => {
+  const r = new Pix(16, 18), [l, m, s, h] = C.card;
+  r.rr(0, 0, 16, 18, INK);
+  r.rect(1, 1, 14, 8, l); r.rect(1, 1, 1, 8, h); r.rect(7, 1, 1, 8, s); r.rect(8, 1, 1, 8, h); // left flap, seam, right flap
+  r.rect(1, 9, 14, 1, s); r.rect(1, 10, 14, 6, m); r.rect(1, 16, 14, 1, s);
+  return big(r);
+});
+// The same box folded flat, on its way back to Mimi
+export const flatSprite = () => memo('flat', () => {
+  const r = new Pix(16, 9), [l, m, s] = C.card;
+  r.rr(0, 0, 16, 9, INK); r.rect(1, 1, 14, 6, l); r.rect(1, 7, 14, 1, s); r.rect(1, 4, 14, 1, m);
+  return big(r);
+});
