@@ -94,7 +94,10 @@ See README.md for controls and what each file does.
   (`SCARE`, `GHOST` in `game.js`). Everything stays solid, no see-through fades. No screen shake, fast flicker or buzzer.
 - One near-black warm outline (`INK`; only Mimi's boxes have a slightly lighter brown one), three tones per material from the palette `C` in `tiles.js`,
   clean shapes instead of speckle or gradients, warm rather than neon colours.
-- Shadows fall straight down, as in Bad Ice Cream: a strip a quarter of a tile deep right below boxes, furniture, the top wall and the title box (`FALL` in `render.js`), and a small oval under animals and things on the floor. Never to the side.
+- Shadows fall straight down, as in Bad Ice Cream, never to the side: a strip a quarter of a tile deep right below boxes, furniture, the top wall and the title box (`FALL` in `render.js`).
+  The strip follows the piece: square under boxes, a cut corner under cupboards and hedges, round under armchairs, the couch, the fountain and the cat tree (`strip` and `ROUND`).
+  Mimi, dogs, prey and things on the floor stand on a round shadow a bit wider than their feet, clearly visible below them (`oval`). All lie on the floor in one even tone, under boxes and furniture;
+  only a jumping poodle and a flying pigeon cast theirs on what they pass over. The ghost has none.
 - Furniture shows its top and its front. Neighbouring blocks join into one counter, table or hedge.
 
 ## Interface
