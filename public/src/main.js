@@ -1,7 +1,7 @@
 import { Game, DIRS } from './game.js';
 import { LEVELS as ROOMS, SAMPLES, DOGS, swapDogs } from './levels.js';
 import { LESSONS, SHOWN, Lesson } from './lessons.js';
-import { View, drawTitle, VW, VH } from './render.js';
+import { View, drawTitle } from './render.js';
 import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite } from './sprites.js';
 import { T, C, UI, frame, paws, sign } from './tiles.js';
 import { play, music, turn, unlock } from './audio.js';
@@ -179,11 +179,11 @@ function fit() {
   $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = '';
   const side = matchMedia('(max-height:480px) and (orientation:landscape)').matches; // panels sit beside the board
   const { clientWidth, clientHeight } = document.documentElement, rim = parseFloat(getComputedStyle($('stage').parentElement).paddingLeft) * 2;
-  const k = Math.max(.5, Math.min((clientWidth - (side ? 376 : rim)) / VW, (clientHeight - (side ? rim : rim + seen('hud') + seen('tray') + seen('touch'))) / VH));
+  const k = Math.max(.5, Math.min((clientWidth - (side ? 376 : rim)) / view.vw, (clientHeight - (side ? rim : rim + seen('hud') + seen('tray') + seen('touch'))) / view.vh));
   const even = Math.floor(k * dpr * 2 + .02) / 2 / dpr, s = even / k > .85 ? even : k; // the art's pixels are two wide, so in half steps each fills whole screen pixels and all lines are equally thick. Worth a slightly smaller room
   view.size(Math.ceil(s * dpr));
-  $('game').style.width = VW * s + 'px'; $('game').style.height = VH * s + 'px'; $('game').style.imageRendering = 'auto';
-  if (!side) $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = VW * s + 'px';
+  $('game').style.width = view.vw * s + 'px'; $('game').style.height = view.vh * s + 'px'; $('game').style.imageRendering = 'auto';
+  if (!side) $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = Math.max(matchMedia('(max-width:620px)').matches ? 296 : 464, view.vw * s) + 'px'; // as wide as the room, but never too narrow for what the bar over it holds
 }
 addEventListener('resize', fit);
 

@@ -1,4 +1,4 @@
-// Every room is a 13 x 11 grid, and everything in it takes up whole tiles.
+// A room is a grid, 13 x 11 unless its map is larger or smaller (see SIZE), and everything in it takes up whole tiles.
 //   #  block        f  a still catch
 //   M  Mimi         1 to 9, a, b  a dog, by its key in DOGS          space  open floor
 //   o  a cardboard box that is there from the start, just like one Mimi laid down
@@ -7,8 +7,12 @@
 // Kinds come in the order of KINDS, easiest first, at most three a room. From room to room there is more prey, and harder kinds.
 // The dogs do it by breed: each place has two rooms, the first with one new dog, the second with one dog more.
 // max: critters out at once. par: seconds for the speed star.
+// at: on a wave, the tiles its catches start on, as [x, y]. They are all there when the wave starts. Without it, still catches fill every f,
+// and n of a moving kind turn up at random places, at most max at once. Rooms are easiest to lay out in the level studio, studio.html.
 // bowl: true and nip: true make food bowls and catnip turn up now and then. No room has them for now.
-export const W = 13, H = 11;
+export const W = 13, H = 11; // the usual size of a room
+export const SIZE = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16]; // how many tiles a room can have, across and down. Larger, and they get too small on a phone. An even width has no middle column
+export const ROW = 32; // tiles are numbered y * ROW + x, whatever the size of the room
 export const KINDS = ['fish', 'bell', 'chick', 'pigeon', 'frog', 'dot', 'mouse'];
 export const STILL = ['fish', 'bell']; // these never move: a wave of them fills every f on the map
 export const MIMI = 5; // tiles a second
@@ -63,7 +67,7 @@ export const PACE = {
   dot: { rest: 2.4 }, // cherry. rest: how long it holds still
   mouse: { speed: 1.9, sense: 3.1 }, // pear. This is its walk: it always runs exactly as fast as Mimi, so only a box or a corner stops it
 };
-const ROOMS = [
+export const ROOMS = [
   { name: 'Kitchen 1', theme: 'kitchen', max: 2, par: 60,
     waves: [
       { kind: 'fish' },
@@ -266,7 +270,7 @@ const BREED = Object.fromEntries(Object.entries(DOGS).map(([kind, d]) => [d.key,
 const PIECE = Object.fromEntries(Object.entries(PIECES).map(([kind, p]) => [p.key, kind]));
 // Reads a room's map. A set piece must have its full size on it, or this fails and says where.
 export function build(r) {
-  const L = { ...r, blocks: [], pieces: [], boxes: [], treats: [], dogs: [] }, taken = new Set();
+  const L = { ...r, w: r.map[0].length, h: r.map.length, blocks: [], pieces: [], boxes: [], treats: [], dogs: [] }, taken = new Set();
   r.map.forEach((row, y) => [...row].forEach((c, x) => {
     if (c === '#') L.blocks.push([x, y]);
     else if (c === 'o') L.boxes.push([x, y]);
@@ -283,12 +287,12 @@ export function build(r) {
       L.pieces.push({ kind, x, y, w, h });
     } else if (c !== ' ') throw new Error(`${r.name}: nothing has the key ${c}, at ${x},${y}`);
   }));
-  L.waves = r.waves.map(w => ({ n: L.treats.length, ...w })); // a still wave uses every f on the map
+  L.waves = r.waves.map(w => w.at ? { ...w, n: w.at.length } : { n: L.treats.length, ...w }); // a still wave uses every f on the map
   return L;
 }
 export const LEVELS = ROOMS.map(build), SAMPLES = SHOWROOM.map(build);
 // The same room with other dogs, to try a breed out: they start where its own dogs do, then on the other side of the room.
 export const swapDogs = (L, kinds) => {
-  const spots = L.dogs.flatMap(([, x, y]) => [[x, y], [W - 1 - x, y]]).filter(([x, y], i, l) => l.findIndex(q => q[0] === x && q[1] === y) === i);
+  const spots = L.dogs.flatMap(([, x, y]) => [[x, y], [L.w - 1 - x, y]]).filter(([x, y], i, l) => l.findIndex(q => q[0] === x && q[1] === y) === i);
   return { ...L, dogs: kinds.map((kind, i) => [kind, ...spots[i % spots.length]]) };
 };
