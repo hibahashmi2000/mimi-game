@@ -33,7 +33,7 @@ One kind at a time: when the last one is caught, the next, harder kind appears.
 | Catch | Rooms | How it behaves |
 |---|---|---|
 | Bagged fish | 1, 2, 5, 6 | Stays still. Orange, red and white, or violet. |
-| Bell ball | 3, 4 | Stays still. Yellow with blue, pink or purple stripes. |
+| Bell ball | 3, 4 | Stays still. Small, yellow with a blue, pink or purple stripe. |
 | Wind-up chick | 1 to 4 | Trundles slowly straight on and turns when something is in the way. Never notices Mimi. |
 | Pigeon | 3, 4, 7, 8 | Struts about. Now and then it flutters over a single box or block, but never over two in a row. Out of reach in the air. |
 | Frog | 7 to 10 | Hops away when Mimi comes near, a little slower than her. Can't get past boxes. |
