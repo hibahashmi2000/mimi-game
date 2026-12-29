@@ -72,6 +72,13 @@ h2{font-size:30px;text-transform:uppercase}
 .title h1,.title h1 span{--heft:0}.title h1{font-family:"Darumadrop One",Dekko,system-ui,sans-serif;position:relative;white-space:nowrap;text-align:center;font-size:calc(var(--u)*92);line-height:.9;color:var(--light);text-shadow:var(--ring)}
 .title .list{position:relative}
 @media(max-width:900px){#menu.title{--u:min((100vh - 230px)/580,100vw/590);padding-top:64px}} /* the name is as wide as the screen, so it stands below the switches */
+/* On a desktop the picture fills the height, and the name lies over it in the middle of the screen, plain white without an outline, with the buttons side by side below it, on the box */
+@media(min-width:901px) and (min-height:481px){
+#menu.title{--u:min(100vh/560,100vw/640)}
+#spot,.title h1,.title .list{position:absolute;left:50%;transform:translateX(-50%)}
+#spot{top:calc(50% - var(--u)*264)}
+.title h1{top:50%;transform:translate(-50%,-50%);font-size:calc(var(--u)*76);color:#fff;text-shadow:0 .03em .16em color-mix(in srgb,var(--ink) 45%,transparent)}
+.title .list{top:calc(50% + var(--u)*64);flex-direction:row-reverse}.title .list button{width:clamp(170px,var(--u)*160,220px);padding:0;white-space:nowrap}}
 
 /* Choose a room: five numbered tiles a row on every screen */
 .levels .card{width:min(700px,100%)}
