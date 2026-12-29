@@ -150,7 +150,7 @@ To see every set piece, add `?pieces`: three test rooms take the place of the te
 - `public/src/music.js`: the tunes, written as text. Start here to change a melody.
 - `public/src/audio.js`: plays the tunes and makes the sound effects.
 
-The font is M PLUS Rounded 1c, kept in `public/fonts/` with its licence (SIL Open Font License).
+The fonts are Darumadrop One (the name on the title screen) and Dekko (everything else), kept in `public/fonts/` with their licences (SIL Open Font License).
 
 ## Live site
 

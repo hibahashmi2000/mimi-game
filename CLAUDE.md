@@ -117,7 +117,8 @@ See README.md for controls and what each file does.
 ## Interface
 
 - Colours are dusty blue and cocoa brown, neutral and calm. Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige, and no pink theme. Frames and signs are pixel art.
-- The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
+- Two handwritten fonts, both the user's choice, in `public/fonts/`: Darumadrop One for the game's name on the title screen only, always in lowercase there ("mimi mayhem"), and Dekko for all other text, the numbers and the title screen's buttons included. M PLUS Rounded 1c was used before and not liked.
+  Both have a single weight, so nothing is bold: a word that must stand out gets the interface's brown (`--key`). Dekko is thin and small, so `size-adjust` in `style.css` shows it larger than its font-size says. Its digits differ in width, so the score and the clock give each digit a cell (`digits` in `main.js`).
 - No frame round the room: its own walls are its edge. Only the bars above and below it, the menus and the buttons have frames, and the bars are exactly as wide as the room.
 - The bar under the room shows one picture for each wave and nothing else, no numbers and no count of catches: in colour once the wave has started, a faint solid outline until then.
 - No captions or messages over a room while it is played, and no "+5" when Mimi catches something: points show only in the score in the corner.
@@ -159,6 +160,6 @@ See README.md for controls and what each file does.
 
 - The save key in the browser is still `mimi-yarn-chase`, from the game's first name. Never change it, or everyone loses their stars.
 - `game.js` holds rules only and never draws, so it can be tested without a browser.
-- All art is drawn in code (`pix.js`, `sprites.js`, `tiles.js`). There are no image files. The font is the only asset.
+- All art is drawn in code (`pix.js`, `sprites.js`, `tiles.js`). There are no image files. The two fonts are the only assets.
 - The room is shown at a size where each of the art's pixels fills whole screen pixels, if that costs at most 15% of its size (`fit` in `main.js`). Otherwise equal lines come out unequal.
 - Check interface changes on desktop, a portrait phone and a landscape phone; each has its own layout in `style.css`.
