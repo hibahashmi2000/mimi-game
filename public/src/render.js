@@ -66,6 +66,7 @@ export class View {
     const to = G.pos(G.mimi); // boxes on their way home slide along the floor to Mimi, folded flat
     for (const f of this.fx) if (f.k === 'home') { const t = Math.max(0, f.t / f.life), x = f.x + (to.x - f.x) * t, y = f.y + (to.y - f.y) * t; this.shadow(b, x, y, 28); put(flatSprite(), X(x), Y(y) + 12); }
     for (const { x, y } of G.boxes) { // their shadows, like the furniture's, only where there is floor beside them
+      b(X(x), Y(y), T, T, SHADE); // under the box itself: it shows at the cut corners
       const l = G.box(x - 1, y) ? 0 : 4; if (G.clear(x, y + 1)) b(X(x) + l, Y(y) + T, T - l, 5, SHADE); if (G.clear(x + 1, y)) b(X(x) + T, Y(y) + 4, 4, T + (G.clear(x, y + 1) ? 1 : -4), SHADE);
     }
     const list = [], add = (y, f) => list.push([y, f]);
