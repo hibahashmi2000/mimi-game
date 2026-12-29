@@ -1,6 +1,6 @@
 import { W, H, DOGS } from './levels.js';
 import { SCARE, GHOST } from './game.js';
-import { mimiSprite, outlineSprite, FACE_W, FACE_H, scaredSprite, ghostSprite, dogSprite, moundSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite, boxSprite, flatSprite, item } from './sprites.js';
+import { mimiSprite, outlineSprite, FACE_W, FACE_H, scaredSprite, ghostSprite, dogSprite, moundSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite, boxSprite, SIDE_ROWS, flatSprite, item } from './sprites.js';
 import { T, UP, INK, C, UI, block, walls, floor, hero, roundShade } from './tiles.js';
 import { Pix, memo } from './pix.js';
 
@@ -51,7 +51,7 @@ export class View {
   start(game) { this.game = game; this.fx = []; this.bg = document.createElement('canvas'); this.bg.width = VW; this.bg.height = VH; room(this.bg.getContext('2d'), game.level); this.blocks = look(game.level); }
   event(e) {
     if (e.type === 'home') e.boxes.forEach((q, i) => this.fx.push({ k: 'home', x: q.x, y: q.y, t: -.02 * i, life: .22 }));
-    if (['burst', 'rip', 'smash', 'scratch'].includes(e.type)) for (const q of e.boxes) for (let i = 0; i < (e.type === 'scratch' ? 3 : 7); i++) this.bit(q.x, q.y, C.card[i % 3]);
+    if (['burst', 'rip', 'smash', 'scratch'].includes(e.type)) for (const q of e.boxes) for (let i = 0; i < (e.type === 'scratch' ? 3 : 7); i++) this.bit(q.x, q.y, [C.card[0], C.card[1], C.tape[0]][i % 3]);
     if (e.type === 'swish') this.fx.push({ k: 'ring', t: 0, life: .4 });
     const c = { pounce: '#fff', bowl: '#ffd25e', treat: C.sky[0], bonk: '#fff', dive: '#95683f', pop: '#95683f' }[e.type];
     if (c) for (let i = 0; i < (e.type === 'treat' ? 4 : 7); i++) this.bit(e.x, e.y, c);
@@ -75,7 +75,7 @@ export class View {
     for (const k of ['bowl', 'nip']) if (G[k] && (G[k].t > 2 || Math.floor(now * 8) % 2)) add(G[k].y, () => { this.shadow(b, G[k].x, G[k].y, 26); put(item(k), X(G[k].x), Y(G[k].y)); const s = Math.floor(now * 6) % 4; for (const [i, a, c] of [[0, 3, 4], [1, 27, 8], [2, 24, 26], [3, 5, 24]]) if (s === i) { b(X(G[k].x) + a - 2, Y(G[k].y) + c, 5, 1, '#fff'); b(X(G[k].x) + a, Y(G[k].y) + c - 2, 1, 5, '#fff'); } });
     for (const q of G.boxes) add(q.y, () => { // each box lands with one small hop, and shakes while a dog works on it
       const hop = Math.sin(Math.min(1, (G.time - q.at) / .14) * Math.PI) * 8, dug = G.dogs.some(d => d.dig?.x === q.x && d.dig.y === q.y);
-      put(boxSprite(), X(q.x) + (dug ? Math.floor(now * 12) % 2 * 2 : 0), Y(q.y) - 4 - hop);
+      put(boxSprite(G.box(q.x, q.y + 1)), X(q.x) + (dug ? Math.floor(now * 12) % 2 * 2 : 0), Y(q.y) - SIDE_ROWS * 2 - hop);
     });
     for (const c of G.critters) {
       const p = G.pos(c), flip = c.dir.x < 0 || (c.flip && !c.dir.x); c.flip = flip;
@@ -105,7 +105,7 @@ export class View {
     if (d.kind === 'terrier') return Math.sin(d.p * Math.PI) * 7;
     if (!DOGS[d.kind].jump) return 0;
     const G = this.game, from = G.box(d.x, d.y), to = G.box(d.x + d.mv.x, d.y + d.mv.y), a = d.p * Math.PI;
-    return 18 * (from ? Math.cos(a / 2) : to ? Math.sin(a / 2) : 0);
+    return 20 * (from ? Math.cos(a / 2) : to ? Math.sin(a / 2) : 0);
   }
   dog(b, put, d, p, now) {
     const B = DOGS[d.kind], u = d.under, digs = d.dig && !B.tears, still = (!d.mv && !digs && !u) || d.stun || d.wait > 0;
@@ -150,11 +150,11 @@ export function drawTitle(c, w, h, box, face, k, blink) {
   b(0, F - 7, w, 7, UI.line); b(0, F - 6, w, 5, UI.paper); b(0, F - 2, w, 1, UI.edge[1]);
   for (let y = 0; y < (h - F) / 16; y++) for (let x = -1; x < w / 16 + 1; x++) b(x * 16 + mid % 16 - 8, F + y * 16, 16, 16, (x + y) % 2 ? UI.floor[0] : UI.floor[1]);
   // the box: the same as in the rooms, only big. LID: how much of its top is seen
-  const W = r - x, D = e - y, LID = 9, [l, m, s, lit] = C.card, seam = x + Math.floor(W / 2);
+  const W = r - x, D = e - y, LID = 9, [l, m, s, line] = C.card, [t, fold] = C.tape, tx = x + Math.round(W / 2) - 7;
   b(x + 3, e, W, 3, SHADE); b(r, y + LID, 3, D - LID, SHADE);
-  b(x + 1, y, W - 2, D, INK); b(x, y + 1, W, D - 2, INK);
+  b(x + 1, y, W - 2, D, line); b(x, y + 1, W, D - 2, line);
   b(x + 1, y + 1, W - 2, LID - 1, l); b(x + 1, y + LID, W - 2, D - LID - 1, m); b(x + 1, y + LID, W - 2, 1, s); b(x + 1, e - 3, W - 2, 2, s);
-  b(x + 1, y + 1, 1, LID - 1, lit); b(seam, y + 1, 1, LID - 1, s); b(seam + 1, y + 1, 1, LID - 1, lit); // the two flaps meet in the middle
+  b(tx, y + 1, 14, LID - 1, t); b(tx, y + LID + 1, 14, 4, fold); // the tape over the two flaps
   const p = Math.max(1, Math.floor(Math.min((face[2] - face[0]) / FACE_W, (face[3] - face[1]) / FACE_H)));
   g.drawImage(outlineSprite(blink), Math.round((face[0] + face[2] - FACE_W * p) / 2), Math.round((face[1] + face[3] - FACE_H * p) / 2), FACE_W * p, FACE_H * p);
 }

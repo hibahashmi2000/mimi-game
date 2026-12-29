@@ -339,17 +339,20 @@ const ITEMS = {
   clock: r => { r.art(1, 1, ['.##........##.', '#oo########oo#', '#o##......##o#'], { '#': INK, o: C.honey[1] }); r.ell(7.5, 8.5, 6.4, 6.4, INK); r.orb(7.5, 8.5, 5.4, 5.4, C.honey); r.ell(7.5, 8.5, 3.8, 3.8, '#fffaf0'); r.rect(7, 6, 1, 3, INK); r.rect(7, 8, 3, 1, INK); },
 };
 export const item = (k, n = 2) => memo(`i${k}${n}`, () => { const r = new Pix(16, 16); ITEMS[k](r); return big(r, false, n); });
-// Mimi's cardboard box, its two flaps closed: ten rows of top above eight of front. It fills its tile and is only two rows taller, so it hides nothing behind it.
-export const boxSprite = () => memo('box', () => {
-  const r = new Pix(16, 18), [l, m, s, h] = C.card;
-  r.rr(0, 0, 16, 18, INK);
-  r.rect(1, 1, 14, 8, l); r.rect(1, 1, 1, 8, h); r.rect(7, 1, 1, 8, s); r.rect(8, 1, 1, 8, h); // left flap, seam, right flap
-  r.rect(1, 9, 14, 1, s); r.rect(1, 10, 14, 6, m); r.rect(1, 16, 14, 1, s);
+// Mimi's cardboard box, closed with packing tape and seen from a little lower than straight above. Every top is the same drawing: exactly one tile
+// with a dark outline and a light brown line along its bottom, so rows and columns always line up. SIDE_ROWS: the rows of its side that show below the top.
+// more: another box stands right below it and hides its side, so only the lowest box of a column shows one.
+export const SIDE_ROWS = 4;
+export const boxSprite = more => memo('box' + !!more, () => {
+  const r = new Pix(16, 16 + SIDE_ROWS), [l, m, , line] = C.card, [side, fold] = C.side;
+  r.rect(0, 0, 16, more ? 16 : 16 + SIDE_ROWS, line); r.rect(1, 1, 14, 14, l); r.rect(1, 15, 14, 1, m);
+  r.rect(6, 1, 4, 15, C.tape[0]); // the tape lies over the light line
+  if (!more) { r.rect(1, 16, 14, SIDE_ROWS - 1, side); r.rect(6, 16, 4, SIDE_ROWS - 2, fold); }
   return big(r);
 });
 // The same box folded flat, on its way back to Mimi
 export const flatSprite = () => memo('flat', () => {
-  const r = new Pix(16, 9), [l, m, s] = C.card;
-  r.rr(0, 0, 16, 9, INK); r.rect(1, 1, 14, 6, l); r.rect(1, 7, 14, 1, s); r.rect(1, 4, 14, 1, m);
+  const r = new Pix(16, 9), [l, , s, line] = C.card;
+  r.rr(0, 0, 16, 9, line); r.rect(1, 1, 14, 6, l); r.rect(1, 7, 14, 1, s); r.rect(6, 1, 4, 6, C.tape[0]);
   return big(r);
 });
