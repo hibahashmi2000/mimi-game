@@ -270,7 +270,9 @@ export const flatPiece = (rule, m, dir) => memo(`f${rule}${dir}${JSON.stringify(
 // ---- Interface: dusty blue and cocoa ----
 // Every interface colour is here, so a new theme is one new line. line: outlines and text. frame: panel borders. edge, btn: plain buttons.
 // go: the main button. hole: hollows and padlock pictures. paper: panels. page: background and its pattern. floor: the title room. soft: quiet text. pale: text on dark.
-export const UI = { line: '#33282a', frame: ['#a98775', '#7b5a4b', '#573c31'], edge: ['#eef4f8', '#bfd2df', '#8aa7ba'], btn: ['#dbe7ef', '#c6d8e4'], go: ['#6c4d40', '#5e4135'], hole: '#46312a', paper: '#f8fafb', page: ['#c6d8e3', '#d3e1ea'], floor: ['#bf9c86', '#b38f79'], soft: '#6d5b55', pale: '#dbe7ef' };
+export const UI = { line: '#33282a', frame: ['#a98775', '#7b5a4b', '#573c31'], edge: ['#eef4f8', '#bfd2df', '#8aa7ba'], btn: ['#dbe7ef', '#c6d8e4'], go: ['#6c4d40', '#5e4135'], hole: '#46312a', paper: '#f8fafb', page: ['#c6d8e3', '#d3e1ea'], floor: ['#bf9c86', '#b38f79'], soft: '#6d5b55', pale: '#dbe7ef',
+  // dusk: the title picture. glow: the light on the wall, from its middle outwards. rim: light round the silhouettes. cat, box: their darkness, top and bottom. stroke, face: the lines inside
+  dusk: { glow: ['#ffedc0', '#fddc9e', '#efb87c'], shade: '#38323f', rim: '#fff7dc', cat: ['#2b2026', '#332529'], box: ['#4a342b', '#3a2824'], stroke: '#66504c', face: '#a58a7c', tongue: '#c4807c' } };
 // 9-slice frames. panel: a frame round paper. btn: a plain button. go: the main one. shut: a locked room.
 export const frame = kind => {
   const [fl, fm, fd] = UI.frame, r = new Pix(24, 24);

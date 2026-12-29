@@ -57,12 +57,13 @@ h2{font-size:30px}
 .stars{display:flex;justify-content:center;gap:3px}
 .stars i{width:28px;height:26px;background:var(--nostar) 0 0/100% 100%;image-rendering:pixelated}.stars i.on{background-image:var(--star)}
 
-/* Title: everything lies on one big cardboard box, which is drawn on the canvas behind it. --k is the size of one of its pixels */
-#menu.title{padding:0;overflow:hidden}
-#room{position:fixed;left:0;top:0}
-.crate{position:relative;margin:auto;width:min(700px,100vw - 28px);padding:calc(var(--k)*15) 16px calc(var(--k)*7);display:flex;flex-direction:column;align-items:center;gap:calc(var(--k)*3)}
-#face{width:calc(var(--k)*60);height:calc(var(--k)*41)}
-.title h1{margin-bottom:calc(var(--k)*5);text-align:center;font-size:min(96px,13vh);line-height:.98;color:#fff;-webkit-text-stroke:.2em var(--ink);paint-order:stroke fill;filter:drop-shadow(0 .06em 0 var(--deep))}
+/* Title: the picture is drawn on a canvas behind everything, Mimi and her box within #spot. --u is the size of one of the picture's own units (480 x 550). The name lies over her lap, wider than the picture when it is on one line */
+#menu.title{--u:min(1.5px,(100vh - 196px)/550,100vw/630);padding:16px 0 24px;overflow:hidden;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#room{position:fixed;left:0;top:0;width:100%;height:100%;image-rendering:auto}
+.title .scene{position:relative;width:calc(var(--u)*480);height:calc(var(--u)*550);flex:none}
+#spot{position:absolute;inset:0}
+.title h1{position:absolute;left:50%;top:calc(var(--u)*268);transform:translateX(-50%);white-space:nowrap;text-align:center;font-size:calc(var(--u)*88);line-height:.98;color:var(--light);-webkit-text-stroke:.2em var(--ink);paint-order:stroke fill}
+.title .list{position:relative}
 
 /* Choose a room: five numbered tiles a row on every screen */
 .levels .card{width:min(700px,100%)}
@@ -96,7 +97,7 @@ h2{font-size:30px}
 .result .row{padding:0 4px}.result .row button{flex:1 1 0;max-width:210px;padding:0;white-space:nowrap}
 
 @media(max-width:620px){
-#menu.title{padding:58px 0 0}.title h1{font-size:min(19vw,13vh)}.title h1 span{display:block}
+#menu.title{--u:min((100vh - 236px)/550,100vw/480);padding-top:56px}.title h1 span{display:block}
 .rooms{gap:6px;padding:0;margin:18px 0 16px}.room{height:84px;border-width:7px;gap:6px}.room b{font-size:28px}.room .stars{height:14px;gap:1px}.room .stars i{width:14px;height:13px}.lock{width:14px;height:16px}
 main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#lives canvas{width:24px;height:24px}#score,#time{font-size:18px;letter-spacing:0}#score{min-width:max-content}#time{gap:2px}#time canvas{width:22px;height:22px}#slots canvas{width:22px;height:22px}
 #menu{padding:10px}.card{padding:10px 4px}h2{font-size:26px}
@@ -108,7 +109,7 @@ main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#lives canvas{w
 #touch{position:fixed;left:0;bottom:6px;padding:0 12px;pointer-events:none}#touch>*{pointer-events:auto}#pad{width:150px;height:150px}#touch button{width:80px;height:80px;margin:0 0 0 4px}
 #menu{padding:8px}.card{padding:2px 8px}
 #switches{top:auto;right:24px;bottom:22px}#menu.levels+#switches{right:max(24px,calc(50vw - 318px));bottom:max(18px,calc(50vh - 138px))} /* the top corner belongs to the title there, and Choose a room fills the screen, so they sit in its card */
-.crate{flex-direction:row;justify-content:center;width:min(600px,100vw - 232px);gap:min(24px,2vw);padding-inline:8px}.title h1{font-size:min(17vh,8vw)}.title h1 span{display:block}.title .list{gap:8px}.title .list button{width:min(240px,30vw);height:46px}#menu.title+#switches{right:12px;top:12px;bottom:auto}
+#menu.title{--u:min((100vh - 26px)/550,(100vw - 330px)/480);flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--u)*50 + 24px);padding:0}.title .list button{width:min(240px,30vw);height:46px}#menu.title+#switches{right:12px;top:12px;bottom:auto}
 .levels h2{font-size:24px}.levels .row button{height:46px}.rooms{gap:10px;margin:14px 0 12px}.room{height:86px;gap:5px}.room b{font-size:32px}
 .pause .plain{margin:4px 0}.result .stars i{width:42px;height:39px}.face{width:51px;height:39px;margin-top:6px}.result .stars{margin:6px 0}.card.result{width:min(700px,100%)}.scores{margin:8px auto 12px}.card p{margin:6px auto}
 .help .card{padding:0}.say{padding:4px 10px 8px}.say h2{font-size:22px}.help .row{padding:8px}.help .row button{width:112px;height:46px}}

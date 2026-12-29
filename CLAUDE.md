@@ -108,7 +108,7 @@ See README.md for controls and what each file does.
   (`SCARE`, `GHOST` in `game.js`). Everything stays solid, no see-through fades. No screen shake, fast flicker or buzzer.
 - One near-black warm outline (`INK`; only Mimi's boxes have a slightly lighter brown one), three tones per material from the palette `C` in `tiles.js`,
   clean shapes instead of speckle or gradients, warm rather than neon colours.
-- Shadows fall straight down, as in Bad Ice Cream, never to the side: a strip a quarter of a tile deep right below boxes, furniture, the top wall and the title box (`FALL` in `render.js`).
+- Shadows fall straight down, as in Bad Ice Cream, never to the side: a strip a quarter of a tile deep right below boxes, furniture and the top wall (`FALL` in `render.js`).
   The strip follows the piece: square under boxes, a cut corner under cupboards and hedges, round under armchairs, the couch, the fountain, the well and the cat tree (`strip` and `ROUND`).
   Mimi, dogs, prey and things on the floor stand on a round shadow a bit wider than their feet, clearly visible below them (`oval`). All lie on the floor in one even tone, under boxes and furniture;
   only a jumping poodle and a flying pigeon cast theirs on what they pass over. The ghost has none.
@@ -119,9 +119,14 @@ See README.md for controls and what each file does.
 - Colours are dusty blue and cocoa brown, neutral and calm. Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige, and no pink theme. Frames and signs are pixel art.
 - The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
 - No captions or messages over a room while it is played, and no "+5" when Mimi catches something: points show only in the score in the corner.
-- Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures. The title screen is one big cardboard box, taped like the ones in the rooms, standing in a plain room, with everything on it: a cat's face, the name and the two buttons (`drawTitle` in `render.js`).
-  One big shape that carries the title is an idea from Bad Ice Cream's title screen, but nothing of its art or lettering is copied. The face is only an outline (`outlineSprite` in `sprites.js`), one bold dark line as if drawn with a thick pen: ears, eyes, nose, a small smile, whiskers and three stripes, no fill and no shading. It blinks. Keep it simple.
-  On a landscape phone the face is to the left of the name and buttons. Pause is a small panel with a plain list.
+- Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures.
+- The title screen is one picture (`title.js`), the user's own idea: Mimi against the light, sitting up straight on an upside-down cardboard box, its flaps open and splayed on the floor, licking her raised paw.
+  - It is the only art that is not pixel art: clean cartoon strokes, with gradients and a glow. The rules for pixels, tones and glows above are for the rooms. Its buttons and switches keep their pixel frames.
+  - Mimi and the box are dark silhouettes with a thin rim of light round the outside, and only a few lighter strokes inside (closed eyes, stripes, ears, toes). Keep it shadowy: no fur colours, no cardboard brown.
+  - Behind them are the blue striped wallpaper, a warm round glow on the wall, and dusk towards the edges. Its colours are `UI.dusk` in `tiles.js`.
+  - The name lies over her lap and the top of the box, and must never cover her face or the raised paw. The buttons stand below the box; on a landscape phone they are to the right of the picture.
+  - She gives three slow licks, then rests for two seconds, and her tail sways a little. With less motion it holds still, tongue on paw.
+- Pause is a small panel with a plain list.
 - The panels after a room, won or lost, look the same and stay short: Mimi's face under the title (happy if it was won, one tear if it was lost), stars if it was won, total score and best score in two rows, two buttons. No explaining text.
 - Of two buttons side by side, the main one is on the right (Next room, Try again, Next).
 - Buttons in one list or row are all the same size. The main one differs by colour only.
@@ -157,6 +162,6 @@ See README.md for controls and what each file does.
 
 - The save key in the browser is still `mimi-yarn-chase`, from the game's first name. Never change it, or everyone loses their stars.
 - `game.js` holds rules only and never draws, so it can be tested without a browser.
-- All art is drawn in code (`pix.js`, `sprites.js`, `tiles.js`). There are no image files. The font is the only asset.
+- All art is drawn in code (`pix.js`, `sprites.js`, `tiles.js`, `title.js`). There are no image files. The font is the only asset.
 - The room is shown at a size where each of the art's pixels fills whole screen pixels, if that costs at most 15% of its size (`fit` in `main.js`). Otherwise equal lines come out unequal.
 - Check interface changes on desktop, a portrait phone and a landscape phone; each has its own layout in `style.css`.

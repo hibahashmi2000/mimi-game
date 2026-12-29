@@ -1,7 +1,8 @@
 import { Game, DIRS } from './game.js';
 import { LEVELS as ROOMS, SAMPLES, DOGS, STILL, swapDogs } from './levels.js';
 import { LESSONS, SHOWN, Lesson } from './lessons.js';
-import { View, drawTitle, VW, VH } from './render.js';
+import { View, VW, VH } from './render.js';
+import { drawTitle, HELD } from './title.js';
 import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite } from './sprites.js';
 import { T, C, UI, frame, paws, sign } from './tiles.js';
 import { play, music, turn, unlock } from './audio.js';
@@ -26,7 +27,7 @@ const store = () => { if (!kennel.length && !showroom) try { localStorage.setIte
 const root = document.documentElement.style;
 for (const k of ['btn', 'go', 'shut', 'panel']) root.setProperty('--' + k, `url(${frame(k)})`);
 for (const k of ['cat', 'happy', 'sad', 'star', 'nostar', 'lock']) root.setProperty('--' + k, `url(${sign(k)})`);
-for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], deep: C.card[2], soft: UI.soft, pale: UI.pale, hole: UI.hole })) root.setProperty('--' + k, v);
+for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], light: UI.dusk.rim, soft: UI.soft, pale: UI.pale, hole: UI.hole })) root.setProperty('--' + k, v);
 document.body.style.background = `url(${paws()}) 0 0 / 168px`; document.body.style.imageRendering = 'pixelated';
 const paint = (c, s) => { c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
 const copy = s => paint(document.createElement('canvas'), s);
@@ -101,8 +102,8 @@ function show(kind, html) { scene = null; menu.className = kind; menu.innerHTML 
 function leave() { mode = 'menu'; game = null; music('menu'); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true; }
 function title() {
   leave();
-  show('title', `<canvas id="room"></canvas><div class="crate"><i id="face" role="img" aria-label="A cat's face drawn on a cardboard box"></i>
-    <div class="front"><h1>Mimi <span>Mayhem</span></h1><div class="list"><button class="go" data-do="levels">Play</button><button data-do="help">How to play</button></div></div></div>`);
+  show('title', `<canvas id="room"></canvas><div class="scene"><i id="spot" role="img" aria-label="Mimi licking her paw on an upturned box, against the light"></i><h1>Mimi <span>Mayhem</span></h1></div>
+    <div class="list"><button class="go" data-do="levels">Play</button><button data-do="help">How to play</button></div>`);
 }
 function levels() {
   leave();
@@ -203,10 +204,9 @@ function hud() {
 }
 function loop(t) {
   const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock += dt;
-  if ($('room')) { // whole art pixels, as many as fit
-    const { innerWidth: w, innerHeight: h } = window, k = Math.max(3, Math.min(6, Math.floor(Math.min(w / 90, h / 125)))), art = e => { const r = e.getBoundingClientRect(); return [r.left / k, r.top / k, r.right / k, r.bottom / k]; };
-    menu.style.setProperty('--k', k + 'px');
-    drawTitle($('room'), Math.ceil(w / k), Math.ceil(h / k), art(menu.querySelector('.crate')), art($('face')), k * devicePixelRatio, !calm && clock % 4 > 3.85); $('room').style.width = Math.ceil(w / k) * k + 'px';
+  if ($('room')) {
+    const { innerWidth: w, innerHeight: h, devicePixelRatio: k } = window, { x, y, width, height } = $('spot').getBoundingClientRect();
+    drawTitle($('room'), Math.round(w * k), Math.round(h * k), { x: x * k, y: y * k, width: width * k, height: height * k }, calm ? HELD : clock);
   }
   if (scene) {
     if (!calm) playScene(dt);
