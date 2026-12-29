@@ -206,7 +206,7 @@ function loop(t) {
   const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock += dt;
   if ($('room')) {
     const { innerWidth: w, innerHeight: h, devicePixelRatio: k } = window, { x, y, width, height } = $('spot').getBoundingClientRect();
-    drawTitle($('room'), Math.round(w * k), Math.round(h * k), { x: x * k, y: y * k, width: width * k, height: height * k }, calm ? HELD : clock);
+    drawTitle($('room'), Math.round(w * k), Math.round(h * k), { x: x * k, y: y * k, width: width * k, height: height * k }, calm ? HELD : Math.floor(clock * 30) / 30); // 30 pictures a second are plenty for a soft shadow
   }
   if (scene) {
     if (!calm) playScene(dt);
