@@ -1,4 +1,4 @@
-import { LEVELS, DOGS, PIECES, MIMI, STILL, PACE, W, H } from './levels.js';
+import { LEVELS, DOGS, PIECES, MIMI, STILL, PACE, W, H, ROW } from './levels.js';
 
 export const DIRS = { up: { x: 0, y: -1, n: 'up' }, down: { x: 0, y: 1, n: 'down' }, left: { x: -1, y: 0, n: 'left' }, right: { x: 1, y: 0, n: 'right' } };
 const D4 = Object.values(DIRS), CLOCK = [DIRS.up, DIRS.right, DIRS.down, DIRS.left];
@@ -7,12 +7,11 @@ export const SCARE = .6, GHOST = 1.2; // seconds: a caught Mimi stands frightene
 export const TURN = .06, SAT = .15; // seconds: a key held this long after turning Mimi also moves her, and how long she must be still before a key only turns her
 export const BURN = 3, EMBERS = 3, VENT = 1; // seconds: until a campfire has burned the box on it, how long it only smoulders once a box is taken off it, and until a vent has blown a box away
 const LAY = .035, GONE = .25, FLUTTER = 3; // seconds between one box of a row and the next, seconds a laser dot is nowhere while it jumps, and a pigeon's flying speed
-const key = (x, y) => y * W + x;
-const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+const key = (x, y) => y * ROW + x;
 
 export class Game {
   constructor(index, rnd = Math.random, L = LEVELS[index]) {
-    this.level = L;
+    this.level = L; this.w = L.w ?? W; this.h = L.h ?? H;
     Object.assign(this, { index, rnd, time: 0, score: 0, lives: 3, lay: null, events: [], state: 'play', hits: 0, caught: null,
       swish: 0, zoom: 0, safe: 0, critters: [], timers: [], bowl: null, nip: null, bowlIn: L.bowl ? 14 : Infinity, nipIn: L.nip ? 18 : Infinity, spawnIn: 0 });
     this.solid = new Set();
@@ -37,8 +36,9 @@ export class Game {
     this.wave = n;
     this.kind = w.kind; this.left = w.n;
     const still = STILL.includes(w.kind);
-    this.treats = still ? L.treats.map(([x, y]) => ({ x, y, kind: w.kind, hue: (Math.min(x, W - 1 - x) + y) % 3 })) : []; // the colours are left-right symmetrical, like the room
+    this.treats = still ? (w.at || L.treats).map(([x, y]) => ({ x, y, kind: w.kind, hue: (Math.min(x, this.w - 1 - x) + y) % 3 })) : []; // the colours are left-right symmetrical, like the room
     this.toSpawn = still ? 0 : w.n;
+    if (!still) for (const [x, y] of w.at || []) this.spawn(this.bare(x, y) && this.gap(this.actor(x, y), this.mimi) >= 1 ? { x, y } : undefined); // a place that is taken by now is swapped for another
     while (this.critters.length < L.max && this.spawn());
     this.emit('wave', { n });
   }
@@ -46,7 +46,7 @@ export class Game {
   dog(kind, x, y) { return Object.assign(this.actor(x, y, kind), { wait: 0, stun: 0, why: '', alert: 0, pause: 0, charging: false, dazed: false, dig: null, hop: null, chasing: false, mood: 0, under: null, again: 0 }); } // only the scenes in How to play make a dog wait
   pos(e) { return { x: e.x + (e.mv ? e.mv.x * e.p : 0), y: e.y + (e.mv ? e.mv.y * e.p : 0) }; }
   tile(e) { const p = this.pos(e); return { x: Math.round(p.x), y: Math.round(p.y) }; }
-  open(x, y) { return inside(x, y) && !this.solid.has(key(x, y)); }
+  open(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h && !this.solid.has(key(x, y)); }
   box(x, y) { return this.boxes.find(b => b.x === x && b.y === y); }
   clear(x, y) { return this.open(x, y) && !this.box(x, y); }
   fire(x, y) { return this.fires.find(f => f.x === x && f.y === y); }
@@ -57,7 +57,7 @@ export class Game {
 
   // How many steps it is from each tile to tx, ty. From an arrow there is only one way on. way: 1 to walk there, -1 to walk from there, 0 to take no notice of arrows.
   distances(tx, ty, blocked, way = 1) {
-    const d = new Int16Array(W * H).fill(-1), q = [[tx, ty]];
+    const d = new Int16Array(ROW * this.h).fill(-1), q = [[tx, ty]];
     d[key(tx, ty)] = 0;
     for (let i = 0; i < q.length; i++) {
       const [x, y] = q[i];
@@ -75,7 +75,7 @@ export class Game {
   freeTile(far = 5, ok = 'bare') {
     let best = null, bd = -1;
     for (let i = 0; i < 14; i++) {
-      const x = Math.floor(this.rnd() * W), y = Math.floor(this.rnd() * H);
+      const x = Math.floor(this.rnd() * this.w), y = Math.floor(this.rnd() * this.h);
       if (!this[ok](x, y)) continue;
       const d = Math.abs(x - this.mimi.x) + Math.abs(y - this.mimi.y);
       if (d >= far && this.rnd() < .4) return { x, y };
@@ -83,8 +83,8 @@ export class Game {
     }
     return best;
   }
-  spawn() {
-    const dot = this.kind === 'dot', t = this.toSpawn && this.freeTile(5, dot ? 'plain' : 'bare'), wait = PACE[this.kind]?.rest ?? 0;
+  spawn(place) {
+    const dot = this.kind === 'dot', t = this.toSpawn && (place || this.freeTile(5, dot ? 'plain' : 'bare')), wait = PACE[this.kind]?.rest ?? 0;
     if (!t) return false;
     this.toSpawn--;
     this.critters.push(Object.assign(this.actor(t.x, t.y, this.kind), { rest: dot ? wait * (.7 + .3 * this.rnd()) : 0, due: wait * this.rnd(), balk: 0, gone: 0, hue: Math.floor(this.rnd() * 3) }));
@@ -350,7 +350,7 @@ export class Game {
     const m = this.mimi;
     if (m.still >= B.sat && this.open(m.x, m.y)) return m;
     const far = this.distances(d.x, d.y, null, 0), near = this.distances(m.x, m.y, this.laid());
-    const pick = ok => { let best = null; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const n = far[key(x, y)]; if (n >= 0 && this.clear(x, y) && ok(x, y) && !(best?.n <= n)) best = { x, y, n }; } return best; };
+    const pick = ok => { let best = null; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const n = far[key(x, y)]; if (n >= 0 && this.clear(x, y) && ok(x, y) && !(best?.n <= n)) best = { x, y, n }; } return best; };
     const by = (x, y) => Math.abs(x - m.x) + Math.abs(y - m.y);
     return pick((x, y) => near[key(x, y)] === 2 || near[key(x, y)] === 3) || pick((x, y) => by(x, y) === 2 || by(x, y) === 3) || pick((x, y) => by(x, y) > 1);
   }

@@ -56,6 +56,7 @@ See README.md for controls and what each file does.
 - No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi. None of them rests between chases.
 - Waves go from easy to hard, and there is more prey from room to room. The tests check this.
 - Every kind of catch has one pace and one behaviour in all rooms (`PACE` in `levels.js`). Never make the same kind faster or sharper in later rooms.
+  The same goes for dogs. A room differs only in which pieces it has, how many, and where they start.
 - Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor
   (a food bowl), never loose fish. The treats are goldfish in knotted plastic bags of water, one bag filling one tile,
   and never on a tile right above a block, which would hide the fish. The fish are orange, red and white, or violet (black was too dull).
@@ -114,20 +115,38 @@ See README.md for controls and what each file does.
   only a jumping poodle and a flying pigeon cast theirs on what they pass over. The ghost has none.
 - Furniture shows its top and its front. Neighbouring blocks join into one counter, table or hedge.
 
+## Level studio
+
+- `/studio.html`: the user lays out rooms there, sees how hard they are, and pastes the copied text into the chat. Put that text into `ROOMS` as it is, then change the tests and
+  these notes where the new layout breaks an old rule: the user's layout wins, but say which rule it broke.
+- It never offers speeds or behaviour, only which pieces there are and where they start. Rooms are chosen in a dropdown, not tabs, as there will be more of them. Nothing in it may assume ten rooms.
+- A room's setting (`theme`) is its floor, walls, blocks and music, always all four together. A room whose setting no longer fits its name is called "Room 1, garden"; players never see the name.
+- Placed catches (`at` on a wave) are all there when the wave starts. Rooms the user has not laid out yet still have moving catches at random places (`n`, `max`).
+- It must always show what the game has. Its lists of pieces and dogs come from `PIECES` and `DOGS`, its pictures from the game's own art. Whoever adds or changes a piece, dog or catch also gives it its words
+  in `studio.js`, and adds what it means for Mimi to the score and the check in `rules.js`.
+- The user's plans are kept in their browser (`mimi-studio`), for one address only. If the format of a room changes, `renew` in `draft.js` must carry old plans over, and say in `news` what changed in them. Never let a plan be dropped or changed silently.
+- The difficulty score (`score` in `rules.js`) is an estimate by plain arithmetic, no simulation. When it feels wrong to the user in play, change `WEIGHTS`, nothing else.
+
 ## Interface
 
 - Colours are dusty blue and cocoa brown, neutral and calm. Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige, and no pink theme. Frames and signs are pixel art.
-- The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
+- Two handwritten fonts, both the user's choice, in `public/fonts/`: Darumadrop One for the game's name on the title screen only, always in lowercase there ("mimi mayhem"), and Dekko for all other text, the numbers, the title screen's buttons and the level studio included. M PLUS Rounded 1c was used before and not liked.
+  Both have a single weight, so nothing is bold: a word that must stand out gets the interface's brown (`--key`). Dekko is thin and small, so `size-adjust` in `style.css` shows it larger than its font-size says, and a thin line round its letters makes all of it a bit heavier (`--heft`), never the name on the title screen.
+  Dekko's digits differ in width, so the score and the clock give each digit a cell (`digits` in `main.js`).
+  The title of every panel (Paused, won, lost, Choose a room, each How to play step) is in capitals; buttons and other text are not.
+- No frame round the room: its own walls are its edge. Only the bars above and below it, the menus and the buttons have frames, and the bars are exactly as wide as the room, unless a narrow room leaves too little space for what they hold.
+- The bar under the room shows one picture for each wave and nothing else, no numbers and no count of catches: in colour once the wave has started, a faint solid outline until then. The wave being played has a glossy blue frame round its picture, as high as the bar, and a matching rounded arrow that floats above the bar, over the room's bottom wall and never over its floor (`mark` and `point` in `tiles.js`), after a picture the user gave. A small flat triangle inside the bar was tried first.
 - No captions or messages over a room while it is played, and no "+5" when Mimi catches something: points show only in the score in the corner.
 - Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures.
 - The title screen is one picture (`title.js`), the user's own idea: a lamp somewhere behind us throws the shadow of Mimi on the wall. She sits on a plain, closed cardboard box, without flaps (they were tried and removed). No solid cat or box is in the room.
   - The box's closed, flat top must show on both sides of her, or it looks open, and nobody can sit on an open box. So her tail curls up beside her and never lies along the box. It is long and thick with loose fur along its edges, as in her photo.
-  - It is the only art that is not pixel art, and it must look like a real shadow, not a cartoon. The rules for pixels, tones and see-through things above are for the rooms. Its buttons and switches keep their pixel frames.
+  - It is the only art that is not pixel art, and it must look like a real shadow, not a cartoon. The rules for pixels, tones and see-through things above are for the rooms. Its buttons keep their pixel frames.
   - The shadow never just ends: from the wall it bends over the skirting onto the floor and runs towards us, off the bottom edge of the screen, so that it clearly has a source. Its edges are blurred (`cast`), more so higher up on the wall, and it is multiplied with the room, so stripes and floor show through.
   - Nothing shows inside it: face details, outlines, a rim of light and a warm light behind her were all tried and removed. So was licking a raised paw, which looked unnatural.
   - Her outline is the real Mimi's (`MIMI`), traced from a photo the user gave: seen from behind, looking back over her shoulder. The photo cut off the edge of one ear, which is filled in, and the tail is drawn to match. Cartoon and made-up cats were tried and changed.
   - The room is the blue striped wallpaper, skirting and checked floor, a bit dimmer than the other menus and darkest in the corners. The colours are `shadow` and `dim` in `UI`.
   - The name stands above her head, and nothing covers her or the box. The buttons stand below, on the floor. On a landscape phone she is on the left, and the name above the buttons on the right, or she would be tiny.
+  - Play and How to play are framed buttons with words: icons in their place were tried and turned down. Only the music and sound switches are plain icons.
   - Her head sways very slightly and the tip of her tail moves. With less motion she holds still.
 - Pause is a small panel with a plain list.
 - The panels after a room, won or lost, look the same and stay short: Mimi's face under the title (happy if it was won, one tear if it was lost), stars if it was won, total score and best score in two rows, two buttons. No explaining text.
@@ -149,13 +168,15 @@ See README.md for controls and what each file does.
 - A box lands with a soft thump, each one of a row a little higher, folds up with a quick flap, and rips like cardboard when a dog breaks it.
 - Catches and finds are the clearest sounds and the music stays under them. Jingles wait until the last catch has rung.
 - Menu buttons tick when chosen, never on hover. The music is silent in the pause menu, on the panels after a room and while a lost life plays out.
-- Music and sounds have a switch each, in the corner of the menus and the pause screen, not in the bar over the room, which is too narrow on a phone. `M` and `N` always work.
+- Music and sounds have a switch each: beside the pause button in the bar over the room, where they also work while the game is paused, and in the corner of the menus. Like the pause button they are plain icons, without a button's frame. `M` and `N` always work.
 
 ## Grid rules
 
-- A room is 13 x 11 tiles of 32 px, plus a one-tile wall ring. Rooms are text maps in `public/src/levels.js`.
+- A room is 13 x 11 tiles of 32 px unless the user gives it another size (`SIZE` in `levels.js`: 7 to 16 both ways), plus a one-tile wall ring.
+  Its size is the size of its map. Never use `W` and `H` for a room's edges, only `w` and `h` of the level or game, and number tiles with `ROW`. Rooms are text maps in `public/src/levels.js`.
 - Blocks and critters fill one tile; items sit inside it. Block layouts, boxes and fish are left-right symmetrical.
-- The sizes of set pieces are in `PIECES`: table, fountain and bed 4 x 4, couch 4 x 2, cat tree 2 x 3, well and washing machine 2 x 2. In a room 13 tiles wide, a piece with an even width stands half a tile off the middle.
+- The sizes of set pieces are in `PIECES`: table, fountain and bed 4 x 4, couch 4 x 2, cat tree 2 x 3, well and washing machine 2 x 2. A piece with an even width in an odd room, or the other way round, stands half a tile off the middle, and that counts as centred.
+  A room can have none, one or several, of any kind and in any setting. Never write code that counts on exactly one, or on a kind going with a setting.
 - Dogs are drawn bulkier than Mimi.
 - A dog's collar is only as wide as its neck, never a band across the whole chest: 7 pixels for the bulldog, 5 for the others from the front (from the side 7 for the shepherd and pug too).
 - Rooms with a bulldog need blocks on the outer edge, or its squares go round the edge for ever and never through the middle. The tests check this.
@@ -165,6 +186,6 @@ See README.md for controls and what each file does.
 
 - The save key in the browser is still `mimi-yarn-chase`, from the game's first name. Never change it, or everyone loses their stars.
 - `game.js` holds rules only and never draws, so it can be tested without a browser.
-- All art is drawn in code (`pix.js`, `sprites.js`, `tiles.js`, `title.js`). There are no image files. The font is the only asset.
+- All art is drawn in code (`pix.js`, `sprites.js`, `tiles.js`, `title.js`). There are no image files. The two fonts are the only assets.
 - The room is shown at a size where each of the art's pixels fills whole screen pixels, if that costs at most 15% of its size (`fit` in `main.js`). Otherwise equal lines come out unequal.
 - Check interface changes on desktop, a portrait phone and a landscape phone; each has its own layout in `style.css`.

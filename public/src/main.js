@@ -1,10 +1,10 @@
 import { Game, DIRS } from './game.js';
-import { LEVELS as ROOMS, SAMPLES, DOGS, STILL, swapDogs } from './levels.js';
+import { LEVELS as ROOMS, SAMPLES, DOGS, swapDogs } from './levels.js';
 import { LESSONS, SHOWN, Lesson } from './lessons.js';
-import { View, VW, VH } from './render.js';
+import { View } from './render.js';
 import { drawTitle } from './title.js';
 import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite } from './sprites.js';
-import { T, C, UI, frame, paws, sign } from './tiles.js';
+import { T, UI, frame, paws, sign } from './tiles.js';
 import { play, music, turn, unlock } from './audio.js';
 import { upgrade, isOpen } from './save.js';
 
@@ -26,8 +26,9 @@ const store = () => { if (!kennel.length && !showroom) try { localStorage.setIte
 // Interface art: frames, paw prints behind everything, and small signs
 const root = document.documentElement.style;
 for (const k of ['btn', 'go', 'shut', 'panel']) root.setProperty('--' + k, `url(${frame(k)})`);
-for (const k of ['cat', 'happy', 'sad', 'star', 'nostar', 'lock']) root.setProperty('--' + k, `url(${sign(k)})`);
-for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], light: UI.name, soft: UI.soft, pale: UI.pale, hole: UI.hole })) root.setProperty('--' + k, v);
+for (const k of ['cat', 'happy', 'sad', 'star', 'nostar', 'lock', 'point', 'mark']) root.setProperty('--' + k, `url(${sign(k)})`);
+for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], light: UI.name, soft: UI.soft, pale: UI.pale, key: UI.frame[1], hole: UI.hole })) root.setProperty('--' + k, v);
+root.setProperty('--ring', Array.from({ length: 32 }, (_, i) => `${(Math.cos(i * Math.PI / 16) * .1).toFixed(3)}em ${(Math.sin(i * Math.PI / 16) * .1).toFixed(3)}em ${UI.line}`).join()); // the thick outline of the name. A text stroke has spikes at sharp corners
 document.body.style.background = `url(${paws()}) 0 0 / 168px`; document.body.style.imageRendering = 'pixelated';
 const paint = (c, s) => { c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
 const copy = s => paint(document.createElement('canvas'), s);
@@ -99,10 +100,10 @@ menu.addEventListener('pointermove', e => { // a new screen under a resting mous
 });
 const starRow = n => `<span class="stars" role="img" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 function show(kind, html) { scene = null; menu.className = kind; menu.innerHTML = html; (menu.querySelector('[data-first]') || menu.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); }
-function leave() { mode = 'menu'; game = null; music('menu'); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true; }
+function leave() { menu.after($('switches')); mode = 'menu'; game = null; music('menu'); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true; }
 function title() {
   leave();
-  show('title', `<canvas id="room"></canvas><h1>Mimi <span>Mayhem</span></h1><i id="spot" role="img" aria-label="The shadow of Mimi, sitting on a cardboard box"></i>
+  show('title', `<canvas id="room"></canvas><h1>mimi <span>mayhem</span></h1><i id="spot" role="img" aria-label="The shadow of Mimi, sitting on a cardboard box"></i>
     <div class="list"><button class="go" data-do="levels">Play</button><button data-do="help">How to play</button></div>`);
 }
 function levels() {
@@ -132,18 +133,16 @@ function step(n) { if (LESSONS[n]) help(n, n < shownStep); else if (mode === 'pa
 let shownStep = 0;
 function begin(i) {
   game = new Game(i, Math.random, kennel.length ? swapDogs(LEVELS[i], kennel) : LEVELS[i]); view.start(game); letGo(); shownLives = -1; mode = 'play'; scene = null; menu.innerHTML = '';
-  $('hud').hidden = $('tray').hidden = $('stage').hidden = false; $('touch').hidden = !touch;
+  $('pause').before($('switches')); $('hud').hidden = $('tray').hidden = $('stage').hidden = false; $('touch').hidden = !touch;
   music(game.level.theme, true); slots(); fit();
 }
-// The tray shows what this wave still needs: catches that lie still as a number, prey as one picture each.
+// The tray shows one picture for each wave, in the order they come: in colour once the wave has started, an outline until then. A frame and an arrow mark the wave being played.
 const CATCH = {
-  fish: ['bagged fish', () => bagSprite(0)], bell: ['bell balls', () => bellSprite(0)], chick: ['wind-up chicks', () => chickSprite(false, 1)], mouse: ['mice', () => mouseSprite(false, 0)], pigeon: ['pigeons', n => pigeonSprite(n % 3, false, 'stand')],
+  fish: ['bagged fish', () => bagSprite(0)], bell: ['bell balls', () => bellSprite(0)], chick: ['wind-up chicks', () => chickSprite(false, 1)], mouse: ['mice', () => mouseSprite(false, 0)], pigeon: ['pigeons', () => pigeonSprite(0, false, 'stand')],
   frog: ['frogs', () => frogSprite(false, 0)], dot: ['laser dots', () => dotSprite(1)],
 };
 function slots() {
-  const { kind, n } = game.level.waves[game.wave], pic = CATCH[kind][1], text = (t, id) => Object.assign(document.createElement('b'), { textContent: t, id });
-  $('slots').replaceChildren(text(`${game.wave + 1}/${game.level.waves.length}`, 'wave'), ...(STILL.includes(kind) ? [copy(pic(0)), text('', 'treats')]
-    : Array.from({ length: n }, (_, i) => Object.assign(copy(pic(i)), { className: 'prey' }))));
+  $('slots').replaceChildren(...game.level.waves.map(w => { const e = document.createElement('span'); e.append(copy(CATCH[w.kind][1]())); return e; }));
   $('slots').dataset.n = '';
 }
 function pause() {
@@ -169,7 +168,7 @@ menu.addEventListener('click', e => {
   ({ title, levels, resume, help: () => step(0) })[b.dataset.do]?.();
 });
 $('pause').addEventListener('click', () => { if (mode === 'play') { play({ type: 'tick' }); pause(); } });
-// The music and sound switches sit in the corner of every menu. The menu keeps the keyboard focus when they are clicked.
+// The music and sound switches sit in the corner of every menu, and beside the pause button in a room. The menu keeps the keyboard focus when they are clicked.
 function set(k, v) { save[k] = v; turn(k, v); $(k).replaceChildren(icon(k === 'music' ? (v ? NOTE : NONOTE) : (v ? ON : OFF))); $(k).setAttribute('aria-pressed', v); }
 function flip(k) { set(k, !save[k]); store(); play({ type: 'tick' }); }
 for (const k of ['music', 'sound']) { $(k).addEventListener('mousedown', e => e.preventDefault()); $(k).addEventListener('click', () => flip(k)); }
@@ -180,26 +179,26 @@ function fit() {
   $('game').style.width = $('game').style.height = '0'; // measure without the board, which could widen a phone's page
   $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = '';
   const side = matchMedia('(max-height:480px) and (orientation:landscape)').matches; // panels sit beside the board
-  const { clientWidth, clientHeight } = document.documentElement;
-  const k = Math.max(.5, Math.min((clientWidth - (side ? 376 : 28)) / VW, (clientHeight - (side ? 32 : 40 + seen('hud') + seen('tray') + seen('touch'))) / VH));
+  const { clientWidth, clientHeight } = document.documentElement, rim = parseFloat(getComputedStyle($('stage').parentElement).paddingLeft) * 2;
+  const k = Math.max(.5, Math.min((clientWidth - (side ? 376 : rim)) / view.vw, (clientHeight - (side ? rim : rim + seen('hud') + seen('tray') + seen('touch'))) / view.vh));
   const even = Math.floor(k * dpr * 2 + .02) / 2 / dpr, s = even / k > .85 ? even : k; // the art's pixels are two wide, so in half steps each fills whole screen pixels and all lines are equally thick. Worth a slightly smaller room
   view.size(Math.ceil(s * dpr));
-  $('game').style.width = VW * s + 'px'; $('game').style.height = VH * s + 'px'; $('game').style.imageRendering = 'auto';
-  if (!side) $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = VW * s + 20 + 'px';
+  $('game').style.width = view.vw * s + 'px'; $('game').style.height = view.vh * s + 'px'; $('game').style.imageRendering = 'auto';
+  if (!side) $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = Math.max(matchMedia('(max-width:620px)').matches ? 296 : 464, view.vw * s) + 'px'; // as wide as the room, but never too narrow for what the bar over it holds
 }
 addEventListener('resize', fit);
 
+const digits = (e, s) => { if (e.textContent !== s) e.innerHTML = s.replace(/\d/g, '<i class="digit">$&</i>'); };
 function hud() {
   if (shownLives !== game.lives) { shownLives = game.lives; [...$('lives').children].forEach((c, i) => c.classList.toggle('off', i >= game.lives)); $('lives').setAttribute('aria-label', `${game.lives} lives`); }
-  const { kind, n } = game.level.waves[game.wave], left = `${game.left}`;
-  if ($('slots').dataset.n !== left) {
-    $('slots').dataset.n = left;
-    $('slots').setAttribute('aria-label', `Wave ${game.wave + 1} of ${game.level.waves.length}: ${left} ${CATCH[kind][0]} left`);
-    if ($('treats')) $('treats').textContent = left;
-    [...$('slots').querySelectorAll('.prey')].forEach((c, i) => c.classList.toggle('got', i < n - game.left));
+  const now = `${game.wave}:${game.left}`;
+  if ($('slots').dataset.n !== now) {
+    $('slots').dataset.n = now;
+    $('slots').setAttribute('aria-label', `Wave ${game.wave + 1} of ${game.level.waves.length}: ${game.left} ${CATCH[game.level.waves[game.wave].kind][0]} left`);
+    [...$('slots').children].forEach((c, i) => { c.classList.toggle('got', i <= game.wave); c.classList.toggle('now', i === game.wave); });
   }
-  $('score').textContent = String(game.score).padStart(5, '0');
-  const t = Math.max(0, Math.ceil(game.level.par - game.time)); $('clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; $('time').className = t ? '' : 'late';
+  digits($('score'), String(game.score).padStart(5, '0'));
+  const t = Math.max(0, Math.ceil(game.level.par - game.time)); digits($('clock'), `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`); $('time').className = t ? '' : 'late';
   $('bSwish').disabled = false; $('bSwish').style.opacity = game.swish ? .45 : 1;
 }
 function loop(t) {
@@ -218,7 +217,6 @@ function loop(t) {
       game.update(dt, step); input.tap = game.mimi.mv && step.tap ? step.tap : null; input.swish = input.box = false;
       for (const e of game.events.splice(0)) {
         view.event(e); play(e);
-        if (e.type === 'wave') { slots(); fit(); }
       }
       if (game.state !== 'play') finish();
     }

@@ -12,7 +12,7 @@ livelier prey by touching it, and stay away from the dogs. Rows of cardboard box
 | Lay down a row of boxes, or take it back | Space | "Box" |
 | Tail swish | X or Shift | "Swish" |
 | Pause | P | Button at the top |
-| Music / sounds on or off | M / N, at any time | Two buttons in the corner of every menu and the pause screen |
+| Music / sounds on or off | M / N, at any time | Two icons beside the pause button, and in the corner of every menu |
 | Menus | Arrow keys or WASD, then Space or Enter. Esc goes back | Tap |
 
 The title screen leads to How to play and to Choose a room, where each cleared room unlocks the next.
@@ -115,6 +115,26 @@ There are five places with two rooms each. The first room of a place brings one 
 | Garden | shepherd | shepherd, bulldog |
 | Party | collie | collie, puppy |
 
+## Level studio
+
+`/studio.html` is a page for laying out rooms and judging how hard they are. It is made for a computer, and nothing in the game links to it.
+
+- **Left**: the pieces. Pick a block, a box, a set piece, Mimi, a dog or a wave of catches, then click or drag in the room to place it. Clicking the same piece again takes it away.
+- **Right**: a dropdown for the room, and the room itself. *Edit* shows it standing still, *Watch* lets the others move while Mimi sits safe, *Play* plays it from the chosen wave,
+  and *Compare* puts all rooms in one table.
+- **Difficulty**: an estimate from 1 to 100, made of catches, dogs and layout. It is plain arithmetic in `rules.js`, with every weight in `WEIGHTS`.
+- **Check**: what breaks a design rule. That is allowed. Only a room that can't be played is refused in Play.
+- **Setting**: kitchen, living room, bedroom, garden or party. It changes the floor, the walls, the look of the blocks and the music, and nothing moves.
+- **Large pieces**: table, fountain, bed, couch, cat tree, well and washing machine, each at its real size. A room can have none, one or several, in any setting. Click to place one,
+  drag it to move it, click it to take it away, or click it with another kind chosen to swap it.
+- **Small blocks and special tiles**: stoves, toy bricks and logs, and campfires, vents, puddles and arrow tiles. They are painted like blocks. In the mirror an arrow to the left becomes one to the right.
+- **Paste rooms**: takes a text from *Copy changes* back in, for instance from another browser or address. It also reads rooms planned when boxes were still yarn and set pieces 3 x 3 tiles,
+  gives the pieces their real size and says what had to make way. Rooms kept in the browser from then are carried over in the same way.
+- **Size**: a room is 7 to 16 tiles wide and 7 to 16 high. 13 x 11 is the usual size. An even width has no middle column, so there Mimi or a set piece stands half a tile off the centre.
+
+Dogs and catches behave the same in every room, so the studio can't change how they move, only which there are and where they start.
+Changes stay in the browser and don't touch the game. *Copy changes* gives the changed rooms as text that goes into `ROOMS` in `levels.js` as it is.
+
 ## Difficulty
 
 All of it is set in `public/src/levels.js`:
@@ -139,8 +159,11 @@ To see every set piece, add `?pieces`: three test rooms take the place of the te
 ## Layout
 
 - `public/src/game.js`: the rules (movement, boxes, dog behaviour). No drawing, so it can be tested.
-- `public/src/levels.js`: rooms as 13 x 11 text maps, one character per tile. Start here to add a level.
+- `public/src/levels.js`: rooms as text maps, usually 13 x 11, one character per tile. A wave can also list the tiles its catches start on (`at`). Start here to add a level.
 - `public/src/pix.js`: the small pixel-drawing toolkit the art is made with.
+- `public/studio.html`, `public/studio.css`, `public/src/studio.js`: the level studio.
+- `public/src/draft.js`: a room as the studio edits it, and back to the text in `levels.js`.
+- `public/src/rules.js`: the difficulty score and the check of a room.
 - `public/src/sprites.js`: characters and items.
 - `public/src/tiles.js`: the colour palette, blocks, walls, floors, set pieces and interface frames.
 - `public/src/render.js`: draws the room and characters.
@@ -151,7 +174,7 @@ To see every set piece, add `?pieces`: three test rooms take the place of the te
 - `public/src/music.js`: the tunes, written as text. Start here to change a melody.
 - `public/src/audio.js`: plays the tunes and makes the sound effects.
 
-The font is M PLUS Rounded 1c, kept in `public/fonts/` with its licence (SIL Open Font License).
+The fonts are Darumadrop One (the name on the title screen) and Dekko (everything else), kept in `public/fonts/` with their licences (SIL Open Font License).
 
 ## Live site
 

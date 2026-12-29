@@ -1,16 +1,19 @@
-@font-face{font-family:Rounded;font-weight:700;font-display:swap;src:url(fonts/rounded-700.woff2) format("woff2")}
-@font-face{font-family:Rounded;font-weight:800;font-display:swap;src:url(fonts/rounded-800.woff2) format("woff2")}
+/* Darumadrop One is for the game's name only, Dekko for everything else. Both have a single weight, so nothing is ever bold.
+   Dekko is made a little heavier with a thin line round its letters, in their own colour (--heft).
+   Dekko is thin with small letters: size-adjust shows it larger than its font-size says, everywhere at once. */
+@font-face{font-family:Dekko;font-display:swap;size-adjust:130%;src:url(fonts/dekko.woff2) format("woff2")}
+@font-face{font-family:"Darumadrop One";font-display:swap;src:url(fonts/darumadrop-one.woff2) format("woff2")}
 /* The colours come from UI in tiles.js */
-:root{color-scheme:light}
-*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light}*{--heft:.04em}
+*{box-sizing:border-box;min-width:0;-webkit-text-stroke-width:var(--heft)}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;overflow:hidden;color:var(--ink);font:700 17px/1.45 Rounded,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
-b,h1,h2,button{font-weight:800}
+body{margin:0;overflow:hidden;color:var(--ink);font:400 17px/1.45 Dekko,system-ui,sans-serif;font-synthesis:none;touch-action:none;user-select:none;-webkit-user-select:none}
+b,h1,h2{font-weight:400}
 canvas{image-rendering:pixelated;display:block}
 main{width:100%;height:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px}
-button,#hud,#tray,#stage,.card{border:solid transparent;border-image-repeat:stretch;background:none}
-button{position:relative;font:inherit;font-weight:800;color:var(--ink);border-width:10px;border-image:var(--btn) 5 fill/10px;padding:0 10px;min-height:44px;cursor:pointer}
+button,#hud,#tray,.card{border:solid transparent;border-image-repeat:stretch;background:none}
+button{position:relative;font:inherit;color:var(--ink);border-width:10px;border-image:var(--btn) 5 fill/10px;padding:0 10px;min-height:44px;cursor:pointer}
 button:active{transform:translateY(2px)}
 button:focus{outline:none}
 button:hover:not(:disabled){filter:brightness(1.06)}
@@ -20,18 +23,23 @@ button:disabled{cursor:default}
 
 /* In a room */
 #hud,#tray{display:flex;align-items:center;gap:14px;width:100%;border-width:10px;border-image:var(--panel) 5 fill/10px;padding:0 4px}
-#hud{height:66px}#tray{min-height:56px}
+#hud{height:66px}#tray{height:60px}
 #lives{display:flex}#lives canvas{width:32px;height:32px;margin-right:-2px}#lives canvas.off{filter:grayscale(1) brightness(1.3);opacity:.4}
-#score,#clock{font-variant-numeric:tabular-nums}
-#score{font-size:26px;letter-spacing:1px;flex:1}
-#time{display:flex;align-items:center;gap:6px;font-size:24px}#time.late{opacity:.55}
-#hud button,#switches button{width:44px;padding:0;display:grid;place-items:center}
+.digit{display:inline-block;width:.72em;margin:0 -.05em;text-align:center;font-style:normal} /* Dekko's digits differ in width, so each gets a cell, or the numbers would jitter */
+#score{font-size:26px;flex:1}
+#time{white-space:nowrap;display:flex;align-items:center;gap:6px;font-size:24px}#time.late{opacity:.55}
+/* Pause, music and sounds are plain icons, without a button's frame */
+#hud button,#switches button{width:38px;padding:0;border:0;display:grid;place-items:center}@media(hover:hover){#hud button:hover,#switches button:hover{opacity:.65}}
+#hud #switches{display:flex;margin-right:-14px}
+body:has(.pause) #hud #switches{position:relative;z-index:1}body:has(.pause) #hud #switches canvas{filter:brightness(0) invert(1)} /* still at hand while the game is paused, so they stand out from the darkened bar */
 #hud button canvas,#switches canvas{width:24px;height:24px}
-#slots{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;flex:1}
-#slots canvas{width:32px;height:32px}#slots #wave{margin-right:8px;color:var(--soft)}#slots #treats{margin-right:8px;min-width:2ch}
-#slots .prey{filter:brightness(0);opacity:.2}
-#slots .prey.got{filter:none;opacity:1}
-#stage{border-width:10px;border-image:var(--panel) 5/10px}
+#slots{display:flex;align-items:center;gap:12px;margin-left:18px}
+#slots canvas{width:32px;height:32px}
+#slots span{position:relative;width:40px;height:40px;display:grid;place-items:center}#slots canvas{filter:brightness(0);opacity:.2}#slots .got canvas{filter:none;opacity:1}
+/* The wave being played: a glossy frame as high as the bar, and an arrow that floats above it, over the room's wall */
+#slots .now::before,#slots .now::after{content:"";position:absolute;image-rendering:pixelated}
+#slots .now::before{inset:-10px;border:14px solid transparent;border-image:var(--mark) 7/14px}
+#slots .now::after{left:calc(50% - 13px);bottom:calc(100% + 14px);width:26px;height:18px;background:var(--point) 0 0/100% 100%}
 #touch{display:flex;justify-content:space-between;align-items:center;width:100%;padding:4px 8px}
 #pad{position:relative;width:150px;height:150px}
 #pad i{position:absolute;width:52px;height:52px;border:solid transparent;border-width:10px;border-image:var(--btn) 5 fill/10px;display:grid;place-items:center}
@@ -45,14 +53,14 @@ button:disabled{cursor:default}
 /* Menus. Every button in a list or row is the same size; colour alone marks the main one. */
 #menu{position:fixed;inset:0;display:flex;overflow:auto;padding:16px;touch-action:pan-y}
 #menu:empty{display:none}
-#switches{position:fixed;top:12px;right:12px;display:flex;gap:6px}#menu:empty+#switches,#menu:has(.result)+#switches{display:none}
+#menu+#switches{position:fixed;top:12px;right:12px;display:flex}
 #menu.over{background:color-mix(in srgb,var(--ink) 60%,transparent)}
 .card{margin:auto;width:min(640px,100%);border-width:15px;border-image:var(--panel) 5 fill/15px;text-align:center;padding:14px}
 h1,h2{margin:0;line-height:1.1}
-h2{font-size:30px}
+h2{font-size:30px;text-transform:uppercase}
 .card p{margin:10px auto;max-width:46ch}
 .list{display:flex;flex-direction:column;align-items:center;gap:10px}
-.list button,.row button{width:240px;height:54px;font-size:19px}
+.list button,.row button{width:240px;height:54px;font-size:21px}
 .row{display:flex;gap:10px;justify-content:center;align-items:center}
 .stars{display:flex;justify-content:center;gap:3px}
 .stars i{width:28px;height:26px;background:var(--nostar) 0 0/100% 100%;image-rendering:pixelated}.stars i.on{background-image:var(--star)}
@@ -61,7 +69,7 @@ h2{font-size:30px}
 #menu.title{--u:min(1.5px,(100vh - 186px)/580,100vw/590);padding:20px 0;overflow:hidden;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 #room{position:fixed;left:0;top:0;width:100%;height:100%;image-rendering:auto}
 #spot{position:relative;flex:none;width:calc(var(--u)*520);height:calc(var(--u)*480)}
-.title h1{position:relative;white-space:nowrap;text-align:center;font-size:calc(var(--u)*84);line-height:.98;color:var(--light);-webkit-text-stroke:.2em var(--ink);paint-order:stroke fill}
+.title h1,.title h1 span{--heft:0}.title h1{font-family:"Darumadrop One",Dekko,system-ui,sans-serif;position:relative;white-space:nowrap;text-align:center;font-size:calc(var(--u)*92);line-height:.9;color:var(--light);text-shadow:var(--ring)}
 .title .list{position:relative}
 @media(max-width:900px){#menu.title{--u:min((100vh - 230px)/580,100vw/590);padding-top:64px}} /* the name is as wide as the screen, so it stands below the switches */
 
@@ -76,7 +84,7 @@ h2{font-size:30px}
 
 /* How to play: a square card, words above the picture. The picture takes what height is left and shows its middle. */
 .help .card{--side:min(540px,100vw - 20px,100vh - 16px);--side:min(540px,100vw - 20px,100dvh - 16px);width:var(--side);height:var(--side);display:flex;flex-direction:column;text-align:left;padding:0}
-.say{padding:12px 14px 14px}.say p{margin:6px 0 0;max-width:none;font-size:18px}
+.say{padding:12px 14px 14px}.say p{margin:6px 0 0;max-width:none;font-size:18px}.say b{color:var(--key)}
 #scene{flex:1 1 0;min-height:0;width:100%;object-fit:cover;border:solid var(--ink);border-width:3px 0;image-rendering:auto}
 .help .row{justify-content:space-between;padding:12px 14px}
 .help .row button{width:140px;height:50px}
@@ -93,26 +101,27 @@ h2{font-size:30px}
 @keyframes nod{to{transform:translateY(-2px)}}
 .pause p{margin:6px 0 0;font-size:15px;color:var(--soft)}
 .card.result{width:min(480px,100%)}.face{display:block;width:85px;height:65px;margin:14px auto 0;background:var(--happy) 0 0/100% 100%;image-rendering:pixelated}.face.sad{background-image:var(--sad)}.result .stars{margin:12px 0}.result .stars i{width:56px;height:52px}
-.scores{display:grid;grid-template-columns:1fr auto;gap:4px 24px;width:min(260px,100%);margin:16px auto 20px;text-align:left;font-size:20px}.scores dd{margin:0;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.scores{display:grid;grid-template-columns:1fr auto;gap:4px 24px;width:min(260px,100%);margin:16px auto 20px;text-align:left;font-size:20px}.scores dd{margin:0;text-align:right}
 .result .row{padding:0 4px}.result .row button{flex:1 1 0;max-width:210px;padding:0;white-space:nowrap}
 
 @media(max-width:620px){
 #menu.title{--u:min((100vh - 230px)/665,100vw/520)}.title h1 span{display:block}
 .rooms{gap:6px;padding:0;margin:18px 0 16px}.room{height:84px;border-width:7px;gap:6px}.room b{font-size:28px}.room .stars{height:14px;gap:1px}.room .stars i{width:14px;height:13px}.lock{width:14px;height:16px}
-main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#lives canvas{width:24px;height:24px}#score,#time{font-size:18px;letter-spacing:0}#score{min-width:max-content}#time{gap:2px}#time canvas{width:22px;height:22px}#slots canvas{width:22px;height:22px}
-#menu{padding:10px}.card{padding:10px 4px}h2{font-size:26px}
-.say{padding:6px 10px 10px}.say p{font-size:17px}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
+main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#tray{height:56px}#slots span{width:36px;height:36px}#hud #switches{margin-right:-6px}#hud button{width:34px}#lives canvas{width:24px;height:24px}#score,#time{font-size:18px;letter-spacing:0}#score{min-width:max-content}#time{gap:2px}#time canvas{width:22px;height:22px}#slots canvas{width:28px;height:28px}
+#menu{padding:10px}.card{padding:10px 4px}h2{font-size:26px}.result .row button{font-size:19px}
+.say{padding:6px 10px 10px}.say p{font-size:16px;line-height:1.35}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
 @media(max-height:480px) and (orientation:landscape){
-#hud,#tray{position:fixed;top:6px;width:176px;height:auto;flex-wrap:wrap;gap:4px 8px;padding:0}#hud{left:6px}#tray{right:6px;min-height:0}
-#lives{flex:1 0 100%}#lives canvas{width:24px;height:24px}#score{font-size:18px;letter-spacing:0;flex:1 0 40%}#time{font-size:18px;gap:2px}#time canvas{width:20px;height:20px}#hud button{height:40px;min-height:40px}#pause{margin-left:auto}
-#slots{flex:1 0 100%}#slots canvas{width:22px;height:22px}
+#hud,#tray{position:absolute;top:6px;width:176px;height:auto;flex-wrap:wrap;gap:4px 8px;padding:0}#hud{left:6px}#tray{right:6px;top:30px;height:56px;justify-content:center}#slots{gap:6px;margin:0}#slots span{width:36px;height:36px}
+#lives{flex:1 0 100%}#lives canvas{width:24px;height:24px}#score{font-size:18px;letter-spacing:0;flex:1 0 40%}#time{font-size:18px;gap:2px}#time canvas{width:20px;height:20px}#hud button{height:40px;min-height:40px}#hud #switches{margin:0 -8px 0 -7px}
+#slots canvas{width:28px;height:28px}
 #touch{position:fixed;left:0;bottom:6px;padding:0 12px;pointer-events:none}#touch>*{pointer-events:auto}#pad{width:150px;height:150px}#touch button{width:80px;height:80px;margin:0 0 0 4px}
 #menu{padding:8px}.card{padding:2px 8px}
-#switches{top:auto;right:24px;bottom:22px}#menu.levels+#switches{right:max(24px,calc(50vw - 318px));bottom:max(18px,calc(50vh - 138px))} /* the top corner belongs to the title there, and Choose a room fills the screen, so they sit in its card */
+#menu+#switches{top:auto;right:24px;bottom:22px}#menu.levels+#switches{right:max(24px,calc(50vw - 318px));bottom:max(18px,calc(50vh - 138px))} /* the top corner belongs to the title there, and Choose a room fills the screen, so they sit in its card */
 #menu.title{--u:min((100vh - 24px)/480,(100vw - 330px)/520);display:grid;grid-template:1fr 1fr/auto auto;place-content:center;gap:0 28px;padding:0}#spot{grid-area:1/1/3/2}.title h1{grid-area:1/2;align-self:end;margin-bottom:-6px;font-size:min(17vh,8vw,68px)}.title h1 span{display:block}.title .list{grid-area:2/2;align-self:start;margin-top:26px}.title .list button{width:min(240px,30vw);height:46px}#menu.title+#switches{right:12px;top:12px;bottom:auto}
 .levels h2{font-size:24px}.levels .row button{height:46px}.rooms{gap:10px;margin:14px 0 12px}.room{height:86px;gap:5px}.room b{font-size:32px}
 .pause .plain{margin:4px 0}.result .stars i{width:42px;height:39px}.face{width:51px;height:39px;margin-top:6px}.result .stars{margin:6px 0}.card.result{width:min(700px,100%)}.scores{margin:8px auto 12px}.card p{margin:6px auto}
 .help .card{padding:0}.say{padding:4px 10px 8px}.say h2{font-size:22px}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
 @media(pointer:coarse){.plain button{height:40px}} /* fingers need a little more */
-@media(max-width:380px){.result .row button{font-size:17px}.room .stars i{width:13px;height:12px}}
+@media(max-width:350px){#time canvas{display:none}}
+@media(max-width:380px){.result h2{font-size:24px}.result .row button{font-size:17px}.room .stars i{width:13px;height:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
