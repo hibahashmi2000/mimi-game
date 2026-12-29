@@ -145,7 +145,9 @@ See README.md for controls and what each file does.
   - Nothing shows inside it: face details, outlines, a rim of light and a warm light behind her were all tried and removed. So was licking a raised paw, which looked unnatural.
   - Her outline is the real Mimi's (`MIMI`), traced from a photo the user gave: seen from behind, looking back over her shoulder. The photo cut off the edge of one ear, which is filled in, and the tail is drawn to match. Cartoon and made-up cats were tried and changed.
   - The room is the blue striped wallpaper, skirting and checked floor, a bit dimmer than the other menus and darkest in the corners. The colours are `shadow` and `dim` in `UI`.
-  - The name stands above her head, and nothing covers her or the box. The buttons stand below, on the floor. On a landscape phone she is on the left, and the name above the buttons on the right, or she would be tiny.
+  - The name is cream with a thick dark outline on every screen: plain white without an outline was tried and changed. The text on the brown main buttons is the same cream (`name` in `UI`).
+  - On a desktop the name stands in the very middle of the screen, over the picture. The buttons are side by side below it, on the box, Play on the right, with some space between them and the name.
+  - On phones and tablets the name stands above her head, and nothing covers her or the box. The buttons stand below, on the floor. On a landscape phone she is on the left, and the name above the buttons on the right, or she would be tiny.
   - Play and How to play are framed buttons with words: icons in their place were tried and turned down. Only the music and sound switches are plain icons.
   - Her head sways very slightly and the tip of her tail moves. With less motion she holds still.
 - Pause is a small panel with a plain list.
