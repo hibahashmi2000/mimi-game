@@ -341,12 +341,13 @@ const ITEMS = {
 export const item = (k, n = 2) => memo(`i${k}${n}`, () => { const r = new Pix(16, 16); ITEMS[k](r); return big(r, false, n); });
 // Mimi's cardboard box, closed with packing tape and seen from a little lower than straight above. Every top is the same drawing: exactly one tile
 // with the same outline, so rows and columns always line up. SIDE_ROWS: the rows of its side that show below the top.
-// more: another box stands right below it and hides its side, so only the lowest box of a column shows one. It then has no bottom line either: the top line of the box below is the only one between them.
+// more: another box stands right below it and hides its side, so only the lowest box of a column shows one. Its bottom line is then light brown like its side, against the dark top line of the box below.
 export const SIDE_ROWS = 4;
 export const boxSprite = more => memo('box' + !!more, () => {
   const r = new Pix(16, 16 + SIDE_ROWS), [l, m, , line] = C.card, [t, fold] = C.tape;
-  r.rect(0, 0, 16, more ? 16 : 16 + SIDE_ROWS, line); r.rect(1, 1, 14, more ? 15 : 14, l); r.rect(6, 1, 4, more ? 15 : 14, t);
-  if (!more) { r.rect(1, 16, 14, SIDE_ROWS - 1, m); r.rect(6, 16, 4, SIDE_ROWS - 2, fold); }
+  r.rect(0, 0, 16, more ? 16 : 16 + SIDE_ROWS, line); r.rect(1, 1, 14, 14, l); r.rect(6, 1, 4, 14, t);
+  if (more) r.rect(1, 15, 14, 1, m);
+  else { r.rect(1, 16, 14, SIDE_ROWS - 1, m); r.rect(6, 16, 4, SIDE_ROWS - 2, fold); }
   return big(r);
 });
 // The same box folded flat, on its way back to Mimi
