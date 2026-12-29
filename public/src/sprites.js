@@ -339,12 +339,11 @@ const ITEMS = {
   clock: r => { r.art(1, 1, ['.##........##.', '#oo########oo#', '#o##......##o#'], { '#': INK, o: C.honey[1] }); r.ell(7.5, 8.5, 6.4, 6.4, INK); r.orb(7.5, 8.5, 5.4, 5.4, C.honey); r.ell(7.5, 8.5, 3.8, 3.8, '#fffaf0'); r.rect(7, 6, 1, 3, INK); r.rect(7, 8, 3, 1, INK); },
 };
 export const item = (k, n = 2) => memo(`i${k}${n}`, () => { const r = new Pix(16, 16); ITEMS[k](r); return big(r, false, n); });
-// Mimi's cardboard box, a cube seen from above, closed with packing tape. It is exactly one tile and outlined on all four sides, so boxes make a neat grid.
-// more: another box stands right below it, so only its top is seen. Just the lowest box of a column shows its front, inside its own tile.
-export const boxSprite = more => memo('box' + !!more, () => {
-  const r = new Pix(16, 16), [l, m, s, line] = C.card, [t, fold] = C.tape;
-  r.rect(0, 0, 16, 16, line); r.rect(1, 1, 14, 14, l); r.rect(6, 1, 4, 14, t);
-  if (!more) { r.rect(1, 11, 14, 1, s); r.rect(1, 12, 14, 3, m); r.rect(6, 12, 4, 2, fold); }
+// Mimi's cardboard box, seen straight from above and closed with packing tape. Every box is this same drawing: exactly one tile,
+// with the same outline on all four sides, so rows and columns always line up. Its height only shows in the shadow it casts.
+export const boxSprite = () => memo('box', () => {
+  const r = new Pix(16, 16), [l, , , line] = C.card;
+  r.rect(0, 0, 16, 16, line); r.rect(1, 1, 14, 14, l); r.rect(6, 1, 4, 14, C.tape[0]);
   return big(r);
 });
 // The same box folded flat, on its way back to Mimi

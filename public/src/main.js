@@ -179,7 +179,7 @@ function fit() {
   const side = matchMedia('(max-height:480px) and (orientation:landscape)').matches; // panels sit beside the board
   const { clientWidth, clientHeight } = document.documentElement;
   const k = Math.max(.5, Math.min((clientWidth - (side ? 376 : 28)) / VW, (clientHeight - (side ? 32 : 40 + seen('hud') + seen('tray') + seen('touch'))) / VH));
-  const whole = Math.floor(k * dpr) / dpr, s = whole / k > .88 ? whole : k; // prefer exact pixels when it costs little size
+  const even = Math.floor(k * dpr * 2 + .02) / 2 / dpr, s = even / k > .85 ? even : k; // the art's pixels are two wide, so in half steps each fills whole screen pixels and all lines are equally thick. Worth a slightly smaller room
   view.size(Math.ceil(s * dpr));
   $('game').style.width = VW * s + 'px'; $('game').style.height = VH * s + 'px'; $('game').style.imageRendering = 'auto';
   if (!side) $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = VW * s + 20 + 'px';

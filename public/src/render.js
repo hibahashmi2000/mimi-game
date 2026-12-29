@@ -75,7 +75,7 @@ export class View {
     for (const k of ['bowl', 'nip']) if (G[k] && (G[k].t > 2 || Math.floor(now * 8) % 2)) add(G[k].y, () => { this.shadow(b, G[k].x, G[k].y, 26); put(item(k), X(G[k].x), Y(G[k].y)); const s = Math.floor(now * 6) % 4; for (const [i, a, c] of [[0, 3, 4], [1, 27, 8], [2, 24, 26], [3, 5, 24]]) if (s === i) { b(X(G[k].x) + a - 2, Y(G[k].y) + c, 5, 1, '#fff'); b(X(G[k].x) + a, Y(G[k].y) + c - 2, 1, 5, '#fff'); } });
     for (const q of G.boxes) add(q.y, () => { // each box lands with one small hop, and shakes while a dog works on it
       const hop = Math.sin(Math.min(1, (G.time - q.at) / .14) * Math.PI) * 8, dug = G.dogs.some(d => d.dig?.x === q.x && d.dig.y === q.y);
-      put(boxSprite(G.box(q.x, q.y + 1)), X(q.x) + (dug ? Math.floor(now * 12) % 2 * 2 : 0), Y(q.y) - hop);
+      put(boxSprite(), X(q.x) + (dug ? Math.floor(now * 12) % 2 * 2 : 0), Y(q.y) - hop);
     });
     for (const c of G.critters) {
       const p = G.pos(c), flip = c.dir.x < 0 || (c.flip && !c.dir.x); c.flip = flip;

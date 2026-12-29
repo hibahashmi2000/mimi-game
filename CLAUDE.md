@@ -70,8 +70,8 @@ See README.md for controls and what each file does.
   The couch is drawn two of its pixels wider than its three tiles on each side, so its seats aren't narrow; it still blocks 3 x 3 tiles.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
 - Mimi's boxes are cubes of cardboard, seen from above and closed with a plain strip of beige packing tape, no flap line (`boxSprite` in `sprites.js`). Pink tape, no tape, a flap line and bright beige tape were all tried and changed.
-  A box is exactly one tile, front included, and never sticks out of it. It is outlined on all four sides in a brown a bit lighter than `INK`, so where two boxes meet the line is twice as thick, side by side and one above the other alike, and a block of boxes is a neat grid.
-  In a column only the tops are seen, and just the lowest box shows its front, as a low strip inside its own tile, like the ice in Bad Ice Cream.
+  Every box is the very same drawing, wherever it stands: exactly one tile, seen straight from above, with the same outline on all four sides in a brown a bit lighter than `INK`. Where two boxes meet the line is twice as thick, in rows and columns alike, so a block of boxes is a neat grid.
+  Never draw the lowest box of a column differently: a front strip like that of the ice in Bad Ice Cream was tried three ways, and each time the lines no longer met or the box stuck out of its tile. The shadow shows that a box is tall.
   Wooden furniture is deep brown (`oak`, `walnut`, `gold` in `C`), so that it never looks like a box: keep cardboard the only light brown thing that blocks the way.
   A box lands with one small hop and then stands still. Taken back, the boxes fold flat and slide to Mimi.
 - What dogs do about boxes, after the ice breakers in Bad Ice Cream (`tear`, `digs`, `tears`, `pause` in `DOGS`):
@@ -138,4 +138,5 @@ See README.md for controls and what each file does.
 - The save key in the browser is still `mimi-yarn-chase`, from the game's first name. Never change it, or everyone loses their stars.
 - `game.js` holds rules only and never draws, so it can be tested without a browser.
 - All art is drawn in code (`pix.js`, `sprites.js`, `tiles.js`). There are no image files. The font is the only asset.
+- The room is shown at a size where each of the art's pixels fills whole screen pixels, if that costs at most 15% of its size (`fit` in `main.js`). Otherwise equal lines come out unequal.
 - Check interface changes on desktop, a portrait phone and a landscape phone; each has its own layout in `style.css`.
