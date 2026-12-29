@@ -209,19 +209,20 @@ export const joins = kind => !!STOVE[kind];
 // The shadow of a round piece, or null if it stands square on its tiles
 export const roundShade = (kind, w, h, c) => rim[kind] ? memo('hs' + kind, () => { const r = new Pix(w * 16, h * 16 + 6); r.form((x, y) => rim[kind](x, y) || rim[kind](x, y - DROP[kind]), flat(c), c); return big(r); }) : null;
 
-// The campfire: two crossed logs and a flame that is taller than its tile, on a map of 22 x 30 with its tile in the middle at the bottom.
+// The campfire: two crossed logs and a flame that is taller than its tile, on a map of 22 x 32 with its tile in the middle at the bottom.
 // f: 0 to 3, how the flame sways. size: 1 burning, less while it is still catching, 0 only embers
-export const FIRE = { w: 22, h: 30 };
+export const FIRE = { w: 22, h: 32 };
 const ROCK = ['#c2bcc0', '#948c95', '#6a626d'], CHAR = ['#6b5a55', '#4a3c3b', '#33282a'];
 export const fire = (f, size = 1) => memo(`fire${f}${size}`, () => {
-  const r = new Pix(FIRE.w, FIRE.h), W = size === 1 ? C.walnut : CHAR, foot = 26, sway = [-1.6, 0, 1.6, 0][f], up = [0, 1.5, 0, -1][f];
+  const r = new Pix(FIRE.w, FIRE.h), W = size === 1 ? C.walnut : CHAR, foot = 25.5, sway = [-1.6, 0, 1.6, 0][f], up = [0, 1.5, 0, -1][f];
   const log = (x0, y0, x1, y1) => { for (const [w, c] of [[4, INK], [2, W[1]]]) for (let i = 0; i <= 24; i++) r.rect(Math.round(x0 + (x1 - x0) * i / 24) - (w >> 1) + 1, Math.round(y0 + (y1 - y0) * i / 24) - (w >> 1) + 1, w, w, c); for (const [x, y] of [[x0, y0], [x1, y1]]) r.rect(x, y, 2, 2, W[0]); };
-  log(3, 22, 17, 26); log(17, 22, 3, 26);
-  if (size) { // three tongues, one tall and two short. Each colour is the same shape, only smaller
-    const tongues = [[10.5, 6.6, 22 + up, sway], [5.6, 3.8, 11.5 - up, -sway * .5 - .6], [15.4, 3.8, 14 - up, sway * .5 + .6]];
-    const inside = k => (x, y) => tongues.some(([m, w, h, s]) => { const t = (foot - y - .5) / (h * size * k); return t >= 0 && t <= 1 && Math.abs(x - m - s * t * t) <= w * (.4 + .6 * size) * (k * .8 + .2) * (t < .3 ? .75 + t * .83 : ((1 - t) / .7) ** .62); });
-    for (const [k, c] of [[1, C.red[1]], [.7, C.honey[1]], [.4, C.cream[0]]]) r.form(inside(k), [c, c, c], k === 1 ? INK : c);
-  } else for (const [x, y, w] of [[5, 23, 2], [9, 24, 4], [14, 23, 2], [7, 26, 1], [13, 26, 2]]) { r.rect(x, y, w, 1, C.red[1]); if ((x + f) % 2) r.px(x, y, C.honey[1]); }
+  log(3, 27, 17, 30); log(17, 27, 3, 30);
+  for (const [x, y, w] of size === 1 ? [[9, 28, 4]] : [[5, 27, 2], [9, 28, 4], [14, 27, 2], [6, 30, 1], [14, 30, 2]]) { r.rect(x, y, w, 1, C.red[1]); if ((x + f) % 2) r.px(x, y, C.honey[1]); }
+  if (size) { // three tongues, one tall and two short, round at the bottom like drops: a single drop while it is still catching. They hang in the air just above the logs. Each colour is the same shape, only smaller and a little higher, and the palest is only in the tall one
+    const tongues = [[10.5, 7.4, 22.5 + up, sway, 0], [5.8, 3.6, 13.5 - up, -sway * .4 - .4, 2.5], [15.2, 3.6, 15.5 - up, sway * .4 + .4, 2.5]];
+    const inside = (k, lift) => (x, y) => tongues.slice(0, size < 1 || k < .5 ? 1 : 3).some(([m, w, h, s, o]) => { const t = (foot - (lift + o) * size - y - .5) / (h * size * k); return t >= 0 && t <= 1 && Math.abs(x - m - s * t * t) <= (w * (.4 + .6 * size) * (k * .8 + .2) - (k < 1 ? .7 : 0)) * (t < .32 ? Math.sqrt(1 - ((.32 - t) / .32) ** 2) : ((1 - t) / .68) ** (o ? .55 : .75)); });
+    for (const [k, lift, c] of [[1, 0, C.red[1]], [.7, 2, C.honey[1]], [.42, 4, C.cream[0]]]) r.form(inside(k, lift), [c, c, c], k === 1 ? INK : c);
+  }
   return big(r);
 });
 // The ring of stones round it, two tiles wide, with ash in the middle. It is flat on the floor, and harmless

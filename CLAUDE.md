@@ -78,6 +78,7 @@ See README.md for controls and what each file does.
   The couch has three seats.
 - Toy bricks have studs, but no logo or name on them.
 - The campfire is our own drawing, never the one of Bad Ice Cream: crossed logs, a chunky flame in three flat tones, taller than its tile, and a ring of round stones two tiles wide, flat on the floor. The ring shows around a box too, so a fire under a box is never hidden.
+  The flame is round at the bottom, like a drop, and hangs in the air just above the logs, with dark ash showing in the gap. A flame with a flat base, sitting on the logs, looked heavy.
   The flame sways gently, without flicker or glow. Under a box there is smoke, and the box chars from the bottom up; embers smoke too. Both throw sparks for the last 0.8 s before the fire is back.
 - A box on a vent stands still for 0.4 s, then rattles and lifts with air rushing out below, and is blown up, opens and falls down flat. The box hides the vent, so this is the warning.
 - Vents, puddles and arrow tiles are flat: part of the floor, without a shadow. Arrow tiles are plain, modern square tiles in slate blue, filled by two bold yellow arrows (a woven runner rug was tried and looked odd). Puddles are clear water: the floor shows through, with slow glints on top, and those next to each other run together.
