@@ -1,21 +1,21 @@
 // Every room is a 13 x 11 grid, and everything in it takes up whole tiles.
-//   #  block        f  a still catch  B  cardboard box
+//   #  block        f  a still catch
 //   M  Mimi         1 to 9, a, b  a dog, by its key in DOGS          space  open floor
-//   o  a ball of yarn that is there from the start, just like one Mimi rolled out
+//   o  a cardboard box that is there from the start, just like one Mimi laid down
 //   any other character: a set piece, by its key in PIECES. A large one is written on every tile it covers.
 // Difficulty comes from two sides. Inside a room, each wave holds one kind of catch and starts when the last is cleared.
 // Kinds come in the order of KINDS, easiest first, at most three a room. From room to room there is more prey, and harder kinds.
 // The dogs do it by breed: each place has two rooms, the first with one new dog, the second with one dog more.
 // max: critters out at once. par: seconds for the speed star.
-// bowl: true and nip: true make food bowls and catnip turn up now and then. No room has them, or boxes, for now.
+// bowl: true and nip: true make food bowls and catnip turn up now and then. No room has them for now.
 export const W = 13, H = 11;
 export const KINDS = ['fish', 'bell', 'chick', 'pigeon', 'frog', 'dot', 'mouse'];
 export const STILL = ['fish', 'bell']; // these never move: a wave of them fills every f on the map
 export const MIMI = 5; // tiles a second
 // The dogs, after the enemies of Bad Ice Cream. What each brain does is in game.js. key: its letter on a room's map.
 // speed, charge, chase, jump and tunnel are shares of Mimi's speed, the rest is seconds.
-// tear: how long yarn holds it up, digs: in how many goes, tears: how much goes at once, if more than the ball in front.
-// A dog without tear can't break yarn. pause: how long it stands still after breaking yarn, or after running into something.
+// tear: how long a box holds it up, digs: in how many goes, tears: how much goes at once, if more than the box in front.
+// A dog without tear can't break boxes. pause: how long it stands still after breaking one, or after running into something.
 export const DOGS = {
   bulldog: { key: '1', brain: 'patrol', speed: .85 },
   puppy: { key: '2', brain: 'wander', speed: .6 },
@@ -32,7 +32,7 @@ export const DOGS = {
 };
 // The set pieces, after those of Bad Ice Cream. key: its character on a room's map. w, h: its size in tiles.
 // rule: what it does. block: nothing gets through it, and nothing breaks it. The rest is in game.js:
-// vacuum: hurts Mimi, but yarn jams it for a while. vent: puffs away yarn that lies on it. wet: stops Mimi and yarn, no one else. arrow: carries everyone one tile along dir.
+// fire: hurts Mimi, but a box puts it out for a while, until it is burned. vent: blows away a box that stands on it. wet: stops Mimi and her boxes, no one else. arrow: carries everyone one tile along dir.
 export const PIECES = {
   table: { key: 'T', w: 4, h: 4, rule: 'block' }, // igloo
   fountain: { key: 'W', w: 4, h: 4, rule: 'block' },
@@ -47,7 +47,7 @@ export const PIECES = {
   brickBlue: { key: 'l', w: 1, h: 1, rule: 'block' },
   brickYellow: { key: 'y', w: 1, h: 1, rule: 'block' },
   log: { key: 'g', w: 1, h: 1, rule: 'block' }, // cut tree trunk
-  vacuum: { key: '*', w: 1, h: 1, rule: 'vacuum' }, // campfire
+  campfire: { key: '*', w: 1, h: 1, rule: 'fire' },
   vent: { key: '=', w: 1, h: 1, rule: 'vent' }, // hot tile
   puddle: { key: '~', w: 1, h: 1, rule: 'wet' }, // invisible block
   arrowUp: { key: '^', w: 1, h: 1, rule: 'arrow', dir: 'up' },
@@ -61,7 +61,7 @@ export const PACE = {
   pigeon: { speed: 1.8, rest: 4.5 }, // pineapple. rest: how long until it wants to flutter over something again
   frog: { speed: 7, rest: .14, sense: 2.8 }, // kiwi. speed of a hop, pause after each hop of its flight, how near Mimi must be to scare it
   dot: { rest: 2.4 }, // cherry. rest: how long it holds still
-  mouse: { speed: 1.9, sense: 3.1 }, // pear. This is its walk: it always runs exactly as fast as Mimi, so only yarn or a corner stops it
+  mouse: { speed: 1.9, sense: 3.1 }, // pear. This is its walk: it always runs exactly as fast as Mimi, so only a box or a corner stops it
 };
 const ROOMS = [
   { name: 'Kitchen 1', theme: 'kitchen', max: 2, par: 60,
@@ -266,12 +266,11 @@ const BREED = Object.fromEntries(Object.entries(DOGS).map(([kind, d]) => [d.key,
 const PIECE = Object.fromEntries(Object.entries(PIECES).map(([kind, p]) => [p.key, kind]));
 // Reads a room's map. A set piece must have its full size on it, or this fails and says where.
 export function build(r) {
-  const L = { ...r, blocks: [], pieces: [], yarn: [], treats: [], boxes: [], dogs: [] }, taken = new Set();
+  const L = { ...r, blocks: [], pieces: [], boxes: [], treats: [], dogs: [] }, taken = new Set();
   r.map.forEach((row, y) => [...row].forEach((c, x) => {
     if (c === '#') L.blocks.push([x, y]);
-    else if (c === 'o') L.yarn.push([x, y]);
+    else if (c === 'o') L.boxes.push([x, y]);
     else if (c === 'f') L.treats.push([x, y]);
-    else if (c === 'B') L.boxes.push([x, y]);
     else if (c === 'M') L.mimi = [x, y];
     else if (BREED[c]) L.dogs.push([BREED[c], x, y]);
     else if (PIECE[c]) {

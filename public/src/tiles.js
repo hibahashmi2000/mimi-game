@@ -6,10 +6,11 @@ export const INK = '#2a1418';
 
 // Materials: light, middle, dark
 export const C = {
-  gold: ['#ecca80', '#c99f50', '#96702f'], walnut: ['#c98a58', '#9c5f36', '#74401f'], pine: ['#fbd9a8', '#eab77c', '#cb8c55'], oak: ['#f9c48a', '#e59a55', '#bd6a33'],
+  gold: ['#a9783a', '#825523', '#5b3815'], walnut: ['#8e593b', '#6c3d28', '#4b2718'], pine: ['#fbd9a8', '#eab77c', '#cb8c55'], oak: ['#b96c40', '#914a2a', '#69301a'],
   sage: ['#b4c396', '#8fa178', '#647859'], cream: ['#fffaf0', '#fbe9d9', '#e5cbb9'], red: ['#f5a28d', '#dc5f4e', '#ab3530'],
   leaf: ['#8cc63e', '#539524', '#37771d', '#235c18'], navy: ['#7f9bd6', '#4c69b4', '#354a8c'], teal: ['#46c79a', '#259a75', '#1c7363'],
-  stone: ['#ece3d3', '#c9bdac', '#96897b'], sky: ['#bfe6f2', '#5cb3d9', '#2a7cb0'], yarn: ['#fab6bb', '#e0506a', '#a92b4a', '#611a2e'], honey: ['#ffe08a', '#f6b843', '#cf7f2a'],
+  stone: ['#ece3d3', '#c9bdac', '#96897b'], sky: ['#bfe6f2', '#5cb3d9', '#2a7cb0'], card: ['#e8b878', '#c98f4e', '#935e2d', '#54301f'], tape: ['#f5dcb0', '#deba85'], side: ['#b07a3e', '#cda671'], // card: a box's top, front, fold and outline. tape: beige packing tape, and where it folds down. side: the low side of the boxes in the rooms, and the tape on it
+  honey: ['#ffe08a', '#f6b843', '#cf7f2a'],
 };
 const DARK = '#3a1a12';
 
@@ -108,7 +109,7 @@ function ring(r, kind) { // the wall, with its joints, and the rim on top
 }
 const PIECE = {
   table(r) { // gingham cloth with a wavy hem, and four chairs tucked in
-    const W = C.pine, O = C.oak, rail = (x, y) => r.form((i, j) => i >= x && i < x + 17 && j < y + 8 && j >= y + [2, 1, 1, 0, 0, 0, 0, 0, 0][Math.min(i - x, x + 16 - i)] && (j < y + 7 || (i > x && i < x + 16)), O, INK);
+    const W = C.oak, O = C.oak, rail = (x, y) => r.form((i, j) => i >= x && i < x + 17 && j < y + 8 && j >= y + [2, 1, 1, 0, 0, 0, 0, 0, 0][Math.min(i - x, x + 16 - i)] && (j < y + 7 || (i > x && i < x + 16)), O, INK);
     const bar = (x, y, w, h) => { r.rect(x, y, w, h, INK); r.rect(x + 1, y, w - 2, h - 1, O[1]); r.rect(x + 1, y, 1, h - 1, O[0]); };
     for (const x of [10, 37]) { for (const i of [1, 6, 12]) bar(x + i, 6, i === 6 ? 5 : 4, 7); rail(x, 0); } // the far chairs, only their backs in sight
     leg(r, 1, 59, W); leg(r, 56, 59, W);
@@ -208,34 +209,33 @@ export const joins = kind => !!STOVE[kind];
 // The shadow of a round piece, or null if it stands square on its tiles
 export const roundShade = (kind, w, h, c) => rim[kind] ? memo('hs' + kind, () => { const r = new Pix(w * 16, h * 16 + 6); r.form((x, y) => rim[kind](x, y) || rim[kind](x, y - DROP[kind]), flat(c), c); return big(r); }) : null;
 
-// The upright vacuum, a map of 24 x 30 with its tile in the middle at the bottom. Its head and its bag stick out of that tile, but only the tile is dangerous.
-// bag: 0 to 2 while it swells and shrinks, sag or gulp. light: the colour of its headlight, red or amber, or nothing when it is off. lean: how far its bag leans over
-const BAG = { 0: [6.4, 5], 1: [7.4, 4], 2: [8.4, 3], sag: [6.4, 9], gulp: [10, 4] }; // half its width, and where its top is
-const LIGHT = { red: ['#ffc2b4', '#f0402f'], amber: ['#fff0b8', '#f6b843'] };
-export const VACUUM = { w: 24, h: 28 };
-export const vacuum = (bag, light = '', lean = 0) => memo(`v${bag}${light}${lean}`, () => {
-  const r = new Pix(VACUUM.w, VACUUM.h), G = ['#8a8391', '#5b5466', '#3d3746'], O = C.oak, [wide, top] = BAG[bag], foot = 18, [shine, glow] = LIGHT[light] || [G[2], G[2]];
-  const mid = y => 11.5 + lean * Math.max(0, (foot - y) / (foot - top)), half = y => { const t = Math.min(1, (y - top + .5) / (foot - top)); return wide * Math.min(1, Math.sqrt(t * 2.2)) * (t > .75 ? 1 - (t - .75) * .9 : 1); };
-  const x = Math.round(lean); r.rr(8 + x, 0, 8, 6, INK); r.rect(9 + x, 1, 6, 1, G[0]); r.rect(9 + x, 2, 1, 3, G[0]); r.rect(14 + x, 2, 1, 3, G[1]); r.rect(11 + x, 3, 2, 2, null); r.rect(10 + x, 5, 4, 10, INK); r.rect(11 + x, 5, 2, 10, G[1]); // a loop to hold it by
-  r.form((x, y) => y >= top && y < foot && Math.abs(x - mid(y)) <= half(y), O, INK);
-  r.paint(() => { for (let y = top + 2; y < foot - 1; y++) if (y % 3) r.px(mid(y), y, O[2]); }); // its zip
-  r.soft(1, 14, 22, 13, 4, G, INK);
-  r.art(5, 16, ['###........###', '#sg##....##gg#', '#ssgg####gggg#', '#sggggggggggg#', '##############'], { '#': INK, g: glow, s: shine }); // one wide headlight that glares
-  r.rect(3, 22, 18, 4, INK); r.art(3, 22, ['wwww.wwww.wwww.www', '.ww...ww...ww...w.', '..................', '..................'], { w: C.cream[0] }); r.art(3, 24, ['...w...w....w...w.', '..www.www..www.www'], { w: C.cream[2] }); // teeth
+// The campfire: two crossed logs and a flame that is taller than its tile, on a map of 22 x 30 with its tile in the middle at the bottom.
+// f: 0 to 3, how the flame sways. size: 1 burning, less while it is still catching, 0 only embers
+export const FIRE = { w: 22, h: 30 };
+const ROCK = ['#c2bcc0', '#948c95', '#6a626d'], CHAR = ['#6b5a55', '#4a3c3b', '#33282a'];
+export const fire = (f, size = 1) => memo(`fire${f}${size}`, () => {
+  const r = new Pix(FIRE.w, FIRE.h), W = size === 1 ? C.walnut : CHAR, foot = 26, sway = [-1.6, 0, 1.6, 0][f], up = [0, 1.5, 0, -1][f];
+  const log = (x0, y0, x1, y1) => { for (const [w, c] of [[4, INK], [2, W[1]]]) for (let i = 0; i <= 24; i++) r.rect(Math.round(x0 + (x1 - x0) * i / 24) - (w >> 1) + 1, Math.round(y0 + (y1 - y0) * i / 24) - (w >> 1) + 1, w, w, c); for (const [x, y] of [[x0, y0], [x1, y1]]) r.rect(x, y, 2, 2, W[0]); };
+  log(3, 22, 17, 26); log(17, 22, 3, 26);
+  if (size) { // three tongues, one tall and two short. Each colour is the same shape, only smaller
+    const tongues = [[10.5, 6.6, 22 + up, sway], [5.6, 3.8, 11.5 - up, -sway * .5 - .6], [15.4, 3.8, 14 - up, sway * .5 + .6]];
+    const inside = k => (x, y) => tongues.some(([m, w, h, s]) => { const t = (foot - y - .5) / (h * size * k); return t >= 0 && t <= 1 && Math.abs(x - m - s * t * t) <= w * (.4 + .6 * size) * (k * .8 + .2) * (t < .3 ? .75 + t * .83 : ((1 - t) / .7) ** .62); });
+    for (const [k, c] of [[1, C.red[1]], [.7, C.honey[1]], [.4, C.cream[0]]]) r.form(inside(k), [c, c, c], k === 1 ? INK : c);
+  } else for (const [x, y, w] of [[5, 23, 2], [9, 24, 4], [14, 23, 2], [7, 26, 1], [13, 26, 2]]) { r.rect(x, y, w, 1, C.red[1]); if ((x + f) % 2) r.px(x, y, C.honey[1]); }
   return big(r);
 });
-// The dust, crumbs and fluff that whirl round a running vacuum, a flat ring two tiles across. f: 0 to 7, how far it has turned
-export const DUST = { w: 40, h: 34, frames: 8 };
-export const dust = f => memo('dust' + f, () => {
-  const r = new Pix(DUST.w, DUST.h), S = C.stone, D = '#7d6f66', at = (a, k = 1) => [19.5 + Math.cos(a) * 16.5 * k, 16.5 + Math.sin(a) * 13.5 * k].map(Math.round), turn = f / DUST.frames * Math.PI / 2;
-  for (let q = 0; q < 4; q++) { // the same every quarter turn, so the frames loop. Each quarter: a streak that ends in a ball of fluff, and crumbs in between
-    const a = turn + q * Math.PI / 2;
-    for (let i = 0; i < 22; i++) { const [x, y] = at(a - i * .045), n = i < 8 ? 3 : i < 15 ? 2 : 1; r.rect(x - 1, y - 1, n, n, i < 8 ? S[1] : S[2]); }
-    for (let i = 0; i < 12; i++) { const [x, y] = at(a + .5 - i * .05, .8); r.rect(x, y, i < 6 ? 2 : 1, 1, D); }
-    const [x, y] = at(a); r.rr(x - 3, y - 3, 7, 6, INK); r.rr(x - 2, y - 2, 5, 4, S[1]); r.rect(x - 1, y - 2, 2, 1, S[0]); r.rect(x - 2, y - 1, 2, 1, S[0]);
-    const [u, v] = at(a + .42); r.rr(u - 1, v - 1, 4, 4, INK); r.rect(u, v, 2, 2, C.oak[1]);
-    const [m, n] = at(a + .8, 1.06); r.rect(m, n, 2, 2, D);
-  }
+// The ring of stones round it, two tiles wide, with ash in the middle. It is flat on the floor, and harmless
+export const RING = { w: 34, h: 28 };
+export const stones = () => memo('stones', () => {
+  const r = new Pix(RING.w, RING.h), n = 11; r.ell(16.5, 13.5, 12, 9, CHAR[0]); r.ell(16.5, 13.5, 9, 6.5, CHAR[1]);
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 - Math.PI / 2, x = 16.5 + Math.cos(a) * 13, y = 13.5 + Math.sin(a) * 9.6, w = 3.6 - i % 3 * .3; r.ell(x, y, w, 3, INK); r.ell(x, y, w - 1, 2, ROCK[2]); r.ell(x, y - .5, w - 1, 1.5, ROCK[1]); r.rect(Math.round(x) - 1, Math.round(y) - 2, 2, 1, ROCK[0]); }
+  return big(r);
+});
+// A puff of smoke. n: 0 to 2, small to large
+export const smoke = n => memo('smoke' + n, () => { const d = 3 + n, r = new Pix(d, d); r.rr(0, 0, d, d, '#a39ca2'); r.rect(1, 1, d - 2, d - 2, '#cfc9cc'); return big(r); });
+// The bottom edge of a box on a campfire, charred n rows high, with a glowing rim. n: 1 to 7
+export const charred = n => memo('char' + n, () => {
+  const r = new Pix(16, 9); for (let x = 0; x < 16; x++) { const h = n + [0, 1, 0, 2, 1, 0, 1, 1, 0, 2, 1, 0, 0, 1, 2, 0][x] - 1; if (h > 0) { r.rect(x, 9 - h, 1, h, CHAR[2]); r.px(x, 9 - h, n > 3 && x % 3 ? C.honey[1] : C.red[1]); } }
   return big(r);
 });
 

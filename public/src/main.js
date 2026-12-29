@@ -3,7 +3,7 @@ import { LEVELS as ROOMS, SAMPLES, DOGS, STILL, swapDogs } from './levels.js';
 import { LESSONS, SHOWN, Lesson } from './lessons.js';
 import { View, drawTitle, VW, VH } from './render.js';
 import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite } from './sprites.js';
-import { T, UI, frame, paws, sign } from './tiles.js';
+import { T, C, UI, frame, paws, sign } from './tiles.js';
 import { play, music, turn, unlock } from './audio.js';
 import { upgrade, isOpen } from './save.js';
 
@@ -13,7 +13,7 @@ const touch = matchMedia('(pointer: coarse)').matches;
 const view = new View($('game')), menu = $('menu');
 let game = null, mode = 'menu', last = 0, clock = 0, shownLives = -1, scene = null;
 
-const KEY = 'mimi-yarn-chase';
+const KEY = 'mimi-yarn-chase'; // the game's first name. It stays, or everyone would lose their stars
 const save = { stars: {}, best: {}, music: true, sound: true, rooms: 10 };
 try { const old = localStorage.getItem(KEY); if (old) Object.assign(save, upgrade(JSON.parse(old))); } catch { /* storage is optional */ }
 const unlocked = new URLSearchParams(location.search).has('unlock'); // for testing: every room is open, and nothing about that is saved
@@ -26,7 +26,7 @@ const store = () => { if (!kennel.length && !showroom) try { localStorage.setIte
 const root = document.documentElement.style;
 for (const k of ['btn', 'go', 'shut', 'panel']) root.setProperty('--' + k, `url(${frame(k)})`);
 for (const k of ['cat', 'happy', 'sad', 'star', 'nostar', 'lock']) root.setProperty('--' + k, `url(${sign(k)})`);
-for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], deep: UI.edge[2], soft: UI.soft, pale: UI.pale, hole: UI.hole })) root.setProperty('--' + k, v);
+for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], deep: C.card[2], soft: UI.soft, pale: UI.pale, hole: UI.hole })) root.setProperty('--' + k, v);
 document.body.style.background = `url(${paws()}) 0 0 / 168px`; document.body.style.imageRendering = 'pixelated';
 const paint = (c, s) => { c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
 const copy = s => paint(document.createElement('canvas'), s);
@@ -40,11 +40,11 @@ paint($('iClock'), item('clock'));
 for (let i = 0; i < 3; i++) $('lives').append(copy(item('heart')));
 
 // Input
-const held = [], input = { tap: null, swish: false, yarn: false };
+const held = [], input = { tap: null, swish: false, box: false };
 const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 const press = n => { const v = DIRS[n]; if (!held.includes(v)) { held.unshift(v); input.tap = v; } };
 const release = n => { const i = held.indexOf(DIRS[n]); if (i >= 0) held.splice(i, 1); };
-const letGo = () => { held.length = 0; Object.assign(input, { tap: null, swish: false, yarn: false }); };
+const letGo = () => { held.length = 0; Object.assign(input, { tap: null, swish: false, box: false }); };
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'KeyM' || e.code === 'KeyN') return e.repeat ? 0 : flip(e.code === 'KeyM' ? 'music' : 'sound');
@@ -53,12 +53,12 @@ addEventListener('keydown', e => {
   if (mode !== 'play') { // menus work with the same keys as the game
     if (KEYS[e.code] || e.code === 'Tab') menu.toggleAttribute('data-keys', true);
     if (KEYS[e.code]) { e.preventDefault(); roam(DIRS[KEYS[e.code]]); }
-    // only a fresh press counts: Space may still be down from rolling out yarn when a menu opens
+    // only a fresh press counts: Space may still be down from laying boxes when a menu opens
     if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) document.activeElement?.closest?.('#menu button, #switches button')?.click(); }
     return;
   }
   if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) press(KEYS[e.code]); }
-  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) input.yarn = true; }
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) input.box = true; }
   if ((e.code === 'KeyX' || e.key === 'Shift') && !e.repeat) input.swish = true;
 });
 addEventListener('keyup', e => { if (KEYS[e.code]) release(KEYS[e.code]); if (e.code === 'Space') e.preventDefault(); });
@@ -78,7 +78,7 @@ const padUp = () => { if (padDir) release(padDir); padDir = null; for (const i o
 pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); steer(e); });
 pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture(e.pointerId)) steer(e); });
 pad.addEventListener('pointerup', padUp); pad.addEventListener('pointercancel', padUp);
-$('bYarn').addEventListener('pointerdown', () => { input.yarn = true; });
+$('bBox').addEventListener('pointerdown', () => { input.box = true; });
 $('bSwish').addEventListener('pointerdown', () => { input.swish = true; });
 addEventListener('contextmenu', e => { if (touch) e.preventDefault(); });
 
@@ -101,8 +101,8 @@ function show(kind, html) { scene = null; menu.className = kind; menu.innerHTML 
 function leave() { mode = 'menu'; game = null; music('menu'); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true; }
 function title() {
   leave();
-  show('title', `<canvas id="room" role="img" aria-label="Mimi with one paw on her ball of yarn"></canvas>
-    <h1>Mimi’s <span>Yarn Chase</span></h1><div class="list"><button class="go" data-do="levels">Play</button><button data-do="help">How to play</button></div>`);
+  show('title', `<canvas id="room"></canvas><div class="crate"><i id="face" role="img" aria-label="A cat's face drawn on a cardboard box"></i>
+    <div class="front"><h1>Mimi <span>Mayhem</span></h1><div class="list"><button class="go" data-do="levels">Play</button><button data-do="help">How to play</button></div></div></div>`);
 }
 function levels() {
   leave();
@@ -111,7 +111,7 @@ function levels() {
     <b>${i + 1}</b>${open[i] ? starRow(save.stars[i] || 0) : '<i class="lock"></i>'}</button>`).join('')}</div><div class="row"><button data-do="title" data-back>Back</button></div></div>`);
 }
 // How to play: one step at a time, a few words above a scene played by the real game.
-const WORDS = touch ? { move: '<b>pad</b>', yarn: 'Tap <b>Yarn</b>', swish: 'Tap <b>Swish</b>' } : { move: '<b>arrow keys</b> or <b>WASD</b>', yarn: 'Press <b>Space</b>', swish: 'Press <b>X</b>' };
+const WORDS = touch ? { move: '<b>pad</b>', box: 'Tap <b>Box</b>', swish: 'Tap <b>Swish</b>' } : { move: '<b>arrow keys</b> or <b>WASD</b>', box: 'Press <b>Space</b>', swish: 'Press <b>X</b>' };
 function help(n = 0, back = false) {
   const { title: name, text, still } = LESSONS[n], end = n === LESSONS.length - 1;
   show(mode === 'pause' ? 'help over' : 'help', `<div class="card" role="dialog" aria-label="How to play, step ${n + 1} of ${LESSONS.length}">
@@ -181,7 +181,7 @@ function fit() {
   const side = matchMedia('(max-height:480px) and (orientation:landscape)').matches; // panels sit beside the board
   const { clientWidth, clientHeight } = document.documentElement;
   const k = Math.max(.5, Math.min((clientWidth - (side ? 376 : 28)) / VW, (clientHeight - (side ? 32 : 40 + seen('hud') + seen('tray') + seen('touch'))) / VH));
-  const whole = Math.floor(k * dpr) / dpr, s = whole / k > .88 ? whole : k; // prefer exact pixels when it costs little size
+  const even = Math.floor(k * dpr * 2 + .02) / 2 / dpr, s = even / k > .85 ? even : k; // the art's pixels are two wide, so in half steps each fills whole screen pixels and all lines are equally thick. Worth a slightly smaller room
   view.size(Math.ceil(s * dpr));
   $('game').style.width = VW * s + 'px'; $('game').style.height = VH * s + 'px'; $('game').style.imageRendering = 'auto';
   if (!side) $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = VW * s + 20 + 'px';
@@ -203,9 +203,10 @@ function hud() {
 }
 function loop(t) {
   const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock += dt;
-  if ($('room')) { // whole art pixels: as big as fits, with room for Mimi under the buttons
-    const { innerWidth: w, innerHeight: h } = window, k = Math.max(3, Math.min(6, Math.floor(Math.min(w / 90, h / 125))));
-    drawTitle($('room'), Math.ceil(w / k), Math.ceil(h / k), menu.querySelector('.list').getBoundingClientRect().bottom / k, k * devicePixelRatio, !calm && clock % 4 > 3.85); $('room').style.width = Math.ceil(w / k) * k + 'px';
+  if ($('room')) { // whole art pixels, as many as fit
+    const { innerWidth: w, innerHeight: h } = window, k = Math.max(3, Math.min(6, Math.floor(Math.min(w / 90, h / 125)))), art = e => { const r = e.getBoundingClientRect(); return [r.left / k, r.top / k, r.right / k, r.bottom / k]; };
+    menu.style.setProperty('--k', k + 'px');
+    drawTitle($('room'), Math.ceil(w / k), Math.ceil(h / k), art(menu.querySelector('.crate')), art($('face')), k * devicePixelRatio, !calm && clock % 4 > 3.85); $('room').style.width = Math.ceil(w / k) * k + 'px';
   }
   if (scene) {
     if (!calm) playScene(dt);
@@ -213,8 +214,8 @@ function loop(t) {
   }
   if (game && mode !== 'menu') {
     if (mode === 'play') {
-      const step = { dirs: held, tap: input.tap, yarn: input.yarn, swish: input.swish };
-      game.update(dt, step); input.tap = game.mimi.mv && step.tap ? step.tap : null; input.swish = input.yarn = false;
+      const step = { dirs: held, tap: input.tap, box: input.box, swish: input.swish };
+      game.update(dt, step); input.tap = game.mimi.mv && step.tap ? step.tap : null; input.swish = input.box = false;
       for (const e of game.events.splice(0)) {
         view.event(e); play(e);
         if (e.type === 'wave') { slots(); fit(); }
