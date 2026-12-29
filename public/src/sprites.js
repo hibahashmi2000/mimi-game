@@ -339,11 +339,14 @@ const ITEMS = {
   clock: r => { r.art(1, 1, ['.##........##.', '#oo########oo#', '#o##......##o#'], { '#': INK, o: C.honey[1] }); r.ell(7.5, 8.5, 6.4, 6.4, INK); r.orb(7.5, 8.5, 5.4, 5.4, C.honey); r.ell(7.5, 8.5, 3.8, 3.8, '#fffaf0'); r.rect(7, 6, 1, 3, INK); r.rect(7, 8, 3, 1, INK); },
 };
 export const item = (k, n = 2) => memo(`i${k}${n}`, () => { const r = new Pix(16, 16); ITEMS[k](r); return big(r, false, n); });
-// Mimi's cardboard box, seen straight from above and closed with packing tape. Every box is this same drawing: exactly one tile,
-// with the same outline on all four sides, so rows and columns always line up. Its height only shows in the shadow it casts.
-export const boxSprite = () => memo('box', () => {
-  const r = new Pix(16, 16), [l, , , line] = C.card;
-  r.rect(0, 0, 16, 16, line); r.rect(1, 1, 14, 14, l); r.rect(6, 1, 4, 14, C.tape[0]);
+// Mimi's cardboard box, closed with packing tape and seen from a little lower than straight above. Every top is the same drawing: exactly one tile
+// with the same outline on all four sides, so rows and columns always line up. SIDE_ROWS: the rows of its side that show below the top.
+// more: another box stands right below it and hides its side, so only the lowest box of a column shows one.
+export const SIDE_ROWS = 4;
+export const boxSprite = more => memo('box' + !!more, () => {
+  const r = new Pix(16, 16 + SIDE_ROWS), [l, m, , line] = C.card, [t, fold] = C.tape;
+  r.rect(0, 0, 16, more ? 16 : 16 + SIDE_ROWS, line); r.rect(1, 1, 14, 14, l); r.rect(6, 1, 4, 14, t);
+  if (!more) { r.rect(1, 16, 14, SIDE_ROWS - 1, m); r.rect(6, 16, 4, SIDE_ROWS - 2, fold); }
   return big(r);
 });
 // The same box folded flat, on its way back to Mimi
