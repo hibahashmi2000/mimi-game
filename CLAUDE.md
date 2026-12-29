@@ -71,7 +71,7 @@ See README.md for controls and what each file does.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
 - Mimi's boxes are cubes of cardboard, seen from above and closed with a plain strip of beige packing tape, no flap line (`boxSprite` in `sprites.js`). Pink tape, no tape, a flap line and bright beige tape were all tried and changed.
   They are seen from a little lower than straight above, like the ice in Bad Ice Cream. Every top is the very same drawing: exactly one tile, outlined in a brown a bit lighter than `INK`, but with a light brown line along its bottom edge, also on the lowest box, where its side begins. The tape runs over that line.
-  Side by side, each box keeps its own line, so the line between them is twice as thick. In a column the light bottom line of one box meets the dark top line of the next. The side is a shade deeper than that light line (`side` in `C`), or the line would vanish into it. Cut corners, two dark lines in columns, a single line and a white one were tried and changed. Never make one top shorter than another to fit something in.
+  Side by side, each box keeps its own line, so the line between them is twice as thick. In a column the light bottom line of one box meets the dark top line of the next. The side is a shade deeper than that light line (`side` in `C`), or the line would vanish into it. The lines round the side (left, bottom, right) are a duller, darker brown than those round the top. Cut corners, two dark lines in columns, a single line and a white one were tried and changed. Never make one top shorter than another to fit something in.
   Only the lowest box of a column shows its side, a low strip under its full top (`SIDE_ROWS`). The strip ends level with the bottom of its tile, as furniture does, and never hangs below it or over the room's edge, so the tops stand 8 pixels up into the tile above.
   Wooden furniture is deep brown (`oak`, `walnut`, `gold` in `C`), so that it never looks like a box: keep cardboard the only light brown thing that blocks the way.
   A box lands with one small hop and then stands still. Taken back, the boxes fold flat and slide to Mimi.
@@ -94,6 +94,10 @@ See README.md for controls and what each file does.
   (`SCARE`, `GHOST` in `game.js`). Everything stays solid, no see-through fades. No screen shake, fast flicker or buzzer.
 - One near-black warm outline (`INK`; only Mimi's boxes have a slightly lighter brown one), three tones per material from the palette `C` in `tiles.js`,
   clean shapes instead of speckle or gradients, warm rather than neon colours.
+- Shadows fall straight down, as in Bad Ice Cream, never to the side: a strip a quarter of a tile deep right below boxes, furniture, the top wall and the title box (`FALL` in `render.js`).
+  The strip follows the piece: square under boxes, a cut corner under cupboards and hedges, round under armchairs, the couch, the fountain and the cat tree (`strip` and `ROUND`).
+  Mimi, dogs, prey and things on the floor stand on a round shadow a bit wider than their feet, clearly visible below them (`oval`). All lie on the floor in one even tone, under boxes and furniture;
+  only a jumping poodle and a flying pigeon cast theirs on what they pass over. The ghost has none.
 - Furniture shows its top and its front. Neighbouring blocks join into one counter, table or hedge.
 
 ## Interface

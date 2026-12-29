@@ -344,10 +344,10 @@ export const item = (k, n = 2) => memo(`i${k}${n}`, () => { const r = new Pix(16
 // more: another box stands right below it and hides its side, so only the lowest box of a column shows one.
 export const SIDE_ROWS = 4;
 export const boxSprite = more => memo('box' + !!more, () => {
-  const r = new Pix(16, 16 + SIDE_ROWS), [l, m, , line] = C.card, [side, fold] = C.side;
+  const r = new Pix(16, 16 + SIDE_ROWS), [l, m, , line] = C.card, [side, fold, rim] = C.side;
   r.rect(0, 0, 16, more ? 16 : 16 + SIDE_ROWS, line); r.rect(1, 1, 14, 14, l); r.rect(1, 15, 14, 1, m);
   r.rect(6, 1, 4, 15, C.tape[0]); // the tape lies over the light line
-  if (!more) { r.rect(1, 16, 14, SIDE_ROWS - 1, side); r.rect(6, 16, 4, SIDE_ROWS - 2, fold); }
+  if (!more) { r.rect(0, 16, 16, SIDE_ROWS, rim); r.rect(1, 16, 14, SIDE_ROWS - 1, side); r.rect(6, 16, 4, SIDE_ROWS - 2, fold); }
   return big(r);
 });
 // The same box folded flat, on its way back to Mimi
