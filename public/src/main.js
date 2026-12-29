@@ -1,5 +1,5 @@
 import { Game, DIRS } from './game.js';
-import { LEVELS as ROOMS, SAMPLES, DOGS, STILL, swapDogs } from './levels.js';
+import { LEVELS as ROOMS, SAMPLES, DOGS, swapDogs } from './levels.js';
 import { LESSONS, SHOWN, Lesson } from './lessons.js';
 import { View, drawTitle, VW, VH } from './render.js';
 import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite } from './sprites.js';
@@ -134,15 +134,13 @@ function begin(i) {
   $('hud').hidden = $('tray').hidden = $('stage').hidden = false; $('touch').hidden = !touch;
   music(game.level.theme, true); slots(); fit();
 }
-// The tray shows what this wave still needs: catches that lie still as a number, prey as one picture each.
+// The tray shows one picture for each wave, in the order they come: in colour once the wave has started, an outline until then.
 const CATCH = {
-  fish: ['bagged fish', () => bagSprite(0)], bell: ['bell balls', () => bellSprite(0)], chick: ['wind-up chicks', () => chickSprite(false, 1)], mouse: ['mice', () => mouseSprite(false, 0)], pigeon: ['pigeons', n => pigeonSprite(n % 3, false, 'stand')],
+  fish: ['bagged fish', () => bagSprite(0)], bell: ['bell balls', () => bellSprite(0)], chick: ['wind-up chicks', () => chickSprite(false, 1)], mouse: ['mice', () => mouseSprite(false, 0)], pigeon: ['pigeons', () => pigeonSprite(0, false, 'stand')],
   frog: ['frogs', () => frogSprite(false, 0)], dot: ['laser dots', () => dotSprite(1)],
 };
 function slots() {
-  const { kind, n } = game.level.waves[game.wave], pic = CATCH[kind][1], text = (t, id) => Object.assign(document.createElement('b'), { textContent: t, id });
-  $('slots').replaceChildren(text(`${game.wave + 1}/${game.level.waves.length}`, 'wave'), ...(STILL.includes(kind) ? [copy(pic(0)), text('', 'treats')]
-    : Array.from({ length: n }, (_, i) => Object.assign(copy(pic(i)), { className: 'prey' }))));
+  $('slots').replaceChildren(...game.level.waves.map(w => Object.assign(copy(CATCH[w.kind][1]()), { className: 'prey' })));
   $('slots').dataset.n = '';
 }
 function pause() {
@@ -179,23 +177,22 @@ function fit() {
   $('game').style.width = $('game').style.height = '0'; // measure without the board, which could widen a phone's page
   $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = '';
   const side = matchMedia('(max-height:480px) and (orientation:landscape)').matches; // panels sit beside the board
-  const { clientWidth, clientHeight } = document.documentElement;
-  const k = Math.max(.5, Math.min((clientWidth - (side ? 376 : 28)) / VW, (clientHeight - (side ? 32 : 40 + seen('hud') + seen('tray') + seen('touch'))) / VH));
+  const { clientWidth, clientHeight } = document.documentElement, rim = parseFloat(getComputedStyle($('stage').parentElement).paddingLeft) * 2;
+  const k = Math.max(.5, Math.min((clientWidth - (side ? 376 : rim)) / VW, (clientHeight - (side ? rim : rim + seen('hud') + seen('tray') + seen('touch'))) / VH));
   const even = Math.floor(k * dpr * 2 + .02) / 2 / dpr, s = even / k > .85 ? even : k; // the art's pixels are two wide, so in half steps each fills whole screen pixels and all lines are equally thick. Worth a slightly smaller room
   view.size(Math.ceil(s * dpr));
   $('game').style.width = VW * s + 'px'; $('game').style.height = VH * s + 'px'; $('game').style.imageRendering = 'auto';
-  if (!side) $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = VW * s + 20 + 'px';
+  if (!side) $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = VW * s + 'px';
 }
 addEventListener('resize', fit);
 
 function hud() {
   if (shownLives !== game.lives) { shownLives = game.lives; [...$('lives').children].forEach((c, i) => c.classList.toggle('off', i >= game.lives)); $('lives').setAttribute('aria-label', `${game.lives} lives`); }
-  const { kind, n } = game.level.waves[game.wave], left = `${game.left}`;
-  if ($('slots').dataset.n !== left) {
-    $('slots').dataset.n = left;
-    $('slots').setAttribute('aria-label', `Wave ${game.wave + 1} of ${game.level.waves.length}: ${left} ${CATCH[kind][0]} left`);
-    if ($('treats')) $('treats').textContent = left;
-    [...$('slots').querySelectorAll('.prey')].forEach((c, i) => c.classList.toggle('got', i < n - game.left));
+  const now = `${game.wave}:${game.left}`;
+  if ($('slots').dataset.n !== now) {
+    $('slots').dataset.n = now;
+    $('slots').setAttribute('aria-label', `Wave ${game.wave + 1} of ${game.level.waves.length}: ${game.left} ${CATCH[game.level.waves[game.wave].kind][0]} left`);
+    [...$('slots').children].forEach((c, i) => c.classList.toggle('got', i <= game.wave));
   }
   $('score').textContent = String(game.score).padStart(5, '0');
   const t = Math.max(0, Math.ceil(game.level.par - game.time)); $('clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; $('time').className = t ? '' : 'late';
@@ -218,7 +215,6 @@ function loop(t) {
       game.update(dt, step); input.tap = game.mimi.mv && step.tap ? step.tap : null; input.swish = input.box = false;
       for (const e of game.events.splice(0)) {
         view.event(e); play(e);
-        if (e.type === 'wave') { slots(); fit(); }
       }
       if (game.state !== 'play') finish();
     }

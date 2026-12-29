@@ -9,7 +9,7 @@ body{margin:0;overflow:hidden;color:var(--ink);font:700 17px/1.45 Rounded,ui-rou
 b,h1,h2,button{font-weight:800}
 canvas{image-rendering:pixelated;display:block}
 main{width:100%;height:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px}
-button,#hud,#tray,#stage,.card{border:solid transparent;border-image-repeat:stretch;background:none}
+button,#hud,#tray,.card{border:solid transparent;border-image-repeat:stretch;background:none}
 button{position:relative;font:inherit;font-weight:800;color:var(--ink);border-width:10px;border-image:var(--btn) 5 fill/10px;padding:0 10px;min-height:44px;cursor:pointer}
 button:active{transform:translateY(2px)}
 button:focus{outline:none}
@@ -27,11 +27,10 @@ button:disabled{cursor:default}
 #time{display:flex;align-items:center;gap:6px;font-size:24px}#time.late{opacity:.55}
 #hud button,#switches button{width:44px;padding:0;display:grid;place-items:center}
 #hud button canvas,#switches canvas{width:24px;height:24px}
-#slots{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;flex:1}
-#slots canvas{width:32px;height:32px}#slots #wave{margin-right:8px;color:var(--soft)}#slots #treats{margin-right:8px;min-width:2ch}
+#slots{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;flex:1}
+#slots canvas{width:32px;height:32px}
 #slots .prey{filter:brightness(0);opacity:.2}
 #slots .prey.got{filter:none;opacity:1}
-#stage{border-width:10px;border-image:var(--panel) 5/10px}
 #touch{display:flex;justify-content:space-between;align-items:center;width:100%;padding:4px 8px}
 #pad{position:relative;width:150px;height:150px}
 #pad i{position:absolute;width:52px;height:52px;border:solid transparent;border-width:10px;border-image:var(--btn) 5 fill/10px;display:grid;place-items:center}
