@@ -1,27 +1,20 @@
 // The title picture: Mimi against the light, sitting on an upturned cardboard box and licking her paw.
-// The one picture in the game that is not pixel art: smooth curves, dark silhouettes with a rim of light, and a few lighter strokes inside.
+// The one picture in the game that is not pixel art: smooth, round shapes in almost complete shadow, without outlines or details.
 import { UI } from './tiles.js';
 
 // Everything is measured from the middle of the box's top. BOUNDS is what has to fit in the space on the page: [left, top, width, height]
-export const BOUNDS = [-240, -330, 480, 550];
-const TAU = Math.PI * 2, D = UI.dusk, FLOOR = 176, WALL = 112; // FLOOR: where the front of the box stands. WALL: where the wall ends behind it
+const BOUNDS = [-260, -304, 520, 480];
+const TAU = Math.PI * 2, D = UI.dusk, WALL = 90; // WALL: where the wall ends behind the box
 const path = d => new Path2D(d), both = d => [path(d), path(d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${-x} ${y}`))]; // both: a shape and its mirror image
-const mix = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t), fade = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
-const blend = (g, from, to, stops) => { const q = g.createLinearGradient(0, from, 0, to); stops.forEach((c, i) => q.addColorStop(i / (stops.length - 1), c)); return q; };
-const line = (g, p, w, c = D.stroke) => { g.strokeStyle = c; g.lineWidth = w; g.stroke(p); }, fill = (g, p, c) => { g.fillStyle = c; g.fill(p); };
+const mix = (a, b, t) => a + (b - a) * t, fade = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
+const line = (g, p, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.stroke(p); }, fill = (g, p, c) => { g.fillStyle = c; g.fill(p); };
 
 // ---- Mimi. Her head is drawn round its own middle, so that it can tilt ----
-const BODY = path('M-46 -176C-60 -140 -62 -112 -72 -84C-100 -62 -108 -18 -90 4C-60 12 60 12 90 4C108 -18 100 -62 72 -84C62 -112 60 -140 46 -176Z');
-const HEAD = path('M0 -64C52 -64 84 -38 84 4C84 10 90 18 98 22C92 26 88 27 84 27C84 34 88 41 92 45C82 48 72 46 66 45C48 60 24 65 0 65C-24 65 -48 60 -66 45C-72 46 -82 48 -92 45C-88 41 -84 34 -84 27C-88 27 -92 26 -98 22C-90 18 -84 10 -84 4C-84 -38 -52 -64 0 -64Z');
-const EARS = both('M-80 -14C-88 -52 -84 -88 -76 -106C-73 -112 -67 -112 -62 -107C-46 -92 -28 -74 -16 -56Z');
-const INNER = both('M-70 -52C-72 -68 -71 -80 -69 -89C-60 -80 -51 -70 -44 -61');
-const STRIPES = [path('M-27 -51C-27 -43 -26 -37 -24 -31'), path('M-5 -53C-5 -43 -5 -35 -5 -27'), path('M17 -51C16 -43 16 -37 14 -31')];
-const LIDS = [path('M-56 4C-51 14 -36 15 -29 7'), path('M14 7C21 15 36 14 41 4')];
-const NOSE = path('M-18 20C-14 18 -6 18 -2 20C-2 24 -7 28 -10 28C-13 28 -18 24 -18 20Z'), MOUTH = path('M-10 28C-10 34 -15 37 -23 35M-10 28C-10 34 -5 37 3 35');
-const WHISKERS = [path('M-66 20C-84 15 -100 15 -118 20'), path('M-66 30C-84 31 -100 36 -114 45'), path('M50 20C76 15 98 15 118 20'), path('M50 30C74 31 96 36 114 45')];
-const TUFTS = path('M4 -112C8 -104 14 -100 20 -100M14 -94C18 -86 24 -82 31 -82M-4 -90C-1 -84 3 -81 8 -80');
-
-const FUR = path('M150 -152C157 -146 161 -138 162 -129M171 -132C176 -125 178 -117 178 -108M158 -112C163 -105 165 -97 165 -88');
+const BODY = path('M-54 -146C-84 -122 -122 -92 -123 -48C-124 -12 -92 13 -36 14C-12 14 12 14 36 14C92 13 124 -12 123 -48C122 -92 84 -122 54 -146Z');
+const HEAD = path('M0 -68C56 -68 99 -42 101 6C102 46 60 70 0 70C-60 70 -102 46 -101 6C-99 -42 -56 -68 0 -68Z');
+const EARS = both('M-94 -20C-97 -50 -95 -74 -90 -86C-87 -94 -79 -95 -73 -90C-58 -80 -46 -70 -34 -58Z');
+const TONGUE = path('M-13 0C-5 -4 5 -4 13 0C16 14 11 26 0 26C-11 26 -16 14 -13 0Z');
+const WHISKERS = both('M-88 10C-102 6 -114 5 -126 6M-86 26C-99 28 -110 31 -121 37');
 
 // A plump limb along a curve: circles so close together that they make one smooth shape. at: [x, y, radius] for t from 0 to 1
 function limb(at, n = 80) { const p = new Path2D(); for (let i = 0; i <= n; i++) { const [x, y, r] = at(i / n); p.moveTo(x + r, y); p.arc(x, y, r, 0, TAU); } return p; }
@@ -32,49 +25,32 @@ export const HELD = LICK / 2; // the moment to show when nothing should move: he
 const lick = t => { const c = t % (LICK * LICKS + REST); return c < LICK * LICKS ? .5 - Math.cos(c / LICK * TAU) / 2 : 0; }; // 0: head up, 1: tongue on the paw
 
 function mimi(g, t) {
-  const on = lick(t), sway = Math.sin(t * 1.3) * 8, base = g.getTransform();
-  const tail = limb(s => [...curve([[60, -16], [186, 14], [206, -120], [146 + sway, -190]], s), s < .68 ? mix(17, 33, ease(s / .68)) : mix(8, 33, Math.cos((s - .68) / .32 * Math.PI / 2) ** .8)]);
-  const arm = limb(s => [...curve([[-46, -96], [-118, -62], [-116, -122], [-72, -150]], s), mix(24, 20, s)]);
-  const paw = limb(s => [mix(-74, -58, s), mix(-150, -162, s), 23], 12);
-  const dark = blend(g, -320, 10, D.cat), light = blend(g, -320, -10, [D.rim, D.rim, D.rim, fade(D.rim, .1)]);
-  const faint = g.createLinearGradient(-86, 0, -54, 0); faint.addColorStop(0, D.stroke); faint.addColorStop(1, fade(D.stroke, 0)); // the arm's line ends softly at her shoulder
-  const tilt = () => { g.translate(0, -160); g.rotate(.1 + on * .08); g.translate(0, on * 4 - 58); };
-  const head = f => { g.save(); tilt(); f(); g.restore(); };
-  const inside = (p, f) => { g.save(); g.clip(p); g.setTransform(base); f(); g.restore(); }; // f draws only where p is
-  // The rim of light: every part is outlined first and filled later, so that only the outermost edge keeps it
-  for (const p of [tail, BODY, arm, paw]) line(g, p, 7.5, light);
-  head(() => { for (const p of [...EARS, HEAD]) line(g, p, 7.5, D.rim); });
-  for (const p of [tail, BODY]) fill(g, p, dark);
-  g.save(); g.translate(sway * .7, 0); line(g, FUR, 3.5); g.restore();
-  inside(BODY, () => { line(g, TUFTS, 3.5); head(() => line(g, HEAD, 6)); });
-  head(() => {
-    for (const p of WHISKERS) line(g, p, 2.6, D.cat[0]);
-    for (const p of [...EARS, HEAD]) fill(g, p, D.cat[0]);
-    for (const p of INNER) line(g, p, 4); for (const p of STRIPES) line(g, p, 5);
-    for (const p of LIDS) line(g, p, 5, D.face);
-    if (on > .05) fill(g, limb(s => [mix(-14, -14 - 19 * on, s), mix(36, 36 + 11 * on, s), mix(6, 11, s * on)], 10), D.tongue);
-    line(g, MOUTH, 4, D.face); fill(g, NOSE, D.face);
-    g.save(); g.clip(HEAD); for (const p of WHISKERS) line(g, p, 2.6); g.restore();
-  });
-  // the raised paw lies over her, with a lighter line where it does
-  const edge = () => { line(g, arm, 7, faint); line(g, paw, 7); };
-  inside(BODY, edge); head(() => inside(HEAD, edge));
-  fill(g, arm, dark); fill(g, paw, dark);
-  line(g, path('M-84 -166C-80 -162 -77 -158 -76 -153M-68 -176C-64 -171 -62 -166 -62 -161'), 3.5); // toes
+  const on = lick(t), base = g.getTransform();
+  const wag = Math.sin(t * 1.3) * 4, up = on * 4;
+  const tail = limb(s => [...curve([[-88, -46], [-208, -108], [-232, 18], [-142, 8 - Math.max(0, wag)]], s), mix(20, 16, s)]); // it curls round beside her on the box
+  const elbow = limb(s => [...curve([[-62, -112], [-86, -102], [-101, -88], [-101, -70]], s), 28]);
+  const paw = limb(s => [...curve([[-92, -62], [-68, -44], [-46, -80], [-16, -104 - up]], s), mix(27, 18, s)]); // the forearm, and at its end the paw, bent over at the wrist, with three round toes
+  for (const [x, y, r] of [[-2, -104, 22], [19, -112, 10], [25, -98, 10], [18, -85, 10]]) { paw.moveTo(x + r, y - up); paw.arc(x, y - up, r, 0, TAU); }
+  const head = f => { g.save(); g.translate(0, -120); g.rotate(-.03 - on * .05); g.translate(0, on * 6 - 70); f(); g.restore(); };
+  for (const p of [tail, BODY, elbow]) fill(g, p, D.cat);
+  head(() => { for (const p of WHISKERS) line(g, p, 4.5, D.cat); for (const p of [...EARS, HEAD]) fill(g, p, D.cat); });
+  // All that shows in the shadow: her tongue and the raised paw, a touch lighter, with soft edges and fading out towards her shoulder
+  const faint = a => { const q = g.createLinearGradient(-84, -40, -14, -104); q.addColorStop(0, fade(D.paw, 0)); q.addColorStop(1, fade(D.paw, a)); return q; };
+  const soft = () => { for (const w of [8, 5, 2]) line(g, paw, w, faint(.25)); };
+  g.save(); g.clip(BODY); soft(); g.restore();
+  head(() => { g.clip(HEAD); g.setTransform(base); soft(); });
+  fill(g, paw, D.cat); fill(g, paw, faint(1));
+  if (on > .05) head(() => { g.translate(2, 32); g.scale(.85, on); fill(g, TONGUE, D.tongue); });
 }
 
 // ---- The box, upside down: its closed bottom is on top, and its flaps lie open on the floor ----
-const TOP = path('M-146 -20L146 -20L162 16L-162 16Z'), FRONT = path('M-162 16L162 16L156 176L-156 176Z');
-const FLAPS = [path('M-157 170L-150 128C-178 122 -200 126 -226 118L-238 158C-212 170 -184 166 -157 170Z'), path('M157 170L150 128C176 120 202 122 222 112L238 150C214 164 184 164 157 170Z'), path('M-156 175L156 175C164 188 172 198 184 210C120 216 60 208 0 212C-60 216 -120 208 -178 214C-172 200 -164 188 -156 175Z')];
+const TOP = path('M-168 -24L168 -24L186 26L-186 26Z'), FRONT = path('M-186 26L186 26L180 134L-180 134Z');
+const FLAPS = [path('M-181 129L-174 92C-198 86 -218 90 -240 82L-252 120C-230 130 -204 125 -181 129Z'), path('M181 129L174 92C196 85 220 87 238 78L252 114C230 127 204 125 181 129Z'), path('M-180 133L180 133C188 144 196 153 208 164C130 170 64 162 0 166C-64 170 -130 162 -202 168C-196 156 -188 144 -180 133Z')];
 
 function box(g) {
-  const parts = [...FLAPS, FRONT, TOP], light = blend(g, -20, 215, [D.rim, fade(D.rim, .55), fade(D.rim, .25)]), dark = blend(g, 10, 180, D.box);
-  g.save(); g.translate(0, 196); g.scale(1, .16); const q = g.createRadialGradient(0, 0, 120, 0, 0, 300); q.addColorStop(0, fade(D.shade, .7)); q.addColorStop(1, fade(D.shade, 0)); g.fillStyle = q; g.fillRect(-300, -300, 600, 600); g.restore();
-  for (const p of parts) line(g, p, 7.5, light);
-  for (const p of FLAPS) fill(g, p, D.box[0]);
-  fill(g, FRONT, dark); fill(g, TOP, D.box[0]);
-  line(g, path('M-160 16L160 16M-154 176L154 176M-156 168L-150 128M156 168L150 128'), 4);
-  line(g, path('M0 -18L0 14'), 3.5); // where the two halves of the bottom meet
+  g.save(); g.translate(0, 152); g.scale(1, .15); const q = g.createRadialGradient(0, 0, 130, 0, 0, 320); q.addColorStop(0, fade(D.shade, .7)); q.addColorStop(1, fade(D.shade, 0)); g.fillStyle = q; g.fillRect(-320, -320, 640, 640); g.restore();
+  for (const p of [...FLAPS, TOP]) { line(g, p, 3, D.box[0]); fill(g, p, D.box[0]); }
+  line(g, FRONT, 3, D.box[1]); fill(g, FRONT, D.box[1]); // the lines only round the corners
 }
 
 // The room: the menus' blue stripes, a skirting board and a checked floor, with light from behind Mimi and dusk in the corners. l, t, r, b: the edges of the screen

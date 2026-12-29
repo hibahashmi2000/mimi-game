@@ -121,11 +121,13 @@ See README.md for controls and what each file does.
 - No captions or messages over a room while it is played, and no "+5" when Mimi catches something: points show only in the score in the corner.
 - Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures.
 - The title screen is one picture (`title.js`), the user's own idea: Mimi against the light, sitting up straight on an upside-down cardboard box, its flaps open and splayed on the floor, licking her raised paw.
-  - It is the only art that is not pixel art: clean cartoon strokes, with gradients and a glow. The rules for pixels, tones and glows above are for the rooms. Its buttons and switches keep their pixel frames.
-  - Mimi and the box are dark silhouettes with a thin rim of light round the outside, and only a few lighter strokes inside (closed eyes, stripes, ears, toes). Keep it shadowy: no fur colours, no cardboard brown.
+  - It is the only art that is not pixel art: clean, smooth cartoon shapes, with gradients and a glow. The rules for pixels, tones and glows above are for the rooms. Its buttons and switches keep their pixel frames.
+  - Mimi is in almost complete shadow, one solid dark shape: no outline, no rim of light, no eyes, stripes or toes. Those were tried and were too much detail. All that shows is the raised paw, a touch lighter with soft edges, and a dim tongue. Whiskers show only outside her cheeks.
+    Her shape follows a cartoon cat the user gave: a wide round head, a full body that is widest near its rounded base, one paw at her mouth, the tail curled beside her. It is our own drawing, never a tracing.
+  - The box is as dark as she is, without lines: its top and flaps are only a shade lighter than its front.
   - Behind them are the blue striped wallpaper, a warm round glow on the wall, and dusk towards the edges. Its colours are `UI.dusk` in `tiles.js`.
-  - The name lies over her lap and the top of the box, and must never cover her face or the raised paw. The buttons stand below the box; on a landscape phone they are to the right of the picture.
-  - She gives three slow licks, then rests for two seconds, and her tail sways a little. With less motion it holds still, tongue on paw.
+  - The name stands above her head, and nothing covers her or the box. The buttons stand below the box. On a landscape phone she is on the left, and the name above the buttons on the right, or she would be tiny.
+  - She gives three slow licks, then rests for two seconds, and the tip of her tail lifts a little. With less motion it holds still, tongue on paw.
 - Pause is a small panel with a plain list.
 - The panels after a room, won or lost, look the same and stay short: Mimi's face under the title (happy if it was won, one tear if it was lost), stars if it was won, total score and best score in two rows, two buttons. No explaining text.
 - Of two buttons side by side, the main one is on the right (Next room, Try again, Next).
