@@ -69,7 +69,8 @@ See README.md for controls and what each file does.
   and chairs tucked in, the bed a stitched quilt, the fountain a round basin and a small bowl, and only its water moves, slowly. Still three tones per material, no carving, and nothing standing on them. Their shadow shows between the legs.
   The couch is drawn two of its pixels wider than its three tiles on each side, so its seats aren't narrow; it still blocks 3 x 3 tiles.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
-- Mimi's boxes are cubes of cardboard, taped shut with rosy tape (`boxSprite` in `sprites.js`): a pale top with the tape, a darker front, no other pattern. The tape tells them from wooden furniture.
+- Mimi's boxes are cubes of cardboard with their flaps closed (`boxSprite` in `sprites.js`): a pale top where two flaps meet in a seam, a darker front, nothing else. Pink tape was tried and removed.
+  Wooden furniture is deep brown (`oak`, `walnut`, `gold` in `C`), so that it never looks like a box: keep cardboard the only light brown thing that blocks the way.
   Each keeps its own outline, so rows and columns look the same and never like one counter. A box fills its tile and is only 4 pixels taller, much lower than furniture, so it hides no fish or prey behind it.
   It lands with one small hop and then stands still. Taken back, the boxes fold flat and slide to Mimi.
 - What dogs do about boxes, after the ice breakers in Bad Ice Cream (`tear`, `digs`, `tears`, `pause` in `DOGS`):
@@ -98,7 +99,7 @@ See README.md for controls and what each file does.
 - Colours are dusty blue and cocoa brown, neutral and calm. Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige, and no pink theme. Frames and signs are pixel art.
 - The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
 - No captions or messages over a room while it is played, and no "+5" when Mimi catches something: points show only in the score in the corner.
-- Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures. The title screen is one big cardboard box, taped like the ones in the rooms, standing in a plain room, with everything on it: a cat's face, the name and the two buttons (`drawTitle` in `render.js`).
+- Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures. The title screen is one big cardboard box, its flaps closed like the ones in the rooms, standing in a plain room, with everything on it: a cat's face, the name and the two buttons (`drawTitle` in `render.js`).
   One big shape that carries the title is an idea from Bad Ice Cream's title screen, but nothing of its art or lettering is copied. The face is only an outline (`outlineSprite` in `sprites.js`), one bold dark line as if drawn with a thick pen: ears, eyes, nose, a small smile, whiskers and three stripes, no fill and no shading. It blinks. Keep it simple.
   On a landscape phone the face is to the left of the name and buttons. Pause is a small panel with a plain list.
 - The panels after a room, won or lost, look the same and stay short: Mimi's face under the title (happy if it was won, one tear if it was lost), stars if it was won, total score and best score in two rows, two buttons. No explaining text.

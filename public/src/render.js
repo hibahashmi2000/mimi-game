@@ -51,7 +51,7 @@ export class View {
   start(game) { this.game = game; this.fx = []; this.bg = document.createElement('canvas'); this.bg.width = VW; this.bg.height = VH; room(this.bg.getContext('2d'), game.level); this.blocks = look(game.level); }
   event(e) {
     if (e.type === 'home') e.boxes.forEach((q, i) => this.fx.push({ k: 'home', x: q.x, y: q.y, t: -.02 * i, life: .22 }));
-    if (['burst', 'rip', 'smash', 'scratch'].includes(e.type)) for (const q of e.boxes) for (let i = 0; i < (e.type === 'scratch' ? 3 : 7); i++) this.bit(q.x, q.y, [C.card[0], C.card[1], C.tape[1]][i % 3]);
+    if (['burst', 'rip', 'smash', 'scratch'].includes(e.type)) for (const q of e.boxes) for (let i = 0; i < (e.type === 'scratch' ? 3 : 7); i++) this.bit(q.x, q.y, C.card[i % 3]);
     if (e.type === 'swish') this.fx.push({ k: 'ring', t: 0, life: .4 });
     const c = { pounce: '#fff', bowl: '#ffd25e', treat: C.sky[0], bonk: '#fff', dive: '#95683f', pop: '#95683f' }[e.type];
     if (c) for (let i = 0; i < (e.type === 'treat' ? 4 : 7); i++) this.bit(e.x, e.y, c);
@@ -150,11 +150,11 @@ export function drawTitle(c, w, h, box, face, k, blink) {
   b(0, F - 7, w, 7, UI.line); b(0, F - 6, w, 5, UI.paper); b(0, F - 2, w, 1, UI.edge[1]);
   for (let y = 0; y < (h - F) / 16; y++) for (let x = -1; x < w / 16 + 1; x++) b(x * 16 + mid % 16 - 8, F + y * 16, 16, 16, (x + y) % 2 ? UI.floor[0] : UI.floor[1]);
   // the box: the same as in the rooms, only big. LID: how much of its top is seen
-  const W = r - x, D = e - y, LID = 9, [l, m, s] = C.card, [tl, tm, ts] = C.tape, tx = x + Math.round(W / 2) - 7;
+  const W = r - x, D = e - y, LID = 9, [l, m, s, lit] = C.card, seam = x + Math.floor(W / 2);
   b(x + 3, e, W, 3, SHADE); b(r, y + LID, 3, D - LID, SHADE);
   b(x + 1, y, W - 2, D, INK); b(x, y + 1, W, D - 2, INK);
   b(x + 1, y + 1, W - 2, LID - 1, l); b(x + 1, y + LID, W - 2, D - LID - 1, m); b(x + 1, y + LID, W - 2, 1, s); b(x + 1, e - 3, W - 2, 2, s);
-  b(tx, y + 1, 14, LID - 1, tm); b(tx, y + 1, 1, LID - 1, tl); b(tx, y + LID, 14, 1, ts); b(tx, y + LID + 1, 14, 5, tm); b(tx, y + LID + 1, 1, 5, tl); b(tx, y + LID + 6, 14, 1, s);
+  b(x + 1, y + 1, 1, LID - 1, lit); b(seam, y + 1, 1, LID - 1, s); b(seam + 1, y + 1, 1, LID - 1, lit); // the two flaps meet in the middle
   const p = Math.max(1, Math.floor(Math.min((face[2] - face[0]) / FACE_W, (face[3] - face[1]) / FACE_H)));
   g.drawImage(outlineSprite(blink), Math.round((face[0] + face[2] - FACE_W * p) / 2), Math.round((face[1] + face[3] - FACE_H * p) / 2), FACE_W * p, FACE_H * p);
 }
