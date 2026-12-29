@@ -69,10 +69,9 @@ See README.md for controls and what each file does.
   and chairs tucked in, the bed a stitched quilt, the fountain a round basin and a small bowl, and only its water moves, slowly. Still three tones per material, no carving, and nothing standing on them. Their shadow shows between the legs.
   The couch is drawn two of its pixels wider than its three tiles on each side, so its seats aren't narrow; it still blocks 3 x 3 tiles.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
-- Mimi's boxes are cubes of cardboard, seen from above (`boxSprite` in `sprites.js`): two closed flaps under a strip of beige packing tape, the seam showing through it from edge to edge. Pink tape was tried and removed, and so was bright beige, which made a packed room look striped.
-  Every top is exactly one tile, always the same, so the lines of a block of boxes meet. Never make one top shorter than another.
-  In a column only the tops are seen, and just the lowest box shows its front, which hangs below its top, like the ice in Bad Ice Cream.
-  A box stands only 6 pixels up into the tile above, half as much as furniture, so fish and prey behind it stay easy to see.
+- Mimi's boxes are cubes of cardboard, seen from above and closed with a plain strip of beige packing tape, no flap line (`boxSprite` in `sprites.js`). Pink tape, no tape, a flap line and bright beige tape were all tried and changed.
+  A box is exactly one tile, front included, and never sticks out of it. It is outlined on all four sides in a brown a bit lighter than `INK`, so where two boxes meet the line is twice as thick, side by side and one above the other alike, and a block of boxes is a neat grid.
+  In a column only the tops are seen, and just the lowest box shows its front, as a low strip inside its own tile, like the ice in Bad Ice Cream.
   Wooden furniture is deep brown (`oak`, `walnut`, `gold` in `C`), so that it never looks like a box: keep cardboard the only light brown thing that blocks the way.
   A box lands with one small hop and then stands still. Taken back, the boxes fold flat and slide to Mimi.
 - What dogs do about boxes, after the ice breakers in Bad Ice Cream (`tear`, `digs`, `tears`, `pause` in `DOGS`):
@@ -92,7 +91,7 @@ See README.md for controls and what each file does.
 - Losing a life is a short, gentle scene, not a jolt: a cat's yowl and an arched, bristling Mimi (body smaller than her head),
   then she turns into a pale angel ghost with a halo that floats up while the room and its clock wait, then she blinks back to normal
   (`SCARE`, `GHOST` in `game.js`). Everything stays solid, no see-through fades. No screen shake, fast flicker or buzzer.
-- One near-black warm outline (`INK`), three tones per material from the palette `C` in `tiles.js`,
+- One near-black warm outline (`INK`; only Mimi's boxes have a slightly lighter brown one), three tones per material from the palette `C` in `tiles.js`,
   clean shapes instead of speckle or gradients, warm rather than neon colours.
 - Furniture shows its top and its front. Neighbouring blocks join into one counter, table or hedge.
 

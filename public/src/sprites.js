@@ -339,18 +339,17 @@ const ITEMS = {
   clock: r => { r.art(1, 1, ['.##........##.', '#oo########oo#', '#o##......##o#'], { '#': INK, o: C.honey[1] }); r.ell(7.5, 8.5, 6.4, 6.4, INK); r.orb(7.5, 8.5, 5.4, 5.4, C.honey); r.ell(7.5, 8.5, 3.8, 3.8, '#fffaf0'); r.rect(7, 6, 1, 3, INK); r.rect(7, 8, 3, 1, INK); },
 };
 export const item = (k, n = 2) => memo(`i${k}${n}`, () => { const r = new Pix(16, 16); ITEMS[k](r); return big(r, false, n); });
-// Mimi's cardboard box, seen from above: every top is exactly one tile, so the lines of a block of boxes meet. The flaps close in the middle under a strip of packing tape.
-// more: another box stands right below it. Only the lowest box of a column shows its front, five rows that hang below its top.
+// Mimi's cardboard box, a cube seen from above, closed with packing tape. It is exactly one tile and outlined on all four sides, so boxes make a neat grid.
+// more: another box stands right below it, so only its top is seen. Just the lowest box of a column shows its front, inside its own tile.
 export const boxSprite = more => memo('box' + !!more, () => {
-  const r = new Pix(16, 21), [l, m, s] = C.card, [t, fold, seam] = C.tape;
-  r.rect(0, 0, 16, more ? 16 : 21, INK);
-  r.rect(1, 1, 14, 15, l); r.rect(5, 1, 6, 15, t); r.rect(7, 1, 2, 15, seam);
-  if (!more) { r.rect(1, 16, 14, 1, s); r.rect(1, 17, 14, 3, m); r.rect(5, 17, 6, 2, fold); }
+  const r = new Pix(16, 16), [l, m, s, line] = C.card, [t, fold] = C.tape;
+  r.rect(0, 0, 16, 16, line); r.rect(1, 1, 14, 14, l); r.rect(6, 1, 4, 14, t);
+  if (!more) { r.rect(1, 11, 14, 1, s); r.rect(1, 12, 14, 3, m); r.rect(6, 12, 4, 2, fold); }
   return big(r);
 });
 // The same box folded flat, on its way back to Mimi
 export const flatSprite = () => memo('flat', () => {
-  const r = new Pix(16, 9), [l, , s] = C.card, [t, , seam] = C.tape;
-  r.rr(0, 0, 16, 9, INK); r.rect(1, 1, 14, 6, l); r.rect(1, 7, 14, 1, s); r.rect(5, 1, 6, 6, t); r.rect(7, 1, 2, 6, seam);
+  const r = new Pix(16, 9), [l, , s, line] = C.card;
+  r.rr(0, 0, 16, 9, line); r.rect(1, 1, 14, 6, l); r.rect(1, 7, 14, 1, s); r.rect(6, 1, 4, 6, C.tape[0]);
   return big(r);
 });
