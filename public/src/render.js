@@ -1,6 +1,6 @@
 import { W, H, ROW, DOGS, PIECES } from './levels.js';
 import { SCARE, GHOST, BURN, VENT } from './game.js';
-import { mimiSprite, outlineSprite, FACE_W, FACE_H, scaredSprite, ghostSprite, dogSprite, moundSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite, boxSprite, SIDE_ROWS, openSprite, flatSprite, item } from './sprites.js';
+import { mimiSprite, scaredSprite, ghostSprite, dogSprite, moundSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite, boxSprite, SIDE_ROWS, openSprite, flatSprite, item } from './sprites.js';
 import { T, UP, INK, C, UI, block, walls, floor, piece, joins, roundShade, fire, FIRE, stones, RING, smoke, charred, flatPiece, glint } from './tiles.js';
 import { big, Pix, memo } from './pix.js';
 
@@ -8,7 +8,7 @@ import { big, Pix, memo } from './pix.js';
 const wide = L => L?.w ?? W, tall = L => L?.h ?? H; // the scenes in How to play don't give a size
 const LINE = INK, X = x => (x + 1) * T, Y = y => (y + 1) * T;
 // Every shadow falls straight down, FALL deep, never to the side. They are painted solid on a layer of their own that is laid over the floor at DIM, so they stay one even tone where they meet.
-const SHADE = '#2a1418', DIM = .26, FALL = 8, SHADE_DIM = 'rgba(42,20,24,.26)';
+const SHADE = '#2a1418', DIM = .26, FALL = 8;
 
 // Neighbouring blocks join up, so each one needs to know who is beside it. The look repeats left to right.
 const isBlock = (L, x, y) => L.blocks.some(b => b[0] === x && b[1] === y);
@@ -204,25 +204,4 @@ export class View {
     if (G.zoom) for (let i = 1; i < 5; i++) { const c = ['#ea86ac', '#ffd25e', '#8cc63e', '#5cb3d9'][i - 1]; b(x + 21 - m.dir.x * i * 9, y + 30 - m.dir.y * i * 9, 6, 6, LINE); b(x + 22 - m.dir.x * i * 9, y + 31 - m.dir.y * i * 9, 4, 4, c); }
     put(mimiSprite(m.dir.n, m.mv ? Math.floor(m.walk * 2.4) % 4 : 'sit', [0, 1, 2, 1][Math.floor(now * (near < 4 ? 14 : 4)) % 4], mood), x, y);
   }
-}
-
-// The title screen: one big cardboard box in a plain room, with a cat's face drawn on it. The name and the buttons lie on top of it.
-// w, h: the screen in art pixels, k: screen pixels to an art pixel. box and face: [left, top, right, bottom] of the cardboard and of the space for the face
-export function drawTitle(c, w, h, box, face, k, blink) {
-  const key = [w, h, ...box, ...face, k, blink].join(); if (c.dataset.key === key) return; // draw only when something changes
-  c.dataset.key = key; c.width = Math.round(w * k); c.height = Math.round(h * k);
-  const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingEnabled = false;
-  const b = (x, y, a, d, q) => { g.fillStyle = q; g.fillRect(x, y, a, d); }, mid = Math.floor(w / 2);
-  const [x, y, r, e] = box.map(Math.round), F = Math.min(h - 24, e - 9); // F: where the floor starts, always behind the box, so that it stands on the floor
-  b(0, 0, w, F, UI.page[0]); for (let x = mid % 24 - 24; x < w; x += 24) b(x, 0, 12, F, UI.page[1]);
-  b(0, F - 7, w, 7, UI.line); b(0, F - 6, w, 5, UI.paper); b(0, F - 2, w, 1, UI.edge[1]);
-  for (let y = 0; y < (h - F) / 16; y++) for (let x = -1; x < w / 16 + 1; x++) b(x * 16 + mid % 16 - 8, F + y * 16, 16, 16, (x + y) % 2 ? UI.floor[0] : UI.floor[1]);
-  // the box: the same as in the rooms, only big. LID: how much of its top is seen
-  const W = r - x, D = e - y, LID = 9, [l, m, s, line] = C.card, [t, fold] = C.tape, tx = x + Math.round(W / 2) - 7;
-  b(x, e - 1, W, 4, SHADE_DIM); b(x + 1, e + 3, W - 2, 1, SHADE_DIM);
-  b(x + 1, y, W - 2, D, line); b(x, y + 1, W, D - 2, line);
-  b(x + 1, y + 1, W - 2, LID - 1, l); b(x + 1, y + LID, W - 2, D - LID - 1, m); b(x + 1, y + LID, W - 2, 1, s); b(x + 1, e - 3, W - 2, 2, s);
-  b(tx, y + 1, 14, LID - 1, t); b(tx, y + LID + 1, 14, 4, fold); // the tape over the two flaps
-  const p = Math.max(1, Math.floor(Math.min((face[2] - face[0]) / FACE_W, (face[3] - face[1]) / FACE_H)));
-  g.drawImage(outlineSprite(blink), Math.round((face[0] + face[2] - FACE_W * p) / 2), Math.round((face[1] + face[3] - FACE_H * p) / 2), FACE_W * p, FACE_H * p);
 }

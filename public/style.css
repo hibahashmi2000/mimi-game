@@ -65,12 +65,13 @@ h2{font-size:30px;text-transform:uppercase}
 .stars{display:flex;justify-content:center;gap:3px}
 .stars i{width:28px;height:26px;background:var(--nostar) 0 0/100% 100%;image-rendering:pixelated}.stars i.on{background-image:var(--star)}
 
-/* Title: everything lies on one big cardboard box, which is drawn on the canvas behind it. --k is the size of one of its pixels */
-#menu.title{padding:0;overflow:hidden}
-#room{position:fixed;left:0;top:0}
-.crate{position:relative;margin:auto;width:min(700px,100vw - 28px);padding:calc(var(--k)*15) 16px calc(var(--k)*7);display:flex;flex-direction:column;align-items:center;gap:calc(var(--k)*3)}
-#face{width:calc(var(--k)*60);height:calc(var(--k)*41)}
-.title h1,.title h1 span{--heft:0}.title h1{font-family:"Darumadrop One",Dekko,system-ui,sans-serif;margin-bottom:calc(var(--k)*8);text-align:center;font-size:min(104px,14vh);line-height:.8;color:#fff;text-shadow:var(--ring);filter:drop-shadow(0 .06em 0 var(--deep))}
+/* Title: the picture is drawn on a canvas behind everything, Mimi and her box within #spot. --u is the size of one of the picture's own units (520 x 480). The name stands above her head */
+#menu.title{--u:min(1.5px,(100vh - 186px)/580,100vw/590);padding:20px 0;overflow:hidden;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#room{position:fixed;left:0;top:0;width:100%;height:100%;image-rendering:auto}
+#spot{position:relative;flex:none;width:calc(var(--u)*520);height:calc(var(--u)*480)}
+.title h1,.title h1 span{--heft:0}.title h1{font-family:"Darumadrop One",Dekko,system-ui,sans-serif;position:relative;white-space:nowrap;text-align:center;font-size:calc(var(--u)*92);line-height:.9;color:var(--light);text-shadow:var(--ring)}
+.title .list{position:relative}
+@media(max-width:900px){#menu.title{--u:min((100vh - 230px)/580,100vw/590);padding-top:64px}} /* the name is as wide as the screen, so it stands below the switches */
 
 /* Choose a room: five numbered tiles a row on every screen */
 .levels .card{width:min(700px,100%)}
@@ -104,7 +105,7 @@ h2{font-size:30px;text-transform:uppercase}
 .result .row{padding:0 4px}.result .row button{flex:1 1 0;max-width:210px;padding:0;white-space:nowrap}
 
 @media(max-width:620px){
-#menu.title{padding:58px 0 0}.title h1{margin-bottom:calc(var(--k)*7);font-size:min(19vw,13vh);line-height:.94}.title h1 span{display:block}
+#menu.title{--u:min((100vh - 230px)/665,100vw/520)}.title h1 span{display:block}
 .rooms{gap:6px;padding:0;margin:18px 0 16px}.room{height:84px;border-width:7px;gap:6px}.room b{font-size:28px}.room .stars{height:14px;gap:1px}.room .stars i{width:14px;height:13px}.lock{width:14px;height:16px}
 main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#tray{height:56px}#slots span{width:36px;height:36px}#hud #switches{margin-right:-6px}#hud button{width:34px}#lives canvas{width:24px;height:24px}#score,#time{font-size:18px;letter-spacing:0}#score{min-width:max-content}#time{gap:2px}#time canvas{width:22px;height:22px}#slots canvas{width:28px;height:28px}
 #menu{padding:10px}.card{padding:10px 4px}h2{font-size:26px}.result .row button{font-size:19px}
@@ -116,7 +117,7 @@ main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#tray{height:56
 #touch{position:fixed;left:0;bottom:6px;padding:0 12px;pointer-events:none}#touch>*{pointer-events:auto}#pad{width:150px;height:150px}#touch button{width:80px;height:80px;margin:0 0 0 4px}
 #menu{padding:8px}.card{padding:2px 8px}
 #menu+#switches{top:auto;right:24px;bottom:22px}#menu.levels+#switches{right:max(24px,calc(50vw - 318px));bottom:max(18px,calc(50vh - 138px))} /* the top corner belongs to the title there, and Choose a room fills the screen, so they sit in its card */
-.crate{flex-direction:row;justify-content:center;width:min(600px,100vw - 232px);gap:min(24px,2vw);padding-inline:8px}.title h1{margin-bottom:calc(var(--k)*6);font-size:min(17vh,8vw);line-height:.94}.title h1 span{display:block}.title .list{gap:8px}.title .list button{width:min(240px,30vw);height:46px}#menu.title+#switches{right:12px;top:12px;bottom:auto}
+#menu.title{--u:min((100vh - 24px)/480,(100vw - 330px)/520);display:grid;grid-template:1fr 1fr/auto auto;place-content:center;gap:0 28px;padding:0}#spot{grid-area:1/1/3/2}.title h1{grid-area:1/2;align-self:end;margin-bottom:-6px;font-size:min(17vh,8vw,68px)}.title h1 span{display:block}.title .list{grid-area:2/2;align-self:start;margin-top:26px}.title .list button{width:min(240px,30vw);height:46px}#menu.title+#switches{right:12px;top:12px;bottom:auto}
 .levels h2{font-size:24px}.levels .row button{height:46px}.rooms{gap:10px;margin:14px 0 12px}.room{height:86px;gap:5px}.room b{font-size:32px}
 .pause .plain{margin:4px 0}.result .stars i{width:42px;height:39px}.face{width:51px;height:39px;margin-top:6px}.result .stars{margin:6px 0}.card.result{width:min(700px,100%)}.scores{margin:8px auto 12px}.card p{margin:6px auto}
 .help .card{padding:0}.say{padding:4px 10px 8px}.say h2{font-size:22px}.help .row{padding:8px}.help .row button{width:112px;height:46px}}

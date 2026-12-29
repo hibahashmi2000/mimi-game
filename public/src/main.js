@@ -1,9 +1,10 @@
 import { Game, DIRS } from './game.js';
 import { LEVELS as ROOMS, SAMPLES, DOGS, swapDogs } from './levels.js';
 import { LESSONS, SHOWN, Lesson } from './lessons.js';
-import { View, drawTitle } from './render.js';
+import { View } from './render.js';
+import { drawTitle } from './title.js';
 import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite } from './sprites.js';
-import { T, C, UI, frame, paws, sign } from './tiles.js';
+import { T, UI, frame, paws, sign } from './tiles.js';
 import { play, music, turn, unlock } from './audio.js';
 import { upgrade, isOpen } from './save.js';
 
@@ -26,7 +27,7 @@ const store = () => { if (!kennel.length && !showroom) try { localStorage.setIte
 const root = document.documentElement.style;
 for (const k of ['btn', 'go', 'shut', 'panel']) root.setProperty('--' + k, `url(${frame(k)})`);
 for (const k of ['cat', 'happy', 'sad', 'star', 'nostar', 'lock', 'point', 'mark']) root.setProperty('--' + k, `url(${sign(k)})`);
-for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], deep: C.card[2], soft: UI.soft, pale: UI.pale, key: UI.frame[1], hole: UI.hole })) root.setProperty('--' + k, v);
+for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], light: UI.name, soft: UI.soft, pale: UI.pale, key: UI.frame[1], hole: UI.hole })) root.setProperty('--' + k, v);
 root.setProperty('--ring', Array.from({ length: 32 }, (_, i) => `${(Math.cos(i * Math.PI / 16) * .1).toFixed(3)}em ${(Math.sin(i * Math.PI / 16) * .1).toFixed(3)}em ${UI.line}`).join()); // the thick outline of the name. A text stroke has spikes at sharp corners
 document.body.style.background = `url(${paws()}) 0 0 / 168px`; document.body.style.imageRendering = 'pixelated';
 const paint = (c, s) => { c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
@@ -102,8 +103,8 @@ function show(kind, html) { scene = null; menu.className = kind; menu.innerHTML 
 function leave() { menu.after($('switches')); mode = 'menu'; game = null; music('menu'); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true; }
 function title() {
   leave();
-  show('title', `<canvas id="room"></canvas><div class="crate"><i id="face" role="img" aria-label="A cat's face drawn on a cardboard box"></i>
-    <div class="front"><h1>mimi <span>mayhem</span></h1><div class="list"><button class="go" data-do="levels">Play</button><button data-do="help">How to play</button></div></div></div>`);
+  show('title', `<canvas id="room"></canvas><h1>mimi <span>mayhem</span></h1><i id="spot" role="img" aria-label="The shadow of Mimi, sitting on a cardboard box"></i>
+    <div class="list"><button class="go" data-do="levels">Play</button><button data-do="help">How to play</button></div>`);
 }
 function levels() {
   leave();
@@ -202,10 +203,9 @@ function hud() {
 }
 function loop(t) {
   const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock += dt;
-  if ($('room')) { // whole art pixels, as many as fit
-    const { innerWidth: w, innerHeight: h } = window, k = Math.max(3, Math.min(6, Math.floor(Math.min(w / 90, h / 125)))), art = e => { const r = e.getBoundingClientRect(); return [r.left / k, r.top / k, r.right / k, r.bottom / k]; };
-    menu.style.setProperty('--k', k + 'px');
-    drawTitle($('room'), Math.ceil(w / k), Math.ceil(h / k), art(menu.querySelector('.crate')), art($('face')), k * devicePixelRatio, !calm && clock % 4 > 3.85); $('room').style.width = Math.ceil(w / k) * k + 'px';
+  if ($('room')) {
+    const { innerWidth: w, innerHeight: h, devicePixelRatio: k } = window, { x, y, width, height } = $('spot').getBoundingClientRect();
+    drawTitle($('room'), Math.round(w * k), Math.round(h * k), { x: x * k, y: y * k, width: width * k, height: height * k }, calm ? 0 : Math.floor(clock * 30) / 30); // 30 pictures a second are plenty for a soft shadow
   }
   if (scene) {
     if (!calm) playScene(dt);

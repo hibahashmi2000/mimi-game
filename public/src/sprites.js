@@ -239,21 +239,6 @@ export const moundSprite = f => memo('mound' + f, () => {
   return big(r, false);
 });
 
-// ---- The title screen only: a cat's face as one bold line, as if drawn on the cardboard with a thick pen ----
-export const FACE_W = 60, FACE_H = 41;
-export const outlineSprite = blink => memo(`outline${blink}`, () => {
-  const r = new Pix(FACE_W, FACE_H), mid = (FACE_W - 1) / 2, two = (x, y, w, h) => { r.rect(x, y, w, h, INK); r.rect(FACE_W - x - w, y, w, h, INK); };
-  const head = (x, y) => (Math.abs(x - mid) / 22.6) ** 2.2 + (Math.abs(y - 24) / 16) ** 2.2 <= 1;
-  const ear = (x, y) => { const d = Math.abs(x - mid), t = (y - 2) / 15; return y >= 2 && y < 20 && d > 15.4 - t * 10 + (y < 3) && d < 18.6 + t * 3 - (y < 3); }; // an ear with a rounded tip, its outer edge nearly straight
-  const inside = (x, y) => head(x, y) || ear(x, y), near = [[0, 1], [1, 0], [0, -1], [-1, 0], [0, 2], [2, 0], [0, -2], [-2, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-  for (let y = 0; y < FACE_H; y++) for (let x = 0; x < FACE_W; x++) if (inside(x, y) && near.some(([a, b]) => !inside(x + a, y + b))) r.px(x, y, INK);
-  if (blink) { two(17, 23, 7, 2); two(16, 22, 2, 2); two(23, 22, 2, 2); } else { two(18, 19, 5, 8); two(19, 18, 3, 10); }
-  two(28, 27, 2, 3); two(27, 27, 1, 2); two(29, 30, 1, 2); two(25, 32, 4, 2); two(24, 31, 2, 2); // nose and a small smile
-  two(2, 24, 9, 2); two(3, 30, 9, 2); // whiskers
-  two(29, 11, 1, 5); two(24, 11, 2, 4); // a tabby's stripes
-  return big(r, false, 1);
-});
-
 // ---- Critters and items: 16 x 16 maps, centred on their tile ----
 export const mouseSprite = (flip, f, k = 2) => memo(`mouse${flip}${f}${k}`, () => {
   const r = new Pix(16, 16), p = { '#': '#1c1014', l: '#ffffff', m: '#f1e6de', s: '#cdb8ae', p: '#eda3a6', n: '#dd7f86', k: '#1c1014', t: '#c7656f' };
