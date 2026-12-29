@@ -44,6 +44,32 @@ They are listed from easiest to hardest. Each kind behaves the same, at the same
 
 A room has at most three kinds, so it stays short. Harder kinds take the place of easy ones in later rooms.
 
+## Set pieces
+
+They follow the set pieces of Bad Ice Cream. Only yarn can be broken. The key is the character that puts a piece on a room's map in `levels.js`.
+A piece larger than one tile is written on every tile it covers: a couch is two rows of `CCCC`.
+
+| Piece | Key | Size | After | What it does |
+|---|---|---|---|---|
+| Yarn ball | `o` | 1 x 1 | Ice block | Mimi rolls it out and back, and some dogs break it. |
+| Robot vacuum | `*` | 1 x 1 | Campfire | Costs Mimi a heart. Yarn jams it. Left there, the ball is sucked up after 3 s. Taken off sooner, the vacuum is in a spasm for 3 s, and Mimi can cross. Then it runs again. Dogs and prey go round it. |
+| Floor vent | `=` | 1 x 1 | Hot tile | Puffs away the ball on it after 1 s. Everyone can walk on it. |
+| Runner rug | `^` `v` `<` `>` | 1 x 1 | Arrow tile | Carries Mimi, dogs and prey the way it points. If that way is blocked, they can step off any side. |
+| Puddle | `~` | 1 x 1 | Invisible block | Stops Mimi and yarn. Dogs and prey run across. |
+| Tiled stove, blue or brown | `t` `n` | 1 x 1 | Bricks | Blocks the way. Rows join up into one wall. |
+| Toy brick, red, blue or yellow | `r` `l` `y` | 1 x 1 | Striped block | Blocks the way. |
+| Cut log | `g` | 1 x 1 | Cut tree trunk | Blocks the way. |
+| Counter, bookshelf or armchair, drawers, hedge, cloth table | `#` | 1 x 1 | Divider wall | Blocks the way. The place decides which it is, and rows join up. |
+| Cottage well | `U` | 2 x 2 | Stone well | Blocks the way. |
+| Washing machine | `L` | 2 x 2 | Cinder block | Blocks the way. |
+| Kitchen table | `T` | 4 x 4 | Igloo | Blocks the way. |
+| Water fountain | `W` | 4 x 4 | Igloo | Blocks the way. |
+| Bed | `D` | 4 x 4 | Igloo | Blocks the way. |
+| Couch | `C` | 4 x 2 | Cabin | Blocks the way. |
+| Cat tree | `K` | 2 x 3 | Snowman | Blocks the way. |
+
+The ten rooms only use yarn, `#` and the five largest so far.
+
 ## Things to find
 
 None of the ten rooms has any of these for now. The rules for them are still there, so a room can get them back in `levels.js`:
@@ -109,13 +135,15 @@ No build step and no dependencies. `npm start` serves `public/` at http://localh
 To try any room without winning your way there, add `?unlock` to the address.
 To try any dogs, add `?dogs=pug,terrier`: they take the place of the dogs in every room, all rooms are open, and nothing is saved.
 
+To see every set piece, add `?pieces`: three test rooms take the place of the ten, and nothing is saved.
+
 ## Layout
 
 - `public/src/game.js`: the rules (movement, yarn, dog behaviour). No drawing, so it can be tested.
 - `public/src/levels.js`: rooms as 13 x 11 text maps, one character per tile. Start here to add a level.
 - `public/src/pix.js`: the small pixel-drawing toolkit the art is made with.
 - `public/src/sprites.js`: characters and items.
-- `public/src/tiles.js`: the colour palette, blocks, walls, floors, centrepieces and interface frames.
+- `public/src/tiles.js`: the colour palette, blocks, walls, floors, set pieces and interface frames.
 - `public/src/render.js`: draws the room and characters.
 - `public/src/lessons.js`: the How to play steps: their words, and a small scripted scene for each that runs on the real rules.
 - `public/src/main.js`: input, menus and the game loop.

@@ -1,7 +1,7 @@
-import { W, H, DOGS } from './levels.js';
-import { SCARE, GHOST } from './game.js';
+import { W, H, DOGS, PIECES } from './levels.js';
+import { SCARE, GHOST, DIRS } from './game.js';
 import { mimiSprite, portraitSprite, scaredSprite, ghostSprite, dogSprite, moundSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite, item } from './sprites.js';
-import { T, UP, INK, C, UI, block, walls, floor, hero, roundShade } from './tiles.js';
+import { T, UP, INK, C, UI, block, walls, floor, piece, joins, roundShade, vacuum, flatPiece } from './tiles.js';
 import { Pix, memo } from './pix.js';
 
 // The room plus one ring of border tiles, so the whole picture is an exact grid.
@@ -10,24 +10,31 @@ const LINE = INK, SHADE = 'rgba(42,20,24,.26)', X = x => (x + 1) * T, Y = y => (
 
 // Neighbouring blocks join up, so each one needs to know who is beside it. The look repeats left to right.
 const isBlock = (L, x, y) => L.blocks.some(b => b[0] === x && b[1] === y);
-const look = L => new Map(L.blocks.map(([x, y]) => [`${x},${y}`, block(L.theme, { n: isBlock(L, x, y - 1), e: isBlock(L, x + 1, y), s: isBlock(L, x, y + 1), w: isBlock(L, x - 1, y) }, (Math.min(x, W - 1 - x) + y * 3) % 6)]));
+const beside = is => ({ n: is(0, -1), e: is(1, 0), s: is(0, 1), w: is(-1, 0), ne: is(1, -1), se: is(1, 1), sw: is(-1, 1), nw: is(-1, -1) });
+const look = L => new Map(L.blocks.map(([x, y]) => [`${x},${y}`, block(L.theme, beside((i, j) => isBlock(L, x + i, y + j)), (Math.min(x, W - 1 - x) + y * 3) % 6)]));
 
-// How far a centrepiece sticks out over its three tiles on each side
-const over = kind => (hero(kind).width - 3 * T) / 2;
-// Its shadow on the floor. x, y: the top left of its tiles. It lies under it too, and shows between its legs
-function under(g, kind, x, y) {
-  if (kind === 'fountain') return g.drawImage(roundShade(SHADE), x + 4, y - 6);
-  const o = over(kind), w = 3 * T; g.fillStyle = SHADE; g.fillRect(x + 4 - o, y + w - 22, w - 4 + o * 2, 28); g.fillRect(x + w + o, y + 20, 4, w - 14);
+// Set pieces that stand on the floor, and flat ones that are part of it
+const kindAt = (L, x, y) => L.pieces.find(p => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h)?.kind;
+const around = (L, p) => beside((i, j) => kindAt(L, p.x + i, p.y + j) === p.kind);
+const stands = p => PIECES[p.kind].rule === 'block';
+function lay(g, L, p) {
+  const { rule, dir } = PIECES[p.kind]; let m = {};
+  if (rule === 'wet') m = around(L, p);
+  if (rule === 'rug') { const v = DIRS[dir], rug = s => PIECES[kindAt(L, p.x + v.x * s, p.y + v.y * s)]?.rule === 'rug'; m = { front: rug(1), back: rug(-1) }; }
+  g.drawImage(flatPiece(rule === 'wet' ? 'puddle' : rule, m, dir), X(p.x), Y(p.y));
 }
 
 function room(g, L) {
-  const h = L.hero;
   walls(g, L.theme, W, H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { g.fillStyle = floor(L.theme, x, y); g.fillRect(X(x), Y(y), T, T); }
+  for (const p of L.pieces) if (['vent', 'wet', 'rug'].includes(PIECES[p.kind].rule)) lay(g, L, p);
   g.fillStyle = SHADE; g.beginPath(); // one path, so overlapping shadows don't darken twice
   g.rect(X(0), Y(0), W * T, 6); g.rect(X(0), Y(0) + 6, 4, H * T - 6);
   for (const [x, y] of L.blocks) { const l = isBlock(L, x - 1, y) ? 0 : 4; if (!isBlock(L, x, y + 1)) g.rect(X(x) + l, Y(y) + T - 4, T - l, 10); if (!isBlock(L, x + 1, y)) g.rect(X(x) + T, Y(y) + 4, 4, T + (isBlock(L, x, y + 1) ? -4 : 2)); }
-  g.fill('nonzero'); under(g, h.kind, X(h.x), Y(h.y));
+  const stood = L.pieces.filter(stands), round = p => roundShade(p.kind, p.w, p.h, SHADE);
+  for (const p of stood) if (!round(p)) { const x = X(p.x), y = Y(p.y), w = p.w * T, h = p.h * T; g.rect(x + 4, y + h - 22, w - 4, 28); g.rect(x + w, y + (p.h > 1 ? 20 : 4), 4, h - (p.h > 1 ? 14 : -2)); } // it lies under it too, and shows between its legs
+  g.fill('nonzero');
+  for (const p of stood) if (round(p)) g.drawImage(round(p), X(p.x) + 4, Y(p.y) - 6);
 }
 
 const GLYPH = { '!': [2, 2, 2, 0, 2], '?': [7, 1, 3, 0, 2] };
@@ -51,7 +58,8 @@ export class View {
   start(game) { this.game = game; this.fx = []; this.bg = document.createElement('canvas'); this.bg.width = VW; this.bg.height = VH; room(this.bg.getContext('2d'), game.level); this.blocks = look(game.level); }
   event(e) {
     if (e.type === 'home') e.balls.forEach((q, i) => this.fx.push({ k: 'home', x: q.x, y: q.y, t: -.02 * i, life: .22 }));
-    if (['burst', 'rip', 'smash', 'scratch'].includes(e.type)) for (const q of e.balls) for (let i = 0; i < (e.type === 'scratch' ? 3 : 7); i++) this.bit(q.x, q.y, C.yarn[i % 3]);
+    if (['burst', 'rip', 'smash', 'scratch', 'puff'].includes(e.type)) for (const q of e.balls) for (let i = 0; i < (e.type === 'scratch' ? 3 : 7); i++) this.bit(q.x, q.y, C.yarn[i % 3]);
+    if (e.type === 'gulp') this.fx.push({ k: 'gulp', x: e.x, y: e.y, t: 0, life: .25 });
     if (e.type === 'swish') this.fx.push({ k: 'ring', t: 0, life: .4 });
     const c = { pounce: '#fff', bowl: '#ffd25e', treat: C.sky[0], bonk: '#fff', box: '#d9a45e', dive: '#95683f', pop: '#95683f' }[e.type];
     if (c) for (let i = 0; i < (e.type === 'treat' ? 4 : 7); i++) this.bit(e.x, e.y, c);
@@ -67,14 +75,19 @@ export class View {
     for (const f of this.fx) if (f.k === 'home') { const t = Math.max(0, f.t / f.life), x = f.x + (to.x - f.x) * t, y = f.y + (to.y - f.y) * t; this.shadow(b, x, y, 26); put(item('yarn'), X(x), Y(y) - 2); }
     const list = [], add = (y, f) => list.push([y, f]);
     for (const [x, y] of L.blocks) add(y, () => put(this.blocks.get(`${x},${y}`), X(x), Y(y) - UP));
-    const h = L.hero; add(h.y + h.h - 1, () => put(hero(h.kind, now), X(h.x) - over(h.kind), Y(h.y + h.h) - 108));
+    for (const p of L.pieces) if (stands(p)) add(p.y + p.h - 1, () => put(piece(p.kind, p.w, p.h, now, joins(p.kind) ? around(L, p) : undefined), X(p.x), Y(p.y) - UP));
+    for (const v of G.vacuums) add(v.y - .3, () => { // it jerks about in a spasm, and its light blinks faster just before it runs again
+      const wild = v.state === 'spasm', lit = v.state === 'run' || (wild && Math.floor(now * (v.t < .8 ? 10 : 3)) % 2 === 0);
+      this.shadow(b, v.x, v.y, 32); put(vacuum(v.state, Math.floor(now * (wild ? 14 : 9)) % 2, lit), X(v.x) - 2 + (wild ? [0, 2, -2, 2, 0, -2][Math.floor(now * 14) % 6] : 0), Y(v.y) - 2);
+    });
     for (const f of G.treats) add(f.y - .3, () => { this.shadow(b, f.x, f.y, f.kind === 'bell' ? 26 : 32); put(f.kind === 'bell' ? bellSprite(f.hue) : bagSprite((Math.floor(now * 2.5) + f.x + f.y) % 2, f.hue), X(f.x), Y(f.y)); });
     for (const x of G.boxes) if (x.back <= 0 && !x.used) add(x.y - .3, () => { this.shadow(b, x.x, x.y, 28); put(item('box'), X(x.x), Y(x.y) + 1); });
     for (const k of ['bowl', 'nip']) if (G[k] && (G[k].t > 2 || Math.floor(now * 8) % 2)) add(G[k].y, () => { this.shadow(b, G[k].x, G[k].y, 26); put(item(k), X(G[k].x), Y(G[k].y)); const s = Math.floor(now * 6) % 4; for (const [i, a, c] of [[0, 3, 4], [1, 27, 8], [2, 24, 26], [3, 5, 24]]) if (s === i) { b(X(G[k].x) + a - 2, Y(G[k].y) + c, 5, 1, '#fff'); b(X(G[k].x) + a, Y(G[k].y) + c - 2, 1, 5, '#fff'); } });
     for (const q of G.balls) add(q.y, () => { // each ball lands with one small hop, and shakes while a dog works on it
-      const hop = Math.sin(Math.min(1, (G.time - q.at) / .14) * Math.PI) * 8, dug = G.dogs.some(d => d.dig?.x === q.x && d.dig.y === q.y);
-      this.shadow(b, q.x, q.y, 28); put(item('yarn'), X(q.x) + (dug ? Math.floor(now * 12) % 2 * 2 : 0), Y(q.y) - 2 - hop);
+      const hop = Math.sin(Math.min(1, (G.time - q.at) / .14) * Math.PI) * 8, under = G.vacuum(q.x, q.y), dug = G.dogs.some(d => d.dig?.x === q.x && d.dig.y === q.y) || (under?.state === 'jam' && under.t < .8);
+      this.shadow(b, q.x, q.y, 28); put(item('yarn'), X(q.x) + (dug ? Math.floor(now * 12) % 2 * 2 : 0), Y(q.y) - (under ? 8 : 2) - hop);
     });
+    for (const f of this.fx) if (f.k === 'gulp') add(f.y, () => { const n = Math.round((1 - f.t / f.life) * 13) * 2; this.g.drawImage(item('yarn'), X(f.x) + 16 - n / 2, Y(f.y) + 14 - n / 2, n, n); }); // yarn on its way into a vacuum
     for (const c of G.critters) {
       const p = G.pos(c), flip = c.dir.x < 0 || (c.flip && !c.dir.x); c.flip = flip;
       if (c.kind === 'mouse') add(p.y, () => { this.shadow(b, p.x, p.y, 20); put(mouseSprite(!!flip, c.mv ? Math.floor(c.walk * 5) % 2 : 0), X(p.x), Y(p.y)); if (c.balk) mark(g, '!', X(p.x) + 16, Y(p.y) - 6, '#ffd25e'); });

@@ -41,6 +41,13 @@ See README.md for controls and what each file does.
 - Bedroom 2 and Garden 2 are packed with yarn, after the ice-filled levels of Bad Ice Cream: Mimi starts shut in and has to clear her way.
   Each is the second room of its place, so a new dog is met in an open room first. The dachshunds dig straight for her, and the shepherd smashes its way to her.
   Pack a room only if it has a dog that gets through yarn, or no dog will reach her.
+- Set pieces follow those of Bad Ice Cream, sizes included, from the user's own table (`PIECES` in `levels.js`, the table is in README.md). The user plans each room, and its size, later.
+  - Blockers (`block`) can't be broken by anyone. They must look as heavy as bricks: a wicker hamper, cubby shelf, pouffe and scratching post were turned down as too light.
+    Every 1x1 blocker fills its tile edge to edge, so a few along the edge of a room look like an even wall.
+  - Robot vacuum (campfire): costs a heart. Yarn jams it. Left there, the ball is sucked up after 3 s; taken off sooner, the vacuum is in a spasm for 3 s, which is the time to cross. Either way it runs again (`JAM`, `SPASM` in `game.js`).
+    Dogs and prey always go round it.
+  - Floor vent (hot tile): puffs away the ball on it after 1 s (`VENT`). Runner rug (arrow tile): carries everyone the way it points. Puddle (invisible block): stops Mimi and yarn, but no dog and no prey, and it is never invisible.
+  - Only the large pieces are in the rooms so far. `?pieces` in the address swaps the rooms for three that show every piece.
 - No cardboard boxes, catnip or food bowls in the ten rooms for now: the user will add them back after planning each room in more detail.
   Their rules, art and sounds stay in the code (`B` on a map, `nip` and `bowl` on a room in `levels.js`). The tests check that no room has them.
 - No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi. None of them rests between chases.
@@ -62,10 +69,12 @@ See README.md for controls and what each file does.
   (the bulldog only has a stub, the greyhound's hangs, and the beagle's hangs until it chases).
 - Furniture has the animals' level of detail, never more: drawn at half size and shown at 2x, flat surfaces, three tones,
   and one feature that says what it is (cupboard doors, books, a drawer handle). No wood grain, carving, fine patterns or trim.
-- The centrepieces (table, couch, bed, stone fountain, cat tree) and the armchairs are the exception: same pixel size, but softer and more detailed, after the cottage furniture sheet the user gave.
+- The large pieces (table, couch, bed, stone fountain, cat tree) and the armchairs are the exception: same pixel size, but softer and more detailed, after the cottage furniture sheet the user gave.
   Cushions, pillows and arms are round and plump (`soft` and `form` in `pix.js`), wood has curved tops and turned legs, the table has a gingham cloth
   and chairs tucked in, the bed a stitched quilt, the fountain a round basin and a small bowl, and only its water moves, slowly. Still three tones per material, no carving, and nothing standing on them. Their shadow shows between the legs.
-  The couch is drawn two of its pixels wider than its three tiles on each side, so its seats aren't narrow; it still blocks 3 x 3 tiles.
+  The couch has three seats.
+- Toy bricks have studs, but no logo or name on them. The vacuum's light is red while it runs, off while it is jammed, and blinks amber in a spasm, faster at the end.
+- Vents, puddles and rugs are flat: part of the floor, without a shadow. Puddles next to each other run together.
 - Rooms are plain: flat checked floor, bare walls, no loose decoration, and nothing standing on the furniture (no plants).
 - Laid yarn is a row of balls, one filling each tile, so rows and columns look the same and animals stop right against it. Never a thin strand, which looks odd as a wall.
   A ball lands with one small hop and then lies still.
@@ -119,11 +128,12 @@ See README.md for controls and what each file does.
 ## Grid rules
 
 - A room is 13 x 11 tiles of 32 px, plus a one-tile wall ring. Rooms are text maps in `public/src/levels.js`.
-- Blocks and critters fill one tile; items sit inside it. Centrepieces are 3 x 3 tiles. Block layouts are left-right symmetrical.
+- Blocks and critters fill one tile; items sit inside it. Block layouts, yarn and fish are left-right symmetrical.
+- The sizes of set pieces are in `PIECES`: table, fountain and bed 4 x 4, couch 4 x 2, cat tree 2 x 3, well and washing machine 2 x 2. In a room 13 tiles wide, a piece with an even width stands half a tile off the middle.
 - Dogs are drawn bulkier than Mimi.
 - A dog's collar is only as wide as its neck, never a band across the whole chest: 7 pixels for the bulldog, 5 for the others from the front (from the side 7 for the shepherd and pug too).
 - Rooms with a bulldog need blocks on the outer edge, or its squares go round the edge for ever and never through the middle. The tests check this.
-- No dead ends: every open tile needs at least two open neighbours, or a dog can trap Mimi. The tests check this.
+- No dead ends: every tile Mimi can walk on needs at least two such neighbours, or a dog can trap her. Rugs must never carry her somewhere she can't get away from. The tests check this.
 
 ## Code notes
 

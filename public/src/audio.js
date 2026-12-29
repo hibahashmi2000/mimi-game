@@ -137,6 +137,9 @@ const FX = {
   scratch: () => { for (const t of [0, .06]) puff(1700, ac.currentTime + t, .04, .22); }, thud: () => tone(120, ac.currentTime, .12, .13, 'triangle', 55),
   // the terrier: quick digging, a rumble where it is about to come up, and out it pops
   dig: () => { for (let i = 0; i < 5; i++) puff(700 + i % 2 * 300, ac.currentTime + i * .1, .06, .25); }, rumble: () => { for (let i = 0; i < 5; i++) tone(80 + i * 6, ac.currentTime + i * .14, .1, .13, 'triangle', 60); }, pop: () => tone(240, ac.currentTime, .1, .13, 'triangle', 620),
+  // the vacuum: it winds down, sputters, gulps down the yarn, and starts up. And the vent's puff of air
+  jam: () => tone(300, ac.currentTime, .35, .1, 'triangle', 80), sputter: () => { for (let i = 0; i < 4; i++) tone(130 + i % 2 * 50, ac.currentTime + i * .09, .06, .1, 'triangle', 90); },
+  gulp: () => { tone(520, ac.currentTime, .14, .13, 'triangle', 170); FX.whirr(.15); }, whirr: (wait = 0) => tone(90, ac.currentTime + (+wait || 0), .3, .1, 'triangle', 260), puff: () => puff(1100, ac.currentTime, .16, .2),
   bonk: () => tone(180, ac.currentTime, .18, .12, 'square', 70), hide: () => tone(420, ac.currentTime, .1, .07, 'triangle', 240), box: () => tone(160, ac.currentTime, .12, .07, 'sawtooth', 80),
   spot: () => seq([57, 62], .09, .12, .07), scent: () => seq([55, 60], .14, .3, .05), // the greyhound's yip, and the beagle's howl
   wave: e => { if (e.n) seq([67, 72, 76, 79], .075, .18, .13, 'lead', AFTER); },

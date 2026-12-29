@@ -1,7 +1,8 @@
 // Every room is a 13 x 11 grid, and everything in it takes up whole tiles.
-//   #  block        H  centrepiece (one 3 x 3 square)    f  a still catch  B  cardboard box
+//   #  block        f  a still catch  B  cardboard box
 //   M  Mimi         1 to 9, a, b  a dog, by its key in DOGS          space  open floor
 //   o  a ball of yarn that is there from the start, just like one Mimi rolled out
+//   any other character: a set piece, by its key in PIECES. A large one is written on every tile it covers.
 // Difficulty comes from two sides. Inside a room, each wave holds one kind of catch and starts when the last is cleared.
 // Kinds come in the order of KINDS, easiest first, at most three a room. From room to room there is more prey, and harder kinds.
 // The dogs do it by breed: each place has two rooms, the first with one new dog, the second with one dog more.
@@ -29,6 +30,31 @@ export const DOGS = {
   // down: digging in, up: the warning before it comes out, again: until it can dig once more, sat: Mimi still for this long is found right where she is
   terrier: { key: 'b', brain: 'burrow', speed: .65, tunnel: .7, down: .6, up: .8, again: 2, sat: 1.5 },
 };
+// The set pieces, after those of Bad Ice Cream. key: its character on a room's map. w, h: its size in tiles.
+// rule: what it does. block: nothing gets through it, and nothing breaks it. The rest is in game.js:
+// vacuum: hurts Mimi, but yarn jams it for a while. vent: puffs away yarn that lies on it. wet: stops Mimi and yarn, no one else. rug: carries everyone one tile along dir.
+export const PIECES = {
+  table: { key: 'T', w: 4, h: 4, rule: 'block' }, // igloo
+  fountain: { key: 'W', w: 4, h: 4, rule: 'block' },
+  bed: { key: 'D', w: 4, h: 4, rule: 'block' },
+  couch: { key: 'C', w: 4, h: 2, rule: 'block' }, // cabin
+  tower: { key: 'K', w: 2, h: 3, rule: 'block' }, // snowman
+  well: { key: 'U', w: 2, h: 2, rule: 'block' }, // stone well
+  washer: { key: 'L', w: 2, h: 2, rule: 'block' }, // cinder block
+  stoveBlue: { key: 't', w: 1, h: 1, rule: 'block' }, // bricks
+  stoveBrown: { key: 'n', w: 1, h: 1, rule: 'block' },
+  brickRed: { key: 'r', w: 1, h: 1, rule: 'block' }, // striped block
+  brickBlue: { key: 'l', w: 1, h: 1, rule: 'block' },
+  brickYellow: { key: 'y', w: 1, h: 1, rule: 'block' },
+  log: { key: 'g', w: 1, h: 1, rule: 'block' }, // cut tree trunk
+  vacuum: { key: '*', w: 1, h: 1, rule: 'vacuum' }, // campfire
+  vent: { key: '=', w: 1, h: 1, rule: 'vent' }, // hot tile
+  puddle: { key: '~', w: 1, h: 1, rule: 'wet' }, // invisible block
+  rugUp: { key: '^', w: 1, h: 1, rule: 'rug', dir: 'up' }, // arrow tiles
+  rugDown: { key: 'v', w: 1, h: 1, rule: 'rug', dir: 'down' },
+  rugLeft: { key: '<', w: 1, h: 1, rule: 'rug', dir: 'left' },
+  rugRight: { key: '>', w: 1, h: 1, rule: 'rug', dir: 'right' },
+};
 // Speeds are tiles a second, distances are tiles, the rest is seconds. Each kind of prey is as hard as one of the fruits in Bad Ice Cream, and the same in every room.
 export const PACE = {
   chick: { speed: 1.5 }, // strawberry
@@ -38,53 +64,53 @@ export const PACE = {
   mouse: { speed: 1.9, sense: 3.1 }, // pear. This is its walk: it always runs exactly as fast as Mimi, so only yarn or a corner stops it
 };
 const ROOMS = [
-  { name: 'Kitchen 1', theme: 'kitchen', hero: 'table', max: 2, par: 60,
+  { name: 'Kitchen 1', theme: 'kitchen', max: 2, par: 60,
     waves: [
       { kind: 'fish' },
       { kind: 'chick', n: 3 }],
     map: ['ff    1    ff',
           'f o##   ##o f',
-          '  o       o  ',
-          '     HHH     ',
-          '#  f HHH f  #',
-          '     HHH     ',
+          ' o   TTTT  o ',
+          '     TTTT    ',
+          '#  f TTTTf  #',
+          '     TTTT    ',
           '    f   f    ',
           '   oo   oo   ',
           'f           f',
           'fff   f   fff',
           '    # M #    '] },
-  { name: 'Kitchen 2', theme: 'kitchen', hero: 'table', max: 3, par: 65,
+  { name: 'Kitchen 2', theme: 'kitchen', max: 3, par: 65,
     waves: [
       { kind: 'fish' },
       { kind: 'chick', n: 4 }],
     map: ['1    ###    1',
           '             ',
-          ' ff       ff ',
-          '     HHH     ',
-          '#    HHH    #',
-          '     HHH     ',
+          ' ff  TTTT ff ',
+          '     TTTT    ',
+          '#    TTTT   #',
+          '     TTTT    ',
           ' f         f ',
           '  oo  f  oo  ',
           '#  f     f  #',
           '      o      ',
           'f   # M #   f'] },
-  { name: 'Living room 1', theme: 'living', hero: 'chair', max: 3, par: 75,
+  { name: 'Living room 1', theme: 'living', max: 3, par: 75,
     waves: [
       { kind: 'bell' },
       { kind: 'chick', n: 3 },
       { kind: 'pigeon', n: 2 }],
     map: ['f  f  2  f  f',
-          ' ##       ## ',
-          '    f   f    ',
-          'f   fHHHf   f',
-          'f    HHH    f',
-          '    fHHHf    ',
+          ' ## f   f ## ',
+          '             ',
+          'f    CCCC   f',
+          'f    CCCC   f',
+          '    ff ff    ',
           '    f   f    ',
           ' ooo     ooo ',
           '      f      ',
           ' ff #   # ff ',
           '      M      '] },
-  { name: 'Living room 2', theme: 'living', hero: 'chair', max: 3, par: 80,
+  { name: 'Living room 2', theme: 'living', max: 3, par: 80,
     waves: [
       { kind: 'bell' },
       { kind: 'chick', n: 3 },
@@ -92,31 +118,31 @@ const ROOMS = [
     map: ['2     f     2',
           '   ##   ##   ',
           ' o         o ',
-          ' o f HHH f o ',
-          ' o   HHH   o ',
-          'f    HHH    f',
+          ' o f CCCCf o ',
+          ' o   CCCC  o ',
+          'f           f',
           '             ',
           '   o  f  o   ',
           '             ',
           ' ##f     f## ',
           'f     M     f'] },
-  { name: 'Bedroom 1', theme: 'bedroom', hero: 'bed', max: 4, par: 100,
+  { name: 'Bedroom 1', theme: 'bedroom', max: 4, par: 100,
     waves: [
       { kind: 'fish' },
       { kind: 'dot', n: 4 },
       { kind: 'mouse', n: 3 }],
-    map: ['   ff 3 ff   ',
-          '  o  HHH  o  ',
-          ' oo  HHH  oo ',
-          '  f  HHH  f  ',
-          'f    f f    f',
-          'f ##     ## f',
+    map: ['  ff  3  ff  ',
+          '  o  DDDD o  ',
+          ' oo  DDDD oo ',
+          '  f  DDDD f  ',
+          'f    DDDD   f',
+          'f ## f f ## f',
           '             ',
           '    oo oo    ',
           ' oo f   f oo ',
           'ff         ff',
           '      M      '] },
-  { name: 'Bedroom 2', theme: 'bedroom', hero: 'bed', max: 4, par: 105,
+  { name: 'Bedroom 2', theme: 'bedroom', max: 4, par: 105,
     waves: [
       { kind: 'fish' },
       { kind: 'dot', n: 5 },
@@ -125,14 +151,14 @@ const ROOMS = [
           '  oooo oooo  ',
           ' of  ooo  fo ',
           'oooo     oooo',
-          'f   oHHHo   f',
-          'o  ooHHHoo  o',
-          ' ##o HHH o## ',
-          'ooo       ooo',
+          'f    DDDD   f',
+          'o  o DDDDo  o',
+          ' ##o DDDDo## ',
+          'oooo DDDDoooo',
           'f oo ofo oo f',
           'ooo #ooo# ooo',
           ' f   oMo   f '] },
-  { name: 'Garden 1', theme: 'garden', hero: 'fountain', max: 4, par: 110,
+  { name: 'Garden 1', theme: 'garden', max: 4, par: 110,
     waves: [
       { kind: 'pigeon', n: 3 },
       { kind: 'frog', n: 3 },
@@ -141,14 +167,14 @@ const ROOMS = [
           '  ooo   ooo  ',
           '             ',
           '             ',
-          '  o  HHH  o  ',
-          '  o  HHH  o  ',
-          '  o  HHH  o  ',
-          '             ',
+          '  o  WWWW o  ',
+          '  o  WWWW o  ',
+          '  o  WWWW o  ',
+          '     WWWW    ',
           '             ',
           '  ##o   o##  ',
           '      M      '] },
-  { name: 'Garden 2', theme: 'garden', hero: 'fountain', max: 4, par: 115,
+  { name: 'Garden 2', theme: 'garden', max: 4, par: 115,
     waves: [
       { kind: 'pigeon', n: 4 },
       { kind: 'frog', n: 3 },
@@ -156,15 +182,15 @@ const ROOMS = [
     map: [' 4   o#o   1 ',
           '  oo#ooo#oo  ',
           ' # o ooo o # ',
-          'oo#oo   oo#oo',
-          ' ooooHHHoooo ',
-          '#ooo HHH ooo#',
-          'ooo oHHHo ooo',
-          'oooo     oooo',
+          'oo#o     o#oo',
+          ' ooo WWWWooo ',
+          '#ooo WWWWooo#',
+          'oooo WWWWoooo',
+          'oooo WWWWoooo',
           'ooo oo oo ooo',
           ' oo#ooooo#oo ',
           '     oMo     '] },
-  { name: 'Party 1', theme: 'party', hero: 'tower', max: 5, par: 125,
+  { name: 'Party 1', theme: 'party', max: 5, par: 125,
     waves: [
       { kind: 'frog', n: 4 },
       { kind: 'dot', n: 4 },
@@ -173,14 +199,14 @@ const ROOMS = [
           ' ## ## ## ## ',
           ' #         # ',
           '             ',
-          '     HHH     ',
-          '#    HHH    #',
-          '  #  HHH  #  ',
+          '      KK     ',
+          '#     KK    #',
+          '  #   KK  #  ',
           '             ',
           ' #         # ',
           ' ## ## ## ## ',
           '      M      '] },
-  { name: 'Party 2', theme: 'party', hero: 'tower', max: 5, par: 135,
+  { name: 'Party 2', theme: 'party', max: 5, par: 135,
     waves: [
       { kind: 'frog', n: 4 },
       { kind: 'dot', n: 4 },
@@ -189,32 +215,79 @@ const ROOMS = [
           '  ##     ##  ',
           '     ###     ',
           ' #         # ',
-          ' #   HHH   # ',
-          '     HHH     ',
-          '#    HHH    #',
+          ' #    KK   # ',
+          '      KK     ',
+          '#     KK    #',
           '  #       #  ',
           ' ##  # #  ## ',
           '     # #     ',
           '      M      '] },
 ];
+// Three rooms with every set piece, to look at them and try them out: ?pieces in the address.
+const SHOWROOM = [
+  { name: 'Large pieces', theme: 'living', max: 3, par: 99, waves: [{ kind: 'chick', n: 3 }, { kind: 'mouse', n: 3 }],
+    map: ['TTTT  2  WWWW',
+          'TTTT  KK WWWW',
+          'TTTT  KK WWWW',
+          'TTTT  KK WWWW',
+          '             ',
+          '             ',
+          ' DDDD UU CCCC',
+          ' DDDD UU CCCC',
+          ' DDDD        ',
+          ' DDDD    LL  ',
+          '      M  LL  '] },
+  { name: 'Small pieces', theme: 'garden', max: 3, par: 99, waves: [{ kind: 'pigeon', n: 3 }, { kind: 'mouse', n: 3 }],
+    map: ['6            ',
+          ' ttt nnn ### ',
+          ' ttt n   ### ',
+          '             ',
+          ' rrr lll yyy ',
+          '             ',
+          ' gggggg r l y',
+          '             ',
+          ' tn  UU  LL  ',
+          ' nt  UU  LL  ',
+          '      M      '] },
+  { name: 'Special tiles', theme: 'kitchen', max: 3, par: 99, waves: [{ kind: 'chick', n: 3 }, { kind: 'mouse', n: 3 }],
+    map: ['      7      ',
+          '  >>>>>>>>v  ',
+          '  ^       v  ',
+          '  ^ ~~ ~~ v  ',
+          '  ^ ~   ~ v  ',
+          '  ^  ===  v  ',
+          '             ',
+          ' ###*###*### ',
+          '             ',
+          '   *  =  ~   ',
+          '      M      '] },
+];
 const BREED = Object.fromEntries(Object.entries(DOGS).map(([kind, d]) => [d.key, kind]));
-export const LEVELS = ROOMS.map(r => {
-  const L = { ...r, blocks: [], yarn: [], treats: [], boxes: [], dogs: [], hero: null };
-  const h = [];
+const PIECE = Object.fromEntries(Object.entries(PIECES).map(([kind, p]) => [p.key, kind]));
+// Reads a room's map. A set piece must have its full size on it, or this fails and says where.
+export function build(r) {
+  const L = { ...r, blocks: [], pieces: [], yarn: [], treats: [], boxes: [], dogs: [] }, taken = new Set();
   r.map.forEach((row, y) => [...row].forEach((c, x) => {
     if (c === '#') L.blocks.push([x, y]);
-    if (c === 'o') L.yarn.push([x, y]);
-    if (c === 'H') h.push([x, y]);
-    if (c === 'f') L.treats.push([x, y]);
-    if (c === 'B') L.boxes.push([x, y]);
-    if (c === 'M') L.mimi = [x, y];
-    if (BREED[c]) L.dogs.push([BREED[c], x, y]);
+    else if (c === 'o') L.yarn.push([x, y]);
+    else if (c === 'f') L.treats.push([x, y]);
+    else if (c === 'B') L.boxes.push([x, y]);
+    else if (c === 'M') L.mimi = [x, y];
+    else if (BREED[c]) L.dogs.push([BREED[c], x, y]);
+    else if (PIECE[c]) {
+      if (taken.has(`${x},${y}`)) return;
+      const kind = PIECE[c], { w, h } = PIECES[kind];
+      for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) {
+        if (r.map[j]?.[i] !== c || taken.has(`${i},${j}`)) throw new Error(`${r.name}: the ${kind} at ${x},${y} must be ${w} x ${h} tiles`);
+        taken.add(`${i},${j}`);
+      }
+      L.pieces.push({ kind, x, y, w, h });
+    } else if (c !== ' ') throw new Error(`${r.name}: nothing has the key ${c}, at ${x},${y}`);
   }));
   L.waves = r.waves.map(w => ({ n: L.treats.length, ...w })); // a still wave uses every f on the map
-  const [x, y] = h[0], [a, b] = h.at(-1);
-  L.hero = { kind: r.hero, x, y, w: a - x + 1, h: b - y + 1 };
   return L;
-});
+}
+export const LEVELS = ROOMS.map(build), SAMPLES = SHOWROOM.map(build);
 // The same room with other dogs, to try a breed out: they start where its own dogs do, then on the other side of the room.
 export const swapDogs = (L, kinds) => {
   const spots = L.dogs.flatMap(([, x, y]) => [[x, y], [W - 1 - x, y]]).filter(([x, y], i, l) => l.findIndex(q => q[0] === x && q[1] === y) === i);
