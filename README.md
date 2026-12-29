@@ -52,7 +52,7 @@ A piece larger than one tile is written on every tile it covers: a couch is two 
 | Piece | Key | Size | After | What it does |
 |---|---|---|---|---|
 | Yarn ball | `o` | 1 x 1 | Ice block | Mimi rolls it out and back, and some dogs break it. |
-| Robot vacuum | `*` | 1 x 1 | Campfire | Costs Mimi a heart. Yarn jams it. Left there, the ball is sucked up after 3 s. Taken off sooner, the vacuum is in a spasm for 3 s, and Mimi can cross. Then it runs again. Dogs and prey go round it. |
+| Upright vacuum | `*` | 1 x 1 | Campfire | Costs Mimi a heart, but only on its own tile. The dust around it is harmless, and turns while the vacuum is dangerous. Yarn jams it. Left there, the ball is sucked up after 3 s. Taken off sooner, the vacuum is in a spasm for 3 s, and Mimi can cross. Then it runs again. Dogs and prey go round it. |
 | Floor vent | `=` | 1 x 1 | Hot tile | Puffs away the ball on it after 1 s. Everyone can walk on it. |
 | Runner rug | `^` `v` `<` `>` | 1 x 1 | Arrow tile | Carries Mimi, dogs and prey the way it points. If that way is blocked, they can step off any side. |
 | Puddle | `~` | 1 x 1 | Invisible block | Stops Mimi and yarn. Dogs and prey run across. |

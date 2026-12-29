@@ -208,27 +208,49 @@ export const joins = kind => !!STOVE[kind];
 // The shadow of a round piece, or null if it stands square on its tiles
 export const roundShade = (kind, w, h, c) => rim[kind] ? memo('hs' + kind, () => { const r = new Pix(w * 16, h * 16 + 6); r.form((x, y) => rim[kind](x, y) || rim[kind](x, y - DROP[kind]), flat(c), c); return big(r); }) : null;
 
-// The robot vacuum, a low disc with a light. state: run, jam or spasm. f: 0 or 1, where its brushes are. lit: whether its light is on
-export const vacuum = (state, f, lit) => memo(`v${state}${f}${lit}`, () => {
-  const r = new Pix(18, 17), [R, S] = state === 'run' ? ['#f0402f', '#ffc2b4'] : ['#f6b843', '#fff0b8'], turn = state === 'jam' ? 0 : f;
-  for (const x of [0, 13]) r.art(x, 12, turn ? ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'] : ['..#..', '..#..', '#####', '..#..', '..#..'], { '#': '#574534' }); // the brushes at its sides
-  r.half(1, 0, ['.....###', '...##lll', '..#llmmm', '.#lmmm##', '.#lmm#SR', '#lmmm#RR', '#lmmmm##', '#mmmmmmm', '#ssmmmmm', '#ddssmmm', '#ddddsss', '#dddkddd', '.#ddkddd', '.##ddddd', '..##dddd', '....####'], // its bumper is the darker front
-    { '#': INK, l: '#dcd8e2', m: '#b7b1c0', s: INK, d: '#7d7688', k: '#a29bad', R: lit ? R : '#5b5466', S: lit ? S : '#5b5466' });
-  if (lit) r.px(11, 4, R); // the shine is on one side only
+// The upright vacuum, a map of 24 x 30 with its tile in the middle at the bottom. Its head and its bag stick out of that tile, but only the tile is dangerous.
+// bag: 0 to 2 while it swells and shrinks, sag or gulp. light: the colour of its headlight, red or amber, or nothing when it is off. lean: how far its bag leans over
+const BAG = { 0: [6.4, 5], 1: [7.4, 4], 2: [8.4, 3], sag: [6.4, 9], gulp: [10, 4] }; // half its width, and where its top is
+const LIGHT = { red: ['#ffc2b4', '#f0402f'], amber: ['#fff0b8', '#f6b843'] };
+export const VACUUM = { w: 24, h: 28 };
+export const vacuum = (bag, light = '', lean = 0) => memo(`v${bag}${light}${lean}`, () => {
+  const r = new Pix(VACUUM.w, VACUUM.h), G = ['#8a8391', '#5b5466', '#3d3746'], O = C.oak, [wide, top] = BAG[bag], foot = 18, [shine, glow] = LIGHT[light] || [G[2], G[2]];
+  const mid = y => 11.5 + lean * Math.max(0, (foot - y) / (foot - top)), half = y => { const t = Math.min(1, (y - top + .5) / (foot - top)); return wide * Math.min(1, Math.sqrt(t * 2.2)) * (t > .75 ? 1 - (t - .75) * .9 : 1); };
+  const x = Math.round(lean); r.rr(8 + x, 0, 8, 6, INK); r.rect(9 + x, 1, 6, 1, G[0]); r.rect(9 + x, 2, 1, 3, G[0]); r.rect(14 + x, 2, 1, 3, G[1]); r.rect(11 + x, 3, 2, 2, null); r.rect(10 + x, 5, 4, 10, INK); r.rect(11 + x, 5, 2, 10, G[1]); // a loop to hold it by
+  r.form((x, y) => y >= top && y < foot && Math.abs(x - mid(y)) <= half(y), O, INK);
+  r.paint(() => { for (let y = top + 2; y < foot - 1; y++) if (y % 3) r.px(mid(y), y, O[2]); }); // its zip
+  r.soft(1, 14, 22, 13, 4, G, INK);
+  r.art(5, 16, ['###........###', '#sg##....##gg#', '#ssgg####gggg#', '#sggggggggggg#', '##############'], { '#': INK, g: glow, s: shine }); // one wide headlight that glares
+  r.rect(3, 22, 18, 4, INK); r.art(3, 22, ['wwww.wwww.wwww.www', '.ww...ww...ww...w.', '..................', '..................'], { w: C.cream[0] }); r.art(3, 24, ['...w...w....w...w.', '..www.www..www.www'], { w: C.cream[2] }); // teeth
+  return big(r);
+});
+// The dust, crumbs and fluff that whirl round a running vacuum, a flat ring two tiles across. f: 0 to 7, how far it has turned
+export const DUST = { w: 40, h: 34, frames: 8 };
+export const dust = f => memo('dust' + f, () => {
+  const r = new Pix(DUST.w, DUST.h), S = C.stone, D = '#7d6f66', at = (a, k = 1) => [19.5 + Math.cos(a) * 16.5 * k, 16.5 + Math.sin(a) * 13.5 * k].map(Math.round), turn = f / DUST.frames * Math.PI / 2;
+  for (let q = 0; q < 4; q++) { // the same every quarter turn, so the frames loop. Each quarter: a streak that ends in a ball of fluff, and crumbs in between
+    const a = turn + q * Math.PI / 2;
+    for (let i = 0; i < 22; i++) { const [x, y] = at(a - i * .045), n = i < 8 ? 3 : i < 15 ? 2 : 1; r.rect(x - 1, y - 1, n, n, i < 8 ? S[1] : S[2]); }
+    for (let i = 0; i < 12; i++) { const [x, y] = at(a + .5 - i * .05, .8); r.rect(x, y, i < 6 ? 2 : 1, 1, D); }
+    const [x, y] = at(a); r.rr(x - 3, y - 3, 7, 6, INK); r.rr(x - 2, y - 2, 5, 4, S[1]); r.rect(x - 1, y - 2, 2, 1, S[0]); r.rect(x - 2, y - 1, 2, 1, S[0]);
+    const [u, v] = at(a + .42); r.rr(u - 1, v - 1, 4, 4, INK); r.rect(u, v, 2, 2, C.oak[1]);
+    const [m, n] = at(a + .8, 1.06); r.rect(m, n, 2, 2, D);
+  }
   return big(r);
 });
 
 // ---- Flat things, part of the floor ----
+const WATER = { rim: 'rgba(42,124,176,.75)', deep: 'rgba(38,140,215,.6)', clear: 'rgba(64,176,240,.46)', shine: 'rgba(255,255,255,.6)' };
 const FLAT = {
   vent(r) { // a floor grate, with warm air underneath
     r.rr(1, 1, 14, 14, INK); r.rect(2, 2, 12, 12, C.stone[1]); r.rect(2, 2, 12, 1, C.stone[0]); r.rect(2, 13, 12, 1, C.stone[2]);
     for (const y of [4, 7, 10]) { r.rect(3, y, 10, 2, INK); r.rect(4, y + 1, 8, 1, C.honey[2]); }
   },
-  puddle(r, m) { // neighbouring puddles run together
-    const [foam, w, deep] = C.sky, q = new Pix(48, 48), lo = m.w ? 0 : 17, up = m.n ? 0 : 17; // drawn with room to spare, so its edge is only where the water ends
-    q.soft(lo, up, (m.e ? 48 : 31) - lo, (m.s ? 48 : 31) - up, 5, flat(w), deep);
-    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) r.px(x, y, q.d[(y + 16) * 48 + x + 16]);
-    r.rect(4, 4, 4, 1, foam); r.rect(8, 10, 4, 1, foam);
+  puddle(r, m) { // clear water, so the floor shows through. Neighbouring puddles run together
+    const alone = !(m.n || m.e || m.s || m.w), w = i => alone ? 0 : [0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0][(i + 32) % 16], far = 99; // an uneven edge, the same on every tile, so that joined edges meet
+    const wet = (x, y) => { const a = Math.max(m.w ? -far : 6 + w(y) - x, x - (m.e ? far : 9 - w(y + 6)), 0), b = Math.max(m.n ? -far : 6 + w(x + 6) - y, y - (m.s ? far : 9 - w(x)), 0); return Math.hypot(a, b) <= 5.6; };
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (wet(x, y))
+      r.px(x, y, !wet(x + 1, y) || !wet(x, y + 1) ? WATER.shine : !wet(x - 1, y) || !wet(x, y - 1) ? WATER.rim : !wet(x - 2, y) || !wet(x, y - 2) ? WATER.deep : WATER.clear);
   },
   rug(r, m, dir) { // a woven runner. Its arrows are drawn pointing up, and the whole rug is then turned
     const [l, c, d] = C.red, W = C.cream;
@@ -238,6 +260,8 @@ const FLAT = {
     if (!m.back) { r.rect(1, 15, 14, 1, null); r.rect(1, 14, 14, 1, INK); for (let x = 2; x < 14; x += 2) r.px(x, 15, W[2]); }
   },
 };
+// The light on a puddle: two glints that drift slowly to and fro. f: 0 to 3
+export const glint = f => memo('glint' + f, () => { const r = new Pix(16, 16), k = [0, 1, 2, 1][f]; r.rect(4 + k, 5, 4, 1, 'rgba(255,255,255,.85)'); r.rect(5 + k, 6, 1, 1, 'rgba(255,255,255,.5)'); r.rect(8 - k, 10, 4, 1, 'rgba(255,255,255,.55)'); return big(r); });
 const TURNS = { up: 0, right: 1, down: 2, left: 3 };
 export const flatPiece = (rule, m, dir) => memo(`f${rule}${dir}${JSON.stringify(m)}`, () => {
   let r = new Pix(16, 16); FLAT[rule](r, m, dir);

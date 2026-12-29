@@ -746,3 +746,8 @@ test('a puddle stops Mimi and her yarn, but no dog and no prey', () => {
   for (const kind of ['chick', 'pigeon', 'frog', 'mouse']) assert.ok(wall(kind), kind);
   const s = set(['puddle', 7, 4]); assert.ok(!s.bare(7, 4) && !s.plain(7, 4) && !s.vacant(7, 4), 'nothing turns up in it');
 });
+
+test('a running vacuum hurts on its own tile only: Mimi can walk all the way round it', () => {
+  const g = set(['vacuum', 6, 5]);
+  walk(g, [right, right, right, down, down, left, left, up, up, left]); assert.deepEqual([g.mimi.x, g.mimi.y, g.lives, g.vacuums[0].state], [4, 4, 3, 'run']);
+});

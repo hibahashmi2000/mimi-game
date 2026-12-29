@@ -1,7 +1,7 @@
 import { W, H, DOGS, PIECES } from './levels.js';
 import { SCARE, GHOST, DIRS } from './game.js';
 import { mimiSprite, portraitSprite, scaredSprite, ghostSprite, dogSprite, moundSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite, item } from './sprites.js';
-import { T, UP, INK, C, UI, block, walls, floor, piece, joins, roundShade, vacuum, flatPiece } from './tiles.js';
+import { T, UP, INK, C, UI, block, walls, floor, piece, joins, roundShade, vacuum, VACUUM, dust, DUST, flatPiece, glint } from './tiles.js';
 import { Pix, memo } from './pix.js';
 
 // The room plus one ring of border tiles, so the whole picture is an exact grid.
@@ -65,29 +65,35 @@ export class View {
     if (c) for (let i = 0; i < (e.type === 'treat' ? 4 : 7); i++) this.bit(e.x, e.y, c);
   }
   bit(x, y, c) { const a = Math.random() * 7; this.fx.push({ k: 'bit', x: X(x) + 16, y: Y(y) + 14, vx: Math.cos(a) * 66, vy: Math.sin(a) * 50 - 40, c, t: 0, life: .5 + Math.random() * .3 }); }
-  tick(dt) { for (const f of this.fx) { f.t += dt; if (f.k === 'bit') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 210 * dt; } } this.fx = this.fx.filter(f => f.t < f.life); }
+  tick(dt) {
+    for (const v of this.game?.vacuums || []) if (v.state === 'spasm' && Math.random() < dt * 7) this.bit(v.x, v.y, C.stone[Math.random() < .5 ? 0 : 1]); // puffs of dust
+    for (const f of this.fx) { f.t += dt; if (f.k === 'bit') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 210 * dt; } } this.fx = this.fx.filter(f => f.t < f.life);
+  }
 
   draw(now) {
     const { g, game: G } = this, L = G.level, b = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
     const put = (c, x, y) => g.drawImage(c, Math.round(x), Math.round(y));
     put(this.bg, 0, 0);
+    for (const p of L.pieces) if (p.kind === 'puddle') put(glint(Math.floor(now * 1.5 + p.x + p.y * 2) % 4), X(p.x), Y(p.y));
+    if (G.vacuums.length) { // dust on the floor, under everything else. It turns while a vacuum is dangerous, and lies still while it is not
+      g.save(); g.beginPath(); g.rect(X(0), Y(0), W * T, H * T); g.clip();
+      for (const v of G.vacuums) put(dust(v.state === 'run' ? Math.floor(now * 10) % DUST.frames : 4), X(v.x) + 16 - DUST.w, Y(v.y) + 18 - DUST.h);
+      g.restore();
+    }
     const to = G.pos(G.mimi); // balls on their way home roll along the floor to Mimi
     for (const f of this.fx) if (f.k === 'home') { const t = Math.max(0, f.t / f.life), x = f.x + (to.x - f.x) * t, y = f.y + (to.y - f.y) * t; this.shadow(b, x, y, 26); put(item('yarn'), X(x), Y(y) - 2); }
     const list = [], add = (y, f) => list.push([y, f]);
     for (const [x, y] of L.blocks) add(y, () => put(this.blocks.get(`${x},${y}`), X(x), Y(y) - UP));
     for (const p of L.pieces) if (stands(p)) add(p.y + p.h - 1, () => put(piece(p.kind, p.w, p.h, now, joins(p.kind) ? around(L, p) : undefined), X(p.x), Y(p.y) - UP));
-    for (const v of G.vacuums) add(v.y - .3, () => { // it jerks about in a spasm, and its light blinks faster just before it runs again
-      const wild = v.state === 'spasm', lit = v.state === 'run' || (wild && Math.floor(now * (v.t < .8 ? 10 : 3)) % 2 === 0);
-      this.shadow(b, v.x, v.y, 32); put(vacuum(v.state, Math.floor(now * (wild ? 14 : 9)) % 2, lit), X(v.x) - 2 + (wild ? [0, 2, -2, 2, 0, -2][Math.floor(now * 14) % 6] : 0), Y(v.y) - 2);
-    });
+    for (const v of G.vacuums) add(v.y + .003, () => this.vacuum(put, b, v, now)); // in front of the furniture beside it, but behind Mimi and yarn on its tile
     for (const f of G.treats) add(f.y - .3, () => { this.shadow(b, f.x, f.y, f.kind === 'bell' ? 26 : 32); put(f.kind === 'bell' ? bellSprite(f.hue) : bagSprite((Math.floor(now * 2.5) + f.x + f.y) % 2, f.hue), X(f.x), Y(f.y)); });
     for (const x of G.boxes) if (x.back <= 0 && !x.used) add(x.y - .3, () => { this.shadow(b, x.x, x.y, 28); put(item('box'), X(x.x), Y(x.y) + 1); });
     for (const k of ['bowl', 'nip']) if (G[k] && (G[k].t > 2 || Math.floor(now * 8) % 2)) add(G[k].y, () => { this.shadow(b, G[k].x, G[k].y, 26); put(item(k), X(G[k].x), Y(G[k].y)); const s = Math.floor(now * 6) % 4; for (const [i, a, c] of [[0, 3, 4], [1, 27, 8], [2, 24, 26], [3, 5, 24]]) if (s === i) { b(X(G[k].x) + a - 2, Y(G[k].y) + c, 5, 1, '#fff'); b(X(G[k].x) + a, Y(G[k].y) + c - 2, 1, 5, '#fff'); } });
-    for (const q of G.balls) add(q.y, () => { // each ball lands with one small hop, and shakes while a dog works on it
+    for (const q of G.balls) add(q.y + (G.vacuum(q.x, q.y) ? .006 : 0), () => { // each ball lands with one small hop, and shakes while a dog works on it
       const hop = Math.sin(Math.min(1, (G.time - q.at) / .14) * Math.PI) * 8, under = G.vacuum(q.x, q.y), dug = G.dogs.some(d => d.dig?.x === q.x && d.dig.y === q.y) || (under?.state === 'jam' && under.t < .8);
-      this.shadow(b, q.x, q.y, 28); put(item('yarn'), X(q.x) + (dug ? Math.floor(now * 12) % 2 * 2 : 0), Y(q.y) - (under ? 8 : 2) - hop);
+      this.shadow(b, q.x, q.y, 28); put(item('yarn'), X(q.x) + (dug ? Math.floor(now * 12) % 2 * 2 : 0), Y(q.y) - 2 - hop);
     });
-    for (const f of this.fx) if (f.k === 'gulp') add(f.y, () => { const n = Math.round((1 - f.t / f.life) * 13) * 2; this.g.drawImage(item('yarn'), X(f.x) + 16 - n / 2, Y(f.y) + 14 - n / 2, n, n); }); // yarn on its way into a vacuum
+    for (const f of this.fx) if (f.k === 'gulp') add(f.y + .006, () => { const n = Math.round((1 - f.t / f.life) * 13) * 2; this.g.drawImage(item('yarn'), X(f.x) + 16 - n / 2, Y(f.y) + 14 - n / 2, n, n); }); // yarn on its way into a vacuum
     for (const c of G.critters) {
       const p = G.pos(c), flip = c.dir.x < 0 || (c.flip && !c.dir.x); c.flip = flip;
       if (c.kind === 'mouse') add(p.y, () => { this.shadow(b, p.x, p.y, 20); put(mouseSprite(!!flip, c.mv ? Math.floor(c.walk * 5) % 2 : 0), X(p.x), Y(p.y)); if (c.balk) mark(g, '!', X(p.x) + 16, Y(p.y) - 6, '#ffd25e'); });
@@ -108,6 +114,14 @@ export class View {
       if (f.k === 'ring') { const r = 16 + f.t / f.life * 70; for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283; b(X(p.x) + 16 + Math.cos(a) * r, Y(p.y) + 16 + Math.sin(a) * r * .85, 4, 4, i % 2 ? '#fff' : '#aeaab4'); } }
     }
     this.og.drawImage(this.low, ...this.crop, 0, 0, this.out.width, this.out.height);
+  }
+  // Running, its headlight is red and its bag swells and shrinks. Jammed, the light is off and the bag sags, until it strains to suck up the yarn.
+  // In a spasm it jerks about and blinks amber, faster just before it runs again.
+  vacuum(put, b, v, now) {
+    const gulps = this.fx.some(f => f.k === 'gulp' && f.x === v.x && f.y === v.y), soon = v.t < .8, beat = Math.floor(now * 8), jerk = [0, 2, 0, -2, 2, -2][beat % 6];
+    const s = gulps ? vacuum('gulp', 'red') : v.state === 'run' ? vacuum([0, 1, 2, 1][beat % 4], 'red') : v.state === 'jam' ? vacuum(soon ? beat % 2 : 'sag', '', soon ? 0 : 4)
+      : vacuum(beat % 3, Math.floor(now * (soon ? 8 : 3)) % 2 ? '' : 'amber', jerk * 1.5);
+    this.shadow(b, v.x, v.y, 40); put(s, X(v.x) + 16 - VACUUM.w + (v.state === 'spasm' ? jerk : 0), Y(v.y) + T + 2 - VACUUM.h * 2);
   }
   shadow(b, x, y, w) { this.g.drawImage(blot(w), Math.round(X(x)) + 16 - w / 2, Math.round(Y(y)) + 24); }
   // How high a dog is off the floor: the poodle while it crosses a tile with yarn on it, and the terrier, a little, at every step.
