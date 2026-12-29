@@ -119,9 +119,10 @@ See README.md for controls and what each file does.
 - Colours are dusty blue and cocoa brown, neutral and calm. Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige, and no pink theme. Frames and signs are pixel art.
 - Two handwritten fonts, both the user's choice, in `public/fonts/`: Darumadrop One for the game's name on the title screen only, always in lowercase there ("mimi mayhem"), and Dekko for all other text, the numbers and the title screen's buttons included. M PLUS Rounded 1c was used before and not liked.
   Both have a single weight, so nothing is bold: a word that must stand out gets the interface's brown (`--key`). Dekko is thin and small, so `size-adjust` in `style.css` shows it larger than its font-size says, and a thin line round its letters makes all of it a bit heavier (`--heft`), never the name on the title screen.
-  The title of every panel (Paused, won, lost, Choose a room, each How to play step) is in capitals; buttons and other text are not. Its digits differ in width, so the score and the clock give each digit a cell (`digits` in `main.js`).
+  Dekko's digits differ in width, so the score and the clock give each digit a cell (`digits` in `main.js`).
+  The title of every panel (Paused, won, lost, Choose a room, each How to play step) is in capitals; buttons and other text are not.
 - No frame round the room: its own walls are its edge. Only the bars above and below it, the menus and the buttons have frames, and the bars are exactly as wide as the room.
-- The bar under the room shows one picture for each wave and nothing else, no numbers and no count of catches: in colour once the wave has started, a faint solid outline until then.
+- The bar under the room shows one picture for each wave and nothing else, no numbers and no count of catches: in colour once the wave has started, a faint solid outline until then. A small triangle above the pictures points down at the wave being played.
 - No captions or messages over a room while it is played, and no "+5" when Mimi catches something: points show only in the score in the corner.
 - Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures. The title screen is one big cardboard box, taped like the ones in the rooms, standing in a plain room, with everything on it: a cat's face, the name and the two buttons (`drawTitle` in `render.js`).
   One big shape that carries the title is an idea from Bad Ice Cream's title screen, but nothing of its art or lettering is copied. The face is only an outline (`outlineSprite` in `sprites.js`), one bold dark line as if drawn with a thick pen: ears, eyes, nose, a small smile, whiskers and three stripes, no fill and no shading. It blinks. Keep it simple.
@@ -145,7 +146,7 @@ See README.md for controls and what each file does.
 - A box lands with a soft thump, each one of a row a little higher, folds up with a quick flap, and rips like cardboard when a dog breaks it.
 - Catches and finds are the clearest sounds and the music stays under them. Jingles wait until the last catch has rung.
 - Menu buttons tick when chosen, never on hover. The music is silent in the pause menu, on the panels after a room and while a lost life plays out.
-- Music and sounds have a switch each, in the corner of the menus and the pause screen, not in the bar over the room, which is too narrow on a phone. `M` and `N` always work.
+- Music and sounds have a switch each: beside the pause button in the bar over the room, where they also work while the game is paused, and in the corner of the menus. Like the pause button they are plain icons, without a button's frame. `M` and `N` always work.
 
 ## Grid rules
 

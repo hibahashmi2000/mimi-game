@@ -25,7 +25,7 @@ const store = () => { if (!kennel.length && !showroom) try { localStorage.setIte
 // Interface art: frames, paw prints behind everything, and small signs
 const root = document.documentElement.style;
 for (const k of ['btn', 'go', 'shut', 'panel']) root.setProperty('--' + k, `url(${frame(k)})`);
-for (const k of ['cat', 'happy', 'sad', 'star', 'nostar', 'lock']) root.setProperty('--' + k, `url(${sign(k)})`);
+for (const k of ['cat', 'happy', 'sad', 'star', 'nostar', 'lock', 'point']) root.setProperty('--' + k, `url(${sign(k)})`);
 for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], deep: C.card[2], soft: UI.soft, pale: UI.pale, key: UI.frame[1], hole: UI.hole })) root.setProperty('--' + k, v);
 root.setProperty('--ring', Array.from({ length: 32 }, (_, i) => `${(Math.cos(i * Math.PI / 16) * .1).toFixed(3)}em ${(Math.sin(i * Math.PI / 16) * .1).toFixed(3)}em ${UI.line}`).join()); // the thick outline of the name. A text stroke has spikes at sharp corners
 document.body.style.background = `url(${paws()}) 0 0 / 168px`; document.body.style.imageRendering = 'pixelated';
@@ -99,7 +99,7 @@ menu.addEventListener('pointermove', e => { // a new screen under a resting mous
 });
 const starRow = n => `<span class="stars" role="img" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 function show(kind, html) { scene = null; menu.className = kind; menu.innerHTML = html; (menu.querySelector('[data-first]') || menu.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); }
-function leave() { mode = 'menu'; game = null; music('menu'); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true; }
+function leave() { menu.after($('switches')); mode = 'menu'; game = null; music('menu'); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true; }
 function title() {
   leave();
   show('title', `<canvas id="room"></canvas><div class="crate"><i id="face" role="img" aria-label="A cat's face drawn on a cardboard box"></i>
@@ -132,16 +132,16 @@ function step(n) { if (LESSONS[n]) help(n, n < shownStep); else if (mode === 'pa
 let shownStep = 0;
 function begin(i) {
   game = new Game(i, Math.random, kennel.length ? swapDogs(LEVELS[i], kennel) : LEVELS[i]); view.start(game); letGo(); shownLives = -1; mode = 'play'; scene = null; menu.innerHTML = '';
-  $('hud').hidden = $('tray').hidden = $('stage').hidden = false; $('touch').hidden = !touch;
+  $('pause').before($('switches')); $('hud').hidden = $('tray').hidden = $('stage').hidden = false; $('touch').hidden = !touch;
   music(game.level.theme, true); slots(); fit();
 }
-// The tray shows one picture for each wave, in the order they come: in colour once the wave has started, an outline until then.
+// The tray shows one picture for each wave, in the order they come: in colour once the wave has started, an outline until then. An arrow points at the wave being played.
 const CATCH = {
   fish: ['bagged fish', () => bagSprite(0)], bell: ['bell balls', () => bellSprite(0)], chick: ['wind-up chicks', () => chickSprite(false, 1)], mouse: ['mice', () => mouseSprite(false, 0)], pigeon: ['pigeons', () => pigeonSprite(0, false, 'stand')],
   frog: ['frogs', () => frogSprite(false, 0)], dot: ['laser dots', () => dotSprite(1)],
 };
 function slots() {
-  $('slots').replaceChildren(...game.level.waves.map(w => Object.assign(copy(CATCH[w.kind][1]()), { className: 'prey' })));
+  $('slots').replaceChildren(...game.level.waves.map(w => { const e = document.createElement('span'); e.append(copy(CATCH[w.kind][1]())); return e; }));
   $('slots').dataset.n = '';
 }
 function pause() {
@@ -167,7 +167,7 @@ menu.addEventListener('click', e => {
   ({ title, levels, resume, help: () => step(0) })[b.dataset.do]?.();
 });
 $('pause').addEventListener('click', () => { if (mode === 'play') { play({ type: 'tick' }); pause(); } });
-// The music and sound switches sit in the corner of every menu. The menu keeps the keyboard focus when they are clicked.
+// The music and sound switches sit in the corner of every menu, and beside the pause button in a room. The menu keeps the keyboard focus when they are clicked.
 function set(k, v) { save[k] = v; turn(k, v); $(k).replaceChildren(icon(k === 'music' ? (v ? NOTE : NONOTE) : (v ? ON : OFF))); $(k).setAttribute('aria-pressed', v); }
 function flip(k) { set(k, !save[k]); store(); play({ type: 'tick' }); }
 for (const k of ['music', 'sound']) { $(k).addEventListener('mousedown', e => e.preventDefault()); $(k).addEventListener('click', () => flip(k)); }
@@ -194,7 +194,7 @@ function hud() {
   if ($('slots').dataset.n !== now) {
     $('slots').dataset.n = now;
     $('slots').setAttribute('aria-label', `Wave ${game.wave + 1} of ${game.level.waves.length}: ${game.left} ${CATCH[game.level.waves[game.wave].kind][0]} left`);
-    [...$('slots').children].forEach((c, i) => c.classList.toggle('got', i <= game.wave));
+    [...$('slots').children].forEach((c, i) => { c.classList.toggle('got', i <= game.wave); c.classList.toggle('now', i === game.wave); });
   }
   digits($('score'), String(game.score).padStart(5, '0'));
   const t = Math.max(0, Math.ceil(game.level.par - game.time)); digits($('clock'), `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`); $('time').className = t ? '' : 'late';
