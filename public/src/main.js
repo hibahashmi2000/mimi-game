@@ -27,7 +27,7 @@ const store = () => { if (!kennel.length && !showroom) try { localStorage.setIte
 const root = document.documentElement.style;
 for (const k of ['btn', 'go', 'shut', 'panel']) root.setProperty('--' + k, `url(${frame(k)})`);
 for (const k of ['cat', 'happy', 'sad', 'star', 'nostar', 'lock']) root.setProperty('--' + k, `url(${sign(k)})`);
-for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], light: UI.dusk.title, soft: UI.soft, pale: UI.pale, hole: UI.hole })) root.setProperty('--' + k, v);
+for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], light: UI.name, soft: UI.soft, pale: UI.pale, hole: UI.hole })) root.setProperty('--' + k, v);
 document.body.style.background = `url(${paws()}) 0 0 / 168px`; document.body.style.imageRendering = 'pixelated';
 const paint = (c, s) => { c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
 const copy = s => paint(document.createElement('canvas'), s);
@@ -102,7 +102,7 @@ function show(kind, html) { scene = null; menu.className = kind; menu.innerHTML 
 function leave() { mode = 'menu'; game = null; music('menu'); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true; }
 function title() {
   leave();
-  show('title', `<canvas id="room"></canvas><h1>Mimi <span>Mayhem</span></h1><i id="spot" role="img" aria-label="Mimi licking her paw on an upturned box, against the light"></i>
+  show('title', `<canvas id="room"></canvas><h1>Mimi <span>Mayhem</span></h1><i id="spot" role="img" aria-label="The shadow of Mimi licking her paw on an upturned box"></i>
     <div class="list"><button class="go" data-do="levels">Play</button><button data-do="help">How to play</button></div>`);
 }
 function levels() {
