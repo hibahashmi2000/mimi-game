@@ -120,7 +120,7 @@ See README.md for controls and what each file does.
 - The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
 - No captions or messages over a room while it is played, and no "+5" when Mimi catches something: points show only in the score in the corner.
 - Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures.
-- The title screen is one picture (`title.js`), the user's own idea: a lamp somewhere behind us throws the shadow of Mimi on the wall. She sits on an upside-down cardboard box, its flaps splayed on the floor. No solid cat or box is in the room.
+- The title screen is one picture (`title.js`), the user's own idea: a lamp somewhere behind us throws the shadow of Mimi on the wall. She sits on a plain, closed cardboard box, without flaps (they were tried and removed). No solid cat or box is in the room.
   - The box's closed, flat top must show on both sides of her, or it looks open, and nobody can sit on an open box. So her tail curls up beside her and never lies along the box.
   - It is the only art that is not pixel art, and it must look like a real shadow, not a cartoon. The rules for pixels, tones and see-through things above are for the rooms. Its buttons and switches keep their pixel frames.
   - The shadow never just ends: from the wall it bends over the skirting onto the floor and runs towards us, off the bottom edge of the screen, so that it clearly has a source. Its edges are blurred (`cast`), more so higher up on the wall, and it is multiplied with the room, so stripes and floor show through.

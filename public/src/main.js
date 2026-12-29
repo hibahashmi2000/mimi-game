@@ -102,7 +102,7 @@ function show(kind, html) { scene = null; menu.className = kind; menu.innerHTML 
 function leave() { mode = 'menu'; game = null; music('menu'); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true; }
 function title() {
   leave();
-  show('title', `<canvas id="room"></canvas><h1>Mimi <span>Mayhem</span></h1><i id="spot" role="img" aria-label="The shadow of Mimi, sitting on an upturned box"></i>
+  show('title', `<canvas id="room"></canvas><h1>Mimi <span>Mayhem</span></h1><i id="spot" role="img" aria-label="The shadow of Mimi, sitting on a cardboard box"></i>
     <div class="list"><button class="go" data-do="levels">Play</button><button data-do="help">How to play</button></div>`);
 }
 function levels() {

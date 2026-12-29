@@ -1,4 +1,4 @@
-// The title picture: a lamp somewhere behind us throws the shadow of Mimi on the wall. She sits on an upturned cardboard box and looks back over her shoulder.
+// The title picture: a lamp somewhere behind us throws the shadow of Mimi on the wall. She sits on a cardboard box and looks back over her shoulder.
 // The one picture in the game that is not pixel art: a lifelike shadow, soft at its edges, and the wall shows through it.
 import { UI } from './tiles.js';
 
@@ -28,8 +28,8 @@ function mimi(g, t) {
   g.save(); g.translate(...neck); g.rotate(nod); g.translate(-neck[0], -neck[1]); g.lineWidth = 1.2; g.stroke(WHISKERS); g.restore();
 }
 
-// ---- The box, upside down, its closed, flat bottom on top and its flaps splayed on the floor ----
-const BOX = path('M-172 10L172 10L180 200L-180 200Z'), FLAPS = [path('M-172 82L-258 117L-253 132L-172 101Z'), path('M172 80L255 119L249 133L172 100Z')];
+// ---- The box, closed and flat on top ----
+const BOX = path('M-172 10L172 10L180 200L-180 200Z');
 
 // A shape as a shadow: only what it casts is drawn, so that it can be blurred. from, to: how strong it is at the top and at the bottom
 function cast(shape, out, blur, from, to) {
@@ -76,7 +76,7 @@ export function drawTitle(c, w, h, spot, t) {
   else if (c.t === t) return;
   c.t = t;
   // The lamp is not a point, so the edges are soft, and more so higher up, further from the floor she is on
-  const [l, u, a, d] = [-300, -330, 600, WALL + 360], m = sheet(l, u, a, d); mimi(m, t); for (const p of [BOX, ...FLAPS]) m.fill(p);
+  const [l, u, a, d] = [-300, -330, 600, WALL + 360], m = sheet(l, u, a, d); mimi(m, t); m.fill(BOX);
   cast(shape, sharp, 4 * FINE, .45, 1); cast(shape, soft, 12 * FINE, .5, 0);
   both.width = shape.width; both.height = shape.height; const f = both.getContext('2d'); f.globalCompositeOperation = 'lighter'; f.drawImage(sharp, 0, 0); f.drawImage(soft, 0, 0);
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
