@@ -71,9 +71,6 @@ h2{font-size:30px;text-transform:uppercase}
 .crate{position:relative;margin:auto;width:min(700px,100vw - 28px);padding:calc(var(--k)*15) 16px calc(var(--k)*7);display:flex;flex-direction:column;align-items:center;gap:calc(var(--k)*3)}
 #face{width:calc(var(--k)*60);height:calc(var(--k)*41)}
 .title h1,.title h1 span{--heft:0}.title h1{font-family:"Darumadrop One",Dekko,system-ui,sans-serif;margin-bottom:calc(var(--k)*8);text-align:center;font-size:min(104px,14vh);line-height:.8;color:#fff;text-shadow:var(--ring);filter:drop-shadow(0 .06em 0 var(--deep))}
-.icons{display:flex;justify-content:center;gap:calc(var(--k)*5)}
-.icons button{width:calc(var(--k)*19);height:calc(var(--k)*19);padding:0;border:0;background:var(--sign) 0 0/100% 100%;image-rendering:pixelated;filter:drop-shadow(0 var(--k) 0 var(--deep))}
-@media(hover:hover){.icons button:hover:not(:disabled){filter:drop-shadow(0 var(--k) 0 var(--deep)) brightness(.9)}}
 
 /* Choose a room: five numbered tiles a row on every screen */
 .levels .card{width:min(700px,100%)}
@@ -119,7 +116,7 @@ main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#tray{height:56
 #touch{position:fixed;left:0;bottom:6px;padding:0 12px;pointer-events:none}#touch>*{pointer-events:auto}#pad{width:150px;height:150px}#touch button{width:80px;height:80px;margin:0 0 0 4px}
 #menu{padding:8px}.card{padding:2px 8px}
 #menu+#switches{top:auto;right:24px;bottom:22px}#menu.levels+#switches{right:max(24px,calc(50vw - 318px));bottom:max(18px,calc(50vh - 138px))} /* the top corner belongs to the title there, and Choose a room fills the screen, so they sit in its card */
-.crate{flex-direction:row;justify-content:center;width:min(600px,100vw - 232px);gap:min(24px,2vw);padding-inline:8px}.title h1{margin-bottom:calc(var(--k)*6);font-size:min(17vh,8vw);line-height:.94}.title h1 span{display:block}#menu.title+#switches{right:12px;top:12px;bottom:auto}
+.crate{flex-direction:row;justify-content:center;width:min(600px,100vw - 232px);gap:min(24px,2vw);padding-inline:8px}.title h1{margin-bottom:calc(var(--k)*6);font-size:min(17vh,8vw);line-height:.94}.title h1 span{display:block}.title .list{gap:8px}.title .list button{width:min(240px,30vw);height:46px}#menu.title+#switches{right:12px;top:12px;bottom:auto}
 .levels h2{font-size:24px}.levels .row button{height:46px}.rooms{gap:10px;margin:14px 0 12px}.room{height:86px;gap:5px}.room b{font-size:32px}
 .pause .plain{margin:4px 0}.result .stars i{width:42px;height:39px}.face{width:51px;height:39px;margin-top:6px}.result .stars{margin:6px 0}.card.result{width:min(700px,100%)}.scores{margin:8px auto 12px}.card p{margin:6px auto}
 .help .card{padding:0}.say{padding:4px 10px 8px}.say h2{font-size:22px}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
