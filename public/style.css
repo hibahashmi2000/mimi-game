@@ -1,10 +1,11 @@
 /* Darumadrop One is for the game's name only, Dekko for everything else. Both have a single weight, so nothing is ever bold.
+   Dekko is made a little heavier with a thin line round its letters, in their own colour (--heft).
    Dekko is thin with small letters: size-adjust shows it larger than its font-size says, everywhere at once. */
 @font-face{font-family:Dekko;font-display:swap;size-adjust:130%;src:url(fonts/dekko.woff2) format("woff2")}
 @font-face{font-family:"Darumadrop One";font-display:swap;src:url(fonts/darumadrop-one.woff2) format("woff2")}
 /* The colours come from UI in tiles.js */
-:root{color-scheme:light}
-*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light}*{--heft:.04em}
+*{box-sizing:border-box;min-width:0;-webkit-text-stroke-width:var(--heft)}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;overflow:hidden;color:var(--ink);font:400 17px/1.45 Dekko,system-ui,sans-serif;font-synthesis:none;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -50,7 +51,7 @@ button:disabled{cursor:default}
 #menu.over{background:color-mix(in srgb,var(--ink) 60%,transparent)}
 .card{margin:auto;width:min(640px,100%);border-width:15px;border-image:var(--panel) 5 fill/15px;text-align:center;padding:14px}
 h1,h2{margin:0;line-height:1.1}
-h2{font-size:30px}
+h2{font-size:30px;text-transform:uppercase}
 .card p{margin:10px auto;max-width:46ch}
 .list{display:flex;flex-direction:column;align-items:center;gap:10px}
 .list button,.row button{width:240px;height:54px;font-size:21px}
@@ -63,7 +64,7 @@ h2{font-size:30px}
 #room{position:fixed;left:0;top:0}
 .crate{position:relative;margin:auto;width:min(700px,100vw - 28px);padding:calc(var(--k)*15) 16px calc(var(--k)*7);display:flex;flex-direction:column;align-items:center;gap:calc(var(--k)*3)}
 #face{width:calc(var(--k)*60);height:calc(var(--k)*41)}
-.title h1{font-family:"Darumadrop One",Dekko,system-ui,sans-serif;margin-bottom:calc(var(--k)*8);text-align:center;font-size:min(104px,14vh);line-height:.8;color:#fff;text-shadow:var(--ring);filter:drop-shadow(0 .06em 0 var(--deep))}
+.title h1,.title h1 span{--heft:0}.title h1{font-family:"Darumadrop One",Dekko,system-ui,sans-serif;margin-bottom:calc(var(--k)*8);text-align:center;font-size:min(104px,14vh);line-height:.8;color:#fff;text-shadow:var(--ring);filter:drop-shadow(0 .06em 0 var(--deep))}
 
 /* Choose a room: five numbered tiles a row on every screen */
 .levels .card{width:min(700px,100%)}
@@ -100,7 +101,7 @@ h2{font-size:30px}
 #menu.title{padding:58px 0 0}.title h1{margin-bottom:calc(var(--k)*7);font-size:min(19vw,13vh);line-height:.94}.title h1 span{display:block}
 .rooms{gap:6px;padding:0;margin:18px 0 16px}.room{height:84px;border-width:7px;gap:6px}.room b{font-size:28px}.room .stars{height:14px;gap:1px}.room .stars i{width:14px;height:13px}.lock{width:14px;height:16px}
 main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#lives canvas{width:24px;height:24px}#score,#time{font-size:18px;letter-spacing:0}#score{min-width:max-content}#time{gap:2px}#time canvas{width:22px;height:22px}#slots canvas{width:22px;height:22px}
-#menu{padding:10px}.card{padding:10px 4px}h2{font-size:26px}
+#menu{padding:10px}.card{padding:10px 4px}h2{font-size:26px}.result .row button{font-size:19px}
 .say{padding:6px 10px 10px}.say p{font-size:16px;line-height:1.35}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
 @media(max-height:480px) and (orientation:landscape){
 #hud,#tray{position:fixed;top:6px;width:176px;height:auto;flex-wrap:wrap;gap:4px 8px;padding:0}#hud{left:6px}#tray{right:6px;min-height:0}
@@ -114,5 +115,5 @@ main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#lives canvas{w
 .pause .plain{margin:4px 0}.result .stars i{width:42px;height:39px}.face{width:51px;height:39px;margin-top:6px}.result .stars{margin:6px 0}.card.result{width:min(700px,100%)}.scores{margin:8px auto 12px}.card p{margin:6px auto}
 .help .card{padding:0}.say{padding:4px 10px 8px}.say h2{font-size:22px}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
 @media(pointer:coarse){.plain button{height:40px}} /* fingers need a little more */
-@media(max-width:380px){.result .row button{font-size:17px}.room .stars i{width:13px;height:12px}}
+@media(max-width:380px){.result h2{font-size:24px}.result .row button{font-size:17px}.room .stars i{width:13px;height:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
