@@ -260,12 +260,12 @@ export const mouseSprite = (flip, f, k = 2) => memo(`mouse${flip}${f}${k}`, () =
   r.art(0, 4, ['......###.##....', '.....#pp###p#...', '.....#pp#m#p#...', '.t..##lllmm##...', 't..#llmmmmkmm#..', 't.#lmmmmmmkmmn#.', '.t#smmmmmmmmm#..', '..#ssmmmpmmm#...', f ? '...#pp#s#pp#....' : '...##pp##pp#....', f ? '....##.#.##.....' : '.....##..##.....'], p);
   return big(r, flip, k);
 });
-// A clockwork chick: a round yellow toy with a key in its back. The key turns as it goes: f 0 seen flat, 1 edge on.
+// A clockwork chick: a round yellow toy with a key in its back, a bit smaller than the live animals. The key turns as it goes: f 0 seen flat, 1 edge on.
 export const chickSprite = (flip, f, k = 2) => memo(`chick${flip}${f}${k}`, () => {
-  const r = new Pix(16, 16), key = f ? ['..#.', '.#g#', '.#g#', '.#gs', '.#g#', '.#g#', '..#.'] : ['.##.', '#gs#', '#gs#', '.#gs', '#gs#', '#gs#', '.##.'];
-  r.art(4, 1, ['....####....', '...#lmmm#...', '...#mmkm##..', '...#mmkmoo#.', '..##mmmm##..', '.#lmmmmmm#..', '#lmmmmmmmm#.', '#mmdddmmmm#.', '#mmmddmmmm#.', '.#mmmmmmm#..', '..#ddddd#...', '...#####....', f ? '..#oo#.#o#..' : '...#o##oo#..', f ? '...##...#...' : '....#..##...'],
+  const r = new Pix(16, 16), key = f ? ['..#.', '.#g#', '.#gs', '.#g#', '..#.'] : ['.##.', '#gs#', '.#gs', '#gs#', '.##.'];
+  r.art(4, 3, ['...####...', '..#lmmm#..', '..#mmkm##.', '..#mmkmoo#', '.##mmmm##.', '#lmmmmmmm#', '#mdddmmmm#', '#mmddmmmm#', '.##dddd##.', '...####...', f ? '.#oo#.#o#.' : '..#o##oo#.', f ? '..##...#..' : '...#..##..'],
     { '#': '#2a1a10', k: '#2a1a10', l: '#fff0a0', m: '#ffd84e', d: '#e0a02c', o: '#ee8238' });
-  r.art(0, 5, key, { '#': '#2a1a10', g: '#c3cad6', s: '#7f8ba0' });
+  r.art(1, 7, key, { '#': '#2a1a10', g: '#c3cad6', s: '#7f8ba0' });
   return big(r, flip, k);
 });
 // A plump pigeon: h head, g and v the green and purple sheen on its neck, d wing bars and tail. pose: 'stand', 'peck', or wings 'up' or 'down' in flight.

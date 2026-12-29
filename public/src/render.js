@@ -95,7 +95,7 @@ export class View {
     for (const c of G.critters) {
       const p = G.pos(c), flip = c.dir.x < 0 || (c.flip && !c.dir.x); c.flip = flip;
       const up = c.kind === 'frog' && c.mv ? Math.sin(c.p * Math.PI) * 9 : 0;
-      if (c.kind !== 'dot' && !c.fly) cast(p.x, p.y, up > 5 ? 20 : 28, 29);
+      if (c.kind !== 'dot' && !c.fly) cast(p.x, p.y, up > 5 ? 20 : c.kind === 'chick' ? 24 : 28, 29);
       if (c.kind === 'mouse') add(p.y, () => { put(mouseSprite(!!flip, c.mv ? Math.floor(c.walk * 5) % 2 : 0), X(p.x), Y(p.y)); if (c.balk) mark(g, '!', X(p.x) + 16, Y(p.y) - 6, '#ffd25e'); });
       else if (c.kind === 'chick') add(p.y, () => { put(chickSprite(!!flip, Math.floor(c.walk * 4) % 2), X(p.x), Y(p.y)); });
       else if (c.kind === 'frog') add(p.y, () => { put(frogSprite(!!flip, c.mv ? 1 : 0), X(p.x), Y(p.y) - up); });
