@@ -20,6 +20,7 @@ try { const old = localStorage.getItem(KEY); if (old) Object.assign(save, upgrad
 const unlocked = new URLSearchParams(location.search).has('unlock'); // for testing: every room is open, and nothing about that is saved
 const kennel = (new URLSearchParams(location.search).get('dogs') || '').split(',').filter(k => Object.hasOwn(DOGS, k)); // for testing: ?dogs=pug,terrier puts these in every room, and nothing is saved
 const showroom = new URLSearchParams(location.search).has('pieces'), LEVELS = showroom ? SAMPLES : ROOMS; // for testing: ?pieces swaps the rooms for three that show every set piece, and nothing is saved
+const sits = new URLSearchParams(location.search).has('sit'); // to compare: ?sit shows the title picture without the raised paw
 if (showroom) Object.assign(save, { stars: {}, best: {} });
 const store = () => { if (!kennel.length && !showroom) try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* storage is optional */ } };
 
@@ -206,7 +207,7 @@ function loop(t) {
   const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock += dt;
   if ($('room')) {
     const { innerWidth: w, innerHeight: h, devicePixelRatio: k } = window, { x, y, width, height } = $('spot').getBoundingClientRect();
-    drawTitle($('room'), Math.round(w * k), Math.round(h * k), { x: x * k, y: y * k, width: width * k, height: height * k }, calm ? HELD : Math.floor(clock * 30) / 30); // 30 pictures a second are plenty for a soft shadow
+    drawTitle($('room'), Math.round(w * k), Math.round(h * k), { x: x * k, y: y * k, width: width * k, height: height * k }, calm ? HELD : Math.floor(clock * 30) / 30, !sits); // 30 pictures a second are plenty for a soft shadow
   }
   if (scene) {
     if (!calm) playScene(dt);

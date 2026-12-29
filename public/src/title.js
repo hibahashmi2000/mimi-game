@@ -8,24 +8,10 @@ const TAU = Math.PI * 2, WALL = 134, SKIRT = 28, NEAR = .98; // WALL: where the 
 const path = d => new Path2D(d), mix = (a, b, t) => a + (b - a) * t;
 const canvas = () => document.createElement('canvas');
 
-// ---- Mimi, half turned to the left, her head bent to the raised paw ----
-const BODY = 'M-50 -164C-62 -146 -72 -124 -76 -98C-80 -76 -92 -54 -96 -28C-99 2 -84 17 -56 17L78 17C116 16 137 -8 135 -46C132 -92 98 -126 66 -148C52 -158 44 -168 36 -180Z';
-const HEAD = 'M30 -157C47 -169 56 -188 54 -209C53 -221 49 -231 44 -239C48 -257 48 -276 43 -292C27 -287 11 -276 -2 -262C-13 -264 -25 -264 -35 -261C-47 -274 -62 -284 -77 -288C-81 -272 -81 -255 -77 -240C-85 -229 -89 -217 -91 -205C-97 -197 -101 -191 -101 -183C-101 -173 -94 -166 -86 -162C-70 -149 -50 -143 -30 -142C-6 -142 15 -147 30 -157Z';
-const WHISKERS = path('M-92 -186C-110 -186 -128 -190 -144 -198M-92 -182C-112 -178 -130 -178 -148 -182M44 -184C62 -182 78 -184 94 -190M44 -178C60 -172 76 -170 92 -172');
-// Short hairs along an outline, lying down the way fur does, so that its edge is not as clean as a drawing's
-function fur(d, step, long, skip = () => false) {
-  const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', d);
-  const p = new Path2D(), n = e.getTotalLength(); let k = 7;
-  const chance = () => (k = k * 16807 % 2147483647) / 2147483647; // the same fur every time
-  for (let at = 0; at < n - 1; at += step * mix(.5, 1.5, chance())) {
-    const a = e.getPointAtLength(at), b = e.getPointAtLength(at + 1), dx = b.x - a.x, dy = b.y - a.y, flow = dy < 0 ? -1 : 1, l = long * mix(.4, 1.2, chance());
-    if (skip(a)) continue;
-    const x = a.x + (-dy * .5 + dx * flow) * l, y = a.y + (dx * .5 + dy * flow) * l; // outwards and down
-    p.moveTo(a.x - dx * 2.4, a.y - dy * 2.4); p.quadraticCurveTo(a.x - dy * l * .35, a.y + dx * l * .35, x, y); p.lineTo(a.x + dx * 2.4, a.y + dy * 2.4); p.closePath();
-  }
-  return p;
-}
-const body = [path(BODY), fur(BODY, 4, 9, a => a.y > 0)], head = [path(HEAD), fur(HEAD, 4, 7, a => a.y < -238 || a.x < -80)];
+// ---- Mimi: her own outline, traced from a photo of her, looking back over her shoulder. Points all the way round, without the tail ----
+const MIMI = '125,-294 106,-276 94,-271 90,-272 84,-271 77,-275 69,-284 64,-287 60,-287 57,-285 53,-279 52,-251 45,-233 32,-222 24,-212 21,-206 18,-204 4,-195 -6,-191 -22,-180 -36,-164 -46,-145 -48,-137 -52,-130 -54,-123 -57,-107 -57,-93 -56,-87 -57,-84 -56,-77 -57,-76 -58,-68 -58,-57 -51,-38 -47,-31 -47,-28 -47,30 -43,29 -37,29 -34,28 -28,27 -27,26 -20,26 -17,25 -4,23 -2,22 1,22 4,23 27,23 30,22 36,23 44,22 48,19 56,19 62,21 65,20 69,21 72,21 79,23 82,23 90,25 96,24 98,23 101,17 107,9 108,1 108,-17 104,-24 93,-34 93,-48 100,-65 100,-70 103,-76 100,-88 97,-94 97,-104 96,-108 99,-116 100,-136 104,-147 108,-154 114,-171 114,-179 112,-187 112,-196 114,-200 120,-208 132,-228 134,-241 133,-251 134,-264 134,-277 132,-289 129,-293'.split(' ').map(p => p.split(',').map(Number));
+const WHISKERS = path('M117 -214C130 -211 142 -206 152 -198M116 -211C127 -206 137 -199 144 -190M118 -217C132 -217 145 -215 157 -210');
+const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, turn = ([x, y], [a, b], r) => [a + (x - a) * Math.cos(r) - (y - b) * Math.sin(r), b + (x - a) * Math.sin(r) + (y - b) * Math.cos(r)];
 
 // A limb along a curve: circles so close together that they make one smooth shape. at: [x, y, radius] for t from 0 to 1
 function limb(at, n = 80) { const p = new Path2D(); for (let i = 0; i <= n; i++) { const [x, y, r] = at(i / n); p.moveTo(x + r, y); p.arc(x, y, r, 0, TAU); } return p; }
@@ -35,14 +21,20 @@ const LICK = .8, LICKS = 3, REST = 2; // seconds: three licks, then a rest
 export const HELD = LICK / 2; // the moment to show when nothing should move: her mouth on her paw
 const lick = t => { const c = t % (LICK * LICKS + REST); return c < LICK * LICKS ? .5 - Math.cos(c / LICK * TAU) / 2 : 0; }; // 0: head up, 1: her mouth on the paw
 
-function mimi(g, t) {
-  const on = lick(t), wag = Math.sin(t * 1.3) * 5, up = on * 3;
-  const tail = limb(s => [...curve([[96, -4], [194, 22], [240, -34], [196 + wag, -92]], s), s < .6 ? mix(15, 21, s / .6) : mix(21, 7, ((s - .6) / .4) ** 1.8)]);
-  const upper = limb(s => [mix(-58, -119, s), mix(-114, -76, s), mix(30, 15, s)]), arm = limb(s => [...curve([[-120, -76], [-122, -98], [-116, -124 - up], [-109, -147 - up]], s), mix(16.5, 11.5, s)]); // a real elbow, not a hose
-  const paw = limb(s => [mix(-109, -93, s), mix(-148, -158, s) - up, mix(12.5, 16, s)], 12); // bent over at the wrist, towards her mouth
-  for (const p of [tail, ...body, upper, arm, paw]) g.fill(p);
-  g.save(); g.translate(0, -160); g.rotate(mix(.09, -.02, on)); g.translate(0, 160);
-  for (const p of head) g.fill(p); g.lineWidth = 1.3; g.stroke(WHISKERS); g.restore();
+function mimi(g, t, licks) {
+  const on = licks ? lick(t) : 0, nod = licks ? mix(0, .11, on) : Math.sin(t * .7) * .018, wag = Math.sin(t * 1.3) * 7, neck = [70, -185];
+  // Her head turns with her neck, little by little, so that the outline stays whole
+  const at = MIMI.map(p => { const h = ease((-172 - p[1]) / 45) * ease((p[0] - 15) / 45); return turn(p, neck, nod * h); });
+  const skin = new Path2D(), half = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; skin.moveTo(...half(at.at(-1), at[0]));
+  at.forEach((p, i) => skin.quadraticCurveTo(...p, ...half(p, at[(i + 1) % at.length]))); skin.closePath(); g.fill(skin);
+  g.fill(limb(s => { const [x, y] = s < .5 ? curve([[-30, 8], [-90, 0], [-128, -8], [-162, -4]], s * 2) : curve([[-162, -4], [-196, 0], [-204, 34], [-200 + wag, 74]], s * 2 - 1); return [x, y, s < .75 ? mix(16, 21, s / .75) : mix(8, 21, Math.sqrt(1 - ((s - .75) / .25) ** 2))]; }, 160)); // her thick, fluffy tail lies along the box and hangs over its edge
+  if (licks) { // the raised paw: upper arm, forearm and the paw bent over to her mouth
+    const up = on * 3;
+    g.fill(limb(s => [mix(84, 138, s), mix(-142, -122, s), mix(28, 13, s)]));
+    g.fill(limb(s => [...curve([[139, -122], [147, -142], [146, -160 - up], [140, -180 - up]], s), mix(13.5, 9.5, s)]));
+    g.fill(limb(s => [mix(140, 125, s), mix(-181, -192, s) - up, mix(10.5, 13.5, s)], 12));
+  }
+  g.save(); g.translate(...neck); g.rotate(nod); g.translate(-neck[0], -neck[1]); g.lineWidth = 1.2; g.stroke(WHISKERS); g.restore();
 }
 
 // ---- The box, upside down, with its flaps splayed on the floor ----
@@ -86,14 +78,14 @@ function room(g, l, t, r, b) {
 
 // w, h: the canvas in screen pixels. spot: the space for Mimi and her box, in the same pixels. t: seconds
 const still = canvas(), both = canvas(); let drawn = '';
-export function drawTitle(c, w, h, spot, t) {
+export function drawTitle(c, w, h, spot, t, licks = true) {
   const s = Math.min(spot.width / BOUNDS[2], spot.height / BOUNDS[3]), x = spot.x + spot.width / 2, y = spot.y + spot.height - (BOUNDS[1] + BOUNDS[3]) * s, key = [w, h, s, x, y].join();
   const place = g => g.setTransform(s, 0, 0, s, x, y);
   if (key !== drawn) { drawn = key; still.width = w; still.height = h; const g = still.getContext('2d'); place(g); room(g, -x / s, -y / s, (w - x) / s, (h - y) / s); }
   else if (c.t === t) return;
   c.t = t;
   // The lamp is not a point, so the edges are soft, and more so higher up, further from the floor she is on
-  const [l, u, a, d] = [-300, -330, 600, WALL + 360], m = sheet(l, u, a, d); mimi(m, t); for (const p of [BOX, ...FLAPS]) m.fill(p);
+  const [l, u, a, d] = [-300, -330, 600, WALL + 360], m = sheet(l, u, a, d); mimi(m, t, licks); for (const p of [BOX, ...FLAPS]) m.fill(p);
   cast(shape, sharp, 4 * FINE, .45, 1); cast(shape, soft, 12 * FINE, .5, 0);
   both.width = shape.width; both.height = shape.height; const f = both.getContext('2d'); f.globalCompositeOperation = 'lighter'; f.drawImage(sharp, 0, 0); f.drawImage(soft, 0, 0);
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
