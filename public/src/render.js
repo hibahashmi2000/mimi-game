@@ -6,7 +6,8 @@ import { Pix, memo } from './pix.js';
 
 // The room plus one ring of border tiles, so the whole picture is an exact grid.
 export const VW = (W + 2) * T, VH = (H + 2) * T;
-const LINE = INK, SHADE = 'rgba(42,20,24,.26)', X = x => (x + 1) * T, Y = y => (y + 1) * T;
+// FALL: every shadow falls straight down, as a strip this deep right below the thing, never to the side
+const LINE = INK, SHADE = 'rgba(42,20,24,.26)', FALL = 8, X = x => (x + 1) * T, Y = y => (y + 1) * T;
 
 // Neighbouring blocks join up, so each one needs to know who is beside it. The look repeats left to right.
 const isBlock = (L, x, y) => L.blocks.some(b => b[0] === x && b[1] === y);
@@ -16,8 +17,8 @@ const look = L => new Map(L.blocks.map(([x, y]) => [`${x},${y}`, block(L.theme, 
 const over = kind => (hero(kind).width - 3 * T) / 2;
 // Its shadow on the floor. x, y: the top left of its tiles. It lies under it too, and shows between its legs
 function under(g, kind, x, y) {
-  if (kind === 'fountain') return g.drawImage(roundShade(SHADE), x + 4, y - 6);
-  const o = over(kind), w = 3 * T; g.fillStyle = SHADE; g.fillRect(x + 4 - o, y + w - 22, w - 4 + o * 2, 28); g.fillRect(x + w + o, y + 20, 4, w - 14);
+  if (kind === 'fountain') return g.drawImage(roundShade(SHADE), x, y - 12 + FALL);
+  const o = over(kind), w = 3 * T; g.fillStyle = SHADE; g.fillRect(x - o, y + w - 22, w + o * 2, 22 + FALL);
 }
 
 function room(g, L) {
@@ -25,8 +26,8 @@ function room(g, L) {
   walls(g, L.theme, W, H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { g.fillStyle = floor(L.theme, x, y); g.fillRect(X(x), Y(y), T, T); }
   g.fillStyle = SHADE; g.beginPath(); // one path, so overlapping shadows don't darken twice
-  g.rect(X(0), Y(0), W * T, 6); g.rect(X(0), Y(0) + 6, 4, H * T - 6);
-  for (const [x, y] of L.blocks) { const l = isBlock(L, x - 1, y) ? 0 : 4; if (!isBlock(L, x, y + 1)) g.rect(X(x) + l, Y(y) + T - 4, T - l, 10); if (!isBlock(L, x + 1, y)) g.rect(X(x) + T, Y(y) + 4, 4, T + (isBlock(L, x, y + 1) ? -4 : 2)); }
+  g.rect(X(0), Y(0), W * T, FALL);
+  for (const [x, y] of L.blocks) if (y < H - 1 && !isBlock(L, x, y + 1)) g.rect(X(x), Y(y) + T - 4, T, 4 + FALL);
   g.fill('nonzero'); under(g, h.kind, X(h.x), Y(h.y));
 }
 
@@ -65,9 +66,7 @@ export class View {
     put(this.bg, 0, 0);
     const to = G.pos(G.mimi); // boxes on their way home slide along the floor to Mimi, folded flat
     for (const f of this.fx) if (f.k === 'home') { const t = Math.max(0, f.t / f.life), x = f.x + (to.x - f.x) * t, y = f.y + (to.y - f.y) * t; this.shadow(b, x, y, 28); put(flatSprite(), X(x), Y(y) + 12); }
-    for (const { x, y } of G.boxes) { // their shadows, like the furniture's, only where there is floor beside them
-      const l = G.box(x - 1, y) ? 0 : 4; if (G.clear(x, y + 1)) b(X(x) + l, Y(y) + T, T - l, 5, SHADE); if (G.clear(x + 1, y)) b(X(x) + T, Y(y) + 4, 4, T + (G.clear(x, y + 1) ? 1 : -4), SHADE);
-    }
+    for (const { x, y } of G.boxes) if (G.clear(x, y + 1)) b(X(x), Y(y) + T, T, FALL, SHADE); // their shadows, like the furniture's, only where there is floor below
     const list = [], add = (y, f) => list.push([y, f]);
     for (const [x, y] of L.blocks) add(y, () => put(this.blocks.get(`${x},${y}`), X(x), Y(y) - UP));
     const h = L.hero; add(h.y + h.h - 1, () => put(hero(h.kind, now), X(h.x) - over(h.kind), Y(h.y + h.h) - 108));
@@ -151,7 +150,7 @@ export function drawTitle(c, w, h, box, face, k, blink) {
   for (let y = 0; y < (h - F) / 16; y++) for (let x = -1; x < w / 16 + 1; x++) b(x * 16 + mid % 16 - 8, F + y * 16, 16, 16, (x + y) % 2 ? UI.floor[0] : UI.floor[1]);
   // the box: the same as in the rooms, only big. LID: how much of its top is seen
   const W = r - x, D = e - y, LID = 9, [l, m, s, line] = C.card, [t, fold] = C.tape, tx = x + Math.round(W / 2) - 7;
-  b(x + 3, e, W, 3, SHADE); b(r, y + LID, 3, D - LID, SHADE);
+  b(x, e, W, 4, SHADE);
   b(x + 1, y, W - 2, D, line); b(x, y + 1, W, D - 2, line);
   b(x + 1, y + 1, W - 2, LID - 1, l); b(x + 1, y + LID, W - 2, D - LID - 1, m); b(x + 1, y + LID, W - 2, 1, s); b(x + 1, e - 3, W - 2, 2, s);
   b(tx, y + 1, 14, LID - 1, t); b(tx, y + LID + 1, 14, 4, fold); // the tape over the two flaps
