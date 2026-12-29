@@ -1,4 +1,4 @@
-// The title picture: a lamp somewhere behind us throws the shadow of Mimi on the wall. She sits on an upturned cardboard box and licks her paw.
+// The title picture: a lamp somewhere behind us throws the shadow of Mimi on the wall. She sits on an upturned cardboard box and looks back over her shoulder.
 // The one picture in the game that is not pixel art: a lifelike shadow, soft at its edges, and the wall shows through it.
 import { UI } from './tiles.js';
 
@@ -17,27 +17,18 @@ const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t);
 function limb(at, n = 80) { const p = new Path2D(); for (let i = 0; i <= n; i++) { const [x, y, r] = at(i / n); p.moveTo(x + r, y); p.arc(x, y, r, 0, TAU); } return p; }
 const curve = (p, t) => { const u = 1 - t, k = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t]; return [0, 1].map(i => k.reduce((s, q, j) => s + q * p[j][i], 0)); };
 
-const LICK = .8, LICKS = 3, REST = 2; // seconds: three licks, then a rest
-export const HELD = LICK / 2; // the moment to show when nothing should move: her mouth on her paw
-const lick = t => { const c = t % (LICK * LICKS + REST); return c < LICK * LICKS ? .5 - Math.cos(c / LICK * TAU) / 2 : 0; }; // 0: head up, 1: her mouth on the paw
-
-function mimi(g, t, licks) {
-  const on = licks ? lick(t) : 0, nod = licks ? mix(0, .11, on) : Math.sin(t * .7) * .018, wag = Math.sin(t * 1.3) * 7, neck = [70, -185];
+function mimi(g, t) {
+  const nod = Math.sin(t * .7) * .018, wag = Math.sin(t * 1.3), neck = [70, -185];
   // Her head turns with her neck, little by little, so that the outline stays whole
-  const at = MIMI.map(p => { const h = ease((-172 - p[1]) / 45) * ease((p[0] - 15) / 45); return turn(p, neck, nod * h); });
+  const at = MIMI.map(p => turn(p, neck, nod * ease((-172 - p[1]) / 45) * ease((p[0] - 15) / 45)));
   const skin = new Path2D(), half = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; skin.moveTo(...half(at.at(-1), at[0]));
   at.forEach((p, i) => skin.quadraticCurveTo(...p, ...half(p, at[(i + 1) % at.length]))); skin.closePath(); g.fill(skin);
-  g.fill(limb(s => { const [x, y] = s < .5 ? curve([[-30, 8], [-90, 0], [-128, -8], [-162, -4]], s * 2) : curve([[-162, -4], [-196, 0], [-204, 34], [-200 + wag, 74]], s * 2 - 1); return [x, y, s < .75 ? mix(16, 21, s / .75) : mix(8, 21, Math.sqrt(1 - ((s - .75) / .25) ** 2))]; }, 160)); // her thick, fluffy tail lies along the box and hangs over its edge
-  if (licks) { // the raised paw: upper arm, forearm and the paw bent over to her mouth
-    const up = on * 3;
-    g.fill(limb(s => [mix(84, 138, s), mix(-142, -122, s), mix(28, 13, s)]));
-    g.fill(limb(s => [...curve([[139, -122], [147, -142], [146, -160 - up], [140, -180 - up]], s), mix(13.5, 9.5, s)]));
-    g.fill(limb(s => [mix(140, 125, s), mix(-181, -192, s) - up, mix(10.5, 13.5, s)], 12));
-  }
+  // Her thick, fluffy tail curls up beside her. It must not lie along the box, or the flat top is hidden and the box looks open
+  g.fill(limb(s => [...curve([[-22, -10], [-132, 16], [-134, -66], [-98 + wag * 5, -112 + wag * 2]], s), s < .7 ? mix(16, 20, s / .7) : mix(7, 20, Math.sqrt(1 - ((s - .7) / .3) ** 2))], 160));
   g.save(); g.translate(...neck); g.rotate(nod); g.translate(-neck[0], -neck[1]); g.lineWidth = 1.2; g.stroke(WHISKERS); g.restore();
 }
 
-// ---- The box, upside down, with its flaps splayed on the floor ----
+// ---- The box, upside down, its closed, flat bottom on top and its flaps splayed on the floor ----
 const BOX = path('M-172 10L172 10L180 200L-180 200Z'), FLAPS = [path('M-172 82L-258 117L-253 132L-172 101Z'), path('M172 80L255 119L249 133L172 100Z')];
 
 // A shape as a shadow: only what it casts is drawn, so that it can be blurred. from, to: how strong it is at the top and at the bottom
@@ -78,14 +69,14 @@ function room(g, l, t, r, b) {
 
 // w, h: the canvas in screen pixels. spot: the space for Mimi and her box, in the same pixels. t: seconds
 const still = canvas(), both = canvas(); let drawn = '';
-export function drawTitle(c, w, h, spot, t, licks = true) {
+export function drawTitle(c, w, h, spot, t) {
   const s = Math.min(spot.width / BOUNDS[2], spot.height / BOUNDS[3]), x = spot.x + spot.width / 2, y = spot.y + spot.height - (BOUNDS[1] + BOUNDS[3]) * s, key = [w, h, s, x, y].join();
   const place = g => g.setTransform(s, 0, 0, s, x, y);
   if (key !== drawn) { drawn = key; still.width = w; still.height = h; const g = still.getContext('2d'); place(g); room(g, -x / s, -y / s, (w - x) / s, (h - y) / s); }
   else if (c.t === t) return;
   c.t = t;
   // The lamp is not a point, so the edges are soft, and more so higher up, further from the floor she is on
-  const [l, u, a, d] = [-300, -330, 600, WALL + 360], m = sheet(l, u, a, d); mimi(m, t, licks); for (const p of [BOX, ...FLAPS]) m.fill(p);
+  const [l, u, a, d] = [-300, -330, 600, WALL + 360], m = sheet(l, u, a, d); mimi(m, t); for (const p of [BOX, ...FLAPS]) m.fill(p);
   cast(shape, sharp, 4 * FINE, .45, 1); cast(shape, soft, 12 * FINE, .5, 0);
   both.width = shape.width; both.height = shape.height; const f = both.getContext('2d'); f.globalCompositeOperation = 'lighter'; f.drawImage(sharp, 0, 0); f.drawImage(soft, 0, 0);
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }

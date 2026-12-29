@@ -120,15 +120,15 @@ See README.md for controls and what each file does.
 - The font is a plain rounded one (M PLUS Rounded 1c, in `public/fonts/`), not a pixel font: easy to read, warm, a little nostalgic.
 - No captions or messages over a room while it is played, and no "+5" when Mimi catches something: points show only in the score in the corner.
 - Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures.
-- The title screen is one picture (`title.js`), the user's own idea: a lamp somewhere behind us throws the shadow of Mimi on the wall. She sits up straight on an upside-down cardboard box with its flaps splayed, licking her raised paw. No solid cat or box is in the room.
+- The title screen is one picture (`title.js`), the user's own idea: a lamp somewhere behind us throws the shadow of Mimi on the wall. She sits on an upside-down cardboard box, its flaps splayed on the floor. No solid cat or box is in the room.
+  - The box's closed, flat top must show on both sides of her, or it looks open, and nobody can sit on an open box. So her tail curls up beside her and never lies along the box.
   - It is the only art that is not pixel art, and it must look like a real shadow, not a cartoon. The rules for pixels, tones and see-through things above are for the rooms. Its buttons and switches keep their pixel frames.
   - The shadow never just ends: from the wall it bends over the skirting onto the floor and runs towards us, off the bottom edge of the screen, so that it clearly has a source. Its edges are blurred (`cast`), more so higher up on the wall, and it is multiplied with the room, so stripes and floor show through.
-  - Nothing shows inside it. Face details, outlines, a rim of light, a warm light behind her, a lighter paw and a tongue were all tried and removed. So the licking must show in her outline: the paw at her mouth, and light between arm and chest.
-  - Her outline is the real Mimi's (`MIMI`), traced from a photo the user gave: seen from behind, looking back over her shoulder. The photo cut off the edge of one ear, which is filled in. The raised paw and the tail, which hangs over the edge of the box, are drawn to match. Cartoon and made-up cats were tried and changed.
-  - `?sit` in the address shows her without the raised paw, to compare.
+  - Nothing shows inside it: face details, outlines, a rim of light and a warm light behind her were all tried and removed. So was licking a raised paw, which looked unnatural.
+  - Her outline is the real Mimi's (`MIMI`), traced from a photo the user gave: seen from behind, looking back over her shoulder. The photo cut off the edge of one ear, which is filled in, and the tail is drawn to match. Cartoon and made-up cats were tried and changed.
   - The room is the blue striped wallpaper, skirting and checked floor, a bit dimmer than the other menus and darkest in the corners. The colours are `shadow` and `dim` in `UI`.
   - The name stands above her head, and nothing covers her or the box. The buttons stand below, on the floor. On a landscape phone she is on the left, and the name above the buttons on the right, or she would be tiny.
-  - She gives three slow licks, then rests for two seconds, and the tip of her tail sways a little. With less motion it holds still, mouth at her paw.
+  - Her head sways very slightly and the tip of her tail moves. With less motion she holds still.
 - Pause is a small panel with a plain list.
 - The panels after a room, won or lost, look the same and stay short: Mimi's face under the title (happy if it was won, one tear if it was lost), stars if it was won, total score and best score in two rows, two buttons. No explaining text.
 - Of two buttons side by side, the main one is on the right (Next room, Try again, Next).
