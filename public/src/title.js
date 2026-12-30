@@ -51,14 +51,15 @@ const FINE = 1.2, shape = canvas(), sharp = canvas(), soft = canvas(); // FINE: 
 function sheet(l, t, w, h, fine = FINE) { shape.width = Math.ceil(w * fine); shape.height = Math.ceil(h * fine); const g = shape.getContext('2d'); g.setTransform(fine, 0, 0, fine, -l * fine, -t * fine); g.lineCap = 'round'; return g; }
 
 // On the floor the shadow comes towards us, past the edge of the screen, to where the lamp must be. It is sharper the nearer it is to us.
-// It widens on its way, as it does on the title. Seen from above it is softer all over and covers most of the floor: OVER is its share of the screen's width at the top and at the bottom edge
-const OVER = [.55, .9];
-function floorShadow(g, l, t, r, b, down) {
-  const end = b + 30, foot = 180 * NEAR, spread = 1 + .45 * (end - WALL) / 464, over = y => (r - l) / 2 * mix(...OVER, (y - t) / (b - t));
-  const near = mix(foot, over(WALL), down), far = mix(foot * spread, over(end), down), wide = mix(256 * spread + 40, far + 120, down);
-  const fine = down ? .4 : FINE, m = sheet(-wide, WALL - 40, wide * 2, end - WALL + 40, fine); // coarser once the camera turns: the shadow is softer then, and every picture needs a new one
-  m.fill(path(`M${-near} ${WALL - 40}L${near} ${WALL - 40}L${near} ${WALL}L${far} ${end}L${-far} ${end}L${-near} ${WALL}Z`));
-  cast(shape, sharp, mix(5, 20, down) * fine, .5, mix(1, .5, down)); cast(shape, soft, mix(16, 44, down) * fine, .5, mix(0, .4, down));
+// Where it meets the wall it is always exactly as wide and as sharp as the shadow there, also while the camera turns. From there it fans out towards us:
+// SLANT is how much it widens on the title. Looking down it widens more, until it covers OVER of the screen's width at the bottom edge, and never less than on the title
+// It also gets deeper towards us, down to the edge of the screen. DEEP: how much more so than on the title, looking down
+const SLANT = .171, OVER = .9, DEEP = .45;
+function floorShadow(g, l, r, b, down) {
+  const end = b + 30, long = end - WALL, foot = 180 * NEAR, slant = mix(SLANT, Math.max(SLANT, ((r - l) / 2 * OVER - foot) / (b - WALL)), down), far = foot + slant * long, wide = far + 120;
+  const blur = ease((down - .75) / .25), fine = down ? .6 : FINE, m = sheet(-wide, WALL - 40, wide * 2, long + 40, fine); // softer only once the wall is out of sight. Coarser as soon as the camera turns, as every picture needs a new one
+  m.fill(path(`M${-foot} ${WALL - 40}L${foot} ${WALL - 40}L${foot} ${WALL}L${far} ${end}L${-far} ${end}L${-foot} ${WALL}Z`));
+  cast(shape, sharp, mix(5, 20, blur) * fine, .5, 1); cast(shape, soft, mix(16, 44, blur) * fine, .5, mix(0, DEEP, down)); // the two lie on top of each other
   g.save(); g.beginPath(); g.rect(-9999, WALL + 1, 19998, 9999); g.clip(); g.imageSmoothingQuality = 'high';
   for (const c of [sharp, soft]) g.drawImage(c, -wide, WALL - 40, c.width / fine, c.height / fine);
   g.restore();
@@ -77,7 +78,7 @@ function room(g, l, t, r, b, down) {
   // dimmer all over, and more so away from the middle, as a lamp behind us would leave it
   const mx = (l + r) / 2 * down, my = (t + b) / 2 * down, q = g.createRadialGradient(mx, my, 60, mx, my, Math.hypot(Math.max(mx - l, r - mx), Math.max(my - t, b - my))); UI.dim.forEach((c, n) => q.addColorStop(n / (UI.dim.length - 1), c));
   g.globalCompositeOperation = 'multiply'; rect(l, t, r, b, q);
-  floorShadow(g, l, t, r, b, down); g.globalCompositeOperation = 'source-over';
+  floorShadow(g, l, r, b, down); g.globalCompositeOperation = 'source-over';
 }
 
 // w, h: the canvas in screen pixels. spot: the space for Mimi and her box, in the same pixels; the last one known if left out. t: seconds. down: how far the camera is turned to the floor
