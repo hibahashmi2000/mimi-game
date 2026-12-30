@@ -166,8 +166,9 @@ See README.md for controls and what each file does.
   - Her head sways very slightly and the tip of her tail moves. With less motion she holds still.
 - Pause is a small panel with a plain list.
 - The panels after a room, won or lost, look the same and stay short: Mimi's face under the title (happy if it was won, one tear if it was lost), stars if it was won, total score and best score in two rows, two buttons. No explaining text.
-  They have plenty of space, the user's wish: 50 px inside the frame, the same on all four sides (`--pad`), and one same space below the title and above the buttons (`--gap`). Small phones get as much of it as fits.
-  On an upright phone the two buttons stand one above the other, the main one on top. On a phone held sideways the stars stand beside Mimi's face, to save height.
+  Their spacing is the user's own, set by hand on a design canvas (`--pad`, `--side`, `--gap`, `--mid` in `style.css`): change it only when asked. Won and lost share it. On a lower screen the spaces shrink together, so the panel always fits (`--less`).
+  On an upright phone the two buttons stand one above the other, the main one on top. On a phone held sideways a won level shows only the stars, without Mimi's face, to save height; a lost one keeps the face.
+  The title is "Level cleared!", the user's words, as the menu says "select level".
 - Of two buttons side by side, the main one is on the right (Next room, Try again, Next).
 - Buttons in one list or row are all the same size. The main one differs by colour only.
 - Mimi's simple face at both ends of the chosen line marks buttons in the pause menu only. Other buttons brighten on hover, and get a ring once the keyboard is used.

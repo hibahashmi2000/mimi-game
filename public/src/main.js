@@ -177,9 +177,9 @@ function finish() {
   const i = game.index, won = game.state === 'won', more = i + 1 < LEVELS.length;
   if (won) save.stars[i] = Math.max(save.stars[i] || 0, game.stars);
   save.best[i] = Math.max(save.best[i] || 0, game.score); store();
-  const name = won ? (more ? 'Room cleared!' : 'The house is yours!') : 'The dogs win this time', [next, label] = won ? [i + 1, 'Next room'] : [i, 'Try again'];
-  setTimeout(() => { if (mode !== 'over') return; show('over', `<div class="card result" role="dialog" aria-label="${name}"><h2>${name}</h2><i class="face ${won ? 'happy' : 'sad'}"></i>${won ? starRow(game.stars) : ''}
-    <dl class="scores"><dt>Total score</dt><dd>${game.score}</dd><dt>Best score</dt><dd>${save.best[i]}</dd></dl>
+  const name = won ? (more ? 'Level cleared!' : 'The house is yours!') : 'The dogs win this time', [next, label] = won ? [i + 1, 'Next room'] : [i, 'Try again'];
+  setTimeout(() => { if (mode !== 'over') return; show('over', `<div class="card result ${won ? 'won' : 'lost'}" role="dialog" aria-label="${name}"><h2>${name}</h2>
+    <div class="sum"><i class="face"></i>${won ? starRow(game.stars) : ''}<dl class="scores"><dt>Total score</dt><dd>${game.score}</dd><dt>Best score</dt><dd>${save.best[i]}</dd></dl></div>
     <div class="row"><button data-do="levels">Back to menu</button>${won && !more ? '' : `<button class="go" data-level="${next}" data-first>${label}</button>`}</div></div>`); }, 900);
 }
 menu.addEventListener('click', e => {
