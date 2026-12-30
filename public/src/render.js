@@ -55,6 +55,8 @@ function room(g, L) {
   for (const p of L.pieces) if (['vent', 'wet', 'arrow'].includes(PIECES[p.kind].rule)) lay(g, L, p);
 }
 
+const STIR = 4; // seconds from one shake of a box with a catch under it to the next
+const shout = () => memo('shout', () => { const r = new Pix(4, 9); r.art(0, 0, ['.##.', '#ww#', '#ww#', '#ww#', '#ww#', '#ww#', '.##.', '#ww#', '.##.'], { '#': INK, w: UI.name }); return big(r); }); // the ! over such a box
 const GLYPH = { '!': [2, 2, 2, 0, 2], '?': [7, 1, 3, 0, 2] };
 function mark(g, text, x, y, c, k = 2) {
   const at = (ox, oy, col) => { g.fillStyle = col; [...text].forEach((ch, n) => GLYPH[ch].forEach((row, j) => { for (let i = 0; i < 3; i++) if (row & (4 >> i)) g.fillRect(x + ox + (n * 4 + i) * k, y + oy + j * k, k, k); })); };
@@ -102,14 +104,18 @@ export class View {
     for (const [x, y] of L.blocks) add(y, () => put(this.blocks.get(`${x},${y}`), X(x), Y(y) - UP));
     for (const p of L.pieces) if (stands(p)) add(p.y + p.h - 1, () => put(piece(p.kind, p.w, p.h, now, joins(p.kind) ? around(L, p) : undefined), X(p.x), Y(p.y) - UP));
     for (const f of G.fires) { add(f.y + .003, () => this.fire(put, f, now)); if (f.state !== 'burn') add(f.y + .3, () => this.smoke(put, f, now)); } // in front of the furniture beside it, but behind Mimi and a box on its tile
-    for (const f of G.treats) { cast(f.x, f.y, 28, f.kind === 'bell' ? 29 : 31); add(f.y - .3, () => put(f.kind === 'bell' ? bellSprite(f.hue) : bagSprite((Math.floor(now * 2.5) + f.x + f.y) % 2, f.hue), X(f.x), Y(f.y))); }
+    for (const f of G.treats) { if (G.box(f.x, f.y)) continue; cast(f.x, f.y, 28, f.kind === 'bell' ? 29 : 31); add(f.y - .3, () => put(f.kind === 'bell' ? bellSprite(f.hue) : bagSprite((Math.floor(now * 2.5) + f.x + f.y) % 2, f.hue), X(f.x), Y(f.y))); }
     for (const k of ['bowl', 'nip']) if (G[k] && (G[k].t > 2 || Math.floor(now * 8) % 2)) { cast(G[k].x, G[k].y, 28, k === 'bowl' ? 25 : 29); add(G[k].y, () => { put(item(k), X(G[k].x), Y(G[k].y)); const s = Math.floor(now * 6) % 4; for (const [i, a, c] of [[0, 3, 4], [1, 27, 8], [2, 24, 26], [3, 5, 24]]) if (s === i) { b(X(G[k].x) + a - 2, Y(G[k].y) + c, 5, 1, '#fff'); b(X(G[k].x) + a, Y(G[k].y) + c - 2, 1, 5, '#fff'); } }); }
-    for (const q of G.boxes) add(q.y + (G.fire(q.x, q.y) ? .006 : 0), () => { // each box lands with one small hop, and shakes while a dog works on it
-      const hop = Math.sin(Math.min(1, (G.time - q.at) / .14) * Math.PI) * 8, more = G.box(q.x, q.y + 1), f = G.fire(q.x, q.y), air = G.vents.has(q.y * ROW + q.x) ? Math.max(0, G.time - q.at - .4) / (VENT - .4) : 0; // air: a vent is lifting it
-      const dug = air || G.dogs.some(d => d.dig?.x === q.x && d.dig.y === q.y) || (f?.state === 'out' && f.t < .8), x = X(q.x) + (dug ? Math.floor(now * 12) % 2 * 2 : 0), y = Y(q.y) - SIDE_ROWS * 2 - hop - Math.round(air * 5) * 2;
-      if (air) this.gust(b, q, now, 6 + air * 8);
-      put(boxSprite(more && !air), x, y); if (f?.state === 'out') put(charred(Math.min(7, 1 + Math.floor((1 - f.t / BURN) * 7))), x, y + (more ? T : T + SIDE_ROWS * 2) - 18);
-    });
+    for (const q of G.boxes) {
+      const stir = !G.hides(q.x, q.y) || (q.at >= 0 && G.time - q.at < STIR) ? STIR : (q.at < 0 ? now + (q.x * 7 + q.y * 11) % 10 * STIR / 10 : G.time - q.at) % STIR; // something under it: now and then it shakes a little, each box in its own time, and a box Mimi laid for the first time STIR after it landed
+      if (stir < 1) add(q.y + G.h, () => put(shout(), X(q.x) + 12, Y(q.y) - SIDE_ROWS * 2 - 20));
+      add(q.y + (G.fire(q.x, q.y) ? .006 : 0), () => { // each box lands with one small hop, and shakes while a dog works on it
+        const hop = Math.sin(Math.min(1, (G.time - q.at) / .14) * Math.PI) * 8, more = G.box(q.x, q.y + 1), f = G.fire(q.x, q.y), air = G.vents.has(q.y * ROW + q.x) ? Math.max(0, G.time - q.at - .4) / (VENT - .4) : 0; // air: a vent is lifting it
+        const dug = air || G.dogs.some(d => d.dig?.x === q.x && d.dig.y === q.y) || (f?.state === 'out' && f.t < .8), x = X(q.x) + (dug ? Math.floor(now * 12) % 2 * 2 : stir < .5 ? [2, 0, -2, 0][Math.floor(stir * 8)] : 0), y = Y(q.y) - SIDE_ROWS * 2 - hop - Math.round(air * 5) * 2;
+        if (air) this.gust(b, q, now, 6 + air * 8);
+        put(boxSprite(more && !air), x, y); if (f?.state === 'out') put(charred(Math.min(7, 1 + Math.floor((1 - f.t / BURN) * 7))), x, y + (more ? T : T + SIDE_ROWS * 2) - 18);
+      });
+    }
     for (const f of this.fx) {
       if (f.k === 'scorch') add(f.y + .002, () => { const s = boxSprite(), h = Math.max(2, Math.round((1 - f.t / f.life) * 20) * 2); g.drawImage(s, 0, 0, T, h, X(f.x), Y(f.y) + T - h, T, h); put(charred(7), X(f.x), Y(f.y) + T - 18); }); // the box sinks into the flames
       if (f.k === 'blast') cast(f.x, f.y, 28);
@@ -120,6 +126,7 @@ export class View {
       });
     }
     for (const c of G.critters) {
+      if (c.held && G.box(c.x, c.y)) continue;
       const p = G.pos(c), flip = c.dir.x < 0 || (c.flip && !c.dir.x); c.flip = flip;
       const up = c.kind === 'frog' && c.mv ? Math.sin(c.p * Math.PI) * 9 : 0;
       if (c.kind !== 'dot' && !c.fly) cast(p.x, p.y, up > 5 ? 20 : 28, 29);

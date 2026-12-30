@@ -38,7 +38,8 @@ export class Game {
     const still = STILL.includes(w.kind);
     this.treats = still ? (w.at || L.treats).map(([x, y]) => ({ x, y, kind: w.kind, hue: hueOf(w) ?? (Math.min(x, this.w - 1 - x) + y) % 3 })) : []; // mixed colours are left-right symmetrical, like the room
     this.toSpawn = still ? 0 : w.n;
-    if (!still) for (const [x, y] of w.at || []) this.spawn(this.bare(x, y) && this.gap(this.actor(x, y), this.mimi) >= 1 ? { x, y } : undefined); // a place that is taken by now is swapped for another
+    const planned = (x, y) => this.box(x, y) && (L.boxes || []).some(b => b[0] === x && b[1] === y); // it was put under this box in the level studio
+    if (!still) for (const [x, y] of w.at || []) if (planned(x, y)) { if (this.spawn({ x, y })) this.critters.at(-1).held = true; } else this.spawn(this.bare(x, y) && this.gap(this.actor(x, y), this.mimi) >= 1 ? { x, y } : undefined); // a place that is taken by now is swapped for another
     while (this.critters.length < L.max && this.spawn());
     this.emit('wave', { n });
   }
@@ -49,6 +50,8 @@ export class Game {
   open(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h && !this.solid.has(key(x, y)); }
   box(x, y) { return this.boxes.find(b => b.x === x && b.y === y); }
   clear(x, y) { return this.open(x, y) && !this.box(x, y); }
+  // Whether a catch lies under the box on this tile. It stays there, out of reach, until the box is gone.
+  hides(x, y) { return !!this.box(x, y) && (this.treats.some(t => t.x === x && t.y === y) || this.critters.some(c => c.held && c.x === x && c.y === y)); }
   fire(x, y) { return this.fires.find(f => f.x === x && f.y === y); }
   // Where Mimi can step: not into a puddle, but onto a campfire, even a burning one. Only while she is safe after a lost life does that stop her.
   walk(x, y) { const f = this.fire(x, y); return f ? !this.box(x, y) && !(f.state === 'burn' && this.safe) : this.clear(x, y) && !this.wet.has(key(x, y)); }
@@ -181,11 +184,21 @@ export class Game {
       this.stepLay(0); // the first box is down before she can step there
     }
   }
-  // A box can go on bare floor with no one on it, stepping onto it or about to land there. A pigeon in the air doesn't count, nor does the laser dot, which is only light, nor a dog running along under the floor.
+  // A box can go on bare floor with neither Mimi nor a dog on it, stepping onto it or about to land there. A dog running along under the floor doesn't count, and prey is trapped (see trap).
   vacant(x, y) {
     const on = e => (e.x === x && e.y === y) || (e.mv && e.x + e.mv.x === x && e.y + e.mv.y === y);
-    return (this.fire(x, y) ? !this.box(x, y) : this.bare(x, y)) && ![this.bowl, this.nip].some(i => i?.x === x && i.y === y) && !on(this.mimi) && !this.dogs.some(d => (on(d) && d.under?.at !== 'run') || (d.hop?.x === x && d.hop.y === y))
-      && !this.critters.some(c => c.kind !== 'dot' && !c.fly && on(c));
+    return (this.fire(x, y) ? !this.box(x, y) : this.bare(x, y)) && ![this.bowl, this.nip].some(i => i?.x === x && i.y === y) && !on(this.mimi) && !this.dogs.some(d => (on(d) && d.under?.at !== 'run') || (d.hop?.x === x && d.hop.y === y));
+  }
+  // A box has landed on x, y. Prey that is mostly on that tile sits under it until the box is gone. If it was only just coming, it turns back, and if it is nearly off, it gets away.
+  // A pigeon in the air is out of reach, and the laser dot, which is only light, slips out from under.
+  trap(x, y) {
+    for (const c of this.critters) {
+      if (c.fly) continue;
+      if (c.kind === 'dot') { if (c.x === x && c.y === y) this.vanish(c); continue; }
+      const t = this.tile(c);
+      if (t.x === x && t.y === y) Object.assign(c, { x, y, mv: null, p: 0, held: true });
+      else if (c.mv && c.x + c.mv.x === x && c.y + c.mv.y === y) { c.x = x; c.y = y; c.mv = c.dir = D4.find(v => v.x === -c.mv.x && v.y === -c.mv.y); c.p = 1 - c.p; }
+    }
   }
   stepLay(dt) {
     const r = this.lay;
@@ -195,7 +208,7 @@ export class Game {
       const x = r.from.x + r.dir.x * r.n, y = r.from.y + r.dir.y * r.n;
       if (!this.vacant(x, y)) { this.lay = null; return; }
       this.boxes.push({ x, y, at: this.time });
-      for (const c of this.critters) if (c.kind === 'dot' && c.x === x && c.y === y) this.vanish(c); // it slips out from under
+      this.trap(x, y);
       this.emit('lay', { n: r.n });
     }
   }
@@ -222,6 +235,8 @@ export class Game {
 
   // ---- Prey, easiest first. Only the pigeon and the laser dot get past boxes. ----
   stepCritter(c, dt) {
+    if (c.held && this.box(c.x, c.y)) return;
+    c.held = false;
     if (!c.mv && c.rest > 0) c.rest -= dt;
     this[c.kind](c, dt, PACE[c.kind]);
   }

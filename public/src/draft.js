@@ -1,5 +1,5 @@
 // A room as the level studio edits it: every piece with its tile. It can be turned back into a room as levels.js has it.
-// At most one piece lies on a tile, but catches of different waves can share one, as they are never out together.
+// At most one piece lies on a tile, but a catch can share it with a box, which then hides it, or with a dog, which soon walks off. Catches of different waves can share one too, as they are never out together.
 import { build, DOGS, PIECES, ROOMS, STILL, W, H } from './levels.js';
 
 const same = (a, x, y) => a[0] === x && a[1] === y;
@@ -60,14 +60,15 @@ export function twins(d, kind, x, y, mirror) {
   return mirror && !meet(p, q) && fits(d, q) ? [s, [q.x, q.y]] : [s];
 }
 
-// What stands on a tile: large for any large piece, otherwise the piece itself. wave: whose catches to look at
-export function find(d, x, y, wave) {
-  if (pieceAt(d, x, y)) return 'large';
-  if (same(d.mimi, x, y)) return 'mimi';
-  for (const [piece, list] of Object.entries(LISTS)) if (d[list].some(t => same(t, x, y))) return piece;
-  const small = d.pieces.find(p => p.x === x && p.y === y), dog = d.dogs.find(([, a, b]) => a === x && b === y);
-  return small ? small.kind : dog ? dog[0] : d.waves[wave]?.at?.some(t => same(t, x, y)) ? 'catch' : null;
+// All that is on a tile, the top one first: large for any large piece, otherwise the piece itself. wave: whose catches to look at
+export function layers(d, x, y, wave) {
+  if (pieceAt(d, x, y)) return ['large'];
+  if (same(d.mimi, x, y)) return ['mimi'];
+  const on = Object.keys(LISTS).filter(k => d[LISTS[k]].some(t => same(t, x, y))), small = d.pieces.find(p => p.x === x && p.y === y), dog = d.dogs.find(([, a, b]) => a === x && b === y);
+  return [...on, ...(small ? [small.kind] : []), ...(dog ? [dog[0]] : []), ...(d.waves[wave]?.at?.some(t => same(t, x, y)) ? ['catch'] : [])];
 }
+export const find = (d, x, y, wave) => layers(d, x, y, wave)[0] || null;
+const shares = piece => piece === 'box' || !!DOGS[piece]; // what a catch can be under
 
 function clear(d, x, y) {
   for (const list of Object.values(LISTS)) d[list] = d[list].filter(t => !same(t, x, y));
@@ -77,21 +78,30 @@ function clear(d, x, y) {
 const forget = (d, x, y) => { for (const w of d.waves) if (w.at) w.at = w.at.filter(t => !same(t, x, y)); };
 
 // Puts a piece on a tile, in place of what was there. A room always has one Mimi: she can be moved, but nothing takes her place.
-// Nothing takes the place of a large piece either, but it can be erased. A catch never takes the place of a dog: it belongs to one wave, and the dogs to all of them. piece: block, box, mimi, catch, erase, a set piece of one tile or a breed. Says whether anything changed.
+// Nothing takes the place of a large piece either, but it can be erased. A catch goes under a box or a dog, and never takes its place: it belongs to one wave, and they to all of them. piece: block, box, mimi, catch, erase, a set piece of one tile or a breed. erase takes the top one of what is there. Says whether anything changed.
 export function put(d, piece, x, y, wave = 0) {
   if (x < 0 || y < 0 || x >= d.w || y >= d.h) return false;
-  const on = find(d, x, y, wave);
-  if (on === piece || on === 'mimi' || (on === 'large' && piece !== 'erase') || (piece === 'catch' && DOGS[on])) return false;
-  if (piece === 'erase') {
-    if (!on) return false;
-    if (on === 'large') { const p = pieceAt(d, x, y); d.pieces = d.pieces.filter(q => q !== p); } else if (on === 'catch') d.waves[wave].at = d.waves[wave].at.filter(t => !same(t, x, y)); else clear(d, x, y);
-    return true;
-  }
-  clear(d, x, y);
+  const on = layers(d, x, y, wave);
+  if (piece === 'erase') return take(d, on[0], x, y, wave);
+  if (on.includes(piece) || on[0] === 'mimi' || on[0] === 'large') return false;
+  if (piece !== 'catch' || !shares(on[0])) clear(d, x, y);
   if (piece === 'catch') { const w = d.waves[wave]; delete w.n; (w.at ??= []).push([x, y]); return true; }
-  forget(d, x, y);
+  if (!shares(piece)) forget(d, x, y);
   if (piece === 'mimi') d.mimi = [x, y]; else if (LISTS[piece]) d[LISTS[piece]].push([x, y]); else if (PIECES[piece]) d.pieces.push({ kind: piece, x, y }); else d.dogs.push([piece, x, y]);
   return true;
+}
+
+// Takes one piece off a tile and leaves the others there. Mimi always stays. Says whether anything changed.
+export function take(d, piece, x, y, wave = 0) {
+  if (!piece || piece === 'mimi' || !layers(d, x, y, wave).includes(piece)) return false;
+  if (piece === 'large') { const p = pieceAt(d, x, y); d.pieces = d.pieces.filter(q => q !== p); } else if (piece === 'catch') d.waves[wave].at = d.waves[wave].at.filter(t => !same(t, x, y)); else clear(d, x, y);
+  return true;
+}
+// Moves one piece from x, y to a, b, where it does the same as if it were put there. Not onto Mimi, a large piece or another one of its kind. A large piece moves as far as from x, y to a, b, or not at all.
+export function shift(d, piece, x, y, a, b, wave = 0) {
+  if (piece !== 'large') return layers(d, x, y, wave).includes(piece) && put(d, piece, a, b, wave) && (piece === 'mimi' || take(d, piece, x, y, wave));
+  const p = pieceAt(d, x, y); if (!p || !fits(d, { ...p, x: p.x + a - x, y: p.y + b - y }, p)) return false;
+  p.x += a - x; p.y += b - y; lay(d, p); return true;
 }
 
 // Another size. Columns come and go on both sides in turn, the first one more on the right, so the middle stays the middle or half a tile beside it, and rows at the bottom. What stood on a lost tile goes with it,
@@ -111,10 +121,10 @@ export function resize(d, w, h) {
 // Another setting: other floor, walls, blocks and music. Nothing moves. room: the same room in the game, i: its place in the list.
 export function settle(d, theme, room, i) { d.theme = theme; d.name = theme === room.theme ? room.name : `Room ${i + 1}, ${PLACES[theme].toLowerCase()}`; }
 
-// Back to a room as levels.js has it. The first wave of still catches goes on the map as f, unless a later wave has a different set of them.
+// Back to a room as levels.js has it. The first wave of still catches goes on the map as f, unless one of them is under a box or a dog, as a tile has only one character.
 export function close(d) {
   const grid = Array.from({ length: d.h }, () => Array(d.w).fill(' ')), set = (l, c) => { for (const [x, y] of l) grid[y][x] = c; };
-  const order = l => [...l].sort((a, b) => a[1] - b[1] || a[0] - b[0]), first = d.waves.find(w => STILL.includes(w.kind) && w.at.length);
+  const order = l => [...l].sort((a, b) => a[1] - b[1] || a[0] - b[0]), still = d.waves.find(w => STILL.includes(w.kind) && w.at.length), first = still?.at.some(t => shares(find(d, ...t))) ? null : still;
   if (first) set(first.at, 'f');
   set(d.blocks, '#'); set(d.boxes, 'o'); set([d.mimi], 'M');
   for (const [kind, x, y] of d.dogs) grid[y][x] = DOGS[kind].key;

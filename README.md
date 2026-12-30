@@ -25,6 +25,7 @@ Every room except the two party rooms starts with some boxes already on the floo
 Bedroom 2 and Garden 2 are packed with them, so Mimi has to clear her way through.
 
 Boxes never catch anything by themselves: use them to cut off a mouse or slow a dog down, then touch the prey to catch it.
+A box laid right on a chick, pigeon, frog or mouse traps it. It can't move until the box is taken back or a dog breaks it, and the box shakes now and then with a "!" above it. The laser dot slips out, and so does a pigeon in the air.
 
 ## What Mimi catches
 
@@ -36,9 +37,9 @@ One kind at a time: when the last one is caught, the next, harder kind appears.
 | Bell ball | 3, 4 | Stays still. Yellow with blue, pink or purple stripes. |
 | Wind-up chick | 1 to 4 | Trundles slowly straight on and turns when something is in the way. Never notices Mimi. |
 | Pigeon | 3, 4, 7, 8 | Struts about. Now and then it flutters over a single box or block, but never over two in a row. Out of reach in the air. |
-| Frog | 7 to 10 | Hops away when Mimi comes near, a little slower than her. Can't get past boxes. |
+| Frog | 7 to 10 | Hops away when Mimi comes near, a little slower than her. Can't get past boxes, and can be trapped under one. |
 | Laser dot | 5, 6, 9, 10 | Holds still for a few seconds, blinks, then turns up somewhere else. Boxes don't hold it. |
-| Mouse | 5 to 10 | Runs from Mimi exactly as fast as she does and never tires. Cut it off with boxes. |
+| Mouse | 5 to 10 | Runs from Mimi exactly as fast as she does and never tires. Cut it off with boxes, or trap it under one. |
 
 They are listed from easiest to hardest. Each kind behaves the same, at the same pace, in every room.
 
@@ -119,6 +120,8 @@ There are five places with two rooms each. The first room of a place brings one 
 
 `/studio.html` is a page for laying out rooms and judging how hard they are. It is made for a computer, and nothing in the game links to it.
 
+- **Select**: the tool that is on at first. Click a piece to see what it is, drag it or use the arrow keys to move it, and press Delete to remove it. Click again to get to a catch under a box or a dog. Esc goes back to this tool.
+- **Catches under boxes**: a catch can share a tile with a box or a dog. One under a box can't be seen or reached until the box is gone, but the box shakes now and then, with a "!" above it.
 - **Left**: the pieces. Pick a block, a box, a set piece, Mimi, a dog or a wave of catches, then click or drag in the room to place it. Clicking the same piece again takes it away.
 - **Right**: a dropdown for the room, and the room itself. *Edit* shows it standing still, *Watch* lets the others move while Mimi sits safe, *Play* plays it from the chosen wave,
   and *Compare* puts all rooms in one table.

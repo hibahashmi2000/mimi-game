@@ -23,6 +23,7 @@ export const WEIGHTS = {
   most: { catches: 45, dogs: 35, layout: 20 }, // what each part can add at most
   half: { catches: 22, dogs: 2.4 }, // the effort or threat that brings half of that
   effort: { fish: .3, bell: .35, chick: 1.5, pigeon: 2.4, frog: 3, dot: 3.4, mouse: 4.5 }, // one catch of each kind
+  under: .5, // more for a catch that starts under a box, as Mimi has to clear it away first
   hunts: { patrol: 1, wander: .9, spot: 1.4, moods: 1.6, chase: 2, barge: 2, leap: 2, burrow: 2 }, // by a dog's brain: 1 never looks for Mimi, 2 always comes for her
   boxes: { one: 1.15, jump: 1.2, around: 1.3, under: 1.35, row: 1.4 }, // a dog that gets past boxes, by how well
   more: 1.25, // each dog after the first counts for more, as Mimi has to watch both
@@ -32,6 +33,7 @@ export function threat(kind) {
   const B = DOGS[kind], { hunts, boxes } = WEIGHTS, speeds = [B.speed, B.charge, B.chase, B.jump].filter(Boolean);
   return sum(speeds) / speeds.length * hunts[B.brain] * (B.tunnel ? boxes.under : B.jump ? boxes.jump : B.tear ? boxes[B.tears || 'one'] : 1);
 }
+const hidden = (L, w) => (w.at || []).filter(([x, y]) => L.boxes.some(b => b[0] === x && b[1] === y)).length;
 export function score(L) {
   const { most, half, effort, more, layout: S } = WEIGHTS, part = (k, n) => most[k] * (1 - 2 ** (-n / half[k])); // rises with every piece, but never past the most
   const g = bare(L), far = g.distances(...L.mimi), { all: floor, ways, there } = trips(g, L), steps = l => { const d = l.map(t => there.get(key(...t))).filter(n => n >= 0); return d.length ? sum(d) / d.length : 0; };
@@ -44,7 +46,7 @@ export function score(L) {
     near: L.dogs.length ? cap(1 - (Math.min(...L.dogs.map(([, x, y]) => far[key(x, y)]).filter(n => n >= 0), 18) - 3) / 15) : 0,
     boxes: cap(L.boxes.length / 60 / share(L)), traps: cap((rule(L, 'fire').length + rule(L, 'wet').length / 3) / 6 / share(L)), tight: L.dogs.length ? cap((1 - share(L)) * 1.5) : 0,
   };
-  const parts = { catches: Math.round(part('catches', sum(waves.map(w => w.n * effort[w.kind])))), dogs: Math.round(part('dogs', sum(dogs.map((t, i) => i ? t * more : t)))), layout: Math.round(most.layout * cap(sum(Object.keys(S).map(k => S[k] * shape[k])))) };
+  const parts = { catches: Math.round(part('catches', sum(waves.map(w => w.n * effort[w.kind] + WEIGHTS.under * hidden(L, w))))), dogs: Math.round(part('dogs', sum(dogs.map((t, i) => i ? t * more : t)))), layout: Math.round(most.layout * cap(sum(Object.keys(S).map(k => S[k] * shape[k])))) };
   return { total: Math.max(1, sum(Object.values(parts))), parts };
 }
 
