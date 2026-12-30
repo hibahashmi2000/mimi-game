@@ -4,7 +4,7 @@ import { LESSONS, SHOWN, Lesson } from './lessons.js';
 import { View } from './render.js';
 import { drawTitle } from './title.js';
 import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite } from './sprites.js';
-import { T, UI, frame, paws, sign } from './tiles.js';
+import { T, UI, frame, paws, sign, star } from './tiles.js';
 import { play, music, turn, unlock } from './audio.js';
 import { upgrade, isOpen } from './save.js';
 
@@ -26,8 +26,9 @@ const store = () => { if (!kennel.length && !showroom) try { localStorage.setIte
 // Interface art: frames, paw prints behind everything, and small signs
 const root = document.documentElement.style;
 for (const k of ['btn', 'go', 'shut', 'panel']) root.setProperty('--' + k, `url(${frame(k)})`);
-for (const k of ['cat', 'happy', 'sad', 'star', 'nostar', 'lock', 'point', 'mark']) root.setProperty('--' + k, `url(${sign(k)})`);
-for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], light: UI.name, soft: UI.soft, pale: UI.pale, key: UI.frame[1], hole: UI.hole })) root.setProperty('--' + k, v);
+for (const k of ['cat', 'happy', 'sad', 'lock', 'point', 'mark']) root.setProperty('--' + k, `url(${sign(k)})`);
+for (const k of ['star', 'nostar', 'unlit']) root.setProperty('--' + k, `url("${star(k)}")`);
+for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], light: UI.name, soft: UI.soft, key: UI.frame[1], hole: UI.hole })) root.setProperty('--' + k, v);
 root.setProperty('--ring', Array.from({ length: 32 }, (_, i) => `${(Math.cos(i * Math.PI / 16) * .1).toFixed(3)}em ${(Math.sin(i * Math.PI / 16) * .1).toFixed(3)}em ${UI.line}`).join()); // the thick outline of the name. A text stroke has spikes at sharp corners
 document.body.style.background = `url(${paws()}) 0 0 / 168px`; document.body.style.imageRendering = 'pixelated';
 const paint = (c, s) => { c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
@@ -53,6 +54,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' && scene) return step(-1); // out of How to play, back to where it was opened
   if (e.code === 'KeyP' || e.code === 'Escape') { if (mode === 'play') pause(); else if (mode === 'pause') resume(); else if (e.code === 'Escape') menu.querySelector('[data-back]')?.click(); return; }
   if (mode !== 'play') { // menus work with the same keys as the game
+    if (turning()) return e.preventDefault();
     if (KEYS[e.code] || e.code === 'Tab') menu.toggleAttribute('data-keys', true);
     if (KEYS[e.code]) { e.preventDefault(); roam(DIRS[KEYS[e.code]]); }
     // only a fresh press counts: Space may still be down from laying boxes when a menu opens
@@ -99,18 +101,38 @@ menu.addEventListener('pointermove', e => { // a new screen under a resting mous
   mouseAt = at; menu.toggleAttribute('data-keys', false); e.target.closest('button:not(:disabled)')?.focus({ preventScroll: true });
 });
 const starRow = n => `<span class="stars" role="img" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
-function show(kind, html) { scene = null; menu.className = kind; menu.innerHTML = html; (menu.querySelector('[data-first]') || menu.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); }
+// The title and the level menu are one room: the camera turns from its wall down to its floor and back, and what is on both screens moves with the picture.
+// way: how far it has turned, from 0 to 1. aim: where it is going. old: a copy of the screen we leave, until it is out of sight
+const PLACES = { title: 0, levels: 1 }, TILT = .7, ease = t => t * t * (3 - 2 * t), page = () => `${innerWidth} ${innerHeight}`;
+let way = 0, aim = 0, old = null, seen = ''; // seen: the size of the page when the title's picture was last measured. After a change the camera can't start from there, so it cuts
+const turning = () => way !== aim;
+function tilt(dt) {
+  if (turning()) way = aim ? Math.min(1, way + dt / TILT) : Math.max(0, way - dt / TILT);
+  if (!turning()) { old?.remove(); old = null; }
+  root.setProperty('--down', ease(way)); document.documentElement.toggleAttribute('data-turning', turning());
+}
+function show(kind, html) {
+  const to = PLACES[kind], from = PLACES[menu.className];
+  scene = null; old?.remove(); old = null; $('room').hidden = to === undefined;
+  if (to !== undefined) {
+    aim = to;
+    if (calm || from === undefined || from === to || seen !== page()) way = to;
+    else { old = menu.cloneNode(true); old.inert = true; old.setAttribute('aria-hidden', true); menu.before(old); old.scrollTop = menu.scrollTop; }
+    tilt(0);
+  }
+  menu.className = kind; menu.innerHTML = html; (menu.querySelector('[data-first]') || menu.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true });
+}
 function leave() { menu.after($('switches')); mode = 'menu'; game = null; music('menu'); $('hud').hidden = $('tray').hidden = $('touch').hidden = $('stage').hidden = true; }
 function title() {
   leave();
-  show('title', `<canvas id="room"></canvas><h1>mimi <span>mayhem</span></h1><i id="spot" role="img" aria-label="The shadow of Mimi, sitting on a cardboard box"></i>
+  show('title', `<h1>mimi <span>mayhem</span></h1><i id="spot" role="img" aria-label="The shadow of Mimi, sitting on a cardboard box"></i>
     <div class="list"><button class="go" data-do="levels">Play</button><button data-do="help">How to play</button></div>`);
 }
 function levels() {
   leave();
   const open = LEVELS.map((_, i) => unlocked || kennel.length || showroom || isOpen(save, i)), next = LEVELS.findIndex((_, i) => open[i] && !save.stars[i]);
-  show('levels', `<div class="card"><h2>Choose a room</h2><div class="rooms">${LEVELS.map((_, i) => `<button class="room" data-level="${i}" aria-label="Room ${i + 1}, ${open[i] ? `${save.stars[i] || 0} of 3 stars` : 'locked'}" ${open[i] ? '' : 'disabled'} ${i === Math.max(0, next) ? 'data-first' : ''}>
-    <b>${i + 1}</b>${open[i] ? starRow(save.stars[i] || 0) : '<i class="lock"></i>'}</button>`).join('')}</div><div class="row"><button data-do="title" data-back>Back</button></div></div>`);
+  show('levels', `<div class="floor"><h1>select level</h1><div class="rooms">${LEVELS.map((_, i) => `<div><button class="room" data-level="${i}" aria-label="Level ${i + 1}, ${open[i] ? `${save.stars[i] || 0} of 3 stars` : 'locked'}" ${open[i] ? '' : 'disabled'} ${i === Math.max(0, next) ? 'data-first' : ''}>
+    ${open[i] ? `<b>${i + 1}</b>` : '<i class="lock"></i>'}</button>${open[i] ? `<div aria-hidden="true">${starRow(save.stars[i] || 0)}</div>` : ''}</div>`).join('')}</div><div class="row"><button data-do="title" data-back>Back</button></div></div>`);
 }
 // How to play: one step at a time, a few words above a scene played by the real game.
 const WORDS = touch ? { move: '<b>pad</b>', box: 'Tap <b>Box</b>', swish: 'Tap <b>Swish</b>' } : { move: '<b>arrow keys</b> or <b>WASD</b>', box: 'Press <b>Space</b>', swish: 'Press <b>X</b>' };
@@ -132,7 +154,7 @@ function playScene(dt) {
 function step(n) { if (LESSONS[n]) help(n, n < shownStep); else if (mode === 'pause') pause(); else title(); shownStep = n; }
 let shownStep = 0;
 function begin(i) {
-  game = new Game(i, Math.random, kennel.length ? swapDogs(LEVELS[i], kennel) : LEVELS[i]); view.start(game); letGo(); shownLives = -1; mode = 'play'; scene = null; menu.innerHTML = '';
+  game = new Game(i, Math.random, kennel.length ? swapDogs(LEVELS[i], kennel) : LEVELS[i]); view.start(game); letGo(); shownLives = -1; mode = 'play'; scene = null; menu.innerHTML = ''; $('room').hidden = true;
   $('pause').before($('switches')); $('hud').hidden = $('tray').hidden = $('stage').hidden = false; $('touch').hidden = !touch;
   music(game.level.theme, true); slots(); fit();
 }
@@ -161,7 +183,7 @@ function finish() {
     <div class="row"><button data-do="levels">Back to menu</button>${won && !more ? '' : `<button class="go" data-level="${next}" data-first>${label}</button>`}</div></div>`); }, 900);
 }
 menu.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
+  const b = e.target.closest('button'); if (!b || turning()) return;
   play({ type: 'tick' });
   if (b.dataset.level) return begin(+b.dataset.level);
   if (b.dataset.step) return step(+b.dataset.step);
@@ -203,9 +225,10 @@ function hud() {
 }
 function loop(t) {
   const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock += dt;
-  if ($('room')) {
-    const { innerWidth: w, innerHeight: h, devicePixelRatio: k } = window, { x, y, width, height } = $('spot').getBoundingClientRect();
-    drawTitle($('room'), Math.round(w * k), Math.round(h * k), { x: x * k, y: y * k, width: width * k, height: height * k }, calm ? 0 : Math.floor(clock * 30) / 30); // 30 pictures a second are plenty for a soft shadow
+  if (!$('room').hidden) {
+    if (turning()) tilt(dt);
+    const { innerWidth: w, innerHeight: h, devicePixelRatio: k } = window, spot = $('spot')?.getBoundingClientRect(); if (spot) seen = page();
+    drawTitle($('room'), Math.round(w * k), Math.round(h * k), spot && { x: spot.x * k, y: spot.y * k, width: spot.width * k, height: spot.height * k }, calm ? 0 : Math.floor(clock * 30) / 30, ease(way)); // 30 pictures a second are plenty for a soft shadow
   }
   if (scene) {
     if (!calm) playScene(dt);
