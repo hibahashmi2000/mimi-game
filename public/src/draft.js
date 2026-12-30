@@ -9,11 +9,13 @@ const LISTS = { block: 'blocks', box: 'boxes' };
 export const isLarge = kind => !!PIECES[kind] && PIECES[kind].w * PIECES[kind].h > 1;
 export const flip = kind => ({ arrowLeft: 'arrowRight', arrowRight: 'arrowLeft' })[kind] || kind; // what a piece is in a mirror
 
+const tint = w => ({ kind: w.kind, ...(w.colour && { colour: w.colour }) });
+
 export function open(room) {
   const L = build(room), { name, theme, max, par } = room, copy = l => l.map(t => [...t]);
   return { name, theme, w: L.w, h: L.h, max, par, bowl: !!room.bowl, nip: !!room.nip, pieces: L.pieces.map(({ kind, x, y }) => ({ kind, x, y })),
     mimi: [...L.mimi], blocks: copy(L.blocks), boxes: copy(L.boxes), dogs: copy(L.dogs),
-    waves: room.waves.map(w => w.at || STILL.includes(w.kind) ? { kind: w.kind, at: copy(w.at || L.treats) } : { kind: w.kind, n: w.n }) }; // n without at: at random places
+    waves: room.waves.map(w => w.at || STILL.includes(w.kind) ? { ...tint(w), at: copy(w.at || L.treats) } : { kind: w.kind, n: w.n }) }; // n without at: at random places
 }
 
 const covers = ({ kind, x: a, y: b }, x, y) => x >= a && x < a + PIECES[kind].w && y >= b && y < b + PIECES[kind].h;
@@ -118,13 +120,13 @@ export function close(d) {
   for (const [kind, x, y] of d.dogs) grid[y][x] = DOGS[kind].key;
   for (const p of d.pieces) set(under(p), PIECES[p.kind].key);
   return { name: d.name, theme: d.theme, max: d.max, par: d.par, ...(d.bowl && { bowl: true }), ...(d.nip && { nip: true }),
-    waves: d.waves.map(w => w === first ? { kind: w.kind } : w.at ? { kind: w.kind, at: order(w.at) } : { kind: w.kind, n: w.n }), map: grid.map(r => r.join('')) };
+    waves: d.waves.map(w => w === first ? tint(w) : w.at ? { ...tint(w), at: order(w.at) } : { kind: w.kind, n: w.n }), map: grid.map(r => r.join('')) };
 }
 
 // The room in the words of levels.js, ready to be pasted there.
 export function text(d) {
   const r = close(d), q = s => `'${s}'`;
-  const wave = w => `{ kind: ${q(w.kind)}${w.at ? `, at: [${w.at.map(t => `[${t.join(', ')}]`).join(', ')}]` : w.n === undefined ? '' : `, n: ${w.n}`} }`;
+  const wave = w => `{ kind: ${q(w.kind)}${w.colour ? `, colour: ${q(w.colour)}` : ''}${w.at ? `, at: [${w.at.map(t => `[${t.join(', ')}]`).join(', ')}]` : w.n === undefined ? '' : `, n: ${w.n}`} }`;
   return `  { name: ${q(r.name)}, theme: ${q(r.theme)}, max: ${r.max}, par: ${r.par}${r.bowl ? ', bowl: true' : ''}${r.nip ? ', nip: true' : ''},
     waves: [
       ${r.waves.map(wave).join(',\n      ')}],

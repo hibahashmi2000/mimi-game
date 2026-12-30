@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game, DIRS, SCARE, GHOST, TURN, SAT, BURN, EMBERS, VENT } from '../public/src/game.js';
-import { LEVELS, SAMPLES, KINDS, STILL, PACE, DOGS, PIECES, MIMI, W, H, ROW, SIZE, ROOMS, swapDogs, build } from '../public/src/levels.js';
+import { LEVELS, SAMPLES, KINDS, STILL, PACE, DOGS, PIECES, COLOURS, MIMI, W, H, ROW, SIZE, ROOMS, swapDogs, build } from '../public/src/levels.js';
 import { LESSONS, Lesson } from '../public/src/lessons.js';
 import { upgrade, isOpen } from '../public/src/save.js';
 import { TUNES, band, chord } from '../public/src/music.js';
@@ -171,6 +171,15 @@ test('still catches come in three colours, the same on the left as on the right'
     assert.equal(new Set(treats.map(t => t.hue)).size, 3, L.name);
     for (const t of treats) assert.equal(treats.find(o => o.x === L.w - 1 - t.x && o.y === t.y).hue, t.hue, L.name);
   });
+});
+
+test('a wave of still catches can have one colour, which the studio keeps', () => {
+  const d = open(ROOMS[0]); d.waves = [{ kind: 'fish', colour: 'violet', at: [[2, 6]] }, { kind: 'bell', colour: 'pink', at: [[2, 6], [10, 6], [6, 7]] }];
+  const L = build(close(d)), g = new Game(0, rng(3), L), hues = () => g.treats.map(t => t.hue);
+  assert.deepEqual(hues(), [2]); g.startWave(1); assert.deepEqual(hues(), [1, 1, 1]);
+  assert.deepEqual(close(read(text(d))[0][1]), close(d)); assert.deepEqual(open(close(d)).waves.map(w => w.colour), ['violet', 'pink']);
+  for (const w of [{ kind: 'fish', colour: 'pink' }, { kind: 'chick', colour: 'orange', n: 2 }]) assert.throws(() => build({ ...ROOMS[0], waves: [w] }));
+  for (const l of Object.values(COLOURS)) assert.equal(l.length, 3);
 });
 
 test('the laser dot holds still, then turns up on open floor in plain sight, away from Mimi', () => {
