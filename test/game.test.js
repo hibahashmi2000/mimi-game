@@ -326,9 +326,10 @@ test('one tap lays a row of boxes up to the first thing in the way, and another 
   assert.deepEqual([g.mimi.x, g.mimi.y], [4, 4]);
 });
 
-test('a row stops short of fish and dogs, but runs on over prey, and a pigeon overhead gets away', () => {
+test('a row stops short of dogs, but runs on over fish and prey, and a pigeon overhead gets away', () => {
   const g = empty(0, 5); g.stepCritter = g.stepDog = () => {};
-  g.treats = [{ x: 3, y: 5 }]; lay(g, right); assert.equal(g.boxes.length, 2);
+  g.treats = [{ x: 3, y: 5 }]; g.left = 1; lay(g, right); assert.equal(g.boxes.length, 12); assert.ok(g.hides(3, 5)); assert.deepEqual([g.treats.length, g.score], [1, 0]);
+  lay(g, right); assert.equal(g.boxes.length, 0); assert.ok(!g.hides(3, 5)); assert.equal(g.treats.length, 1); g.left = 9; // taken back, it lies there as before
   g.boxes = []; g.treats = []; const m = prey(g, 'mouse', 4, 5); lay(g, right); assert.equal(g.boxes.length, 12); assert.ok(m.held);
   g.boxes = []; g.critters = []; dog(g, 'bulldog', 6, 4).mv = down; lay(g, right); assert.equal(g.boxes.length, 5); // it is stepping onto the sixth tile
   g.boxes = []; g.dogs = []; const c = prey(g, 'pigeon', 4, 5, { mv: { x: 2, y: 0 }, p: .2, fly: true }); lay(g, right); assert.equal(g.boxes.length, 12); assert.ok(!c.held && c.fly);
