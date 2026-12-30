@@ -104,7 +104,7 @@ See README.md for controls and what each file does.
 - The terrier's tunnel: a bump of earth shows where it is, it never runs under furniture, and below ground it can't touch Mimi, nor can a swish reach it.
   It comes up two or three tiles from her, but right under her if she has sat still for 1.5 s, even walled in. The bump shakes with a "!" for 0.8 s first, and that spot is then fixed.
 - A row of boxes runs on over chicks, frogs, mice and pigeons on foot, and traps them (`trap` in `game.js`), the user's own wish: hidden, and with the same shake and "!" as above, for the first time 4 s after the box landed (right away was tried and changed). They are free again as soon as Mimi takes the box back or a dog breaks it.
-  They are not caught by it: Mimi still has to touch them. Fish and bell balls stop a row, and so do dogs.
+  They are not caught by it: Mimi still has to touch them. Fish and bell balls are covered in the same way, and lie there as before once the box is gone. Dogs do stop a row.
 - Boxes stop chicks, frogs and mice. A pigeon now and then flutters over one box or block, never over two in a row. Boxes do nothing to the laser dot:
   it slips out at once from under a box that Mimi lays on it.
 - The chick is a clockwork toy, so it never notices Mimi. The pigeon doesn't mind her either. Frogs flee a little slower than she runs, mice exactly as fast, without ever tiring:

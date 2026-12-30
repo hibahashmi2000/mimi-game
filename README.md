@@ -26,6 +26,7 @@ Bedroom 2 and Garden 2 are packed with them, so Mimi has to clear her way throug
 
 Boxes never catch anything by themselves: use them to cut off a mouse or slow a dog down, then touch the prey to catch it.
 A box laid right on a chick, pigeon, frog or mouse traps it. It can't move until the box is taken back or a dog breaks it, and the box shakes now and then with a "!" above it. The laser dot slips out, and so does a pigeon in the air.
+Fish and bell balls are covered in the same way: Mimi can only get at them once the box is gone.
 
 ## What Mimi catches
 
