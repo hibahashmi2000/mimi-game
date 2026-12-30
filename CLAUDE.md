@@ -52,8 +52,10 @@ See README.md for controls and what each file does.
   - Only the large pieces are in the rooms so far. `?pieces` in the address swaps the rooms for three that show every piece.
 - No catnip or food bowls in the ten rooms for now: the user will add them back after planning each room in more detail.
   Their rules, art and sounds stay in the code (`nip` and `bowl` on a room in `levels.js`). The tests check that no room has them.
+- A catch can start under a box, if the user put it there (`held` and `hides` in `game.js`), after the fruits in the ice of Bad Ice Cream. Nothing of it shows, but every 3 s the box shakes a little with a cream "!" above it, each box in its own time (`STIR` in `render.js`).
+  It waits there, laser dot included, until Mimi or a dog has got rid of the box. Moving catches never turn up under a box Mimi laid. Fish and bell balls of a later wave can: their places are fixed.
 - The old cardboard box that Mimi could hide in was removed: a box always means "blocks the way".
-- A room's dogs are there from the start and stay the same through all its waves. They belong to the room, never to a wave: nothing about them can be set for one wave, and in the studio a catch can't take a dog's place.
+- A room's dogs are there from the start and stay the same through all its waves. They belong to the room, never to a wave: nothing about them can be set for one wave, and in the studio a catch that is put on a dog's tile shares it.
 - No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi. None of them rests between chases.
 - Waves go from easy to hard, and there is more prey from room to room. The tests check this.
 - Every kind of catch has one pace and one behaviour in all rooms (`PACE` in `levels.js`). Never make the same kind faster or sharper in later rooms.
@@ -100,7 +102,7 @@ See README.md for controls and what each file does.
 - The terrier's tunnel: a bump of earth shows where it is, it never runs under furniture, and below ground it can't touch Mimi, nor can a swish reach it.
   It comes up two or three tiles from her, but right under her if she has sat still for 1.5 s, even walled in. The bump shakes with a "!" for 0.8 s first, and that spot is then fixed.
 - Boxes stop chicks, frogs and mice. A pigeon now and then flutters over one box or block, never over two in a row. Boxes do nothing to the laser dot:
-  it slips out from under a box at once.
+  it slips out at once from under a box that Mimi lays on it.
 - The chick is a clockwork toy, so it never notices Mimi. The pigeon doesn't mind her either. Frogs flee a little slower than she runs, mice exactly as fast, without ever tiring:
   a mouse has to be cut off with boxes or cornered.
 - A pigeon in the air is out of reach. It lands and pecks on open floor only, never right above a block, which would hide it. The same goes for where the laser dot turns up.
@@ -122,6 +124,8 @@ See README.md for controls and what each file does.
   these notes where the new layout breaks an old rule: the user's layout wins, but say which rule it broke.
 - It never offers speeds or behaviour, only which pieces there are and where they start. Rooms are chosen in a dropdown, not tabs, as there will be more of them. Nothing in it may assume ten rooms.
 - A room's setting (`theme`) is its floor, walls, blocks and music, always all four together. A room whose setting no longer fits its name is called "Room 1, garden"; players never see the name.
+- The Select tool is the one that is on at first: a click only selects a piece, a second click goes on to what else is on that tile, and dragging or the arrow keys move that one piece, also with the mirror on. Every other tool puts pieces down or takes them away.
+- A tile holds one piece, but a catch can share it with a box or a dog (`layers` in `draft.js`). In Edit a small picture in the corner of the tile shows it. On the map a tile has one character, so such a wave lists its places in `at`.
 - Placed catches (`at` on a wave) are all there when the wave starts. Rooms the user has not laid out yet still have moving catches at random places (`n`, `max`).
 - It must always show what the game has. Its lists of pieces and dogs come from `PIECES` and `DOGS`, its pictures from the game's own art. Whoever adds or changes a piece, dog or catch also gives it its words
   in `studio.js`, and adds what it means for Mimi to the score and the check in `rules.js`.

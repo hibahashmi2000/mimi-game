@@ -38,7 +38,8 @@ export class Game {
     const still = STILL.includes(w.kind);
     this.treats = still ? (w.at || L.treats).map(([x, y]) => ({ x, y, kind: w.kind, hue: hueOf(w) ?? (Math.min(x, this.w - 1 - x) + y) % 3 })) : []; // mixed colours are left-right symmetrical, like the room
     this.toSpawn = still ? 0 : w.n;
-    if (!still) for (const [x, y] of w.at || []) this.spawn(this.bare(x, y) && this.gap(this.actor(x, y), this.mimi) >= 1 ? { x, y } : undefined); // a place that is taken by now is swapped for another
+    const planned = (x, y) => this.box(x, y) && (L.boxes || []).some(b => b[0] === x && b[1] === y); // it was put under this box in the level studio
+    if (!still) for (const [x, y] of w.at || []) if (planned(x, y)) { if (this.spawn({ x, y })) this.critters.at(-1).held = true; } else this.spawn(this.bare(x, y) && this.gap(this.actor(x, y), this.mimi) >= 1 ? { x, y } : undefined); // a place that is taken by now is swapped for another
     while (this.critters.length < L.max && this.spawn());
     this.emit('wave', { n });
   }
@@ -49,6 +50,8 @@ export class Game {
   open(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h && !this.solid.has(key(x, y)); }
   box(x, y) { return this.boxes.find(b => b.x === x && b.y === y); }
   clear(x, y) { return this.open(x, y) && !this.box(x, y); }
+  // Whether a catch lies under the box on this tile. It stays there, out of reach, until the box is gone.
+  hides(x, y) { return !!this.box(x, y) && (this.treats.some(t => t.x === x && t.y === y) || this.critters.some(c => c.held && c.x === x && c.y === y)); }
   fire(x, y) { return this.fires.find(f => f.x === x && f.y === y); }
   // Where Mimi can step: not into a puddle, but onto a campfire, even a burning one. Only while she is safe after a lost life does that stop her.
   walk(x, y) { const f = this.fire(x, y); return f ? !this.box(x, y) && !(f.state === 'burn' && this.safe) : this.clear(x, y) && !this.wet.has(key(x, y)); }
@@ -222,6 +225,8 @@ export class Game {
 
   // ---- Prey, easiest first. Only the pigeon and the laser dot get past boxes. ----
   stepCritter(c, dt) {
+    if (c.held && this.box(c.x, c.y)) return;
+    c.held = false;
     if (!c.mv && c.rest > 0) c.rest -= dt;
     this[c.kind](c, dt, PACE[c.kind]);
   }

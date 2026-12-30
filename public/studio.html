@@ -13,13 +13,15 @@
   <h1>Level studio</h1>
   <section><h2>Setting and size</h2><div class="size"><label class="all"><select id="theme" aria-label="Setting"></select></label><label>Wide <select id="w"></select></label><label>High <select id="h"></select></label></div>
     <p class="tip">A smaller room loses its outer pieces. Undo brings them back.</p></section>
+  <section><h2>Tools</h2><div class="grid" id="tools"></div></section>
   <section><h2>Room</h2><div class="grid" id="room"></div></section>
   <section><h2>Large pieces</h2><div class="grid" id="large"></div></section>
   <section><h2>Small blocks</h2><div class="grid" id="small"></div></section>
   <section><h2>Special tiles</h2><div class="grid" id="special"></div></section>
   <section><h2>Dogs</h2><div class="grid" id="dogs"></div>
-    <p class="tip">The same dogs stay for every wave of the room. Catches can’t take their place.</p></section>
-  <section><h2>Catches</h2><ol id="waves"></ol><button id="addWave">Add a wave</button></section>
+    <p class="tip">The same dogs stay for every wave of the room. A catch can start on a dog’s tile.</p></section>
+  <section><h2>Catches</h2><ol id="waves"></ol><button id="addWave">Add a wave</button>
+    <p class="tip">A catch can lie under a box. The box shakes now and then until it is cleared away.</p></section>
   <section><h2>Room settings</h2>
     <label class="line">Seconds for the speed star <input id="par" type="number" min="5" max="600" step="5"></label>
     <label class="line">Food bowls turn up <input id="bowl" type="checkbox"></label>
@@ -42,6 +44,7 @@
     </div>
     <div id="info">
       <section id="news" hidden><h2>Changed since you planned it</h2><p id="newsText"></p><button id="seen">Got it</button></section>
+      <section id="chosen" aria-live="polite" hidden></section>
       <section id="score"></section>
       <section><h2>Check</h2><ul id="found"></ul></section>
     </div>

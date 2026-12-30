@@ -66,6 +66,8 @@ header .last{margin-left:auto}
 #found .bad{border-left:5px solid var(--ink);padding-left:8px}#found span{display:block;color:var(--soft)}
 #found button[aria-pressed=true] span{color:#fff}
 
+#chosen p{font-size:14px;margin-bottom:8px}#chosen b{display:block;font-size:19px;line-height:1.2;margin-bottom:4px}
+
 /* All rooms side by side */
 #compare{flex:1;overflow:auto;background:var(--paper);border:2px solid var(--deep);border-radius:8px}
 table{border-collapse:collapse;width:100%;min-width:760px}

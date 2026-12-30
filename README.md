@@ -119,6 +119,8 @@ There are five places with two rooms each. The first room of a place brings one 
 
 `/studio.html` is a page for laying out rooms and judging how hard they are. It is made for a computer, and nothing in the game links to it.
 
+- **Select**: the tool that is on at first. Click a piece to see what it is, drag it or use the arrow keys to move it, and press Delete to remove it. Click again to get to a catch under a box or a dog. Esc goes back to this tool.
+- **Catches under boxes**: a catch can share a tile with a box or a dog. One under a box can't be seen or reached until the box is gone, but the box shakes now and then, with a "!" above it.
 - **Left**: the pieces. Pick a block, a box, a set piece, Mimi, a dog or a wave of catches, then click or drag in the room to place it. Clicking the same piece again takes it away.
 - **Right**: a dropdown for the room, and the room itself. *Edit* shows it standing still, *Watch* lets the others move while Mimi sits safe, *Play* plays it from the chosen wave,
   and *Compare* puts all rooms in one table.

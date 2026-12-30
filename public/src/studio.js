@@ -2,10 +2,11 @@
 // It never changes how a dog or a catch behaves, only which there are and where they start. Changes stay in this browser until they are copied out.
 import { Game, DIRS } from './game.js';
 import { ROOMS, DOGS, KINDS, STILL, SIZE, PIECES, COLOURS, hueOf, build } from './levels.js';
-import { open, close, text, read, put, find, resize, renew, pieceAt, middle, isLarge, flip, twins, move, click, settle, PLACES } from './draft.js';
+import { open, close, text, read, put, find, layers, take, shift, resize, renew, pieceAt, middle, isLarge, flip, twins, move, click, settle, PLACES } from './draft.js';
 import { score, check, small as smallBlocks, WEIGHTS } from './rules.js';
 import { View } from './render.js';
 import { boxSprite, dogSprite, mimiSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite } from './sprites.js';
+import { Pix, big } from './pix.js';
 import { T, UI, block, piece, fire, flatPiece } from './tiles.js';
 
 const $ = id => document.getElementById(id);
@@ -52,7 +53,7 @@ const drawn = kind => { const { w, h, rule, dir } = PIECES[kind]; return rule ==
 
 // ---- What has been changed, and what it was before ----
 const KEY = 'mimi-studio', base = ROOMS.map(r => text(open(r)));
-let drafts = ROOMS.map(open), now = 0, wave = 0, tool = 'block', mode = 'edit', shown = null;
+let drafts = ROOMS.map(open), now = 0, wave = 0, tool = 'select', sel = null, mode = 'edit', shown = null;
 const past = [], future = [];
 try {
   const kept = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -84,11 +85,27 @@ function restart() {
   held.length = 0; Object.assign(input, { tap: null, box: false, swish: false });
   L = level(now); game = setup(mode === 'edit' ? quiet(L) : L, wave); view.start(game); $('marks').width = view.vw; $('marks').height = view.vh; paint();
 }
+// The selected piece: { piece, x, y }, as layers in draft.js names it. A large one has the tile of its top left corner.
+const top = (piece, x, y) => { if (!piece) return null; const p = piece === 'large' && pieceAt(room(), x, y); return p ? { piece, x: p.x, y: p.y } : { piece, x, y }; };
+const kindOf = s => s.piece === 'large' ? pieceAt(room(), s.x, s.y).kind : s.piece;
+const isOn = (s, x, y) => !!s && (s.piece === 'large' ? pieceAt(room(), x, y) === pieceAt(room(), s.x, s.y) : s.x === x && s.y === y);
+const still = s => s && layers(room(), s.x, s.y, wave).includes(s.piece) ? s : null;
 function paint() { // outlines: where the piece would go, and what a finding is about
   marks.clearRect(0, 0, view.vw, view.vh); if (mode !== 'edit') return;
   const box = (x, y, c, { w: a, h: b } = { w: 1, h: 1 }, w = 3) => { for (const [n, q] of [[w + 3, '#fff'], [w, c]]) { marks.lineWidth = n; marks.strokeStyle = q; marks.strokeRect((x + 1) * T + 2, (y + 1) * T + 2, a * T - 4, b * T - 4); } };
+  const { waves: all, boxes, dogs } = room(), w = all[wave], over = new Set([...boxes, ...dogs.map(([, x, y]) => [x, y])].map(String));
+  for (const [x, y] of w.at || []) if (over.has(`${x},${y}`)) { // a catch under a box or a dog can't be seen, so a small picture of it stands in the corner
+    const a = (x + 1) * T + 13, b = (y + 1) * T + 13; marks.fillStyle = UI.line; marks.fillRect(a, b, 19, 19); marks.fillStyle = '#fff'; marks.fillRect(a + 1, b + 1, 17, 17); marks.imageSmoothingEnabled = false; marks.drawImage(picture(w), a + 1, b + 1, 16, 16);
+  }
   for (const [x, y] of shown?.at || []) box(x, y, UI.go[0]);
+  if (sel) box(sel.x, sel.y, UI.mark[2], sel.piece === 'large' ? PIECES[kindOf(sel)] : undefined, 4);
+  $('marks').style.cursor = '';
   if (!hover) return;
+  if (tool === 'select') {
+    const s = stroke ? null : top(find(room(), ...hover, wave), ...hover); $('marks').style.cursor = stroke?.moved ? 'grabbing' : s ? 'grab' : 'default';
+    if (s && !isOn(sel, ...hover)) box(s.x, s.y, UI.line, s.piece === 'large' ? PIECES[kindOf(s)] : undefined, 2);
+    return;
+  }
   const on = tool !== 'erase' && pieceAt(room(), ...hover); $('marks').style.cursor = on ? 'grab' : '';
   const big = stroke?.held || on;
   if (big) box(big.x, big.y, UI.line, PIECES[big.kind], 2);
@@ -107,20 +124,40 @@ function dab(t) { // one tile of a stroke. A stroke that starts on the same piec
     if (move(d, p, x + t[0] - stroke.from[0], y + t[1] - stroke.from[1])) { stroke.held = p; drafts[now] = d; restart(); summary(); }
     return;
   }
-  both(...t).forEach(([x, y], i) => { any = put(room(), i ? flip(stroke.piece) : stroke.piece, x, y, wave) || any; });
+  both(...t).forEach(([x, y], i) => { const p = i ? flip(stroke.piece) : stroke.piece; any = (stroke.off ? take : put)(room(), p, x, y, wave) || any; });
   if (any) { restart(); summary(); }
 }
+// With the Select tool: a press selects the top piece of a tile, or keeps the one that is selected there, and then drags it. Always from how the room was, so it only clears the place where it ends up.
+function drag(t) {
+  if (!sel || !t || String(t) === String(stroke.at)) return;
+  stroke.at = t;
+  const { home, from, was } = stroke, [x, y] = [home.x + t[0] - from[0], home.y + t[1] - from[1]], old = drafts[now]; drafts[now] = JSON.parse(was);
+  if ((x !== home.x || y !== home.y) && !shift(room(), home.piece, home.x, home.y, x, y, wave)) { drafts[now] = old; return; }
+  sel = { ...home, x, y }; stroke.moved = true; restart(); summary();
+}
+// The selected piece one tile on, or taken away
+function nudge(x, y) { const s = sel; change(d => { if (shift(d, s.piece, s.x, s.y, s.x + x, s.y + y, wave)) sel = { ...s, x: s.x + x, y: s.y + y }; }); }
+const remove = () => { const s = sel; change(d => take(d, s.piece, s.x, s.y, wave)); };
 $('marks').addEventListener('pointerdown', e => {
   if (mode !== 'edit' || e.button) return;
   const t = tileAt(e); if (!t) return;
   $('marks').setPointerCapture(e.pointerId); hover = t;
-  stroke = { was: JSON.stringify(room()), piece: !['mimi', 'erase'].includes(tool) && find(room(), ...t, wave) === tool ? 'erase' : tool };
+  if (tool === 'select') {
+    const kept = isOn(sel, ...t); if (!kept) sel = top(find(room(), ...t, wave), ...t);
+    stroke = { was: JSON.stringify(room()), select: true, kept, home: sel, from: t, at: t }; chosen(); return paint();
+  }
+  stroke = { was: JSON.stringify(room()), piece: tool, off: !['mimi', 'erase'].includes(tool) && layers(room(), ...t, wave).includes(tool) }; // off: it is there already, so this stroke takes it away
   if (tool !== 'erase' && pieceAt(room(), ...t)) { stroke.held = pieceAt(room(), ...t); stroke.grab = room().pieces.indexOf(stroke.held); } else if (isLarge(tool)) stroke.moved = false;
   if (stroke.grab !== undefined || !isLarge(tool)) dab(t);
   paint();
 });
-$('marks').addEventListener('pointermove', e => { const t = tileAt(e); if (String(t) === String(hover)) return; hover = t; if (stroke && (stroke.grab !== undefined || !isLarge(tool))) dab(t); paint(); });
+$('marks').addEventListener('pointermove', e => { const t = tileAt(e); if (String(t) === String(hover)) return; hover = t; if (stroke?.select) drag(t); else if (stroke && (stroke.grab !== undefined || !isLarge(tool))) dab(t); paint(); });
 const lift = e => {
+  if (stroke?.select) { // a click on the piece that was selected already goes on to the next one on that tile
+    const { was, kept, moved, from } = stroke; stroke = null;
+    if (kept && !moved && sel && sel.piece !== 'large') { const l = layers(room(), ...from, wave); sel = top(l[(l.indexOf(sel.piece) + 1) % l.length], ...from); }
+    return done(was);
+  }
   if (!stroke) return; const { was, moved, grab } = stroke, at = grab !== undefined ? stroke.from : hover; stroke = null;
   if (isLarge(tool) && !moved && at && (grab !== undefined || !pieceAt(room(), ...at)) && e.type === 'pointerup') click(room(), tool, ...at, $('mirror').checked); // a set piece is put down when the button is let go
   done(was);
@@ -162,24 +199,34 @@ function status() {
 // ---- The panels ----
 const pressed = (b, on) => { b.setAttribute('aria-pressed', !!on); return b; };
 function go(m) { mode = m; if (m === 'edit') $('status').textContent = ''; refresh(); }
-function pick(t) { tool = t; if (mode !== 'edit') return go('edit'); palette(); hint(); paint(); }
+function pick(t) { tool = t; if (t !== 'select') sel = null; if (mode !== 'edit') return go('edit'); palette(); hint(); chosen(); paint(); }
 const palettes = {};
+const pointer = () => { const r = new Pix(11, 15); r.art(0, 0, ['#..........', '##.........', '#w#........', '#ww#.......', '#www#......', '#wwww#.....', '#wwwww#....', '#wwwwww#...', '#wwwwwww#..', '#wwwww####.', '#ww#ww#....', '#w#.#ww#...', '##..#ww#...', '.....##....', '...........'], { '#': UI.line, w: '#fff' }); return big(r); };
 function palette() {
   const { theme } = room(), pic = c => { const s = el('span', { className: 'pic' }); s.append(c); return s; };
   const fit = s => { const c = copy(s), k = Math.min(1, 40 / s.height, 64 / s.width); c.style.width = s.width * k + 'px'; return c; };
   const list = [['block', BLOCK[theme] || 'Furniture', () => fit(block(theme, {}, 0))], ['box', 'Box', () => fit(boxSprite())],
-    ['mimi', 'Mimi', () => copy(mimiSprite('down', 'sit', 1, 'calm'), 42)], ['erase', 'Eraser', () => el('b', { textContent: '✕' })]];
+    ['mimi', 'Mimi', () => copy(mimiSprite('down', 'sit', 1, 'calm'), 42)], ];
+  const tools = [['select', 'Select', () => pointer()], ['erase', 'Eraser', () => el('b', { textContent: '✕' })]];
   if (palettes.theme !== theme) { // draw the pictures only when they change
     palettes.theme = theme; palettes.all = [];
     const make = (box, l) => box.replaceChildren(...l.map(([k, name, art]) => { const b = el('button', {}, pic(art()), name); b.onclick = () => pick(k); b.onpointerenter = () => note(k); b.onpointerleave = () => note(tool); palettes.all.push([k, b]); return b; }));
-    make($('room'), list); for (const [id, ok] of [['large', isLarge], ['small', k => !isLarge(k) && PIECES[k].rule === 'block'], ['special', k => PIECES[k].rule !== 'block']]) make($(id), Object.keys(PIECES).filter(ok).map(k => [k, PIECE[k]?.[0] || k, () => fit(drawn(k))]));
+    make($('tools'), tools); make($('room'), list); for (const [id, ok] of [['large', isLarge], ['small', k => !isLarge(k) && PIECES[k].rule === 'block'], ['special', k => PIECES[k].rule !== 'block']]) make($(id), Object.keys(PIECES).filter(ok).map(k => [k, PIECE[k]?.[0] || k, () => fit(drawn(k))]));
     make($('dogs'), Object.entries(DOG).map(([k, [name]]) => [k, name, () => copy(dogSprite(k, 'down', 'sit', 'on'), 42)]));
   }
   for (const [k, b] of palettes.all) pressed(b, k === tool);
   note(tool);
 }
-const NOTE = { block: 'Blocks the way for everyone.', box: 'A cardboard box that stands there from the start, just like one Mimi laid down.', mimi: 'Click where Mimi starts.', erase: 'Takes a piece away. Mimi can only be moved.', ...Object.fromEntries(Object.entries(PIECES).map(([k, { w, h }]) => [k, `${PIECE[k]?.[0] || k}, ${w} × ${h}: ${about(k)}`])) };
-function note(k) { $('note').textContent = k === 'catch' ? CATCH[room().waves[wave].kind][1] : DOG[k] ? `${DOG[k][0]}: ${DOG[k][1]} Speed: ${Math.round(DOGS[k].speed * 100)}% of Mimi’s.` : NOTE[k]; }
+const NOTE = { block: 'Blocks the way for everyone.', box: 'A cardboard box that stands there from the start, just like one Mimi laid down.', mimi: 'Click where Mimi starts.', erase: 'Takes a piece away, the top one first. Mimi can only be moved.', select: 'To get to a catch under a box or a dog, click the tile a second time.', ...Object.fromEntries(Object.entries(PIECES).map(([k, { w, h }]) => [k, `${PIECE[k]?.[0] || k}, ${w} × ${h}: ${about(k)}`])) };
+const words = k => k === 'catch' ? CATCH[room().waves[wave].kind][1] : DOG[k] ? `${DOG[k][0]}: ${DOG[k][1]} Speed: ${Math.round(DOGS[k].speed * 100)}% of Mimi’s.` : NOTE[k];
+function note(k) { $('note').textContent = words(k); }
+const called = k => k === 'catch' ? CATCH[room().waves[wave].kind][0] : k === 'block' ? BLOCK[room().theme] || 'Furniture' : { box: 'Box', mimi: 'Mimi' }[k] || DOG[k]?.[0] || PIECE[k]?.[0] || k;
+function chosen() { // the card of the selected piece
+  sel = still(sel); $('chosen').hidden = !sel || mode !== 'edit'; if (!sel) return;
+  const k = kindOf(sel), more = layers(room(), sel.x, sel.y, wave).filter(p => p !== sel.piece), about = words(k), gone = el('button', { textContent: 'Remove', title: 'Remove (Delete)' }); gone.onclick = remove;
+  $('chosen').replaceChildren(el('h2', { textContent: 'Selected' }), el('b', { textContent: called(k) }), el('p', { textContent: k === 'mimi' ? 'Drag her to another place. A room always has one Mimi.' : about.replace(/^[^:.]*: /, '') }),
+    ...(more.length ? [el('p', { textContent: `On the same tile: ${more.map(p => called(p).toLowerCase()).join(', ')}. Click there again to select it.` })] : []), ...(k === 'mimi' ? [] : [gone]));
+}
 
 function waves() {
   const all = room().waves;
@@ -232,7 +279,7 @@ function summary() { // score, findings and the list of rooms
 }
 function hint() {
   $('hint').textContent = mode === 'watch' ? 'Mimi sits still and can’t be hurt, so you can see how the others move.' : mode === 'play' ? 'Arrow keys or WASD to move, Space for boxes, X to swish, Esc to go back to editing. Pick a wave on the left to start from there.'
-    : isLarge(tool) ? 'Click to place. Drag a large piece to move it. Click one to take it away, or to swap it for another kind.' : tool === 'mimi' ? 'Click where it goes.' : tool === 'erase' ? 'Click or drag to take pieces away.' : 'Click or drag to place. Click the same piece again to take it away.';
+    : tool === 'select' ? 'Click a piece to select it. Drag it or use the arrow keys to move it, Delete to remove it.' : isLarge(tool) ? 'Click to place. Drag a large piece to move it. Click one to take it away, or to swap it for another kind.' : tool === 'mimi' ? 'Click where it goes.' : tool === 'erase' ? 'Click or drag to take pieces away.' : 'Click or drag to place. Click the same piece again to take it away.';
 }
 function compare(all) {
   const head = ['Room', '', 'Difficulty', 'Catches', 'Dogs', 'Size', 'Blocks', 'Special', 'Boxes', 'Star time'].map((t, i) => el('th', { textContent: t, scope: 'col', className: i > 4 ? 'num' : '' }));
@@ -246,9 +293,9 @@ function compare(all) {
   });
   $('compare').replaceChildren(el('table', {}, el('thead', {}, el('tr', {}, ...head)), el('tbody', {}, ...rows)));
 }
-function visit(i) { if (i < 0 || i >= drafts.length || i === now) return; now = i; wave = 0; shown = null; refresh(); }
+function visit(i) { if (i < 0 || i >= drafts.length || i === now) return; now = i; wave = 0; shown = sel = null; refresh(); }
 function refresh() {
-  wave = Math.min(wave, room().waves.length - 1);
+  wave = Math.min(wave, room().waves.length - 1); sel = still(sel);
   const { all, bad } = summary(); if (bad && mode === 'play') mode = 'edit';
   document.body.className = mode; $('work').hidden = mode === 'compare'; $('compare').hidden = mode !== 'compare';
   for (const b of $('modes').children) pressed(b, b.dataset.mode === mode);
@@ -256,7 +303,7 @@ function refresh() {
   for (const k of ['w', 'h']) $(k).replaceChildren(...[...new Set([...SIZE, room()[k]])].map(n => el('option', { value: n, textContent: n }))); // a kept room can have a size that is no longer offered
   for (const k of ['w', 'h', 'theme']) $(k).value = room()[k];
   $('par').value = room().par; for (const k of ['bowl', 'nip']) $(k).checked = room()[k];
-  palette(); waves(); hint();
+  palette(); waves(); hint(); chosen();
   if (mode === 'compare') compare(all); else { restart(); fit(); }
 }
 
@@ -290,6 +337,12 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'PageUp' || e.code === 'PageDown') { e.preventDefault(); return visit(now + (e.code === 'PageUp' ? -1 : 1)); }
   if (e.code === 'Escape' && mode !== 'edit') return go('edit');
+  if (mode === 'edit' && !stroke && !/SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'number') {
+    if (e.code === 'Escape') { sel = null; return pick('select'); }
+    const v = sel && e.code.startsWith('Arrow') && DIRS[KEYS[e.code]];
+    if (v) { e.preventDefault(); return nudge(v.x, v.y); }
+    if (sel && ['Delete', 'Backspace'].includes(e.code)) { e.preventDefault(); return remove(); }
+  }
   if (mode !== 'play' || /SELECT|INPUT/.test(e.target.tagName) && e.target.type !== 'checkbox') return;
   if (KEYS[e.code]) { e.preventDefault(); const v = DIRS[KEYS[e.code]]; if (!held.includes(v)) { held.unshift(v); input.tap = v; } }
   if (e.code === 'Space' && !/BUTTON|INPUT/.test(e.target.tagName)) { e.preventDefault(); if (!e.repeat) input.box = true; }
