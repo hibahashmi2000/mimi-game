@@ -53,6 +53,7 @@ See README.md for controls and what each file does.
 - No catnip or food bowls in the ten rooms for now: the user will add them back after planning each room in more detail.
   Their rules, art and sounds stay in the code (`nip` and `bowl` on a room in `levels.js`). The tests check that no room has them.
 - The old cardboard box that Mimi could hide in was removed: a box always means "blocks the way".
+- A room's dogs are there from the start and stay the same through all its waves. They belong to the room, never to a wave: nothing about them can be set for one wave, and in the studio a catch can't take a dog's place.
 - No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi. None of them rests between chases.
 - Waves go from easy to hard, and there is more prey from room to room. The tests check this.
 - Every kind of catch has one pace and one behaviour in all rooms (`PACE` in `levels.js`). Never make the same kind faster or sharper in later rooms.

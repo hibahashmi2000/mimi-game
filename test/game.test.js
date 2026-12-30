@@ -796,6 +796,16 @@ test('two waves of still catches in one room keep their own places', () => {
   assert.equal(g.treats.length, 1); g.startWave(1); assert.deepEqual(g.treats.map(t => [t.x, t.y]), [[2, 6], [10, 6]]);
 });
 
+test('the dogs of a room are the same in every wave, and no wave can change them', () => {
+  LEVELS.forEach((L, i) => {
+    const g = new Game(i, rng(5)), was = [...g.dogs]; run(g, 1); const at = JSON.stringify(g.dogs);
+    for (let n = 1; n < L.waves.length; n++) { g.startWave(n); assert.ok(g.dogs.length === was.length && g.dogs.every((d, k) => d === was[k])); assert.equal(JSON.stringify(g.dogs), at); } // they go on from where they are
+  });
+  const d = open(ROOMS[0]), { dogs } = structuredClone(d), [[, x, y]] = dogs;
+  d.waves.forEach((_, n) => assert.equal(place(d, 'catch', x, y, n), false)); assert.deepEqual(d.dogs, dogs);
+  assert.ok(place(d, 'erase', x, y, 1)); assert.equal(d.dogs.length, dogs.length - 1);
+});
+
 test('in the studio a tile holds one piece, and nothing covers Mimi or a large piece', () => {
   const d = open(ROOMS[0]), [mx, my] = d.mimi;
   for (const piece of ['block', 'erase', 'pug', 'log', 'catch']) assert.equal(place(d, piece, mx, my), false); for (const piece of ['block', 'pug', 'vent', 'catch', 'mimi']) assert.equal(place(d, piece, d.pieces[0].x + 1, d.pieces[0].y), false);

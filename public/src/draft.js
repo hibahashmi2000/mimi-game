@@ -77,11 +77,11 @@ function clear(d, x, y) {
 const forget = (d, x, y) => { for (const w of d.waves) if (w.at) w.at = w.at.filter(t => !same(t, x, y)); };
 
 // Puts a piece on a tile, in place of what was there. A room always has one Mimi: she can be moved, but nothing takes her place.
-// Nothing takes the place of a large piece either, but it can be erased. piece: block, box, mimi, catch, erase, a set piece of one tile or a breed. Says whether anything changed.
+// Nothing takes the place of a large piece either, but it can be erased. A catch never takes the place of a dog: it belongs to one wave, and the dogs to all of them. piece: block, box, mimi, catch, erase, a set piece of one tile or a breed. Says whether anything changed.
 export function put(d, piece, x, y, wave = 0) {
   if (x < 0 || y < 0 || x >= d.w || y >= d.h) return false;
   const on = find(d, x, y, wave);
-  if (on === piece || on === 'mimi' || (on === 'large' && piece !== 'erase')) return false;
+  if (on === piece || on === 'mimi' || (on === 'large' && piece !== 'erase') || (piece === 'catch' && DOGS[on])) return false;
   if (piece === 'erase') {
     if (!on) return false;
     if (on === 'large') { const p = pieceAt(d, x, y); d.pieces = d.pieces.filter(q => q !== p); } else if (on === 'catch') d.waves[wave].at = d.waves[wave].at.filter(t => !same(t, x, y)); else clear(d, x, y);
