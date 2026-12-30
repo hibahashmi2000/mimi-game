@@ -9,12 +9,15 @@
 // max: critters out at once. par: seconds for the speed star.
 // at: on a wave, the tiles its catches start on, as [x, y]. They are all there when the wave starts. Without it, still catches fill every f,
 // and n of a moving kind turn up at random places, at most max at once. Rooms are easiest to lay out in the level studio, studio.html.
+// colour: on a wave of still catches, the one colour they all have, from COLOURS. Without it the three are mixed.
 // bowl: true and nip: true make food bowls and catnip turn up now and then. No room has them for now.
 export const W = 13, H = 11; // the usual size of a room
 export const SIZE = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16]; // how many tiles a room can have, across and down. Larger, and they get too small on a phone. An even width has no middle column
 export const ROW = 32; // tiles are numbered y * ROW + x, whatever the size of the room
 export const KINDS = ['fish', 'bell', 'chick', 'pigeon', 'frog', 'dot', 'mouse'];
 export const STILL = ['fish', 'bell']; // these never move: a wave of them fills every f on the map
+export const COLOURS = { fish: ['orange', 'red', 'violet'], bell: ['blue', 'pink', 'purple'] }; // in the order the art has them
+export const hueOf = w => w.colour ? COLOURS[w.kind].indexOf(w.colour) : null; // the number of a wave's colour, null when they are mixed
 export const MIMI = 5; // tiles a second
 // The dogs, after the enemies of Bad Ice Cream. What each brain does is in game.js. key: its letter on a room's map.
 // speed, charge, chase, jump and tunnel are shares of Mimi's speed, the rest is seconds.
@@ -287,6 +290,7 @@ export function build(r) {
       L.pieces.push({ kind, x, y, w, h });
     } else if (c !== ' ') throw new Error(`${r.name}: nothing has the key ${c}, at ${x},${y}`);
   }));
+  for (const w of r.waves) if (w.colour && !COLOURS[w.kind]?.includes(w.colour)) throw new Error(`${r.name}: no ${w.kind} is ${w.colour}`);
   L.waves = r.waves.map(w => w.at ? { ...w, n: w.at.length } : { n: L.treats.length, ...w }); // a still wave uses every f on the map
   return L;
 }

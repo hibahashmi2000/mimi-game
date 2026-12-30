@@ -1,4 +1,4 @@
-import { LEVELS, DOGS, PIECES, MIMI, STILL, PACE, W, H, ROW } from './levels.js';
+import { LEVELS, DOGS, PIECES, MIMI, STILL, hueOf, PACE, W, H, ROW } from './levels.js';
 
 export const DIRS = { up: { x: 0, y: -1, n: 'up' }, down: { x: 0, y: 1, n: 'down' }, left: { x: -1, y: 0, n: 'left' }, right: { x: 1, y: 0, n: 'right' } };
 const D4 = Object.values(DIRS), CLOCK = [DIRS.up, DIRS.right, DIRS.down, DIRS.left];
@@ -36,7 +36,7 @@ export class Game {
     this.wave = n;
     this.kind = w.kind; this.left = w.n;
     const still = STILL.includes(w.kind);
-    this.treats = still ? (w.at || L.treats).map(([x, y]) => ({ x, y, kind: w.kind, hue: (Math.min(x, this.w - 1 - x) + y) % 3 })) : []; // the colours are left-right symmetrical, like the room
+    this.treats = still ? (w.at || L.treats).map(([x, y]) => ({ x, y, kind: w.kind, hue: hueOf(w) ?? (Math.min(x, this.w - 1 - x) + y) % 3 })) : []; // mixed colours are left-right symmetrical, like the room
     this.toSpawn = still ? 0 : w.n;
     if (!still) for (const [x, y] of w.at || []) this.spawn(this.bare(x, y) && this.gap(this.actor(x, y), this.mimi) >= 1 ? { x, y } : undefined); // a place that is taken by now is swapped for another
     while (this.critters.length < L.max && this.spawn());

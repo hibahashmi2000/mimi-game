@@ -9,11 +9,13 @@ const LISTS = { block: 'blocks', box: 'boxes' };
 export const isLarge = kind => !!PIECES[kind] && PIECES[kind].w * PIECES[kind].h > 1;
 export const flip = kind => ({ arrowLeft: 'arrowRight', arrowRight: 'arrowLeft' })[kind] || kind; // what a piece is in a mirror
 
+const tint = w => ({ kind: w.kind, ...(w.colour && { colour: w.colour }) });
+
 export function open(room) {
   const L = build(room), { name, theme, max, par } = room, copy = l => l.map(t => [...t]);
   return { name, theme, w: L.w, h: L.h, max, par, bowl: !!room.bowl, nip: !!room.nip, pieces: L.pieces.map(({ kind, x, y }) => ({ kind, x, y })),
     mimi: [...L.mimi], blocks: copy(L.blocks), boxes: copy(L.boxes), dogs: copy(L.dogs),
-    waves: room.waves.map(w => w.at || STILL.includes(w.kind) ? { kind: w.kind, at: copy(w.at || L.treats) } : { kind: w.kind, n: w.n }) }; // n without at: at random places
+    waves: room.waves.map(w => w.at || STILL.includes(w.kind) ? { ...tint(w), at: copy(w.at || L.treats) } : { kind: w.kind, n: w.n }) }; // n without at: at random places
 }
 
 const covers = ({ kind, x: a, y: b }, x, y) => x >= a && x < a + PIECES[kind].w && y >= b && y < b + PIECES[kind].h;
@@ -75,11 +77,11 @@ function clear(d, x, y) {
 const forget = (d, x, y) => { for (const w of d.waves) if (w.at) w.at = w.at.filter(t => !same(t, x, y)); };
 
 // Puts a piece on a tile, in place of what was there. A room always has one Mimi: she can be moved, but nothing takes her place.
-// Nothing takes the place of a large piece either, but it can be erased. piece: block, box, mimi, catch, erase, a set piece of one tile or a breed. Says whether anything changed.
+// Nothing takes the place of a large piece either, but it can be erased. A catch never takes the place of a dog: it belongs to one wave, and the dogs to all of them. piece: block, box, mimi, catch, erase, a set piece of one tile or a breed. Says whether anything changed.
 export function put(d, piece, x, y, wave = 0) {
   if (x < 0 || y < 0 || x >= d.w || y >= d.h) return false;
   const on = find(d, x, y, wave);
-  if (on === piece || on === 'mimi' || (on === 'large' && piece !== 'erase')) return false;
+  if (on === piece || on === 'mimi' || (on === 'large' && piece !== 'erase') || (piece === 'catch' && DOGS[on])) return false;
   if (piece === 'erase') {
     if (!on) return false;
     if (on === 'large') { const p = pieceAt(d, x, y); d.pieces = d.pieces.filter(q => q !== p); } else if (on === 'catch') d.waves[wave].at = d.waves[wave].at.filter(t => !same(t, x, y)); else clear(d, x, y);
@@ -118,13 +120,13 @@ export function close(d) {
   for (const [kind, x, y] of d.dogs) grid[y][x] = DOGS[kind].key;
   for (const p of d.pieces) set(under(p), PIECES[p.kind].key);
   return { name: d.name, theme: d.theme, max: d.max, par: d.par, ...(d.bowl && { bowl: true }), ...(d.nip && { nip: true }),
-    waves: d.waves.map(w => w === first ? { kind: w.kind } : w.at ? { kind: w.kind, at: order(w.at) } : { kind: w.kind, n: w.n }), map: grid.map(r => r.join('')) };
+    waves: d.waves.map(w => w === first ? tint(w) : w.at ? { ...tint(w), at: order(w.at) } : { kind: w.kind, n: w.n }), map: grid.map(r => r.join('')) };
 }
 
 // The room in the words of levels.js, ready to be pasted there.
 export function text(d) {
   const r = close(d), q = s => `'${s}'`;
-  const wave = w => `{ kind: ${q(w.kind)}${w.at ? `, at: [${w.at.map(t => `[${t.join(', ')}]`).join(', ')}]` : w.n === undefined ? '' : `, n: ${w.n}`} }`;
+  const wave = w => `{ kind: ${q(w.kind)}${w.colour ? `, colour: ${q(w.colour)}` : ''}${w.at ? `, at: [${w.at.map(t => `[${t.join(', ')}]`).join(', ')}]` : w.n === undefined ? '' : `, n: ${w.n}`} }`;
   return `  { name: ${q(r.name)}, theme: ${q(r.theme)}, max: ${r.max}, par: ${r.par}${r.bowl ? ', bowl: true' : ''}${r.nip ? ', nip: true' : ''},
     waves: [
       ${r.waves.map(wave).join(',\n      ')}],

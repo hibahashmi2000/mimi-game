@@ -32,6 +32,7 @@ label{cursor:pointer}
 #waves .pick{display:flex;align-items:center;gap:6px;padding:0 8px 0 10px;height:40px}
 #waves .small{width:30px;min-height:34px;padding:0}
 #waves select{width:100%;padding:0 4px}
+#waves .colours{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#waves .colours button{display:grid;place-items:center;padding:2px 0}
 #waves p{grid-column:1/-1;font-size:13px;color:var(--soft)}
 .line{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:38px}
 .size{display:flex;flex-wrap:wrap;gap:8px 12px}.size select{padding:0 6px;margin-left:4px}.size .all{flex:0 0 100%}.size #theme{width:100%;margin:0}.tip{color:var(--soft);font-size:13px;margin-top:6px}

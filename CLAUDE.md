@@ -53,6 +53,7 @@ See README.md for controls and what each file does.
 - No catnip or food bowls in the ten rooms for now: the user will add them back after planning each room in more detail.
   Their rules, art and sounds stay in the code (`nip` and `bowl` on a room in `levels.js`). The tests check that no room has them.
 - The old cardboard box that Mimi could hide in was removed: a box always means "blocks the way".
+- A room's dogs are there from the start and stay the same through all its waves. They belong to the room, never to a wave: nothing about them can be set for one wave, and in the studio a catch can't take a dog's place.
 - No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi. None of them rests between chases.
 - Waves go from easy to hard, and there is more prey from room to room. The tests check this.
 - Every kind of catch has one pace and one behaviour in all rooms (`PACE` in `levels.js`). Never make the same kind faster or sharper in later rooms.
@@ -62,7 +63,7 @@ See README.md for controls and what each file does.
   and never on a tile right above a block, which would hide the fish. The fish are orange, red and white, or violet (black was too dull).
   In the living rooms striped bell balls take their place: yellow with blue, pink or purple, a bit smaller than a tile, hollow, after the cat toy in the user's picture:
   dark slots cut along the stripes, with a glint of the bell in one of them. One bell in the middle of one round slot looks like an eye.
-  The three colours are mixed in a room, the same on the left as on the right.
+  A wave of fish or bell balls has one colour if the user chose one (`colour` on the wave, from `COLOURS` in `levels.js`). Otherwise the three are mixed, the same on the left as on the right.
 - Style: cosy cottage pixel art, as in the user's reference pictures (laid dining table, wooden furniture,
   kitchen counters, market stall, hedge maze, small chunky cats). Bad Ice Cream is the reference for play, not looks.
   Never copy the characters or art of any reference.
@@ -135,7 +136,7 @@ See README.md for controls and what each file does.
   Dekko's digits differ in width, so the score and the clock give each digit a cell (`digits` in `main.js`).
   The title of every panel (Paused, won, lost, Choose a room, each How to play step) is in capitals; buttons and other text are not.
 - No frame round the room: its own walls are its edge. Only the bars above and below it, the menus and the buttons have frames, and the bars are exactly as wide as the room, unless a narrow room leaves too little space for what they hold.
-- The bar under the room shows one picture for each wave and nothing else, no numbers and no count of catches: in colour once the wave has started, a faint solid outline until then. The wave being played has a glossy blue frame round its picture, as high as the bar, and a matching rounded arrow that floats above the bar, over the room's bottom wall and never over its floor (`mark` and `point` in `tiles.js`), after a picture the user gave. A small flat triangle inside the bar was tried first.
+- The bar under the room shows one picture for each wave and nothing else, no numbers and no count of catches: in the middle of the bar, in colour once the wave has started, a faint solid outline until then. Fish and bell balls have the colour of their wave there (the first one if they are mixed). The wave being played has a glossy blue frame round its picture, as high as the bar, and a matching rounded arrow that floats above the bar, over the room's bottom wall and never over its floor (`mark` and `point` in `tiles.js`), after a picture the user gave. A small flat triangle inside the bar was tried first.
 - No captions or messages over a room while it is played, and no "+5" when Mimi catches something: points show only in the score in the corner.
 - Title screen, then Choose a room, then the room: separate screens. Choose a room is plain numbered tiles, five a row, each with its stars or a padlock: no names, no pictures.
 - The title screen is one picture (`title.js`), the user's own idea: a lamp somewhere behind us throws the shadow of Mimi on the wall. She sits on a plain, closed cardboard box, without flaps (they were tried and removed). No solid cat or box is in the room.

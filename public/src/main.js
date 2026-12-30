@@ -1,5 +1,5 @@
 import { Game, DIRS } from './game.js';
-import { LEVELS as ROOMS, SAMPLES, DOGS, swapDogs } from './levels.js';
+import { LEVELS as ROOMS, SAMPLES, DOGS, swapDogs, hueOf } from './levels.js';
 import { LESSONS, SHOWN, Lesson } from './lessons.js';
 import { View } from './render.js';
 import { drawTitle } from './title.js';
@@ -136,13 +136,13 @@ function begin(i) {
   $('pause').before($('switches')); $('hud').hidden = $('tray').hidden = $('stage').hidden = false; $('touch').hidden = !touch;
   music(game.level.theme, true); slots(); fit();
 }
-// The tray shows one picture for each wave, in the order they come: in colour once the wave has started, an outline until then. A frame and an arrow mark the wave being played.
+// The tray shows one picture for each wave, in the order they come: in the wave's own colour once it has started, an outline until then. A frame and an arrow mark the wave being played.
 const CATCH = {
-  fish: ['bagged fish', () => bagSprite(0)], bell: ['bell balls', () => bellSprite(0)], chick: ['wind-up chicks', () => chickSprite(false, 1)], mouse: ['mice', () => mouseSprite(false, 0)], pigeon: ['pigeons', () => pigeonSprite(0, false, 'stand')],
+  fish: ['bagged fish', hue => bagSprite(0, hue)], bell: ['bell balls', hue => bellSprite(hue)], chick: ['wind-up chicks', () => chickSprite(false, 1)], mouse: ['mice', () => mouseSprite(false, 0)], pigeon: ['pigeons', () => pigeonSprite(0, false, 'stand')],
   frog: ['frogs', () => frogSprite(false, 0)], dot: ['laser dots', () => dotSprite(1)],
 };
 function slots() {
-  $('slots').replaceChildren(...game.level.waves.map(w => { const e = document.createElement('span'); e.append(copy(CATCH[w.kind][1]())); return e; }));
+  $('slots').replaceChildren(...game.level.waves.map(w => { const e = document.createElement('span'); e.append(copy(CATCH[w.kind][1](hueOf(w) ?? 0))); return e; }));
   $('slots').dataset.n = '';
 }
 function pause() {

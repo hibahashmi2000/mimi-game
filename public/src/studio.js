@@ -1,7 +1,7 @@
 // The level studio: what is in a room on the left, and the room itself on the right, still, moving or being played.
 // It never changes how a dog or a catch behaves, only which there are and where they start. Changes stay in this browser until they are copied out.
 import { Game, DIRS } from './game.js';
-import { ROOMS, DOGS, KINDS, STILL, SIZE, PIECES, build } from './levels.js';
+import { ROOMS, DOGS, KINDS, STILL, SIZE, PIECES, COLOURS, hueOf, build } from './levels.js';
 import { open, close, text, read, put, find, resize, renew, pieceAt, middle, isLarge, flip, twins, move, click, settle, PLACES } from './draft.js';
 import { score, check, small as smallBlocks, WEIGHTS } from './rules.js';
 import { View } from './render.js';
@@ -28,13 +28,15 @@ const DOG = {
   terrier: ['Terrier', 'Chases Mimi, and tunnels under boxes when it is shut off.'],
 };
 const CATCH = {
-  fish: ['Bagged fish', 'Lies still.', () => bagSprite(0)], bell: ['Bell ball', 'Lies still.', () => bellSprite(0)],
+  fish: ['Bagged fish', 'Lies still.', (hue = 0) => bagSprite(0, hue)], bell: ['Bell ball', 'Lies still.', (hue = 0) => bellSprite(hue)],
   chick: ['Wind-up chick', 'Trundles about slowly and never notices Mimi.', () => chickSprite(false, 1)],
   pigeon: ['Pigeon', 'Struts about, and flutters over a single ball or block now and then.', () => pigeonSprite(0, false, 'stand')],
   frog: ['Frog', 'Hops away from Mimi, a little slower than she runs.', () => frogSprite(false, 0)],
   dot: ['Laser dot', 'Holds still for a few seconds, then turns up somewhere else.', () => dotSprite(1)],
   mouse: ['Mouse', 'Runs from Mimi exactly as fast as she does. It has to be cut off.', () => mouseSprite(false, 0)],
 };
+const COLOUR = { orange: 'Orange', red: 'Red and white', violet: 'Violet', blue: 'Blue', pink: 'Pink', purple: 'Purple' };
+const picture = w => CATCH[w.kind][2](hueOf(w) ?? 0); // the same one as in the bar under the room
 const BLOCK = { kitchen: 'Counter', garden: 'Hedge', party: 'Cloth table' };
 // The set pieces: name, and what each does. Which list one goes in follows from its size and rule in levels.js, so a new one shows up by itself.
 const PIECE = {
@@ -183,13 +185,18 @@ function waves() {
   const all = room().waves;
   $('waves').replaceChildren(...all.map((w, i) => {
     const [name, about, art] = CATCH[w.kind], n = w.at ? w.at.length : w.n, li = el('li', { className: i === wave ? 'on' : '' });
-    const choose = el('button', { className: 'pick', title: `Show wave ${i + 1} and place its catches` }, `${i + 1}`, copy(art(), 28), `× ${n}`); pressed(choose, i === wave && tool === 'catch'); choose.setAttribute('aria-label', `Wave ${i + 1}: ${n} ${name}`);
+    const choose = el('button', { className: 'pick', title: `Show wave ${i + 1} and place its catches` }, `${i + 1}`, copy(picture(w), 28), `× ${n}`); pressed(choose, i === wave && tool === 'catch'); choose.setAttribute('aria-label', `Wave ${i + 1}: ${n} ${name}`);
     choose.onclick = () => { wave = i; tool = 'catch'; go(mode === 'compare' ? 'edit' : mode); };
     const kind = el('select', {}, ...KINDS.map(k => el('option', { value: k, textContent: CATCH[k][0], selected: k === w.kind }))); kind.setAttribute('aria-label', `Kind of catch in wave ${i + 1}`);
-    kind.onchange = () => { wave = i; tool = 'catch'; change(d => { const q = d.waves[i]; q.kind = kind.value; if (STILL.includes(q.kind) && !q.at) { q.at = []; delete q.n; } }); };
+    kind.onchange = () => { wave = i; tool = 'catch'; change(d => { const q = d.waves[i]; q.kind = kind.value; delete q.colour; if (STILL.includes(q.kind) && !q.at) { q.at = []; delete q.n; } }); };
     const small = (t, label, off, f) => { const b = el('button', { className: 'small', textContent: t, title: label, disabled: off }); b.setAttribute('aria-label', `${label}: wave ${i + 1}`); b.onclick = f; return b; };
     const swap = j => () => { wave = j; change(d => { [d.waves[i], d.waves[j]] = [d.waves[j], d.waves[i]]; }); };
     li.append(choose, kind, small('↑', 'Earlier', !i, swap(i - 1)), small('✕', 'Remove', all.length < 2, () => { wave = Math.min(wave > i ? wave - 1 : wave, all.length - 2); change(d => { d.waves.splice(i, 1); }); }));
+    if (COLOURS[w.kind]) {
+      const paint = (c, label, ...inside) => { const b = pressed(el('button', { title: label }, ...inside), w.colour === c); b.setAttribute('aria-label', label); b.onclick = () => { wave = i; tool = 'catch'; change(d => { if (c) d.waves[i].colour = c; else delete d.waves[i].colour; }); }; return b; };
+      const row = el('div', { className: 'colours' }, ...COLOURS[w.kind].map((c, hue) => paint(c, COLOUR[c] || c, copy(art(hue), 28))), paint(undefined, 'Mixed colours', 'Mixed'));
+      row.setAttribute('role', 'group'); row.setAttribute('aria-label', `Colour of wave ${i + 1}`); li.append(row);
+    }
     if (!w.at) li.append(el('p', { textContent: `They turn up at random places, ${room().max} at a time. Click in the room to choose the places yourself.` }));
     else if (i === wave) li.append(el('p', { textContent: about }));
     return li;
@@ -235,7 +242,7 @@ function compare(all) {
     const many = l => { const d = el('div', { className: 'many' }); d.append(...l); return d; }, num = n => el('td', { className: 'num', textContent: n });
     return el('tr', {}, el('td', {}, b, el('div', { className: 'small-text', textContent: `${PLACES[l.theme]}${changed(i) ? ', changed' : ''}` })), el('td', {}, c),
       el('td', {}, el('b', { textContent: s.total }), meter(s.total, 100), el('div', { className: 'small-text', textContent: Object.keys(PARTS).map(k => `${k} ${s.parts[k]}`).join(', ') })),
-      el('td', {}, many(l.waves.map(w => el('span', { title: CATCH[w.kind][0] }, copy(CATCH[w.kind][2](), 24), ` × ${w.n}`)))), el('td', {}, many(l.dogs.map(([k]) => el('span', { textContent: DOG[k][0] })))), num(`${l.w} × ${l.h}`), num(l.blocks.length + smallBlocks(l).length), num(l.pieces.filter(p => PIECES[p.kind].rule !== 'block').length), num(l.boxes.length), num(time(l.par)));
+      el('td', {}, many(l.waves.map(w => el('span', { title: CATCH[w.kind][0] }, copy(picture(w), 24), ` × ${w.n}`)))), el('td', {}, many(l.dogs.map(([k]) => el('span', { textContent: DOG[k][0] })))), num(`${l.w} × ${l.h}`), num(l.blocks.length + smallBlocks(l).length), num(l.pieces.filter(p => PIECES[p.kind].rule !== 'block').length), num(l.boxes.length), num(time(l.par)));
   });
   $('compare').replaceChildren(el('table', {}, el('thead', {}, el('tr', {}, ...head)), el('tbody', {}, ...rows)));
 }

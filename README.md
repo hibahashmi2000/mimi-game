@@ -122,6 +122,7 @@ There are five places with two rooms each. The first room of a place brings one 
 - **Left**: the pieces. Pick a block, a box, a set piece, Mimi, a dog or a wave of catches, then click or drag in the room to place it. Clicking the same piece again takes it away.
 - **Right**: a dropdown for the room, and the room itself. *Edit* shows it standing still, *Watch* lets the others move while Mimi sits safe, *Play* plays it from the chosen wave,
   and *Compare* puts all rooms in one table.
+- **Colour**: a wave of fish or bell balls can have one colour, or all three mixed. The bar under the room shows the wave in its colour.
 - **Difficulty**: an estimate from 1 to 100, made of catches, dogs and layout. It is plain arithmetic in `rules.js`, with every weight in `WEIGHTS`.
 - **Check**: what breaks a design rule. That is allowed. Only a room that can't be played is refused in Play.
 - **Setting**: kitchen, living room, bedroom, garden or party. It changes the floor, the walls, the look of the blocks and the music, and nothing moves.

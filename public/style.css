@@ -33,7 +33,7 @@ button:disabled{cursor:default}
 #hud #switches{display:flex;margin-right:-14px}
 body:has(.pause) #hud #switches{position:relative;z-index:1}body:has(.pause) #hud #switches canvas{filter:brightness(0) invert(1)} /* still at hand while the game is paused, so they stand out from the darkened bar */
 #hud button canvas,#switches canvas{width:24px;height:24px}
-#slots{display:flex;align-items:center;gap:12px;margin-left:18px}
+#tray{justify-content:center}#slots{display:flex;align-items:center;gap:12px}
 #slots canvas{width:32px;height:32px}
 #slots span{position:relative;width:40px;height:40px;display:grid;place-items:center}#slots canvas{filter:brightness(0);opacity:.2}#slots .got canvas{filter:none;opacity:1}
 /* The wave being played: a glossy frame as high as the bar, and an arrow that floats above it, over the room's wall */
@@ -118,7 +118,7 @@ main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#tray{height:56
 #menu{padding:10px}.card{padding:10px 4px}h2{font-size:26px}.result .row button{font-size:19px}
 .say{padding:6px 10px 10px}.say p{font-size:16px;line-height:1.35}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
 @media(max-height:480px) and (orientation:landscape){
-#hud,#tray{position:absolute;top:6px;width:176px;height:auto;flex-wrap:wrap;gap:4px 8px;padding:0}#hud{left:6px}#tray{right:6px;top:30px;height:56px;justify-content:center}#slots{gap:6px;margin:0}#slots span{width:36px;height:36px}
+#hud,#tray{position:absolute;top:6px;width:176px;height:auto;flex-wrap:wrap;gap:4px 8px;padding:0}#hud{left:6px}#tray{right:6px;top:30px;height:56px}#slots{gap:6px}#slots span{width:36px;height:36px}
 #lives{flex:1 0 100%}#lives canvas{width:24px;height:24px}#score{font-size:18px;letter-spacing:0;flex:1 0 40%}#time{font-size:18px;gap:2px}#time canvas{width:20px;height:20px}#hud button{height:40px;min-height:40px}#hud #switches{margin:0 -8px 0 -7px}
 #slots canvas{width:28px;height:28px}
 #touch{position:fixed;left:0;bottom:6px;padding:0 12px;pointer-events:none}#touch>*{pointer-events:auto}#pad{width:150px;height:150px}#touch button{width:80px;height:80px;margin:0 0 0 4px}
