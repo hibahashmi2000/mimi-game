@@ -15,7 +15,7 @@ livelier prey by touching it, and stay away from the dogs. Rows of cardboard box
 | Music / sounds on or off | M / N, at any time | Two icons beside the pause button, and in the corner of every menu |
 | Menus | Arrow keys or WASD, then Space or Enter. Esc goes back | Tap |
 
-The title screen leads to How to play and to Choose a room, where each cleared room unlocks the next.
+The title screen leads to How to play and to select level, where each cleared room unlocks the next. Between those two the camera turns from the wall down to the floor.
 
 ## Boxes
 
@@ -175,7 +175,7 @@ To see every set piece, add `?pieces`: three test rooms take the place of the te
 - `public/src/music.js`: the tunes, written as text. Start here to change a melody.
 - `public/src/audio.js`: plays the tunes and makes the sound effects.
 
-The fonts are Darumadrop One (the name on the title screen) and Dekko (everything else), kept in `public/fonts/` with their licences (SIL Open Font License).
+The fonts are Darumadrop One (the name on the title screen, and "select level") and Dekko (everything else), kept in `public/fonts/` with their licences (SIL Open Font License).
 
 ## Live site
 

@@ -1,5 +1,6 @@
 // The title picture: a lamp somewhere behind us throws the shadow of Mimi on the wall. She sits on a cardboard box and looks back over her shoulder.
 // The one picture in the game that is not pixel art: a lifelike shadow, soft at its edges, and the wall shows through it.
+// From here the camera can turn down to the floor, where the level menu lies. `down` goes from 0, the title, to 1, straight down at the floor.
 import { UI } from './tiles.js';
 
 // Everything is measured from the middle of the box's top. BOUNDS is what has to fit in the space on the page: [left, top, width, height]
@@ -47,48 +48,57 @@ function cast(shape, out, blur, from, to) {
   g.shadowColor = 'transparent'; g.globalCompositeOperation = 'destination-in'; g.fillStyle = q; g.fillRect(0, 0, w, h);
 }
 const FINE = 1.2, shape = canvas(), sharp = canvas(), soft = canvas(); // FINE: a shadow's pixels to a unit. It is blurred, so few will do
-function sheet(l, t, w, h) { shape.width = Math.ceil(w * FINE); shape.height = Math.ceil(h * FINE); const g = shape.getContext('2d'); g.setTransform(FINE, 0, 0, FINE, -l * FINE, -t * FINE); g.lineCap = 'round'; return g; }
+function sheet(l, t, w, h, fine = FINE) { shape.width = Math.ceil(w * fine); shape.height = Math.ceil(h * fine); const g = shape.getContext('2d'); g.setTransform(fine, 0, 0, fine, -l * fine, -t * fine); g.lineCap = 'round'; return g; }
 
-// On the floor the shadow comes towards us, past the edge of the screen, to where the lamp must be. It is sharper the nearer it is to us
-function floorShadow(g, b) {
-  const end = b + 30, far = x => x * (1 + .45 * (end - WALL) / 464), wide = far(256) + 40, m = sheet(-wide, WALL - 40, wide * 2, end - WALL + 40);
-  const slab = (x, a) => { m.fillStyle = `rgba(0,0,0,${a})`; const n = x * NEAR; m.fill(path(`M${-n} ${WALL - 40}L${n} ${WALL - 40}L${n} ${WALL}L${far(n)} ${end}L${-far(n)} ${end}L${-n} ${WALL}Z`)); };
+// On the floor the shadow comes towards us, past the edge of the screen, to where the lamp must be. It is sharper the nearer it is to us.
+// Seen from above it hardly widens any more and is softer all over, and there is lit floor on both sides of it on every screen
+function floorShadow(g, b, down) {
+  const end = b + 30, long = end - WALL, near = mix(1, 1.08, down), far = x => x * mix(1 + .45 * long / 464, 1 + .1 * long / 672, down), wide = far(256) + 40, fine = down ? .4 : FINE, m = sheet(-wide, WALL - 40, wide * 2, end - WALL + 40, fine); // coarser once the camera turns: the shadow is softer then, and every picture needs a new one
+  const slab = (x, a) => { m.fillStyle = `rgba(0,0,0,${a})`; const n = x * NEAR * near; m.fill(path(`M${-n} ${WALL - 40}L${n} ${WALL - 40}L${n} ${WALL}L${far(n)} ${end}L${-far(n)} ${end}L${-n} ${WALL}Z`)); };
   slab(180, 1);
-  cast(shape, sharp, 5 * FINE, .5, 1); cast(shape, soft, 16 * FINE, .5, 0);
+  cast(shape, sharp, mix(5, 20, down) * fine, .5, mix(1, .5, down)); cast(shape, soft, mix(16, 44, down) * fine, .5, mix(0, .4, down));
   g.save(); g.beginPath(); g.rect(-9999, WALL + 1, 19998, 9999); g.clip(); g.imageSmoothingQuality = 'high';
-  for (const c of [sharp, soft]) g.drawImage(c, -wide, WALL - 40, c.width / FINE, c.height / FINE);
+  for (const c of [sharp, soft]) g.drawImage(c, -wide, WALL - 40, c.width / fine, c.height / fine);
   g.restore();
 }
 
 // The room: the menus' blue stripes, a skirting board and a checked floor, dim as in the evening. l, t, r, b: the edges of the screen
-function room(g, l, t, r, b) {
+const CHECK = 90, SQUARE = 110; // a check's width at the wall, and its size seen from above
+function room(g, l, t, r, b, down) {
   const rect = (x, y, x2, y2, c) => { g.fillStyle = c; g.fillRect(x, y, x2 - x, y2 - y); };
   rect(l, t, r, WALL, UI.page[0]);
   for (let x = Math.floor((l + 30) / 120) * 120 - 30; x < r; x += 120) rect(x, t, x + 60, WALL, UI.page[1]);
   rect(l, WALL, r, b, UI.floor[1]);
-  const far = -330, at = (x, y) => x * (y - far) / (WALL - far); // the floorboards' checks spread towards us
-  for (let row = 0, y = WALL; y < b; row++) { const e = y + 38 + row * 16; for (let i = Math.floor(l / 90) - 1; i < r / 90 + 1; i++) if ((i + row) % 2) { g.beginPath(); g.moveTo(at(i * 90, y), y); g.lineTo(at(i * 90 + 90, y), y); g.lineTo(at(i * 90 + 90, e), e); g.lineTo(at(i * 90, e), e); g.fillStyle = UI.floor[0]; g.fill(); } y = e; }
+  const far = -330, at = (x, y) => x * mix((y - far) / (WALL - far), SQUARE / CHECK, down); // the floor's checks spread towards us. From above they are even squares
+  for (let row = 0, y = WALL; y < b; row++) { const e = y + mix(38 + row * 16, SQUARE, down); for (let i = Math.floor(l / CHECK) - 1; i < r / CHECK + 1; i++) if ((i + row) % 2) { g.beginPath(); g.moveTo(at(i * CHECK, y), y); g.lineTo(at((i + 1) * CHECK, y), y); g.lineTo(at((i + 1) * CHECK, e), e); g.lineTo(at(i * CHECK, e), e); g.fillStyle = UI.floor[0]; g.fill(); } y = e; }
   rect(l, WALL - 26, r, WALL, UI.paper); rect(l, WALL - 6, r, WALL, UI.edge[1]); rect(l, WALL - 28, r, WALL - 25, UI.edge[2]); rect(l, WALL - 1, r, WALL + 3, UI.soft);
   // dimmer all over, and more so away from the middle, as a lamp behind us would leave it
-  const q = g.createRadialGradient(0, 0, 60, 0, 0, Math.hypot(Math.max(-l, r), Math.max(-t, b))); UI.dim.forEach((c, n) => q.addColorStop(n / (UI.dim.length - 1), c));
+  const mx = (l + r) / 2 * down, my = (t + b) / 2 * down, q = g.createRadialGradient(mx, my, 60, mx, my, Math.hypot(Math.max(mx - l, r - mx), Math.max(my - t, b - my))); UI.dim.forEach((c, n) => q.addColorStop(n / (UI.dim.length - 1), c));
   g.globalCompositeOperation = 'multiply'; rect(l, t, r, b, q);
-  floorShadow(g, b); g.globalCompositeOperation = 'source-over';
+  floorShadow(g, b, down); g.globalCompositeOperation = 'source-over';
 }
 
-// w, h: the canvas in screen pixels. spot: the space for Mimi and her box, in the same pixels. t: seconds
-const still = canvas(), both = canvas(); let drawn = '';
-export function drawTitle(c, w, h, spot, t) {
-  const s = Math.min(spot.width / BOUNDS[2], spot.height / BOUNDS[3]), x = spot.x + spot.width / 2, y = spot.y + spot.height - (BOUNDS[1] + BOUNDS[3]) * s, key = [w, h, s, x, y].join();
+// w, h: the canvas in screen pixels. spot: the space for Mimi and her box, in the same pixels; the last one known if left out. t: seconds. down: how far the camera is turned to the floor
+const still = canvas(), both = canvas(); let drawn = '', last = null;
+export function drawTitle(c, w, h, spot, t, down = 0) {
+  let s = Math.min(w, h) / 560, x = w / 2, y = -.2 * h - WALL * s; // looking down: by the screen alone, with the wall well above its top edge
+  if (down === 1) t = 0; // nothing moves there
+  else {
+    last = spot || last; const k = Math.min(last.width / BOUNDS[2], last.height / BOUNDS[3]);
+    x = mix(last.x + last.width / 2, x, down); y = mix(last.y + last.height - (BOUNDS[1] + BOUNDS[3]) * k, y, down); s = mix(k, s, down);
+  }
+  const key = [w, h, s, x, y, down].join();
   const place = g => g.setTransform(s, 0, 0, s, x, y);
-  if (key !== drawn) { drawn = key; still.width = w; still.height = h; const g = still.getContext('2d'); place(g); room(g, -x / s, -y / s, (w - x) / s, (h - y) / s); }
+  if (key !== drawn) { drawn = key; still.width = w; still.height = h; const g = still.getContext('2d'); place(g); room(g, -x / s, -y / s, (w - x) / s, (h - y) / s, down); }
   else if (c.t === t) return;
   c.t = t;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.drawImage(still, 0, 0);
+  if (y + WALL * s < 0) return; // the wall is out of sight
   // The lamp is not a point, so the edges are soft, and more so higher up, further from the floor she is on
   const [l, u, a, d] = [-300, -330, 600, WALL + 360], m = sheet(l, u, a, d); mimi(m, t); m.fill(BOX);
   cast(shape, sharp, 4 * FINE, .45, 1); cast(shape, soft, 12 * FINE, .5, 0);
   both.width = shape.width; both.height = shape.height; const f = both.getContext('2d'); f.globalCompositeOperation = 'lighter'; f.drawImage(sharp, 0, 0); f.drawImage(soft, 0, 0);
-  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-  const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.drawImage(still, 0, 0);
   g.globalCompositeOperation = 'multiply'; g.imageSmoothingQuality = 'high'; // multiplied, so the stripes show through
   for (const [from, to, k] of [[u, WALL - SKIRT, 1], [WALL - SKIRT, WALL + 1, NEAR]]) {
     g.save(); place(g); g.beginPath(); g.rect(l, from, a, to - from); g.clip(); g.scale(k, 1); g.drawImage(both, l, u, a, d); g.restore();
