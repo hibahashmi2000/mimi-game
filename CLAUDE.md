@@ -205,5 +205,6 @@ See README.md for controls and what each file does.
 - `game.js` holds rules only and never draws, so it can be tested without a browser.
 - Tests of the rules use a plain room of their own (`PLAIN` in the tests), never one of the game's rooms, as the user changes those. Where a layout of the user breaks a design rule on purpose, `BROKEN` in the tests says so.
 - All art is drawn in code (`pix.js`, `sprites.js`, `tiles.js`, `title.js`). There are no image files. The two fonts are the only assets.
-- The room is shown at a size where each of the art's pixels fills whole screen pixels, if that costs at most 15% of its size (`fit` in `main.js`). Otherwise equal lines come out unequal.
+- The room fills the height of the window. It is shown at a size where each of the art's pixels fills whole screen pixels only if that costs at most 5% of its size (`fit` in `main.js`); 15% was tried and left wide empty strips above and below.
+  At any other size it is drawn twice as fine and scaled down, or equal lines come out unequal.
 - Check interface changes on desktop, a portrait phone and a landscape phone; each has its own layout in `style.css`.
