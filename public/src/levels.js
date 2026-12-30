@@ -4,7 +4,7 @@
 //   o  a cardboard box that is there from the start, just like one Mimi laid down
 //   any other character: a set piece, by its key in PIECES. A large one is written on every tile it covers.
 // Difficulty comes from two sides. Inside a room, each wave holds one kind of catch and starts when the last is cleared.
-// Kinds come in the order of KINDS, easiest first, at most three a room. From room to room there is more prey, and harder kinds.
+// Kinds come in the order of KINDS, easiest first, at most three a room (Kitchen 1 has fish twice, in two colours). From room to room there is more prey, and harder kinds.
 // The dogs do it by breed: each place has two rooms, the first with one new dog, the second with one dog more.
 // max: critters out at once. par: seconds for the speed star.
 // at: on a wave, the tiles its catches start on, as [x, y]. They are all there when the wave starts. Without it, still catches fill every f,
@@ -73,19 +73,24 @@ export const PACE = {
 export const ROOMS = [
   { name: 'Kitchen 1', theme: 'kitchen', max: 2, par: 60,
     waves: [
-      { kind: 'fish' },
-      { kind: 'chick', n: 3 }],
-    map: ['ff    1    ff',
-          'f o##   ##o f',
-          ' o   TTTT  o ',
-          '     TTTT    ',
-          '#  f TTTTf  #',
-          '     TTTT    ',
-          '    f   f    ',
-          '   oo   oo   ',
-          'f           f',
-          'fff   f   fff',
-          '    # M #    '] },
+      { kind: 'fish', colour: 'orange' },
+      { kind: 'fish', colour: 'red', at: [[7, 3], [8, 3], [3, 7], [12, 7], [3, 8], [12, 8], [7, 12], [8, 12]] }],
+    map: ['oooooooooooooooo',
+          'off          ffo',
+          'of            fo',
+          'o  ooo    ooo  o',
+          'o  off    ffo  o',
+          'o  o        o  o',
+          'o     TTTT     o',
+          'o     TTTT     o',
+          'o     TTTT    1o',
+          'o     TTTT     o',
+          'o  o   M    o  o',
+          'o  off    ffo  o',
+          'o  ooo    ooo  o',
+          'of            fo',
+          'off          ffo',
+          'oooooooooooooooo'] },
   { name: 'Kitchen 2', theme: 'kitchen', max: 3, par: 65,
     waves: [
       { kind: 'fish' },
