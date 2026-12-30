@@ -130,7 +130,7 @@ See README.md for controls and what each file does.
 
 ## Interface
 
-- Colours are dusty blue and cocoa brown, neutral and calm. Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige, and no pink theme. Frames and signs are pixel art.
+- Colours are dusty blue and cocoa brown, neutral and calm. Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige, and no pink theme. Frames and signs are pixel art, except the stars (`star` in `tiles.js`), which are smooth everywhere: as pixels they were hard to see at the size of the level menu.
 - Two handwritten fonts, both the user's choice, in `public/fonts/`: Darumadrop One for the game's name on the title screen and for "select level" only, both always in lowercase, and Dekko for all other text, the numbers, the title screen's buttons and the level studio included. M PLUS Rounded 1c was used before and not liked.
   Both have a single weight, so nothing is bold: a word that must stand out gets the interface's brown (`--key`). Dekko is thin and small, so `size-adjust` in `style.css` shows it larger than its font-size says, and a thin line round its letters makes all of it a bit heavier (`--heft`), never the name on the title screen.
   Dekko's digits differ in width, so the score and the clock give each digit a cell (`digits` in `main.js`).
@@ -140,7 +140,8 @@ See README.md for controls and what each file does.
 - No captions or messages over a room while it is played, and no "+5" when Mimi catches something: points show only in the score in the corner.
 - Title screen, then the level menu ("select level"), then the room: separate screens. The level menu is small, plain numbered tiles, five a row, with the stars outside, below each tile: no names, no pictures. A locked one shows only a padlock.
 - The level menu is still in the title's room, looking down at its floor (the user's own idea; a framed card on paw prints was used before). No card or frame: the title, tiles, stars and Back lie straight on the floor.
-  - The floor is the title's, in the same evening light, but its checks are even squares. The box's shadow runs down the middle, softer than on the title, and there is lit floor on both sides of it on every screen. No wall and no Mimi.
+  - The floor is the title's, in the same evening light, but its checks are even squares. The box's shadow covers most of it, softer than on the title, and gets wider towards us, nearer to what casts it: from 55% of the screen's width at the top to 90% at the bottom (`OVER` in `title.js`). A narrow one with straight sides was tried and changed. No wall and no Mimi.
+  - The space between the title and the tiles is the same as between the tiles and Back (`--gap` in `style.css`).
   - Between the two the camera turns down or up in 0.7 s (`TILT` in `main.js`, `down` in `title.js`), and what is on both screens moves with the picture. It cuts when coming from a room or from How to play, and with less motion.
   - The floor is dark, so the switches there are white, the keyboard's ring is cream, and a star not won yet is a dark one with a light outline (`unlit` in `tiles.js`).
 - The title screen is one picture (`title.js`), the user's own idea: a lamp somewhere behind us throws the shadow of Mimi on the wall. She sits on a plain, closed cardboard box, without flaps (they were tried and removed). No solid cat or box is in the room.

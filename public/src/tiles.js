@@ -288,7 +288,7 @@ export const paws = () => {
   r.rect(0, 0, 56, 56, UI.page[0]); paw(8, 9, UI.page[1]); paw(36, 37, UI.page[1]);
   return r.canvas().toDataURL();
 };
-// Small signs: Mimi's face in few pixels marks the chosen line of the pause menu, plus stars and a padlock
+// Small signs: Mimi's face in few pixels marks the chosen line of the pause menu, plus a padlock
 const FACE = { '#': UI.line, m: '#b9b6bd', d: '#8a8790', w: '#fff5e4', p: '#e9a3a2', b: '#f3c3bd', t: '#5b9fd0' }; // Mimi's face after a room, won or lost
 const SIGN = {
   // The glossy arrow and frame that mark the wave being played. The frame is a round cushion with a window cut out
@@ -301,8 +301,13 @@ const SIGN = {
   cat: [13, 11, r => r.art(0, 0, ['.##.......##.', '.#m#.....#m#.', '.#mm#####mm#.', '.#mmmmmmmmm#.', '##mm#mmm#mm##', '.#mm#mmm#mm#.', '##mwwwpwwwm##', '.#wwwwwwwww#.', '..#wwwwwww#..', '...#######...'], { '#': UI.line, m: '#b9b6bd', w: '#fff5ea', p: '#e58ba0' })],
   happy: [17, 13, r => r.art(0, 0, ['..###.......###..', '..#m##.....##m#..', '..#pm#######mp#..', '..#mmmmdmdmmmm#..', '.#mmmmmdmdmmmmm#.', '.#mmmmmmmmmmmmm#.', '.#mmm#mmmmm#mmm#.', '##mm#m#mmm#m#mm##', '.#mwwwwwpwwwwwm#.', '##bbww#www#wwbb##', '.#wwwww###wwwww#.', '..#wwwwwwwwwww#..', '...###########...'], FACE)],
   sad: [17, 13, r => r.art(0, 0, ['..###.......###..', '..#m##.....##m#..', '..#pm#######mp#..', '..#mmmmdmdmmmm#..', '.#mmmm#mmm#mmmm#.', '.#mm##mmmmm##mm#.', '.#mmmmmmmmmmmmm#.', '##mm##mmmmm##mm##', '.#mm##wwpww##mm#.', '##wwwwwwwwwwtww##', '.#wwwww###wtttw#.', '..#www#www#ttt#..', '...###########...'], FACE)],
-  star: [14, 13, r => star(r, ['#ffe9a3', '#f8c95a', '#dd9a3a'])], nostar: [14, 13, r => star(r, [UI.btn[0], UI.btn[1], UI.btn[1]], UI.edge[2])], unlit: [14, 13, r => star(r, [UI.hole, UI.hole, UI.hole], UI.frame[0])], // a star not won yet, on paper and on the dim floor
   lock: [14, 16, r => { r.rr(3, 0, 8, 10, UI.line); r.rr(4, 1, 6, 9, '#fff'); r.rect(6, 3, 2, 5, UI.line); r.rr(0, 6, 14, 10, UI.line); r.rect(1, 7, 12, 8, UI.edge[0]); r.rect(1, 14, 12, 1, UI.edge[1]); r.rect(6, 9, 2, 4, UI.line); }],
 };
-function star(r, [l, m, d], line = UI.line) { r.half(0, 0, ['......#', '.....#l', '.....#l', '######l', '#llllll', '.#mmmmm', '..#mmmm', '..#mmmm', '..#mmmm', '.#mmmdd', '.#mdd##', '.###...'], { '#': line, l, m, d }); }
 export const sign = k => { const [w, h, f] = SIGN[k], r = new Pix(w, h); f(r); return r.canvas().toDataURL(); };
+// Stars alone are smooth, not pixel art: in the level menu they are small, and pixels made them hard to see. nostar: not won, on paper. unlit: not won, on the dim floor
+const STAR = 'M' + Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5, r = i % 2 ? 5.2 : 9.6; return `${(12 + r * Math.sin(a)).toFixed(2)} ${(12.4 - r * Math.cos(a)).toFixed(2)}`; }).join('L') + 'Z';
+export const star = kind => {
+  const [fill, line, rim] = { // rim: the outline of a won star lies outside it, or on the dark floor it would look smaller than the others
+    star: ['#fccf5e', UI.line, 4.4], nostar: [UI.btn[1], UI.edge[2]], unlit: [UI.hole, UI.floor[0]] }[kind];
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g stroke-linejoin="round">${rim ? `<path d="${STAR}" stroke="${line}" stroke-width="${rim}"/>` : ''}<path d="${STAR}" fill="${fill}" stroke="${rim ? fill : line}" stroke-width="2.2"/></g></svg>`);
+};

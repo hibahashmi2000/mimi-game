@@ -4,7 +4,7 @@ import { LESSONS, SHOWN, Lesson } from './lessons.js';
 import { View } from './render.js';
 import { drawTitle } from './title.js';
 import { item, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite } from './sprites.js';
-import { T, UI, frame, paws, sign } from './tiles.js';
+import { T, UI, frame, paws, sign, star } from './tiles.js';
 import { play, music, turn, unlock } from './audio.js';
 import { upgrade, isOpen } from './save.js';
 
@@ -26,7 +26,8 @@ const store = () => { if (!kennel.length && !showroom) try { localStorage.setIte
 // Interface art: frames, paw prints behind everything, and small signs
 const root = document.documentElement.style;
 for (const k of ['btn', 'go', 'shut', 'panel']) root.setProperty('--' + k, `url(${frame(k)})`);
-for (const k of ['cat', 'happy', 'sad', 'star', 'nostar', 'unlit', 'lock', 'point', 'mark']) root.setProperty('--' + k, `url(${sign(k)})`);
+for (const k of ['cat', 'happy', 'sad', 'lock', 'point', 'mark']) root.setProperty('--' + k, `url(${sign(k)})`);
+for (const k of ['star', 'nostar', 'unlit']) root.setProperty('--' + k, `url("${star(k)}")`);
 for (const [k, v] of Object.entries({ ink: UI.line, edge: UI.edge[1], light: UI.name, soft: UI.soft, key: UI.frame[1], hole: UI.hole })) root.setProperty('--' + k, v);
 root.setProperty('--ring', Array.from({ length: 32 }, (_, i) => `${(Math.cos(i * Math.PI / 16) * .1).toFixed(3)}em ${(Math.sin(i * Math.PI / 16) * .1).toFixed(3)}em ${UI.line}`).join()); // the thick outline of the name. A text stroke has spikes at sharp corners
 document.body.style.background = `url(${paws()}) 0 0 / 168px`; document.body.style.imageRendering = 'pixelated';

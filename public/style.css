@@ -64,7 +64,7 @@ h2{font-size:30px;text-transform:uppercase}
 .list button,.row button{width:240px;height:54px;font-size:21px}
 .row{display:flex;gap:10px;justify-content:center;align-items:center}
 .stars{display:flex;justify-content:center;gap:3px}
-.stars i{width:28px;height:26px;background:var(--nostar) 0 0/100% 100%;image-rendering:pixelated}.stars i.on{background-image:var(--star)}
+.stars i{width:28px;height:28px;background:var(--nostar) 0 0/100% 100%}.stars i.on{background-image:var(--star)}
 
 /* Title: the picture is drawn on a canvas behind everything, Mimi and her box within #spot. --u is the size of one of the picture's own units (520 x 480). The name stands above her head */
 #menu.title{--u:min(1.5px,(100vh - 186px)/580,100vw/590);padding:20px 0;overflow:hidden;flex-direction:column;align-items:center;justify-content:center;gap:14px}
@@ -86,10 +86,10 @@ h2{font-size:30px;text-transform:uppercase}
 /* The level menu lies on the floor of the title's room, without a card: five small numbered tiles a row on every screen, the stars below each */
 .floor{margin:auto;display:flex;flex-direction:column;align-items:center;translate:0 calc((1 - var(--down))*100vh)}
 .levels h1{font-size:72px}
-.rooms{--tile:72px;--pip:20px;display:grid;grid-template-columns:repeat(5,var(--tile));grid-auto-rows:calc(var(--tile) + var(--pip) + 6px);gap:24px 34px;margin:44px 0 30px}
+.rooms{--tile:72px;--pip:24px;--gap:64px;display:grid;grid-template-columns:repeat(5,var(--tile));gap:24px 34px;margin:var(--gap) 0}
 .room{width:var(--tile);height:var(--tile);padding:0;display:grid;place-items:center}
 .room b{font-size:32px;line-height:1}
-.rooms .stars{margin:6px -8px 0;gap:2px}.rooms .stars i:not(.on){background-image:var(--unlit)}.rooms .stars i{width:calc(var(--pip)*14/13);height:var(--pip)}
+.rooms .stars{margin:5px -8px 0;gap:1px}.rooms .stars i:not(.on){background-image:var(--unlit)}.rooms .stars i{width:var(--pip);height:var(--pip)}
 .lock{width:28px;height:32px;background:var(--lock) 0 0/100% 100%;image-rendering:pixelated}
 .room:disabled{border-image-source:var(--shut)}
 #menu.levels+#switches canvas{filter:brightness(0) invert(1)}[data-turning] #switches canvas{transition:filter 0s .35s} /* white on the dim floor */
@@ -113,13 +113,13 @@ h2{font-size:30px;text-transform:uppercase}
 .plain button::before{left:14px}.plain button::after{right:14px}
 @keyframes nod{to{transform:translateY(-2px)}}
 .pause p{margin:6px 0 0;font-size:15px;color:var(--soft)}
-.card.result{width:min(480px,100%)}.face{display:block;width:85px;height:65px;margin:14px auto 0;background:var(--happy) 0 0/100% 100%;image-rendering:pixelated}.face.sad{background-image:var(--sad)}.result .stars{margin:12px 0}.result .stars i{width:56px;height:52px}
+.card.result{width:min(480px,100%)}.face{display:block;width:85px;height:65px;margin:14px auto 0;background:var(--happy) 0 0/100% 100%;image-rendering:pixelated}.face.sad{background-image:var(--sad)}.result .stars{margin:12px 0}.result .stars i{width:58px;height:58px}
 .scores{display:grid;grid-template-columns:1fr auto;gap:4px 24px;width:min(260px,100%);margin:16px auto 20px;text-align:left;font-size:20px}.scores dd{margin:0;text-align:right}
 .result .row{padding:0 4px}.result .row button{flex:1 1 0;max-width:210px;padding:0;white-space:nowrap}
 
 @media(max-width:620px){
 #menu.title{--u:min((100vh - 230px)/665,100vw/520)}.title h1 span{display:block}
-.levels h1{font-size:min(14vw,60px)}.rooms{--tile:52px;--pip:15px;gap:20px 14px;margin:36px 0 26px}.room{border-width:7px}.room b{font-size:25px}.rooms .stars{gap:1px}.lock{width:21px;height:24px}
+.levels h1{font-size:min(14vw,60px)}.rooms{--tile:52px;--pip:18px;--gap:48px;gap:20px 14px}.room{border-width:7px}.room b{font-size:25px}.rooms .stars{gap:0}.lock{width:21px;height:24px}
 main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#tray{height:56px}#slots span{width:36px;height:36px}#hud #switches{margin-right:-6px}#hud button{width:34px}#lives canvas{width:24px;height:24px}#score,#time{font-size:18px;letter-spacing:0}#score{min-width:max-content}#time{gap:2px}#time canvas{width:22px;height:22px}#slots canvas{width:28px;height:28px}
 #menu{padding:10px}.card{padding:10px 4px}h2{font-size:26px}.result .row button{font-size:19px}
 .say{padding:6px 10px 10px}.say p{font-size:16px;line-height:1.35}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
@@ -131,11 +131,11 @@ main{gap:4px;padding:6px 4px}#hud,#tray{gap:6px}#hud{height:64px}#tray{height:56
 #menu{padding:8px}.card{padding:2px 8px}
 #menu+#switches{top:auto;right:24px;bottom:22px}#menu:is(.title,.levels)+#switches{right:12px;top:12px;bottom:auto} /* the top corner belongs to the title of the other menus */
 #menu.title{--u:min((100vh - 24px)/480,(100vw - 330px)/520);display:grid;grid-template:1fr 1fr/auto auto;place-content:center;gap:0 28px;padding:0}#spot{grid-area:1/1/3/2}.title h1{grid-area:1/2;align-self:end;margin-bottom:-6px;font-size:min(17vh,8vw,68px)}.title h1 span{display:block}.title .list{grid-area:2/2;align-self:start;margin-top:26px}.title .list button{width:min(240px,30vw);height:46px}
-.levels h1{font-size:46px}.levels .row button{height:46px}.rooms{--tile:56px;--pip:16px;gap:14px 30px;margin:24px 0 18px}.room b{font-size:26px}.lock{width:21px;height:24px}
-.pause .plain{margin:4px 0}.result .stars i{width:42px;height:39px}.face{width:51px;height:39px;margin-top:6px}.result .stars{margin:6px 0}.card.result{width:min(700px,100%)}.scores{margin:8px auto 12px}.card p{margin:6px auto}
+.levels h1{font-size:46px}.levels .row button{height:46px}.rooms{--tile:56px;--pip:19px;--gap:32px;gap:12px 30px}.room b{font-size:26px}.lock{width:21px;height:24px}
+.pause .plain{margin:4px 0}.result .stars i{width:44px;height:44px}.face{width:51px;height:39px;margin-top:6px}.result .stars{margin:6px 0}.card.result{width:min(700px,100%)}.scores{margin:8px auto 12px}.card p{margin:6px auto}
 .help .card{padding:0}.say{padding:4px 10px 8px}.say h2{font-size:22px}.help .row{padding:8px}.help .row button{width:112px;height:46px}}
 @media(pointer:coarse){.plain button{height:40px}} /* fingers need a little more */
 @media(max-width:350px){#time canvas{display:none}}
 @media(max-width:380px){.result h2{font-size:24px}.result .row button{font-size:17px}}
-@media(max-width:350px){.rooms{--tile:46px;--pip:13px;gap:18px 10px}}
+@media(max-width:350px){.rooms{--tile:46px;--pip:16px;gap:18px 10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
