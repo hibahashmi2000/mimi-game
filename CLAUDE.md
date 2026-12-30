@@ -130,7 +130,7 @@ See README.md for controls and what each file does.
 
 ## Interface
 
-- Colours are dusty blue and cocoa brown, neutral and calm. Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige, and no pink theme. Frames and signs are pixel art, except the stars (`star` in `tiles.js`), which are smooth everywhere: as pixels they were hard to see at the size of the level menu.
+- Colours are dusty blue and cocoa brown, neutral and calm. Every interface colour is in `UI` in `tiles.js`; change the theme there and nowhere else. Never red and beige, and no pink theme. Frames and signs are pixel art, except the stars (`star` in `tiles.js`), which are smooth everywhere: as pixels they were hard to see at the size of the level menu. Won or not, a star has the very same shape, size and line; only the colours differ. A dark outline round the won ones only was tried and made the two look unlike.
 - Two handwritten fonts, both the user's choice, in `public/fonts/`: Darumadrop One for the game's name on the title screen and for "select level" only, both always in lowercase, and Dekko for all other text, the numbers, the title screen's buttons and the level studio included. M PLUS Rounded 1c was used before and not liked.
   Both have a single weight, so nothing is bold: a word that must stand out gets the interface's brown (`--key`). Dekko is thin and small, so `size-adjust` in `style.css` shows it larger than its font-size says, and a thin line round its letters makes all of it a bit heavier (`--heft`), never the name on the title screen.
   Dekko's digits differ in width, so the score and the clock give each digit a cell (`digits` in `main.js`).

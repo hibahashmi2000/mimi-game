@@ -304,10 +304,10 @@ const SIGN = {
   lock: [14, 16, r => { r.rr(3, 0, 8, 10, UI.line); r.rr(4, 1, 6, 9, '#fff'); r.rect(6, 3, 2, 5, UI.line); r.rr(0, 6, 14, 10, UI.line); r.rect(1, 7, 12, 8, UI.edge[0]); r.rect(1, 14, 12, 1, UI.edge[1]); r.rect(6, 9, 2, 4, UI.line); }],
 };
 export const sign = k => { const [w, h, f] = SIGN[k], r = new Pix(w, h); f(r); return r.canvas().toDataURL(); };
-// Stars alone are smooth, not pixel art: in the level menu they are small, and pixels made them hard to see. nostar: not won, on paper. unlit: not won, on the dim floor
+// Stars alone are smooth, not pixel art: in the level menu they are small, and pixels made them hard to see.
+// All are the very same shape with the same line, in a tone of its own colour, never the dark outline: only the colours differ. nostar: not won, on paper. unlit: not won, on the dim floor
 const STAR = 'M' + Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5, r = i % 2 ? 5.2 : 9.6; return `${(12 + r * Math.sin(a)).toFixed(2)} ${(12.4 - r * Math.cos(a)).toFixed(2)}`; }).join('L') + 'Z';
 export const star = kind => {
-  const [fill, line, rim] = { // rim: the outline of a won star lies outside it, or on the dark floor it would look smaller than the others
-    star: ['#fccf5e', UI.line, 4.4], nostar: [UI.btn[1], UI.edge[2]], unlit: [UI.hole, UI.floor[0]] }[kind];
-  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g stroke-linejoin="round">${rim ? `<path d="${STAR}" stroke="${line}" stroke-width="${rim}"/>` : ''}<path d="${STAR}" fill="${fill}" stroke="${rim ? fill : line}" stroke-width="2.2"/></g></svg>`);
+  const [fill, line] = { star: ['#fccf5e', '#dd9a3a'], nostar: [UI.btn[1], UI.edge[2]], unlit: [UI.hole, UI.floor[0]] }[kind];
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${STAR}" fill="${fill}" stroke="${line}" stroke-width="2.2" stroke-linejoin="round"/></svg>`);
 };
