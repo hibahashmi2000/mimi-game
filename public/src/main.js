@@ -197,16 +197,20 @@ for (const k of ['music', 'sound']) { $(k).addEventListener('mousedown', e => e.
 
 function fit() {
   if ($('stage').hidden) return;
-  const seen = id => ($(id).hidden ? 0 : $(id).offsetHeight + 8), dpr = devicePixelRatio || 1;
+  const air = parseFloat(getComputedStyle($('hud')).marginBottom) * 2, seen = id => ($(id).hidden ? 0 : $(id).offsetHeight + 8), dpr = devicePixelRatio || 1;
   $('game').style.width = $('game').style.height = '0'; // measure without the board, which could widen a phone's page
   $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = '';
   const side = matchMedia('(max-height:480px) and (orientation:landscape)').matches; // panels sit beside the board
   const { clientWidth, clientHeight } = document.documentElement, rim = parseFloat(getComputedStyle($('stage').parentElement).paddingLeft) * 2;
-  const k = Math.max(.5, Math.min((clientWidth - (side ? 376 : rim)) / view.vw, (clientHeight - (side ? rim : rim + seen('hud') + seen('tray') + seen('touch'))) / view.vh));
+  const k = Math.max(.5, Math.min((clientWidth - (side ? 376 : rim)) / view.vw, (clientHeight - (side ? rim : rim + air + seen('hud') + seen('tray') + seen('touch'))) / view.vh));
   const even = Math.floor(k * dpr * 2 + .02) / 2 / dpr, crisp = even / k > .95, s = crisp ? even : k; // the art's pixels are two wide, so in half steps each fills whole screen pixels and all lines are equally thick. Worth a very slightly smaller room, but no wide empty strips above and below it
   view.size(Math.ceil(s * dpr) * (crisp ? 1 : 2)); // at any other size it is drawn finer and scaled down, which keeps the lines equal, only a touch softer
   $('game').style.width = view.vw * s + 'px'; $('game').style.height = view.vh * s + 'px'; $('game').style.imageRendering = 'auto';
-  if (!side) $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = Math.max(matchMedia('(max-width:620px)').matches ? 296 : 464, view.vw * s) + 'px'; // as wide as the room, but never too narrow for what the bar over it holds
+  if (!side) {
+    const least = matchMedia('(max-width:620px)').matches ? 320 : 464;
+    $('hud').style.maxWidth = $('tray').style.maxWidth = Math.max(least, view.vw * s) + 'px'; // as wide as the room, but never too narrow for what the bar over it holds
+    $('touch').style.maxWidth = Math.max(least, 382, view.vw * s) + 'px'; // nor for the buttons, which must not overlap
+  }
 }
 addEventListener('resize', fit);
 
