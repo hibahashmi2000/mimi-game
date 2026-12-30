@@ -150,11 +150,12 @@ See README.md for controls and what each file does.
   - On phones and tablets the name stands above her head, and nothing covers her or the box. The buttons stand below, on the floor. On a landscape phone she is on the left, and the name above the buttons on the right, or she would be tiny.
   - Play and How to play are framed buttons with words: icons in their place were tried and turned down. Only the music and sound switches are plain icons.
   - Her head sways very slightly and the tip of her tail moves. With less motion she holds still.
-- Pause is a small panel with a plain list.
+- Pause is a small panel with a plain list, just wide enough for its longest line with a face at both ends.
+- The panels over a room (paused, won, lost) have the same space on all four sides, from the frame to what stands nearest to it: `--pad` in `style.css`, 32 px on a desktop, less on phones.
 - The panels after a room, won or lost, look the same and stay short: Mimi's face under the title (happy if it was won, one tear if it was lost), stars if it was won, total score and best score in two rows, two buttons. No explaining text.
 - Of two buttons side by side, the main one is on the right (Next room, Try again, Next).
 - Buttons in one list or row are all the same size. The main one differs by colour only.
-- Mimi's simple face at both ends of the chosen line marks buttons in the pause menu only. Other buttons brighten on hover, and get a ring once the keyboard is used.
+- Mimi's simple face at both ends of the chosen line, close to its words and at the same distance on every line, marks buttons in the pause menu only. Other buttons brighten on hover, and get a ring once the keyboard is used.
 - How to play is a square card, the words (left-aligned) above the picture, on every screen size. No pictures of keys.
   Keep it simple: only moving, the swish, boxes, avoiding dogs and catching all prey, each in one or two short sentences. Each step (`LESSONS` in
   `lessons.js`) has a moving scene played by the real rules, and the tests check that it shows what its words promise.
