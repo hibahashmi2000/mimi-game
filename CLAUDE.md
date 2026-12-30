@@ -23,7 +23,8 @@ See README.md for controls and what each file does.
   Order, easiest first (`KINDS` in `levels.js`): bagged fish, bell ball, wind-up chick, pigeon, frog, laser dot, mouse.
   Each is as hard as one of the fruits in Bad Ice Cream: fish and bell balls lie still (bananas, lemons), the chick is the strawberry, pigeon the pineapple,
   frog the kiwi, laser dot the cherry, mouse the pear. The mouse comes last because it can't be caught by chasing alone.
-  At most three kinds a room, so no room gets too long. Later rooms swap easy kinds for harder ones: chicks come in the kitchen, pigeons in the
+  At most three kinds a room, so no room gets too long. Kitchen 1 is the exception, by the user's own layout: two waves of fish, first orange, then red, and nothing that moves.
+  Later rooms swap easy kinds for harder ones: chicks come in Kitchen 2, pigeons in the
   living room, laser dots and mice in the bedroom, frogs in the garden, and the party rooms have the three hardest.
 - Eleven breeds, each after one enemy of Bad Ice Cream, from the user's own table (`DOGS` in `levels.js`, one brain each in `game.js`).
   Speeds are shares of Mimi's, who runs at 5 tiles a second (`MIMI`).
@@ -39,6 +40,7 @@ See README.md for controls and what each file does.
 - Every room before the party rooms is kept open, with at most 11 blocks, so there is space for long rows of boxes and they are what stops the dogs.
   They start with a few boxes already standing there (`o` in the map) in place of furniture, never right above a block, which would hide them. They are ordinary boxes: Mimi can take them back, and dogs treat them like any other.
   The party rooms are fuller and start without boxes. The tests check this.
+- Kitchen 1 is the user's own layout from the studio, 16 x 16: a ring of boxes along the wall and four corners of boxes round the table. It has 78 boxes, but Mimi does not start shut in.
 - Bedroom 2 and Garden 2 are packed with boxes, after the ice-filled levels of Bad Ice Cream: Mimi starts shut in and has to clear her way.
   Each is the second room of its place, so a new dog is met in an open room first. The dachshunds dig straight for her, and the shepherd smashes its way to her.
   Pack a room only if it has a dog that gets through boxes, or no dog will reach her.
@@ -183,12 +185,14 @@ See README.md for controls and what each file does.
 - Dogs are drawn bulkier than Mimi.
 - A dog's collar is only as wide as its neck, never a band across the whole chest: 7 pixels for the bulldog, 5 for the others from the front (from the side 7 for the shepherd and pug too).
 - Rooms with a bulldog need blocks on the outer edge, or its squares go round the edge for ever and never through the middle. The tests check this.
+  Only in Kitchen 1, by the user's own layout, the bulldog keeps to the lane round the outside until Mimi's boxes turn it.
 - No dead ends: every tile Mimi can walk on needs at least two such neighbours, or a dog can trap her. Arrow tiles must never carry her somewhere she can't get away from. The tests check this.
 
 ## Code notes
 
 - The save key in the browser is still `mimi-yarn-chase`, from the game's first name. Never change it, or everyone loses their stars.
 - `game.js` holds rules only and never draws, so it can be tested without a browser.
+- Tests of the rules use a plain room of their own (`PLAIN` in the tests), never one of the game's rooms, as the user changes those. Where a layout of the user breaks a design rule on purpose, `BROKEN` in the tests says so.
 - All art is drawn in code (`pix.js`, `sprites.js`, `tiles.js`, `title.js`). There are no image files. The two fonts are the only assets.
 - The room is shown at a size where each of the art's pixels fills whole screen pixels, if that costs at most 15% of its size (`fit` in `main.js`). Otherwise equal lines come out unequal.
 - Check interface changes on desktop, a portrait phone and a landscape phone; each has its own layout in `style.css`.

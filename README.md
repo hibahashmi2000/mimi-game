@@ -140,7 +140,7 @@ Changes stay in the browser and don't touch the game. *Copy changes* gives the c
 
 All of it is set in `public/src/levels.js`:
 
-- **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchens have two waves, every other room three.
+- **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchens have two waves, every other room three. Kitchen 1 has fish twice, first orange, then red.
 - **From room to room**, there is more prey, and each new place has harder kinds. How fast each kind is stays the same everywhere (`PACE`).
 - **From place to place**, there is a new dog (`DOGS`).
 

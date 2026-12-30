@@ -74,7 +74,7 @@ export function check(L, before) {
   say(floor.filter(t => !cut(t) && ways(...t).length < 2), 'Dead end: a dog can trap Mimi here.');
   if (!packed) {
     say(floor.filter(t => !cut(t) && !laid.has(key(...t)) && ways(...t).length > 1 && (!near.there.has(key(...t)) || near.ways(...t).length < 2)), 'The boxes at the start make a dead end here, until Mimi clears them.');
-  } else if (L.dogs.length && !L.dogs.some(([k]) => DOGS[k].tear || DOGS[k].tunnel)) say(true, 'The room is packed with boxes, but no dog here gets through them, so none will reach Mimi.');
+  } else if (L.dogs.length && !L.dogs.some(([k, x, y]) => DOGS[k].tear || DOGS[k].tunnel || near.there.has(key(x, y)))) say(true, 'The room is packed with boxes, but no dog here gets through them, so none will reach Mimi.');
   say(once([...uneven(L.blocks), ...uneven(L.boxes), ...L.pieces.filter(alone).map(p => [p.x + (p.w - 1 >> 1), p.y + (p.h - 1 >> 1)])]), 'The room is not the same on the left and the right.');
   say(once([...spots, ...L.boxes]).filter(([x, y]) => g.solid.has(key(x, y + 1))), 'What stands below hides what lies here.');
   if (L.theme !== 'party' && blocks.length > most) say(true, `${blocks.length} blocks of one tile. The rule is ${most} at most${share(L) === 1 ? '' : ' at this size'}, so that there is space for long rows of boxes.`);
