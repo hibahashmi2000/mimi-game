@@ -6,7 +6,7 @@ import { LESSONS, Lesson } from '../public/src/lessons.js';
 import { upgrade, isOpen } from '../public/src/save.js';
 import { TUNES, band, chord } from '../public/src/music.js';
 import { CATCH } from '../public/src/audio.js';
-import { open, close, text, read, put as place, find, resize, renew, move, click, settle, isLarge, flip, PLACES } from '../public/src/draft.js';
+import { open, close, text, read, put as place, find, layers, take, shift, resize, renew, move, click, settle, isLarge, flip, PLACES } from '../public/src/draft.js';
 import { score, check, threat } from '../public/src/rules.js';
 
 const { up, down, left, right } = DIRS;
@@ -312,13 +312,26 @@ test('one tap lays a row of boxes up to the first thing in the way, and another 
   assert.deepEqual([g.mimi.x, g.mimi.y], [4, 4]);
 });
 
-test('a row stops short of fish, prey on the floor and dogs, but not of a pigeon overhead', () => {
+test('a row stops short of fish and dogs, but runs on over prey, and a pigeon overhead gets away', () => {
   const g = empty(0, 0, 5); g.stepCritter = g.stepDog = () => {};
   g.treats = [{ x: 3, y: 5 }]; lay(g, right); assert.equal(g.boxes.length, 2);
-  g.boxes = []; g.treats = []; prey(g, 'mouse', 4, 5); lay(g, right); assert.equal(g.boxes.length, 3);
+  g.boxes = []; g.treats = []; const m = prey(g, 'mouse', 4, 5); lay(g, right); assert.equal(g.boxes.length, 12); assert.ok(m.held);
   g.boxes = []; g.critters = []; dog(g, 'bulldog', 6, 4).mv = down; lay(g, right); assert.equal(g.boxes.length, 5); // it is stepping onto the sixth tile
-  g.boxes = []; g.dogs = []; const c = prey(g, 'pigeon', 4, 5, { mv: { x: 2, y: 0 }, p: .2, fly: true }); lay(g, right); assert.equal(g.boxes.length, 12);
-  g.boxes = []; c.fly = false; lay(g, right); assert.equal(g.boxes.length, 3); // on foot it is in the way
+  g.boxes = []; g.dogs = []; const c = prey(g, 'pigeon', 4, 5, { mv: { x: 2, y: 0 }, p: .2, fly: true }); lay(g, right); assert.equal(g.boxes.length, 12); assert.ok(!c.held && c.fly);
+  g.boxes = []; Object.assign(c, { fly: false, mv: null, p: 0 }); lay(g, right); assert.ok(c.held); // on foot it is trapped
+});
+
+test('a box on moving prey traps it until the box is gone, but not the laser dot', () => {
+  for (const kind of KINDS.slice(2)) {
+    const g = empty(0, 3, 5), c = prey(g, kind, 6, 5, { rest: 99 }); lay(g, right);
+    if (kind === 'dot') { assert.ok(g.box(6, 5) && !c.held && !g.hides(6, 5)); continue; }
+    c.rest = c.due = 0; run(g, 10); assert.ok(c.held && g.hides(6, 5), kind); assert.deepEqual([c.x, c.y, c.mv, g.score], [6, 5, null, 0]); // it sits there however long it takes, and isn't caught
+    g.mimi.x = 0; const b = g.box(6, 5); g.wreck([b], 'burst', b); g.boxes = []; run(g, 3); assert.ok(!c.held && !g.hides(6, 5), kind); assert.ok(c.x !== 6 || c.y !== 5 || c.mv || !g.critters.includes(c), `${kind} is stuck`);
+  }
+  // caught between two tiles: mostly on the box's tile it is trapped, just coming it turns back, nearly off it gets away
+  const step = (x, p, v) => { const g = empty(0, 0, 5), c = prey(g, 'chick', x, 5, { mv: v, dir: v, p }), was = g.pos(c); g.boxes.push({ x: 6, y: 5, at: 0 }); g.trap(6, 5); if (!c.held) assert.ok(Math.abs(g.pos(c).x - was.x) < 1e-9); return c; };
+  assert.ok(step(6, .3, right).held); assert.ok(step(5, .7, right).held);
+  const back = step(5, .3, right); assert.ok(!back.held); assert.deepEqual([back.x + back.mv.x, back.dir], [5, left]); const off = step(6, .7, right); assert.ok(!off.held && off.mv === right);
 });
 
 test('boxes stop Mimi, and with a wall in front a tap does nothing', () => {
@@ -552,7 +565,7 @@ test('a swish stops a dog that is about to break a box or dig in', () => {
   }
 });
 
-// Random play in every room, with its own dogs and with every breed: nobody ends up standing in a box, except a poodle in mid-jump and a terrier below ground.
+// Random play in every room, with its own dogs and with every breed: nobody ends up standing in a box, except trapped prey, a poodle in mid-jump and a terrier below ground.
 test('a box never lands on anyone, in any room', () => {
   const breeds = Object.keys(DOGS), rounds = [...LEVELS, ...SAMPLES].flatMap((L, i) => [[L, i], ...[0, 2, 4, 6, 8, 10].map(n => [swapDogs(L, breeds.slice(n, n + 2)), i])]);
   rounds.forEach(([L, i], k) => {
@@ -563,7 +576,7 @@ test('a box never lands on anyone, in any room', () => {
       g.lives = 3; g.left = Math.max(g.left, 1); if (!g.critters.length && !STILL.includes(g.kind)) g.toSpawn = Math.max(g.toSpawn, 1);
       g.update(1 / 60, { dirs, box: rnd() < .04, swish: rnd() < .002 });
       assert.equal(new Set(g.boxes.map(b => b.y * W + b.x)).size, g.boxes.length);
-      for (const e of [g.mimi, ...g.dogs, ...g.critters.filter(c => !c.gone && !(c.kind === 'pigeon' && (c.fly || c.due <= 0 && g.box(c.x, c.y))))]) if (!e.hop && e.under?.at !== 'run') assert.ok(!g.box(e.x, e.y) && !(e.mv && g.box(e.x + e.mv.x, e.y + e.mv.y)), `${L.name} ${e.kind} in a box`);
+      for (const e of [g.mimi, ...g.dogs, ...g.critters.filter(c => !(c.gone > 0) && !(c.held && g.box(c.x, c.y)) && !(c.kind === 'pigeon' && (c.fly || c.due <= 0 && g.box(c.x, c.y))))]) if (!e.hop && e.under?.at !== 'run') assert.ok(!g.box(...(g.critters.includes(e) ? Object.values(g.tile(e)) : [e.x, e.y])) && !(e.mv && g.box(e.x + e.mv.x, e.y + e.mv.y)), `${L.name} ${e.kind} in a box`);
       for (const d of g.dogs) if (d.hop) assert.ok(!g.box(d.hop.x, d.hop.y), `${L.name}: a box where the poodle lands`);
     }
   });
@@ -783,10 +796,10 @@ test('catches with a place of their own all start there, and one whose place is 
 
 test('the studio opens and closes every room without changing it, and its text can be put in levels.js as it is', () => {
   for (const r of ROOMS) { assert.deepEqual(close(open(r)), r); assert.deepEqual(Function(`return [${text(open(r))}]`)(), [r]); }
-  const d = open(ROOMS[1]); place(d, 'terrier', 6, 7); place(d, 'catch', 3, 1, 1); place(d, 'catch', 9, 1, 1); d.nip = true;
+  const d = open(ROOMS[1]); place(d, 'terrier', 6, 6); place(d, 'catch', 3, 1, 1); place(d, 'catch', 9, 1, 1); d.nip = true;
   const [r] = Function(`return [${text(d)}]`)(), L = build(r);
   assert.deepEqual(r.waves, [{ kind: 'fish' }, { kind: 'chick', at: [[3, 1], [9, 1]] }]); assert.equal(r.nip, true);
-  assert.ok(L.dogs.some(d => d.join() === 'terrier,6,7')); assert.equal(L.treats.length, LEVELS[1].treats.length - 1); // the dog took the place of a fish
+  assert.ok(L.dogs.some(d => d.join() === 'terrier,6,6')); assert.equal(L.treats.length, LEVELS[1].treats.length);
   assert.deepEqual(open(r), open(close(open(r))));
 });
 
@@ -802,8 +815,38 @@ test('the dogs of a room are the same in every wave, and no wave can change them
     for (let n = 1; n < L.waves.length; n++) { g.startWave(n); assert.ok(g.dogs.length === was.length && g.dogs.every((d, k) => d === was[k])); assert.equal(JSON.stringify(g.dogs), at); } // they go on from where they are
   });
   const d = open(ROOMS[0]), { dogs } = structuredClone(d), [[, x, y]] = dogs;
-  d.waves.forEach((_, n) => assert.equal(place(d, 'catch', x, y, n), false)); assert.deepEqual(d.dogs, dogs);
-  assert.ok(place(d, 'erase', x, y, 1)); assert.equal(d.dogs.length, dogs.length - 1);
+  d.waves.forEach((_, n) => { assert.ok(place(d, 'catch', x, y, n)); assert.equal(place(d, 'catch', x, y, n), false); }); assert.deepEqual(d.dogs, dogs); // they share the tile
+  assert.ok(place(d, 'erase', x, y, 1)); assert.equal(d.dogs.length, dogs.length - 1); assert.deepEqual([0, 1].map(n => find(d, x, y, n)), ['catch', 'catch']);
+});
+
+test('a catch can start under a box or on a dog, and the studio writes both down', () => {
+  const d = open(ROOMS[0]), [bx, by] = d.boxes[0], [, x, y] = d.dogs[0]; d.waves[1] = { kind: 'mouse', at: [] };
+  for (const n of [0, 1]) for (const t of [[bx, by], [x, y]]) assert.ok(place(d, 'catch', ...t, n));
+  assert.deepEqual([layers(d, bx, by, 0), layers(d, x, y, 1)], [['box', 'catch'], ['bulldog', 'catch']]);
+  const r = close(d); assert.deepEqual(r.map, ROOMS[0].map.map(m => m.replaceAll('f', ' '))); assert.equal(r.waves[0].at.length, LEVELS[0].treats.length + 2);
+  assert.deepEqual(close(read(text(d))[0][1]), r); assert.deepEqual(close(open(r)), r); score(build(r)); assert.ok(!check(build(r)).some(f => f.bad));
+  assert.ok(place(d, 'block', bx, by)); assert.deepEqual([0, 1].map(n => layers(d, bx, by, n)), [['block'], ['block']]); // anything else still takes the whole tile
+  const e = open(ROOMS[0]); e.waves[0].at = [[5, 8]]; assert.ok(place(e, 'box', 5, 8)); assert.ok(place(e, 'pug', 5, 8)); assert.deepEqual(layers(e, 5, 8, 0), ['pug', 'catch']);
+  const L = LEVELS[0]; assert.ok(score({ ...L, waves: [{ kind: 'mouse', n: 9, at: Array(9).fill(L.boxes[0]) }] }).parts.catches > score({ ...L, waves: [{ kind: 'mouse', n: 9, at: Array(9).fill([5, 8]) }] }).parts.catches);
+});
+
+test('a catch under a box waits there, out of reach, until the box is gone', () => {
+  for (const kind of KINDS) {
+    const L = build({ ...ROOMS[0], max: 0, waves: [{ kind, at: [[6, 8]] }], map: ROOMS[0].map.map(m => m.replace(/[f1o]/g, ' ')).with(8, '      o      ') });
+    const g = new Game(0, rng(5), L), all = () => [...g.treats, ...g.critters]; Object.assign(g.mimi, { x: 6, y: 9, dir: up });
+    run(g, 6, { dirs: [up] }); assert.deepEqual(all().map(c => [c.x, c.y]), [[6, 8]], kind); assert.ok(g.hides(6, 8)); assert.equal(g.left, 1); assert.equal(g.mimi.y, 9);
+    g.update(1 / 60, { dirs: [], box: true }); assert.equal(g.boxes.length, 0); assert.ok(!g.hides(6, 8)); g.update(1 / 60, { dirs: [] }); assert.ok(all().every(c => !c.held));
+    if (STILL.includes(kind)) { run(g, 1, { dirs: [up] }); assert.equal(g.state, 'won'); } else if (kind !== 'dot') { g.mimi.y = 10; run(g, 8); assert.notDeepEqual(all().map(c => [c.x, c.y, c.mv]), [[6, 8, null]], kind); }
+  }
+});
+
+test('in the studio one piece can be taken away or moved, and the others on its tile stay', () => {
+  const d = open(ROOMS[0]), [bx, by] = d.boxes[0], was = structuredClone(d); place(d, 'catch', bx, by, 0);
+  assert.ok(shift(d, 'box', bx, by, 5, 8, 0)); assert.deepEqual([layers(d, bx, by, 0), layers(d, 5, 8, 0)], [['catch'], ['box']]);
+  assert.ok(shift(d, 'catch', bx, by, 5, 8, 0)); assert.deepEqual(layers(d, 5, 8, 0), ['box', 'catch']); assert.ok(take(d, 'catch', 5, 8, 0)); assert.ok(shift(d, 'box', 5, 8, bx, by, 0)); assert.deepEqual([...d.boxes].sort(), [...was.boxes].sort());
+  const [mx, my] = d.mimi; assert.equal(take(d, 'mimi', mx, my), false); assert.ok(shift(d, 'mimi', mx, my, 6, 8)); assert.deepEqual(d.mimi, [6, 8]);
+  for (const [a, b] of [[6, 8], [5, 3], [-1, 1], [13, 1], d.boxes[1]]) { const before = structuredClone(d); assert.equal(shift(d, 'box', bx, by, a, b, 0), false); assert.deepEqual(d, before); } // Mimi, the table, outside, another box
+  const p = d.pieces[0], { x, y } = p; assert.ok(shift(d, 'large', x, y, x + 1, y)); assert.deepEqual([p.x, p.y], [x + 1, y]); assert.equal(shift(d, 'large', p.x, p.y, p.x, p.y + 9), false); assert.ok(take(d, 'large', p.x, p.y)); assert.equal(d.pieces.length, 0);
 });
 
 test('in the studio a tile holds one piece, and nothing covers Mimi or a large piece', () => {
