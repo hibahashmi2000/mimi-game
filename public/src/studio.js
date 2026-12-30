@@ -31,10 +31,10 @@ const DOG = {
 const CATCH = {
   fish: ['Bagged fish', 'Lies still.', (hue = 0) => bagSprite(0, hue)], bell: ['Bell ball', 'Lies still.', (hue = 0) => bellSprite(hue)],
   chick: ['Wind-up chick', 'Trundles about slowly and never notices Mimi.', () => chickSprite(false, 1)],
-  pigeon: ['Pigeon', 'Struts about, and flutters over a single ball or block now and then.', () => pigeonSprite(0, false, 'stand')],
+  pigeon: ['Pigeon', 'Struts about, and flutters over a single box or block now and then.', () => pigeonSprite(0, false, 'stand')],
   frog: ['Frog', 'Hops away from Mimi, a little slower than she runs.', () => frogSprite(false, 0)],
   dot: ['Laser dot', 'Holds still for a few seconds, then turns up somewhere else.', () => dotSprite(1)],
-  mouse: ['Mouse', 'Runs from Mimi exactly as fast as she does. It has to be cut off.', () => mouseSprite(false, 0)],
+  mouse: ['Mouse', 'Runs from Mimi exactly as fast as she does. It has to be cut off, or trapped under a box.', () => mouseSprite(false, 0)],
 };
 const COLOUR = { orange: 'Orange', red: 'Red and white', violet: 'Violet', blue: 'Blue', pink: 'Pink', purple: 'Purple' };
 const picture = w => CATCH[w.kind][2](hueOf(w) ?? 0); // the same one as in the bar under the room

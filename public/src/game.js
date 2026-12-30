@@ -184,11 +184,21 @@ export class Game {
       this.stepLay(0); // the first box is down before she can step there
     }
   }
-  // A box can go on bare floor with no one on it, stepping onto it or about to land there. A pigeon in the air doesn't count, nor does the laser dot, which is only light, nor a dog running along under the floor.
+  // A box can go on bare floor with neither Mimi nor a dog on it, stepping onto it or about to land there. A dog running along under the floor doesn't count, and prey is trapped (see trap).
   vacant(x, y) {
     const on = e => (e.x === x && e.y === y) || (e.mv && e.x + e.mv.x === x && e.y + e.mv.y === y);
-    return (this.fire(x, y) ? !this.box(x, y) : this.bare(x, y)) && ![this.bowl, this.nip].some(i => i?.x === x && i.y === y) && !on(this.mimi) && !this.dogs.some(d => (on(d) && d.under?.at !== 'run') || (d.hop?.x === x && d.hop.y === y))
-      && !this.critters.some(c => c.kind !== 'dot' && !c.fly && on(c));
+    return (this.fire(x, y) ? !this.box(x, y) : this.bare(x, y)) && ![this.bowl, this.nip].some(i => i?.x === x && i.y === y) && !on(this.mimi) && !this.dogs.some(d => (on(d) && d.under?.at !== 'run') || (d.hop?.x === x && d.hop.y === y));
+  }
+  // A box has landed on x, y. Prey that is mostly on that tile sits under it until the box is gone. If it was only just coming, it turns back, and if it is nearly off, it gets away.
+  // A pigeon in the air is out of reach, and the laser dot, which is only light, slips out from under.
+  trap(x, y) {
+    for (const c of this.critters) {
+      if (c.fly) continue;
+      if (c.kind === 'dot') { if (c.x === x && c.y === y) this.vanish(c); continue; }
+      const t = this.tile(c);
+      if (t.x === x && t.y === y) Object.assign(c, { x, y, mv: null, p: 0, held: true });
+      else if (c.mv && c.x + c.mv.x === x && c.y + c.mv.y === y) { c.x = x; c.y = y; c.mv = c.dir = D4.find(v => v.x === -c.mv.x && v.y === -c.mv.y); c.p = 1 - c.p; }
+    }
   }
   stepLay(dt) {
     const r = this.lay;
@@ -198,7 +208,7 @@ export class Game {
       const x = r.from.x + r.dir.x * r.n, y = r.from.y + r.dir.y * r.n;
       if (!this.vacant(x, y)) { this.lay = null; return; }
       this.boxes.push({ x, y, at: this.time });
-      for (const c of this.critters) if (c.kind === 'dot' && c.x === x && c.y === y) this.vanish(c); // it slips out from under
+      this.trap(x, y);
       this.emit('lay', { n: r.n });
     }
   }

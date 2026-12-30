@@ -12,7 +12,7 @@ See README.md for controls and what each file does.
 
 - The player is Mimi, a real cat: grey tabby with cream patches, green-yellow eyes, pink nose, fluffy tail.
 - Core loop: one tap of Space lays a row of cardboard boxes straight ahead to the first thing in the way; a tap while facing a box takes that row back.
-  Boxes only block the way. Mimi catches prey by touching it, never by shutting it in with boxes. Dogs get in her way or chase her, each breed in its own way.
+  Boxes block the way, and hold prey they land on. Mimi catches prey by touching it, never by shutting it in with boxes. Dogs get in her way or chase her, each breed in its own way.
 - When Mimi sits, a short press of a direction only turns her; holding it, or pressing the same way again, walks her (`TURN`, `SAT` in `game.js`).
   While she is walking there is no such wait, so she turns corners without a pause.
   Keep the wait very short, or she feels sticky. She always walks at the same speed: hurrying over the first tile to make up for the wait was tried and felt weird.
@@ -53,7 +53,7 @@ See README.md for controls and what each file does.
 - No catnip or food bowls in the ten rooms for now: the user will add them back after planning each room in more detail.
   Their rules, art and sounds stay in the code (`nip` and `bowl` on a room in `levels.js`). The tests check that no room has them.
 - A catch can start under a box, if the user put it there (`held` and `hides` in `game.js`), after the fruits in the ice of Bad Ice Cream. Nothing of it shows, but every 3 s the box shakes a little with a cream "!" above it, each box in its own time (`STIR` in `render.js`).
-  It waits there, laser dot included, until Mimi or a dog has got rid of the box. Moving catches never turn up under a box Mimi laid. Fish and bell balls of a later wave can: their places are fixed.
+  It waits there, laser dot included, until Mimi or a dog has got rid of the box. No moving catch starts under a box Mimi laid. Fish and bell balls of a later wave can: their places are fixed.
 - The old cardboard box that Mimi could hide in was removed: a box always means "blocks the way".
 - A room's dogs are there from the start and stay the same through all its waves. They belong to the room, never to a wave: nothing about them can be set for one wave, and in the studio a catch that is put on a dog's tile shares it.
 - No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi. None of them rests between chases.
@@ -101,6 +101,8 @@ See README.md for controls and what each file does.
   the terrier digs in and runs under them. All the others can't get past them.
 - The terrier's tunnel: a bump of earth shows where it is, it never runs under furniture, and below ground it can't touch Mimi, nor can a swish reach it.
   It comes up two or three tiles from her, but right under her if she has sat still for 1.5 s, even walled in. The bump shakes with a "!" for 0.8 s first, and that spot is then fixed.
+- A row of boxes runs on over chicks, frogs, mice and pigeons on foot, and traps them (`trap` in `game.js`), the user's own wish: hidden, and with the same shake and "!" as above, the first right away. They are free again as soon as Mimi takes the box back or a dog breaks it.
+  They are not caught by it: Mimi still has to touch them. Fish and bell balls stop a row, and so do dogs.
 - Boxes stop chicks, frogs and mice. A pigeon now and then flutters over one box or block, never over two in a row. Boxes do nothing to the laser dot:
   it slips out at once from under a box that Mimi lays on it.
 - The chick is a clockwork toy, so it never notices Mimi. The pigeon doesn't mind her either. Frogs flee a little slower than she runs, mice exactly as fast, without ever tiring:

@@ -312,13 +312,26 @@ test('one tap lays a row of boxes up to the first thing in the way, and another 
   assert.deepEqual([g.mimi.x, g.mimi.y], [4, 4]);
 });
 
-test('a row stops short of fish, prey on the floor and dogs, but not of a pigeon overhead', () => {
+test('a row stops short of fish and dogs, but runs on over prey, and a pigeon overhead gets away', () => {
   const g = empty(0, 0, 5); g.stepCritter = g.stepDog = () => {};
   g.treats = [{ x: 3, y: 5 }]; lay(g, right); assert.equal(g.boxes.length, 2);
-  g.boxes = []; g.treats = []; prey(g, 'mouse', 4, 5); lay(g, right); assert.equal(g.boxes.length, 3);
+  g.boxes = []; g.treats = []; const m = prey(g, 'mouse', 4, 5); lay(g, right); assert.equal(g.boxes.length, 12); assert.ok(m.held);
   g.boxes = []; g.critters = []; dog(g, 'bulldog', 6, 4).mv = down; lay(g, right); assert.equal(g.boxes.length, 5); // it is stepping onto the sixth tile
-  g.boxes = []; g.dogs = []; const c = prey(g, 'pigeon', 4, 5, { mv: { x: 2, y: 0 }, p: .2, fly: true }); lay(g, right); assert.equal(g.boxes.length, 12);
-  g.boxes = []; c.fly = false; lay(g, right); assert.equal(g.boxes.length, 3); // on foot it is in the way
+  g.boxes = []; g.dogs = []; const c = prey(g, 'pigeon', 4, 5, { mv: { x: 2, y: 0 }, p: .2, fly: true }); lay(g, right); assert.equal(g.boxes.length, 12); assert.ok(!c.held && c.fly);
+  g.boxes = []; Object.assign(c, { fly: false, mv: null, p: 0 }); lay(g, right); assert.ok(c.held); // on foot it is trapped
+});
+
+test('a box on moving prey traps it until the box is gone, but not the laser dot', () => {
+  for (const kind of KINDS.slice(2)) {
+    const g = empty(0, 3, 5), c = prey(g, kind, 6, 5, { rest: 99 }); lay(g, right);
+    if (kind === 'dot') { assert.ok(g.box(6, 5) && !c.held && !g.hides(6, 5)); continue; }
+    c.rest = c.due = 0; run(g, 10); assert.ok(c.held && g.hides(6, 5), kind); assert.deepEqual([c.x, c.y, c.mv, g.score], [6, 5, null, 0]); // it sits there however long it takes, and isn't caught
+    g.mimi.x = 0; const b = g.box(6, 5); g.wreck([b], 'burst', b); g.boxes = []; run(g, 3); assert.ok(!c.held && !g.hides(6, 5), kind); assert.ok(c.x !== 6 || c.y !== 5 || c.mv || !g.critters.includes(c), `${kind} is stuck`);
+  }
+  // caught between two tiles: mostly on the box's tile it is trapped, just coming it turns back, nearly off it gets away
+  const step = (x, p, v) => { const g = empty(0, 0, 5), c = prey(g, 'chick', x, 5, { mv: v, dir: v, p }), was = g.pos(c); g.boxes.push({ x: 6, y: 5, at: 0 }); g.trap(6, 5); if (!c.held) assert.ok(Math.abs(g.pos(c).x - was.x) < 1e-9); return c; };
+  assert.ok(step(6, .3, right).held); assert.ok(step(5, .7, right).held);
+  const back = step(5, .3, right); assert.ok(!back.held); assert.deepEqual([back.x + back.mv.x, back.dir], [5, left]); const off = step(6, .7, right); assert.ok(!off.held && off.mv === right);
 });
 
 test('boxes stop Mimi, and with a wall in front a tap does nothing', () => {
@@ -552,7 +565,7 @@ test('a swish stops a dog that is about to break a box or dig in', () => {
   }
 });
 
-// Random play in every room, with its own dogs and with every breed: nobody ends up standing in a box, except a poodle in mid-jump and a terrier below ground.
+// Random play in every room, with its own dogs and with every breed: nobody ends up standing in a box, except trapped prey, a poodle in mid-jump and a terrier below ground.
 test('a box never lands on anyone, in any room', () => {
   const breeds = Object.keys(DOGS), rounds = [...LEVELS, ...SAMPLES].flatMap((L, i) => [[L, i], ...[0, 2, 4, 6, 8, 10].map(n => [swapDogs(L, breeds.slice(n, n + 2)), i])]);
   rounds.forEach(([L, i], k) => {
@@ -563,7 +576,7 @@ test('a box never lands on anyone, in any room', () => {
       g.lives = 3; g.left = Math.max(g.left, 1); if (!g.critters.length && !STILL.includes(g.kind)) g.toSpawn = Math.max(g.toSpawn, 1);
       g.update(1 / 60, { dirs, box: rnd() < .04, swish: rnd() < .002 });
       assert.equal(new Set(g.boxes.map(b => b.y * W + b.x)).size, g.boxes.length);
-      for (const e of [g.mimi, ...g.dogs, ...g.critters.filter(c => !c.gone && !(c.kind === 'pigeon' && (c.fly || c.due <= 0 && g.box(c.x, c.y))))]) if (!e.hop && e.under?.at !== 'run') assert.ok(!g.box(e.x, e.y) && !(e.mv && g.box(e.x + e.mv.x, e.y + e.mv.y)), `${L.name} ${e.kind} in a box`);
+      for (const e of [g.mimi, ...g.dogs, ...g.critters.filter(c => !(c.gone > 0) && !(c.held && g.box(c.x, c.y)) && !(c.kind === 'pigeon' && (c.fly || c.due <= 0 && g.box(c.x, c.y))))]) if (!e.hop && e.under?.at !== 'run') assert.ok(!g.box(...(g.critters.includes(e) ? Object.values(g.tile(e)) : [e.x, e.y])) && !(e.mv && g.box(e.x + e.mv.x, e.y + e.mv.y)), `${L.name} ${e.kind} in a box`);
       for (const d of g.dogs) if (d.hop) assert.ok(!g.box(d.hop.x, d.hop.y), `${L.name}: a box where the poodle lands`);
     }
   });
