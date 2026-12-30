@@ -55,7 +55,7 @@ function room(g, L) {
   for (const p of L.pieces) if (['vent', 'wet', 'arrow'].includes(PIECES[p.kind].rule)) lay(g, L, p);
 }
 
-const STIR = 3; // seconds from one shake of a box with a catch under it to the next
+const STIR = 4; // seconds from one shake of a box with a catch under it to the next
 const shout = () => memo('shout', () => { const r = new Pix(4, 9); r.art(0, 0, ['.##.', '#ww#', '#ww#', '#ww#', '#ww#', '#ww#', '.##.', '#ww#', '.##.'], { '#': INK, w: UI.name }); return big(r); }); // the ! over such a box
 const GLYPH = { '!': [2, 2, 2, 0, 2], '?': [7, 1, 3, 0, 2] };
 function mark(g, text, x, y, c, k = 2) {
@@ -107,7 +107,7 @@ export class View {
     for (const f of G.treats) { if (G.box(f.x, f.y)) continue; cast(f.x, f.y, 28, f.kind === 'bell' ? 29 : 31); add(f.y - .3, () => put(f.kind === 'bell' ? bellSprite(f.hue) : bagSprite((Math.floor(now * 2.5) + f.x + f.y) % 2, f.hue), X(f.x), Y(f.y))); }
     for (const k of ['bowl', 'nip']) if (G[k] && (G[k].t > 2 || Math.floor(now * 8) % 2)) { cast(G[k].x, G[k].y, 28, k === 'bowl' ? 25 : 29); add(G[k].y, () => { put(item(k), X(G[k].x), Y(G[k].y)); const s = Math.floor(now * 6) % 4; for (const [i, a, c] of [[0, 3, 4], [1, 27, 8], [2, 24, 26], [3, 5, 24]]) if (s === i) { b(X(G[k].x) + a - 2, Y(G[k].y) + c, 5, 1, '#fff'); b(X(G[k].x) + a, Y(G[k].y) + c - 2, 1, 5, '#fff'); } }); }
     for (const q of G.boxes) {
-      const stir = !G.hides(q.x, q.y) ? STIR : (q.at < 0 ? now + (q.x * 7 + q.y * 11) % 10 * .3 : G.time - q.at) % STIR; // something under it: now and then it shakes a little, each box in its own time, and right away when prey is trapped
+      const stir = !G.hides(q.x, q.y) || (q.at >= 0 && G.time - q.at < STIR) ? STIR : (q.at < 0 ? now + (q.x * 7 + q.y * 11) % 10 * STIR / 10 : G.time - q.at) % STIR; // something under it: now and then it shakes a little, each box in its own time, and a box Mimi laid for the first time STIR after it landed
       if (stir < 1) add(q.y + G.h, () => put(shout(), X(q.x) + 12, Y(q.y) - SIDE_ROWS * 2 - 20));
       add(q.y + (G.fire(q.x, q.y) ? .006 : 0), () => { // each box lands with one small hop, and shakes while a dog works on it
         const hop = Math.sin(Math.min(1, (G.time - q.at) / .14) * Math.PI) * 8, more = G.box(q.x, q.y + 1), f = G.fire(q.x, q.y), air = G.vents.has(q.y * ROW + q.x) ? Math.max(0, G.time - q.at - .4) / (VENT - .4) : 0; // air: a vent is lifting it
