@@ -70,14 +70,15 @@ function mark(g, text, x, y, c, k = 2) {
 // The round shadow under an animal or a thing on the floor, as under everybody in Bad Ice Cream
 const oval = w => memo('s' + w, () => { const a = w / 2, d = Math.round(w * .21), r = new Pix(a, d); r.ell((a - 1) / 2, (d - 1) / 2, (a - 1) / 2, (d - 1) / 2, SHADE); return big(r); });
 
-// A catch: its picture, drawn large so that it stays sharp while it shrinks, and its main colour, for the ring and the sparkle
-const SHARP = 8;
+// The main colour of each catch, for the ring and the sparkle it leaves. The white pigeon has the purple of its neck, and the chick and the mouse a deeper tone: their own are lost on a pale floor
 const POP = {
-  fish: [e => bagSprite(0, e.hue, SHARP), ['#ee7f2c', '#dc4436', '#8f5fd0']], bell: [e => bellSprite(e.hue, SHARP), ['#3f86c4', '#ec5f9c', '#9a68d4']],
-  chick: [e => chickSprite(e.flip, 0, SHARP), ['#e8a020']], pigeon: [e => pigeonSprite(e.hue, e.flip, 'stand', SHARP), ['#6b7690', '#a07cb8', '#a56a44']], // the white pigeon has the purple of its neck, and the chick and the mouse a deeper tone: their own are lost on a pale floor
-  frog: [e => frogSprite(e.flip, 0, SHARP), [C.teal[1]]], dot: [() => dotSprite(0, SHARP), ['#ff3040']], mouse: [e => mouseSprite(e.flip, 0, SHARP), ['#dd7f86']],
+  fish: ['#ee7f2c', '#dc4436', '#8f5fd0'], bell: ['#3f86c4', '#ec5f9c', '#9a68d4'], chick: ['#e8a020'], pigeon: ['#6b7690', '#a07cb8', '#a56a44'], frog: [C.teal[1]], dot: ['#ff3040'], mouse: ['#dd7f86'],
 };
-const SWELL = .08, GONE = .25; // seconds until a catch is at its largest, and until it has shrunk away
+// Its picture, for the moment until she is on top of it
+const CAUGHT = {
+  fish: e => bagSprite(0, e.hue), bell: e => bellSprite(e.hue), chick: e => chickSprite(e.flip, 0), pigeon: e => pigeonSprite(e.hue, e.flip, 'stand'), frog: e => frogSprite(e.flip, 0), dot: () => dotSprite(0), mouse: e => mouseSprite(e.flip, 0),
+};
+const REACH = .1, POPS = .3, FLASH = .1; // seconds from her touch until she is on top of it, then until the ring is gone, and until the sparkle shows: by then she has run on and no longer hides it
 
 export class View {
   // crop: the part of the room to show, in the room's own pixels, or all of it. vw, vh: the size of the whole room
@@ -96,7 +97,7 @@ export class View {
     this.cam = f === 1 ? to : { x: this.cam.x + (to.x - this.cam.x) * f, y: this.cam.y + (to.y - this.cam.y) * f };
   }
   show() {
-    if (!this.win) { this.og.drawImage(this.low, ...this.crop, 0, 0, this.out.width, this.out.height); return this.pops(this.og, -this.crop[0] * this.n, -this.crop[1] * this.n, this.n); }
+    if (!this.win) return this.og.drawImage(this.low, ...this.crop, 0, 0, this.out.width, this.out.height);
     if (!this.cam) this.follow();
     const { w, h, k } = this.win, g = this.og, W = Math.round(this.vw * k), H = Math.round(this.vh * k), off = (v, all, part) => -Math.max(0, Math.min(all - part, Math.round(v * k))); // whole screen pixels, or the art would shimmer as the camera moves
     let from = this.low;
@@ -105,30 +106,8 @@ export class View {
       if (b.width !== this.vw * n || b.height !== this.vh * n) { b.width = this.vw * n; b.height = this.vh * n; }
       const q = b.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(this.low, 0, 0, b.width, b.height);
     }
-    const x = off(this.cam.x, W, w), y = off(this.cam.y, H, h);
-    g.imageSmoothingEnabled = from !== this.low; g.drawImage(from, x, y, W, H); this.pops(g, x, y, k);
+    g.imageSmoothingEnabled = from !== this.low; g.drawImage(from, off(this.cam.x, W, w), off(this.cam.y, H, h), W, H);
     const l = Math.max(1, Math.round(2 * k)); g.fillStyle = INK; for (const q of [[0, 0, w, l], [0, h - l, w, l], [0, 0, l, h], [w - l, 0, l, h]]) g.fillRect(...q); // the line round the walls, also where the room goes on
-  }
-  // A thin ring opens on the floor where Mimi has just caught something, with a sparkle in the middle and tiny glints round it, behind her and all that stands there, and never on the walls.
-  // It is drawn smooth, straight on the screen, as the room's own pixels are too large for a round line. x, y, k: where the room is on it, and how large
-  pops(g, x, y, k) {
-    for (const f of this.fx) if (f.k === 'catch') {
-      const t = f.t / f.life, cx = x + (X(f.x) + T / 2) * k, cy = y + (Y(f.y) + T / 2) * k, n = Math.ceil(84 * k), l = Math.round(cx - n / 2), u = Math.round(cy - n / 2);
-      const c = this.ring ||= document.createElement('canvas'), q = c.getContext('2d'); c.width = c.height = n; // this also clears it
-      q.save(); q.beginPath(); q.rect(x + X(0) * k - l, y + Y(0) * k - u, this.game.w * T * k, this.game.h * T * k); q.clip();
-      q.globalAlpha = .85 * (1 - t ** 2); q.strokeStyle = q.fillStyle = POP[f.kind][1][f.hue] || POP[f.kind][1][0]; q.lineWidth = Math.max(1, 1.3 * k); q.lineCap = 'round';
-      const far = 15 + 15 * (1 - (1 - t) ** 3), beam = Math.sin(Math.max(0, (t - .2) / .8) * Math.PI); // beam: the sparkle grows as the catch shrinks away, then goes too
-      q.translate(cx - l, cy - u); q.beginPath(); q.arc(0, 0, far * k, 0, Math.PI * 2); q.stroke();
-      q.globalAlpha = .85 * Math.min(1, beam * 1.5);
-      for (let i = 0; i < 8; i++) { // glints: a short line and a dot in turn, just outside the ring
-        const a = i * Math.PI / 4 + Math.PI / 8, d = (far + 3.5 + 2 * t) * k, e = i % 2 ? 0 : 3 * beam * k;
-        q.beginPath(); q.moveTo(Math.cos(a) * d, Math.sin(a) * d); q.lineTo(Math.cos(a) * (d + e) + .01, Math.sin(a) * (d + e)); q.stroke();
-      }
-      const b = 8 * beam * k; q.beginPath(); q.moveTo(0, -b); for (const [ex, ey] of [[b, 0], [0, b], [-b, 0], [0, -b]]) q.quadraticCurveTo(0, 0, ex, ey); q.fill(); // a star with four points
-      q.restore();
-      q.globalCompositeOperation = 'destination-out'; q.imageSmoothingEnabled = false; q.drawImage(this.top, x - l, y - u, Math.round(this.vw * k), Math.round(this.vh * k)); // what stands in front of it
-      g.drawImage(c, l, u);
-    }
   }
   start(game) { this.game = game; this.cam = null; this.act = null; this.fx = []; this.room(game.level); this.bg = document.createElement('canvas'); this.bg.width = this.vw; this.bg.height = this.vh; room(this.bg.getContext('2d'), game.level); this.still = document.createElement('canvas'); this.still.width = this.vw; this.still.height = this.vh; shades(this.still.getContext('2d'), game.level); this.blocks = look(game.level); }
   event(e) {
@@ -138,7 +117,7 @@ export class View {
     if (e.type === 'blast') for (const q of e.boxes) this.fx.push({ k: 'blast', x: q.x, y: q.y, t: 0, life: .75 });
     if (e.type === 'scorch') { this.fx.push({ k: 'scorch', x: e.x, y: e.y, t: 0, life: .35 }); for (let i = 0; i < 12; i++) this.bit(e.x, e.y, [INK, C.card[2], C.honey[1]][i % 3]); }
     if (e.type === 'swish') this.fx.push({ k: 'ring', t: 0, life: .4 });
-    if (e.type === 'treat' || e.type === 'pounce') this.fx.push({ k: 'catch', x: e.x, y: e.y, kind: e.kind, hue: e.hue, flip: !!e.flip, t: 0, life: .45 });
+    if (e.type === 'treat' || e.type === 'pounce') this.fx.push({ k: 'catch', x: e.x, y: e.y, kind: e.kind, hue: e.hue, flip: !!e.flip, t: -REACH, life: POPS });
     const c = { bowl: '#ffd25e', bonk: '#fff', dive: '#95683f', pop: '#95683f' }[e.type];
     if (c) for (let i = 0; i < 7; i++) this.bit(e.x, e.y, c);
   }
@@ -177,10 +156,7 @@ export class View {
     }
     for (const f of this.fx) {
       if (f.k === 'scorch') add(f.y + .002, () => { const s = boxSprite(), h = Math.max(2, Math.round((1 - f.t / f.life) * 20) * 2); g.drawImage(s, 0, 0, T, h, X(f.x), Y(f.y) + T - h, T, h); put(charred(7), X(f.x), Y(f.y) + T - 18); }); // the box sinks into the flames
-      if (f.k === 'catch' && f.t < GONE) add(f.y - .3, () => { // it swells a little and shrinks away, behind Mimi, so that it never covers her face
-        const size = T * (f.t < SWELL ? 1 + .15 * Math.sin(f.t / SWELL * Math.PI / 2) : 1.15 * (1 - ((f.t - SWELL) / (GONE - SWELL)) ** 2)), at = (T - size) / 2;
-        g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(POP[f.kind][0](f), X(f.x) + at, Y(f.y) + at, size, size); g.restore();
-      });
+      if (f.k === 'catch' && f.t < 0) { if (f.kind !== 'dot') cast(f.x, f.y, 28, f.kind === 'fish' ? 31 : 29); add(f.y - .3, () => put(CAUGHT[f.kind](f), X(f.x), Y(f.y))); } // Mimi touches it half a tile before she stands on it: it stays until then, behind her
       if (f.k === 'blast') cast(f.x, f.y, 28);
       if (f.k === 'blast') add(f.y + G.h, () => { // the box shoots up, opens and falls down flat
         const t = f.t / f.life, up = t < .3 ? 12 + Math.sin(t / .3 * Math.PI / 2) * 34 : 46 * (1 - ((t - .3) / .7) ** 2);
@@ -207,24 +183,39 @@ export class View {
     const m = G.mimi, p = G.pos(m), ghost = G.caught?.t >= SCARE, blink = !G.caught && G.safe > .5 && Math.floor((2.2 - G.safe) * 6) % 3 === 2; // blink: back with a new life, slowly, while she is safe
     if (!ghost && !blink) cast(p.x, p.y, 32);
     if (!blink) add(G.caught ? G.h : p.y + (this.act?.dir.n === 'down' && !this.act.back ? 1.005 : .02), () => this.mimi(b, put, m, p, now));
-    list.sort((a, c) => a[0] - c[0]);
-    const rings = this.fx.some(f => f.k === 'catch'); // then all that stands on the floor is drawn by itself first, to know what is in front of a ring
-    if (rings) {
-      const o = this.top ||= document.createElement('canvas'); o.width = this.vw; o.height = this.vh;
-      g.clearRect(0, 0, this.vw, this.vh); list.forEach(l => l[1]()); o.getContext('2d').drawImage(this.low, 0, 0);
-    }
     put(this.bg, 0, 0);
     for (const p of L.pieces) if (p.kind === 'puddle') put(glint(Math.floor(now * 1.5 + p.x + p.y * 2) % 4), X(p.x), Y(p.y));
     if (G.fires.length) { // the stones lie on the floor, under everything else, and only inside the room
       g.save(); g.beginPath(); g.rect(X(0), Y(0), G.w * T, G.h * T); g.clip(); for (const f of G.fires) put(stones(), X(f.x) + 16 - RING.w, Y(f.y) + 18 - RING.h); g.restore();
     }
     g.globalAlpha = DIM; g.drawImage(this.dim, T, T, G.w * T, G.h * T, T, T, G.w * T, G.h * T); g.globalAlpha = 1; // only on the floor, never on the walls
-    if (rings) put(this.top, 0, 0); else list.forEach(l => l[1]());
+    this.pops(g);
+    list.sort((a, c) => a[0] - c[0]).forEach(l => l[1]());
     for (const f of this.fx) {
       if (f.k === 'bit') { b(f.x - 1, f.y - 1, 5, 5, LINE); b(f.x, f.y, 3, 3, f.c); }
       if (f.k === 'ring') { const r = 16 + f.t / f.life * 70; for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283; b(X(p.x) + 16 + Math.cos(a) * r, Y(p.y) + 16 + Math.sin(a) * r * .85, 4, 4, i % 2 ? '#fff' : '#aeaab4'); } }
     }
     this.show();
+  }
+  // A ring opens on the floor where Mimi has just caught something, with a sparkle in the middle and tiny glints round it. It lies under all that stands there, and never on the walls.
+  // Its pixels are half as large as those of the art, or its line would be too bold
+  pops(g) {
+    const ring = this.fx.filter(f => f.k === 'catch' && f.t >= 0); if (!ring.length) return;
+    g.save(); g.beginPath(); g.rect(X(0), Y(0), this.game.w * T, this.game.h * T); g.clip();
+    for (const f of ring) {
+      const t = f.t / f.life, x = Math.round(X(f.x)) + T / 2, y = Math.round(Y(f.y)) + T / 2, far = Math.round(16 + 13 * (1 - (1 - t) ** 2));
+      const all = (a, b) => { for (const [i, j] of [[a, b], [b, a]]) for (const p of [i, -1 - i]) for (const q of [j, -1 - j]) g.rect(x + p, y + q, 1, 1); }; // the same pixel in all eight directions, counted from the middle
+      g.fillStyle = POP[f.kind][f.hue] || POP[f.kind][0]; g.globalAlpha = .7 * (1 - t ** 3); g.beginPath();
+      for (let a = 0, b; (b = Math.round(Math.sqrt(far ** 2 - (a + .5) ** 2) - .5)) >= a; a++) all(a, b);
+      for (let i = 0, n = Math.ceil(4 * (1 - t)), a = Math.round((far + 3) * Math.SQRT1_2); i < n; i++) all(a + i, a + i); // glints: short lines that shrink into dots
+      g.fill();
+      if (f.t < FLASH) continue;
+      const size = 14 * (1 - ((f.t - FLASH) / (POPS - FLASH)) ** 1.3); // the sparkle, a star with four points: at its largest at once, then smaller and smaller until it is gone
+      g.globalAlpha = .85; g.beginPath();
+      for (let a = 0; a < size; a++) for (let b = 0; b <= a; b++) if (Math.sqrt(a + .5) + Math.sqrt(b + .5) <= Math.sqrt(size) + .1) all(a, b);
+      g.fill();
+    }
+    g.restore();
   }
   // A campfire: burning, only embers, or catching again just before it burns. Under a box there is nothing to see but the stones and the smoke.
   fire(put, f, now) {
