@@ -650,7 +650,7 @@ test('every kind of catch has a sound of its own, and a catch says which kind it
     const g = empty(); g.critters.push(Object.assign(g.actor(4, 4, kind), { rest: 9 })); g.contacts();
     assert.equal(g.events.find(e => e.type === 'pounce').kind, kind);
   }
-  // and its colour, for the ring that opens round it
+  // and what it looked like, for the picture that shrinks away
   const g = empty(); prey(g, 'pigeon', 4, 4, { hue: 2, flip: true }); g.contacts();
   const pounce = g.events.find(e => e.type === 'pounce'); assert.equal(pounce.hue, 2); assert.equal(pounce.flip, true);
   const f = { x: 4, y: 4, kind: 'bell', hue: 1 }; g.treats.push(f); g.eat(f);
