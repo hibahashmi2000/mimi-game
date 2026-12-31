@@ -55,6 +55,7 @@ function room(g, L) {
   for (const p of L.pieces) if (['vent', 'wet', 'arrow'].includes(PIECES[p.kind].rule)) lay(g, L, p);
 }
 
+const GLIDE = 9; // how closely the camera keeps up with Mimi: higher is closer
 const STIR = 4; // seconds from one shake of a box with a catch under it to the next
 const shout = () => memo('shout', () => { const r = new Pix(4, 9); r.art(0, 0, ['.##.', '#ww#', '#ww#', '#ww#', '#ww#', '#ww#', '.##.', '#ww#', '.##.'], { '#': INK, w: UI.name }); return big(r); }); // the ! over such a box
 const GLYPH = { '!': [2, 2, 2, 0, 2], '?': [7, 1, 3, 0, 2] };
@@ -75,8 +76,29 @@ export class View {
   }
   room(L) { this.vw = this.low.width = this.dim.width = (wide(L) + 2) * T; this.vh = this.low.height = this.dim.height = (tall(L) + 2) * T; this.g.imageSmoothingEnabled = false; this.crop = this.part || [0, 0, this.vw, this.vh]; this.size(this.n); }
   // Draw at a whole-number scale, then let the browser shrink it, so every pixel comes out the same size.
-  size(n) { this.n = n; const [, , w, h] = this.crop; if (this.out.width !== w * n) { this.out.width = w * n; this.out.height = h * n; } this.og = this.out.getContext('2d'); this.og.imageSmoothingEnabled = false; }
-  start(game) { this.game = game; this.fx = []; this.room(game.level); this.bg = document.createElement('canvas'); this.bg.width = this.vw; this.bg.height = this.vh; room(this.bg.getContext('2d'), game.level); this.still = document.createElement('canvas'); this.still.width = this.vw; this.still.height = this.vh; shades(this.still.getContext('2d'), game.level); this.blocks = look(game.level); }
+  size(n) { this.n = n; this.win = null; const [, , w, h] = this.crop; if (this.out.width !== w * n) { this.out.width = w * n; this.out.height = h * n; } this.og = this.out.getContext('2d'); this.og.imageSmoothingEnabled = false; }
+  // Or show the room through a window smaller than the room, with a camera on Mimi. w, h: the window in screen pixels. k: how many of those one pixel of the room takes
+  window(w, h, k) { this.win = { w, h, k }; if (this.out.width !== w || this.out.height !== h) { this.out.width = w; this.out.height = h; } this.og = this.out.getContext('2d'); }
+  // Mimi stays in the middle, but the camera never looks past the room's walls. So it stands still while she is near a wall and moves with her through the middle. With dt it glides there
+  follow(dt) {
+    const { w, h, k } = this.win, p = this.game.pos(this.game.mimi), at = (v, all, part) => Math.max(0, Math.min(all - part, v - part / 2));
+    const to = { x: at(X(p.x) + T / 2, this.vw, w / k), y: at(Y(p.y) + T / 2, this.vh, h / k) }, f = this.cam && dt !== undefined ? 1 - Math.exp(-dt * GLIDE) : 1;
+    this.cam = f === 1 ? to : { x: this.cam.x + (to.x - this.cam.x) * f, y: this.cam.y + (to.y - this.cam.y) * f };
+  }
+  show() {
+    if (!this.win) return this.og.drawImage(this.low, ...this.crop, 0, 0, this.out.width, this.out.height);
+    if (!this.cam) this.follow();
+    const { w, h, k } = this.win, g = this.og, W = Math.round(this.vw * k), H = Math.round(this.vh * k), off = (v, all, part) => -Math.max(0, Math.min(all - part, Math.round(v * k))); // whole screen pixels, or the art would shimmer as the camera moves
+    let from = this.low;
+    if (k * 2 % 1) { // the art's pixels don't fill whole screen pixels: enlarge them first, then shrink that softly, so that all lines stay about equally thick
+      const n = Math.ceil(k) + 1, b = from = this.big ||= document.createElement('canvas');
+      if (b.width !== this.vw * n || b.height !== this.vh * n) { b.width = this.vw * n; b.height = this.vh * n; }
+      const q = b.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(this.low, 0, 0, b.width, b.height);
+    }
+    g.imageSmoothingEnabled = from !== this.low; g.drawImage(from, off(this.cam.x, W, w), off(this.cam.y, H, h), W, H);
+    const l = Math.max(1, Math.round(2 * k)); g.fillStyle = INK; for (const q of [[0, 0, w, l], [0, h - l, w, l], [0, 0, l, h], [w - l, 0, l, h]]) g.fillRect(...q); // the line round the walls, also where the room goes on
+  }
+  start(game) { this.game = game; this.cam = null; this.fx = []; this.room(game.level); this.bg = document.createElement('canvas'); this.bg.width = this.vw; this.bg.height = this.vh; room(this.bg.getContext('2d'), game.level); this.still = document.createElement('canvas'); this.still.width = this.vw; this.still.height = this.vh; shades(this.still.getContext('2d'), game.level); this.blocks = look(game.level); }
   event(e) {
     if (e.type === 'home') e.boxes.forEach((q, i) => this.fx.push({ k: 'home', x: q.x, y: q.y, t: -.02 * i, life: .22 }));
     if (['burst', 'rip', 'smash', 'scratch', 'blast'].includes(e.type)) for (const q of e.boxes) for (let i = 0; i < (e.type === 'scratch' ? 3 : 7); i++) this.bit(q.x, q.y, [C.card[0], C.card[1], C.tape[0]][i % 3]);
@@ -88,6 +110,7 @@ export class View {
   }
   bit(x, y, c) { const a = Math.random() * 7; this.fx.push({ k: 'bit', x: X(x) + 16, y: Y(y) + 14, vx: Math.cos(a) * 66, vy: Math.sin(a) * 50 - 40, c, t: 0, life: .5 + Math.random() * .3 }); }
   tick(dt) {
+    if (this.win) this.follow(dt);
     for (const f of this.game?.fires || []) if (Math.random() < dt * (f.state === 'burn' ? 3 : f.t < .8 ? 14 : 0)) this.spark(f.x, f.y);
     for (const f of this.fx) { f.t += dt; if (f.k === 'bit') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 210 * dt; } } this.fx = this.fx.filter(f => f.t < f.life);
   }
@@ -155,7 +178,7 @@ export class View {
       if (f.k === 'bit') { b(f.x - 1, f.y - 1, 5, 5, LINE); b(f.x, f.y, 3, 3, f.c); }
       if (f.k === 'ring') { const r = 16 + f.t / f.life * 70; for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283; b(X(p.x) + 16 + Math.cos(a) * r, Y(p.y) + 16 + Math.sin(a) * r * .85, 4, 4, i % 2 ? '#fff' : '#aeaab4'); } }
     }
-    this.og.drawImage(this.low, ...this.crop, 0, 0, this.out.width, this.out.height);
+    this.show();
   }
   // A campfire: burning, only embers, or catching again just before it burns. Under a box there is nothing to see but the stones and the smoke.
   fire(put, f, now) {

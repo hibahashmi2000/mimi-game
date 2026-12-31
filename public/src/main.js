@@ -196,18 +196,27 @@ function set(k, v) { save[k] = v; turn(k, v); $(k).replaceChildren(icon(k === 'm
 function flip(k) { set(k, !save[k]); store(); play({ type: 'tick' }); }
 for (const k of ['music', 'sound']) { $(k).addEventListener('mousedown', e => e.preventDefault()); $(k).addEventListener('click', () => flip(k)); }
 
+const ZOOM = 1.15, WHOLE = 15; // a room with more than WHOLE tiles in a row or a column is this much larger than its window, and a camera follows Mimi. Smaller ones are shown whole
 function fit() {
   if ($('stage').hidden) return;
-  const seen = id => ($(id).hidden ? 0 : $(id).offsetHeight + 8), dpr = devicePixelRatio || 1;
+  const main = $('stage').parentElement, css = e => getComputedStyle(e), px = parseFloat, dpr = devicePixelRatio || 1;
   $('game').style.width = $('game').style.height = '0'; // measure without the board, which could widen a phone's page
   $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = '';
-  const side = matchMedia('(max-height:480px) and (orientation:landscape)').matches; // panels sit beside the board
-  const { clientWidth, clientHeight } = document.documentElement, rim = parseFloat(getComputedStyle($('stage').parentElement).paddingLeft) * 2;
-  const k = Math.max(.5, Math.min((clientWidth - (side ? 376 : rim)) / view.vw, (clientHeight - (side ? rim : rim + seen('hud') + seen('tray') + seen('touch'))) / view.vh));
-  const even = Math.floor(k * dpr * 2 + .02) / 2 / dpr, s = even / k > .85 ? even : k; // the art's pixels are two wide, so in half steps each fills whole screen pixels and all lines are equally thick. Worth a slightly smaller room
-  view.size(Math.ceil(s * dpr));
-  $('game').style.width = view.vw * s + 'px'; $('game').style.height = view.vh * s + 'px'; $('game').style.imageRendering = 'auto';
-  if (!side) $('hud').style.maxWidth = $('tray').style.maxWidth = $('touch').style.maxWidth = Math.max(matchMedia('(max-width:620px)').matches ? 296 : 464, view.vw * s) + 'px'; // as wide as the room, but never too narrow for what the bar over it holds
+  const side = matchMedia('(max-height:480px) and (orientation:landscape)').matches, slim = !side && matchMedia('(max-width:620px)').matches; // side: panels sit beside the board
+  const { clientWidth, clientHeight } = document.documentElement;
+  const wide = () => clientWidth - (side ? 2 * ($('hud').offsetWidth + px(css($('hud')).right) + 4) : 2 * px(css(main).paddingLeft));
+  const high = () => clientHeight - 2 * px(css(main).paddingTop) - (side ? 0 : ['hud', 'tray', 'touch'].reduce((n, id) => n + ($(id).hidden ? 0 : $(id).offsetHeight + px(css($(id)).marginTop) + px(css($(id)).marginBottom)), 0));
+  main.classList.toggle('tall', slim); // a row more over the room, if even a square room as wide as the phone leaves space for it. So it is the same in every room
+  if (slim && high() < wide()) main.classList.remove('tall');
+  const k = Math.max(.4, Math.min(wide() / view.vw, high() / view.vh));
+  const { level } = game, zoom = level.w > WHOLE || level.h > WHOLE, z = k * dpr * (zoom ? ZOOM : 1); // screen pixels for one pixel of the room
+  const even = (zoom ? Math.round : Math.floor)(z * 2) / 2, near = Math.abs(even / z - 1) < .07 ? even : z; // the art's pixels fill whole screen pixels at even, so take that if it is about the same
+  const w = Math.floor(view.vw * (zoom ? k * dpr : near)), h = Math.floor(view.vh * (zoom ? k * dpr : near)); // the window has the room's shape, and is as large as fits
+  view.window(w, h, zoom ? near : w / view.vw);
+  $('game').style.width = w / dpr + 'px'; $('game').style.height = h / dpr + 'px';
+  if (side) return;
+  const least = (id, n) => { $(id).style.maxWidth = Math.max(n, w / dpr) + 'px'; }; // as wide as the room, but never too narrow for what they hold
+  least('hud', slim ? 330 : 464); least('tray', slim ? 330 : 464); least('touch', slim ? 350 : 464);
 }
 addEventListener('resize', fit);
 
