@@ -107,11 +107,12 @@ A swish and catnip work on every dog that is above ground. All dogs are up and m
 
 The rooms use the first five breeds so far.
 
-There are five places with two rooms each. The first room of a place brings one new dog, alone. The second adds one more dog.
+There are five places with two rooms each. The first room of a place brings one new dog, alone. The second adds one more dog, or two in Kitchen 2.
+Party 2 is hidden from the game for now (`hidden` in `levels.js`), so players see nine rooms.
 
 | Rooms | Dogs in the first | Dogs in the second |
 |---|---|---|
-| Kitchen | bulldog | 2 bulldogs |
+| Kitchen | bulldog | 3 bulldogs |
 | Living room | puppy | 2 puppies |
 | Bedroom | dachshund | 2 dachshunds |
 | Garden | shepherd | shepherd, bulldog |
@@ -146,8 +147,8 @@ Changes stay in the browser and don't touch the game. *Copy changes* gives the c
 
 All of it is set in `public/src/levels.js`:
 
-- **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchens have two waves, every other room three. Kitchen 1 has fish twice, first orange, then red.
-- **From room to room**, there is more prey, and each new place has harder kinds. How fast each kind is stays the same everywhere (`PACE`).
+- **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchens have two waves, every other room three. Both kitchens have fish twice: first orange, then red in Kitchen 1 and violet in Kitchen 2.
+- **From room to room**, there is more prey (the kitchens have none, only fish), and each new place has harder kinds. How fast each kind is stays the same everywhere (`PACE`).
 - **From place to place**, there is a new dog (`DOGS`).
 
 ## Stars

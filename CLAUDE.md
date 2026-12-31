@@ -23,8 +23,8 @@ See README.md for controls and what each file does.
   Order, easiest first (`KINDS` in `levels.js`): bagged fish, bell ball, wind-up chick, pigeon, frog, laser dot, mouse.
   Each is as hard as one of the fruits in Bad Ice Cream: fish and bell balls lie still (bananas, lemons), the chick is the strawberry, pigeon the pineapple,
   frog the kiwi, laser dot the cherry, mouse the pear. The mouse comes last because it can't be caught by chasing alone.
-  At most three kinds a room, so no room gets too long. Kitchen 1 is the exception, by the user's own layout: two waves of fish, first orange, then red, and nothing that moves.
-  Later rooms swap easy kinds for harder ones: chicks come in Kitchen 2, pigeons in the
+  At most three kinds a room, so no room gets too long. The kitchens are the exception, by the user's own layouts: two waves of fish each, first orange, then red (Kitchen 1) or violet (Kitchen 2), and nothing that moves.
+  Later rooms swap easy kinds for harder ones: chicks and pigeons come in the
   living room, laser dots and mice in the bedroom, frogs in the garden, and the party rooms have the three hardest.
 - Eleven breeds, each after one enemy of Bad Ice Cream, from the user's own table (`DOGS` in `levels.js`, one brain each in `game.js`).
   Speeds are shares of Mimi's, who runs at 5 tiles a second (`MIMI`).
@@ -36,14 +36,17 @@ See README.md for controls and what each file does.
   - Jack Russell (jumping ball tower): hops at 0.65, and tunnels under boxes at 0.7 when shut off.
 - Only the first five breeds are in the rooms so far; the user will redo the rooms. `?dogs=pug,terrier` in the address puts any breeds in every room, to try them out.
 - Ten rooms, two for each place. As in Bad Ice Cream, a new dog comes alone, and the next room has one dog more.
-  At most two dogs a room.
+  At most two dogs a room, except Kitchen 2, where the user put three bulldogs. That makes it harder than the living rooms after it.
+- Party 2 is hidden for now, by the user, so players see nine rooms.
 - Every room before the party rooms is kept open, with at most 11 blocks, so there is space for long rows of boxes and they are what stops the dogs.
   They start with a few boxes already standing there (`o` in the map) in place of furniture, never right above a block, which would hide them. They are ordinary boxes: Mimi can take them back, and dogs treat them like any other.
   The party rooms are fuller and start without boxes. The tests check this.
 - Kitchen 1 is the user's own layout from the studio, 16 x 16: a ring of boxes along the wall and four corners of boxes round the table. It has 78 boxes, but Mimi does not start shut in.
-- Bedroom 2 and Garden 2 are packed with boxes, after the ice-filled levels of Bad Ice Cream: Mimi starts shut in and has to clear her way.
+- Kitchen 2 is the user's own layout too, 16 x 16 and packed with boxes. Mimi starts in a short lane of her own, each bulldog is shut in another, and fish lie in single gaps. No dog there gets through boxes: they come out only where Mimi clears a way.
+  It is not the same on the left and the right, and has boxes right above the table.
+- Bedroom 2 and Garden 2 are packed with boxes too, after the ice-filled levels of Bad Ice Cream: Mimi starts shut in and has to clear her way.
   Each is the second room of its place, so a new dog is met in an open room first. The dachshunds dig straight for her, and the shepherd smashes its way to her.
-  Pack a room only if it has a dog that gets through boxes, or no dog will reach her.
+  Pack a room only if it has a dog that gets through boxes, or no dog will reach her (Kitchen 2 is the user's exception).
 - Set pieces follow those of Bad Ice Cream, sizes included, from the user's own table (`PIECES` in `levels.js`, the table is in README.md). The user plans each room, and its size, later.
   - Blockers (`block`) can't be broken by anyone. They must look as heavy as bricks: a wicker hamper, cubby shelf, pouffe and scratching post were turned down as too light.
     Every 1x1 blocker fills its tile edge to edge, so a few along the edge of a room look like an even wall.
@@ -208,13 +211,13 @@ See README.md for controls and what each file does.
 
 - A room is 13 x 11 tiles of 32 px unless the user gives it another size (`SIZE` in `levels.js`: 7 to 16 both ways), plus a one-tile wall ring.
   Its size is the size of its map. Never use `W` and `H` for a room's edges, only `w` and `h` of the level or game, and number tiles with `ROW`. Rooms are text maps in `public/src/levels.js`.
-- Blocks and critters fill one tile; items sit inside it. Block layouts, boxes and fish are left-right symmetrical.
+- Blocks and critters fill one tile; items sit inside it. Block layouts, boxes and fish are left-right symmetrical, except in Kitchen 2.
 - The sizes of set pieces are in `PIECES`: table, fountain and bed 4 x 4, couch 4 x 2, cat tree 2 x 3, well and washing machine 2 x 2. A piece with an even width in an odd room, or the other way round, stands half a tile off the middle, and that counts as centred.
   A room can have none, one or several, of any kind and in any setting. Never write code that counts on exactly one, or on a kind going with a setting.
 - Dogs are drawn bulkier than Mimi.
 - A dog's collar is only as wide as its neck, never a band across the whole chest: 7 pixels for the bulldog, 5 for the others from the front (from the side 7 for the shepherd and pug too).
 - Rooms with a bulldog need blocks on the outer edge, or its squares go round the edge for ever and never through the middle. The tests check this.
-  Only in Kitchen 1, by the user's own layout, the bulldog keeps to the lane round the outside until Mimi's boxes turn it.
+  Only in Kitchen 1, by the user's own layout, the bulldog keeps to the lane round the outside until Mimi's boxes turn it. Kitchen 2 has no such blocks either, but its bulldogs start shut in.
 - No dead ends: every tile Mimi can walk on needs at least two such neighbours, or a dog can trap her. Arrow tiles must never carry her somewhere she can't get away from. The tests check this.
 
 ## Code notes

@@ -4,8 +4,8 @@
 //   o  a cardboard box that is there from the start, just like one Mimi laid down
 //   any other character: a set piece, by its key in PIECES. A large one is written on every tile it covers.
 // Difficulty comes from two sides. Inside a room, each wave holds one kind of catch and starts when the last is cleared.
-// Kinds come in the order of KINDS, easiest first, at most three a room (Kitchen 1 has fish twice, in two colours). From room to room there is more prey, and harder kinds.
-// The dogs do it by breed: each place has two rooms, the first with one new dog, the second with one dog more.
+// Kinds come in the order of KINDS, easiest first, at most three a room (the kitchens have fish twice, in two colours). From room to room there is more prey, and harder kinds.
+// The dogs do it by breed: each place has two rooms, the first with one new dog, the second with one dog more (Kitchen 2 with two more).
 // max: critters out at once. par: seconds for the speed star.
 // at: on a wave, the tiles its catches start on, as [x, y]. They are all there when the wave starts. Without it, still catches fill every f,
 // and n of a moving kind turn up at random places, at most max at once. Rooms are easiest to lay out in the level studio, studio.html.
@@ -94,19 +94,24 @@ export const ROOMS = [
           'oooooooooooooooo'] },
   { name: 'Kitchen 2', theme: 'kitchen', max: 3, par: 65,
     waves: [
-      { kind: 'fish' },
-      { kind: 'chick', n: 4 }],
-    map: ['1    ###    1',
-          '             ',
-          ' ff  TTTT ff ',
-          '     TTTT    ',
-          '#    TTTT   #',
-          '     TTTT    ',
-          ' f         f ',
-          '  oo  f  oo  ',
-          '#  f     f  #',
-          '      o      ',
-          'f   # M #   f'] },
+      { kind: 'fish', colour: 'orange' },
+      { kind: 'fish', colour: 'violet', at: [[1, 2], [6, 2], [10, 2], [1, 4], [14, 7], [14, 9], [3, 13], [4, 13], [7, 13], [8, 13]] }],
+    map: ['foooooooooooooof',
+          'oooooooooooooooo',
+          'o1oooo  M  ooooo',
+          'o oooooooooooooo',
+          'o ooooooooooofoo',
+          'oooooooooooooooo',
+          'ooooooTTTToooooo',
+          'ooooooTTTToooo1o',
+          'ooooooTTTToooo o',
+          'oofoooTTTToooo o',
+          'oooooooooooooooo',
+          'oooooooooooooooo',
+          'oooooooooooooofo',
+          'ooo1     ooooooo',
+          'oooooooooooooooo',
+          'fooooooofooooooo'] },
   { name: 'Living room 1', theme: 'living', max: 3, par: 75,
     waves: [
       { kind: 'bell' },
@@ -219,7 +224,7 @@ export const ROOMS = [
           ' #         # ',
           ' ## ## ## ## ',
           '      M      '] },
-  { name: 'Party 2', theme: 'party', max: 5, par: 135,
+  { name: 'Party 2', theme: 'party', max: 5, par: 135, hidden: true,
     waves: [
       { kind: 'frog', n: 4 },
       { kind: 'dot', n: 4 },
@@ -301,8 +306,8 @@ export function build(r) {
   return L;
 }
 export const LEVELS = ROOMS.map(build), SAMPLES = SHOWROOM.map(build);
-// The same room with other dogs, to try a breed out: they start where its own dogs do, then on the other side of the room.
+// The same room with other dogs, to try a breed out: they start where its own dogs do, then on the other side of the room, if there is open floor there.
 export const swapDogs = (L, kinds) => {
-  const spots = L.dogs.flatMap(([, x, y]) => [[x, y], [L.w - 1 - x, y]]).filter(([x, y], i, l) => l.findIndex(q => q[0] === x && q[1] === y) === i);
+  const spots = L.dogs.flatMap(([, x, y]) => [[x, y], [L.w - 1 - x, y]]).filter(([x, y], i, l) => (' f'.includes(L.map[y][x]) || BREED[L.map[y][x]]) && l.findIndex(q => q[0] === x && q[1] === y) === i);
   return { ...L, dogs: kinds.map((kind, i) => [kind, ...spots[i % spots.length]]) };
 };
