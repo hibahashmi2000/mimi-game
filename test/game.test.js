@@ -383,6 +383,16 @@ test('mice cannot get past boxes, even when scared', () => {
   assert.ok(balked);
 });
 
+test('laying a row and taking it back say where Mimi does it and which way, and neither holds her up', () => {
+  const { right, left } = DIRS, g = empty(3, 5); g.mimi.dir = right; g.events = [];
+  g.update(1 / 60, { dirs: [], box: true });
+  const first = g.events.find(e => e.type === 'lay'); assert.deepEqual([first.n, first.from, first.dir], [1, { x: 3, y: 5 }, right]);
+  g.lay = null; g.update(1 / 60, { dirs: [left] }); assert.equal(g.mimi.mv, left); // she walks off in the very next moment
+  const h = empty(3, 5); put(h, [4, 5], [5, 5]); h.events = [];
+  h.update(1 / 60, { dirs: [right], box: true });
+  const back = h.events.find(e => e.type === 'wind'); assert.deepEqual([back.from, back.dir], [{ x: 3, y: 5 }, right]);
+  assert.ok(!h.boxes.length); assert.equal(h.mimi.mv, right);
+});
 test('a wind-up chick keeps to its line, turns only when something is in the way, and never notices Mimi', () => {
   const trail = near => { const g = empty(...near), c = prey(g, 'chick', 2, 5, { rest: 0, dir: right }); put(g, [9, 5]); g.contacts = () => {}; const t = []; for (let i = 0; i < 1500; i++) { g.stepCritter(c, 1 / 60); t.push([c.x, c.y].join()); assert.ok(!g.box(c.x, c.y)); } return t; };
   const far = trail([12, 10]);
