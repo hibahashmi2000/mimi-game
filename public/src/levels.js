@@ -32,7 +32,7 @@ export const DOGS = {
   dachshund: { key: '3', brain: 'barge', speed: .6, tear: 1.5, digs: 3 },
   shepherd: { key: '4', brain: 'chase', speed: .7, tear: 1, tears: 'around', pause: 1 },
   collie: { key: '5', brain: 'barge', speed: .85, tear: 1.5, tears: 'row', pause: .5 },
-  beagle: { key: '8', brain: 'moods', speed: .6, chase: .9, mood: 6 }, // mood: how long it wanders, and then how long it chases
+  beagle: { key: '8', brain: 'moods', speed: .6, chase: .9, mood: 6, howl: .6 }, // mood: how long it wanders, and then how long it chases, howl: how long it stops to howl before a chase
   greyhound: { key: '9', brain: 'spot', speed: .7, charge: 1.5, alert: .4, pause: .45 },
   poodle: { key: 'a', brain: 'leap', speed: .5, jump: 1.25 },
   // down: digging in, up: the warning before it comes out, again: until it can dig once more, sat: Mimi still for this long is found right where she is

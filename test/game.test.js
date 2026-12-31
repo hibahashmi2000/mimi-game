@@ -320,13 +320,23 @@ test('pug, dalmatian, shepherd and terrier take a shortest open way round, witho
   }
 });
 
-test('the beagle wanders, then chases with its tail up, over and over', () => {
-  const [g, d] = pen('beagle', 0, 0, { x: 12, y: 10 }), { mood } = DOGS.beagle, log = [];
-  paws(g, d, mood * 4 - .5, () => log.push(d.chasing));
-  for (const [t, on] of [[1, false], [mood - .1, false], [mood + .1, true], [2 * mood - .1, true], [2 * mood + .1, false], [3 * mood + .1, true]]) assert.equal(log[Math.round(t * 60)], on, `${t} s`);
-  assert.equal(g.events.filter(e => e.type === 'scent').length, 2);
+test('the beagle wanders, howls, then chases, over and over', () => {
+  const { mood, howl, speed, chase: fast } = DOGS.beagle, tile = 1 / (speed * MIMI) + .05;
+  const [g, d] = pen('beagle', 0, 0, { x: 12, y: 10 }), log = []; let at = '';
+  paws(g, d, 30, () => { // each stretch of the same mood, and how long it lasts
+    const now = d.alert > 0 ? 'howl' : d.chasing ? 'chase' : 'wander';
+    if (now !== at) log.push([at = now, 0]);
+    log.at(-1)[1] += 1 / 60;
+    if (now === 'howl') assert.ok(!d.mv && Number.isInteger(d.x) && Number.isInteger(d.y)); // it stands still, never between two tiles
+  });
+  assert.deepEqual(log.slice(0, 6).map(([k]) => k), ['wander', 'howl', 'chase', 'wander', 'howl', 'chase']);
+  for (const [k, s] of log.slice(0, 5)) { const [min, max] = { wander: [mood, mood + tile], howl: [howl, howl], chase: [mood, mood] }[k]; assert.ok(s > min - .05 && s < max + .05, `${k} for ${s} s`); }
+  assert.equal(g.events.filter(e => e.type === 'scent').length, log.filter(([k]) => k === 'howl').length);
   const [h, e] = pen('beagle', 0, 0, { x: 12, y: 10 }); e.chasing = true;
-  assert.ok(chase(h, e) < 22 / (DOGS.beagle.chase * MIMI) + .1);
+  assert.ok(chase(h, e) < 22 / (fast * MIMI) + .1);
+  const [q, b] = board('beagle', ['Do........M', 'o..........']), moods = new Set(); // shut in, it still goes from one to the other
+  for (let i = 0; i < 900; i++) { q.stepDog(b, 1 / 60); moods.add(b.alert > 0 ? 'howl' : b.chasing); }
+  assert.equal(moods.size, 3);
 });
 
 test('one tap lays a row of boxes up to the first thing in the way, and another takes it back', () => {

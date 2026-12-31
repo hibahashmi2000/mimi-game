@@ -23,7 +23,7 @@ const DOG = {
   dachshund: ['Dachshund', 'Goes straight for Mimi and digs through boxes, one in 1.5 seconds.'],
   shepherd: ['Shepherd', 'Chases Mimi. When boxes shut it off, it growls for a second and smashes all those around it.'],
   collie: ['Collie', 'Goes straight for Mimi, fast, and destroys a whole row of boxes at once after 1.5 seconds.'],
-  beagle: ['Beagle', 'Wanders for 6 seconds, then chases Mimi for 6 seconds. Boxes stop it.'],
+  beagle: ['Beagle', 'Wanders with its nose down for 6 seconds, howls, then chases Mimi for 6 seconds. Boxes stop it.'],
   greyhound: ['Greyhound', 'Wanders until it sees Mimi in a clear line, then charges faster than she runs. Boxes stop it.'],
   poodle: ['Poodle', 'Chases Mimi and jumps over single boxes. Two in a row stop it.'],
   terrier: ['Terrier', 'Chases Mimi, and tunnels under boxes when it is shut off.'],

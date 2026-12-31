@@ -308,7 +308,7 @@ export class Game {
     if (d.alert > 0) { d.alert -= dt; return; }
     if (d.pause > 0) { d.pause -= dt; return; }
     d.again = Math.max(0, d.again - dt);
-    if (B.mood && (d.mood += dt) >= B.mood) { d.mood = 0; d.chasing = !d.chasing; if (d.chasing) this.emit('scent'); }
+    if (B.mood && (d.mood += dt) >= B.mood && d.chasing) { d.mood = 0; d.chasing = false; } // a chase begins in its brain (moods), on a whole tile
     this.move(d, dt, MIMI * (d.charging ? B.charge : d.hop ? B.jump : d.chasing ? B.chase : B.speed), () => {
       if (d.hop) { // in the air over a box: on to where it lands
         const x = d.hop.x - d.x, y = d.hop.y - d.y;
@@ -384,8 +384,13 @@ export class Game {
   }
   // Dachshund, collie: straight for Mimi, as if there were no boxes. Of two ways just as short they take the clear one.
   barge(d, o, B, ways) { return this.toward(d, [...o, ...ways.filter(v => !o.includes(v))], this.ahead()); }
-  // Beagle: wanders for a while, then picks up the scent and chases for as long.
-  moods(d, o, B, ways) { return d.chasing ? this.chase(d, o, B, ways) : this.amble(d, o); }
+  // Beagle: wanders for a while with its nose down, then picks up the scent, stops to howl, and chases for as long.
+  moods(d, o, B, ways) {
+    if (d.chasing) return this.chase(d, o, B, ways);
+    if (d.mood < B.mood) return this.amble(d, o);
+    d.mood = 0; d.chasing = true; d.alert = B.howl; this.emit('scent');
+    return null;
+  }
   // Greyhound: wanders like the puppy until it sees Mimi down a clear line, then charges until something is in the way, wherever she has gone.
   // The impact stops it for a moment, and it walks on a tile before it looks for her again.
   spot(d, o, B) {
