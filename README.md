@@ -187,7 +187,9 @@ The fonts are Darumadrop One (the name on the title screen, and "select level") 
 
 ## Live site
 
-https://mimi-game-alpha.vercel.app
+https://mimimayhem.vercel.app
+
+The first address, https://mimi-game-alpha.vercel.app, still works. Stars and studio plans are saved in the browser for each address separately.
 
 Vercel deploys every push to `main` automatically, with no build step: it serves `public/`.
 Other branches get their own preview link, so test features there before merging to `main`.
