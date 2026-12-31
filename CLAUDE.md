@@ -186,6 +186,7 @@ See README.md for controls and what each file does.
 - Of two buttons side by side, the main one is on the right (Next level, Try again, Next).
 - Buttons in one list or row are all the same size. The main one differs by colour only.
 - Mimi's simple face at both ends of the chosen line marks buttons in the pause menu only. Other buttons brighten on hover, and get a ring once the keyboard is used.
+- The same face is the game's icon in the browser tab (`tabIcon` in `tiles.js`), the user's choice. It is drawn in code like all other art, so there is no icon file.
 - How to play is a square card, the words (left-aligned) above the picture, on every screen size. No pictures of keys.
   Keep it simple: only moving, the swish, boxes, avoiding dogs and catching all prey, each in one or two short sentences. Each step (`LESSONS` in
   `lessons.js`) has a moving scene played by the real rules, and the tests check that it shows what its words promise.
