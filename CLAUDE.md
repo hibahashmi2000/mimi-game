@@ -164,12 +164,12 @@ See README.md for controls and what each file does.
   - On phones and tablets the name stands above her head, and nothing covers her or the box. The buttons stand below, on the floor. On a landscape phone she is on the left, and the name above the buttons on the right, or she would be tiny.
   - Play and How to play are framed buttons with words: icons in their place were tried and turned down. Only the music and sound switches are plain icons.
   - Her head sways very slightly and the tip of her tail moves. With less motion she holds still.
-- Pause is a small panel with a plain list.
+- Pause is a small panel with a plain list. Its spacing too is the user's own, from the design canvas.
 - The panels after a room, won or lost, look the same and stay short: Mimi's face under the title (happy if it was won, one tear if it was lost), stars if it was won, total score and best score in two rows, two buttons. No explaining text.
   Their spacing is the user's own, set by hand on a design canvas (`--pad`, `--side`, `--gap`, `--mid` in `style.css`): change it only when asked. Won and lost share it. On a lower screen the spaces shrink together, so the panel always fits (`--less`).
   On an upright phone the two buttons stand one above the other, the main one on top. On a phone held sideways a won level shows only the stars, without Mimi's face, to save height; a lost one keeps the face.
   The title is "Level cleared!", the user's words, as the menu says "select level".
-- Of two buttons side by side, the main one is on the right (Next room, Try again, Next).
+- Of two buttons side by side, the main one is on the right (Next level, Try again, Next).
 - Buttons in one list or row are all the same size. The main one differs by colour only.
 - Mimi's simple face at both ends of the chosen line marks buttons in the pause menu only. Other buttons brighten on hover, and get a ring once the keyboard is used.
 - How to play is a square card, the words (left-aligned) above the picture, on every screen size. No pictures of keys.
