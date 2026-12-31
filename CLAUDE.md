@@ -143,8 +143,16 @@ See README.md for controls and what each file does.
   Both have a single weight, so nothing is bold: a word that must stand out gets the interface's brown (`--key`). Dekko is thin and small, so `size-adjust` in `style.css` shows it larger than its font-size says, and a thin line round its letters makes all of it a bit heavier (`--heft`), never the name on the title screen.
   Dekko's digits differ in width, so the score and the clock give each digit a cell (`digits` in `main.js`).
   The title of every panel (Paused, won, lost, each How to play step) is in capitals; buttons and other text are not. The level menu is no panel: its "select level" is written like the game's name, smaller.
-- No frame round the room: its own walls are its edge. Only the bars above and below it, the menus and the buttons have frames, and the bars are exactly as wide as the room, unless a narrow room leaves too little space for what they hold.
-- The bar under the room shows one picture for each wave and nothing else, no numbers and no count of catches: in the middle of the bar, in colour once the wave has started, a faint solid outline until then. Fish and bell balls have the colour of their wave there (the first one if they are mixed). The wave being played has a glossy blue frame round its picture, as high as the bar, and a matching rounded arrow that floats above the bar, over the room's bottom wall and never over its floor (`mark` and `point` in `tiles.js`), after a picture the user gave. A small flat triangle inside the bar was tried first.
+- No frame round the room: its own walls are its edge. Only the bar below it, the menus and the buttons have frames. The hearts, score, clock and icons over the room lie straight on the paw prints, without a frame (they had one before).
+  This bar and the one below are exactly as wide as the room, unless a narrow room leaves too little space for what they hold.
+- The screen round a room is the user's own layout, drawn screen by screen. Keep its order, sizes and gaps (`#hud`, `#tray`, `#touch` in `style.css`; `fit` in `main.js` counts their margins):
+  - Desktop: one row over the room, 10 px above it; the bar 16 px below it; at least 20 px round everything.
+  - Tall portrait phone (`.tall`): the icons in a row of their own at the top right, below them hearts and score on the left and the clock on the right; the bar 15 px below the room, the buttons 35 px below that.
+  - Shorter portrait phone, as with the browser's own bars showing: one row, and the buttons 20 px below the bar. `fit` picks between the two by the space there is, never by the room, so that it stays the same from room to room.
+  - Landscape phone: hearts and icons at the top right, clock and score below them, the waves at the top left.
+  - The pad is on the right and the two buttons on the left, Box first on a portrait phone, Swish first on a landscape one.
+  - On screens smaller than the ones the user drew, gaps and buttons shrink so that nothing overlaps or leaves the screen.
+- The bar under the room shows one picture for each wave and nothing else, no numbers and no count of catches: in the middle of the bar, in colour once the wave has started, a faint solid outline until then. Fish and bell balls have the colour of their wave there (the first one if they are mixed). The wave being played has a glossy blue frame round its picture, as high as the bar, and a matching rounded arrow that floats above the bar, in the gap below the room, never over its floor (`mark` and `point` in `tiles.js`), after a picture the user gave. A small flat triangle inside the bar was tried first.
 - No captions or messages over a room while it is played, and no "+5" when Mimi catches something: points show only in the score in the corner.
 - Title screen, then the level menu ("select level"), then the room: separate screens. The level menu is small, plain numbered tiles, five a row, with the stars outside, below each tile: no names, no pictures. A locked one shows only a padlock.
 - The level menu is still in the title's room, looking down at its floor (the user's own idea; a framed card on paw prints was used before). No card or frame: the title, tiles, stars and Back lie straight on the floor.
@@ -184,7 +192,7 @@ See README.md for controls and what each file does.
 - A box lands with a soft thump, each one of a row a little higher, folds up with a quick flap, and rips like cardboard when a dog breaks it.
 - Catches and finds are the clearest sounds and the music stays under them. Jingles wait until the last catch has rung.
 - Menu buttons tick when chosen, never on hover. The music is silent in the pause menu, on the panels after a room and while a lost life plays out.
-- Music and sounds have a switch each: beside the pause button in the bar over the room, where they also work while the game is paused, and in the corner of the menus. Like the pause button they are plain icons, without a button's frame. `M` and `N` always work.
+- Music and sounds have a switch each: beside the pause button over the room, where they also work while the game is paused, and in the corner of the menus. Like the pause button they are plain icons, without a button's frame. `M` and `N` always work.
 
 ## Grid rules
 
