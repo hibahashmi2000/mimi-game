@@ -6,13 +6,13 @@ import { LESSONS, Lesson } from '../public/src/lessons.js';
 import { upgrade, isOpen } from '../public/src/save.js';
 import { TUNES, band, chord } from '../public/src/music.js';
 import { CATCH } from '../public/src/audio.js';
-import { open, close, text, read, put as place, find, layers, take, shift, resize, renew, move, click, settle, isLarge, flip, PLACES, blank, number, pack, unpack } from '../public/src/draft.js';
+import { open, close, text, read, put as place, find, layers, take, shift, resize, renew, move, click, called, isLarge, flip, PLACES, blank, number, pack, unpack } from '../public/src/draft.js';
 import { score, check, threat } from '../public/src/rules.js';
 
 const { up, down, left, right } = DIRS;
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 // A plain room of the usual size to try the rules in, so that a new layout of the game's own rooms never breaks a test of the rules
-const PLAIN = { name: 'Kitchen 1', theme: 'kitchen', max: 2, par: 60, waves: [{ kind: 'fish' }, { kind: 'chick', n: 3 }],
+const PLAIN = { name: 'Level 1', theme: 'kitchen', max: 2, par: 60, waves: [{ kind: 'fish' }, { kind: 'chick', n: 3 }],
   map: ['ff    1    ff',
         'f o##   ##o f',
         ' o   TTTT  o ',
@@ -25,9 +25,9 @@ const PLAIN = { name: 'Kitchen 1', theme: 'kitchen', max: 2, par: 60, waves: [{ 
         'fff   f   fff',
         '    # M #    '] }, HALL = build(PLAIN);
 // The rules that the user's own layouts break on purpose, in the words of the check
-const BROKEN = { 'Kitchen 1': ['with a new kind each time', 'may circle it for ever', 'very small'],
-  'Kitchen 2': ['with a new kind each time', 'none will reach Mimi', 'left and the right', 'hides what lies here', '3 dogs', 'may circle it for ever', 'very small'],
-  'Room 3, kitchen': ['with a new kind each time', 'hides what lies here', 'less than 6 steps', '4 dogs'] };
+const BROKEN = { 'Level 1': ['with a new kind each time', 'may circle it for ever', 'very small'],
+  'Level 2': ['with a new kind each time', 'none will reach Mimi', 'left and the right', 'hides what lies here', '3 dogs', 'may circle it for ever', 'very small'],
+  'Level 3': ['with a new kind each time', 'hides what lies here', 'less than 6 steps', '4 dogs'] };
 const breaks = (L, words) => !!BROKEN[L.name]?.includes(words);
 const quiet = (L = HALL) => { const g = new Game(0, rng(7), L); g.dogs = []; g.critters = []; g.treats = []; g.boxes = []; g.spawnIn = g.bowlIn = 1e9; return g; };
 const walk = (g, path) => { for (const v of path) { const m = g.mimi, to = [m.x + v.x, m.y + v.y]; for (let i = 0; i < 60 && (m.x !== to[0] || m.y !== to[1] || m.mv); i++) g.update(1 / 60, { dirs: m.mv ? [] : [v] }); } };
@@ -120,9 +120,9 @@ test('the boxes a room starts with stand there from the first moment, and one ta
   assert.equal(g.boxes.length, was - 2); assert.ok(!g.box(4, 7) && !g.box(3, 7));
 });
 
-test('Kitchen 2, Bedroom 2 and Garden 2 are packed with boxes: Mimi starts shut in, and one tap opens a way out', () => {
-  assert.deepEqual(LEVELS.filter(packed).map(L => L.name), ['Kitchen 2', 'Bedroom 2', 'Garden 2']);
-  LEVELS.forEach((L, i) => { if (!packed(L)) return; const lane = L.name === 'Kitchen 2' ? [left, right] : []; // there she has a short lane to herself
+test('levels 2, 6 and 8 are packed with boxes: Mimi starts shut in, and one tap opens a way out', () => {
+  assert.deepEqual(LEVELS.filter(packed).map(L => L.name), ['Level 2', 'Level 6', 'Level 8']);
+  LEVELS.forEach((L, i) => { if (!packed(L)) return; const lane = L.name === 'Level 2' ? [left, right] : []; // there she has a short lane to herself
     const ways = g => Object.values(DIRS).filter(v => g.clear(g.mimi.x + v.x, g.mimi.y + v.y)), fresh = () => { const g = new Game(i, rng(7)); g.dogs = []; g.critters = []; g.spawnIn = 1e9; return g; };
     for (const v of [up, left, right]) { if (lane.includes(v)) continue;
       const g = fresh(); assert.deepEqual(new Set(ways(g)), new Set(lane), `${L.name} lets Mimi out`);
@@ -266,7 +266,7 @@ test('the bulldog turns right, and only when something is in the way, and takes 
   assert.deepEqual(turns(g, seen).slice(0, 5).map(t => t.slice(0, 2)), [[3, 10], [0, 10], [0, 0], [12, 0], [12, 10]]); // clockwise
 });
 
-// But not in Kitchen 1: the user laid it out so that the bulldog keeps to the lane round the outside. In a packed room they are shut in until Mimi clears a way
+// But not in level 1: the user laid it out so that the bulldog keeps to the lane round the outside. In a packed room they are shut in until Mimi clears a way
 test('bulldogs get into the middle of their rooms instead of circling the edge', () => {
   LEVELS.forEach(L => { if (!packed(L) && !breaks(L, 'may circle it for ever')) L.dogs.filter(([k]) => k === 'bulldog').forEach(([, x, y]) => {
     const g = quiet(L); g.boxes = L.boxes.map(([x, y]) => ({ x, y, at: 0 }));
@@ -885,7 +885,7 @@ test('in the studio a tile holds one piece, and nothing covers Mimi or a large p
 test('the difficulty score rises with every catch and dog, and with harder ones', () => {
   LEVELS.forEach(L => { const s = score(L); assert.ok(s.total >= 1 && s.total <= 100 && s.total === s.parts.catches + s.parts.dogs + s.parts.layout, L.name); });
   assert.ok(score(LEVELS[9]).total > score(LEVELS[0]).total * 2 - 10);
-  for (let i = 0; i < 8; i++) if (LEVELS[i].name !== 'Kitchen 2') assert.ok(score(LEVELS[i + 2]).total >= score(LEVELS[i]).total, `${LEVELS[i + 2].name} is easier than ${LEVELS[i].name}`); // the user made Kitchen 2 harder than Living room 2, with three bulldogs
+  for (let i = 0; i < 8; i++) if (LEVELS[i].name !== 'Level 2') assert.ok(score(LEVELS[i + 2]).total >= score(LEVELS[i]).total, `${LEVELS[i + 2].name} is easier than ${LEVELS[i].name}`); // the user made level 2 harder than level 4, with three bulldogs
   const L = HALL, wave = (kind, n) => score({ ...L, waves: [{ kind, n }] }).parts.catches, dogs = (...l) => score({ ...L, dogs: l.map((k, i) => [k, i, 0]) }).parts.dogs;
   assert.ok(wave('mouse', 4) > wave('mouse', 2)); KINDS.slice(1).forEach((k, i) => assert.ok(wave(k, 20) > wave(KINDS[i], 20), k));
   assert.ok(dogs('pug', 'pug') > dogs('pug') && dogs('dalmatian') > dogs('pug') && dogs('pug') > dogs('puppy') && !dogs());
@@ -980,16 +980,16 @@ test('large pieces are placed, mirrored, swapped, moved and taken away in the st
   assert.deepEqual(['arrowLeft', 'arrowRight', 'arrowUp', 'log'].map(flip), ['arrowRight', 'arrowLeft', 'arrowUp', 'log']);
 });
 
-test('another setting changes how a room looks and sounds and what it is called, and nothing else', () => {
+test('another setting changes how a room looks and sounds, and nothing else, not even its name', () => {
   assert.deepEqual(new Set(Object.keys(PLACES)), new Set(LEVELS.map(L => L.theme)));
   for (const theme of Object.keys(PLACES)) {
-    const d = open(ROOMS[0]); settle(d, theme, ROOMS[0], 0); const { theme: t, name, ...rest } = close(d), { theme: _, name: was, ...same } = ROOMS[0];
-    assert.equal(t, theme); assert.deepEqual(rest, same); assert.equal(name === was, theme === 'kitchen');
+    const d = open(ROOMS[0]); d.theme = theme; const { theme: t, ...rest } = close(d), { theme: _, ...same } = ROOMS[0];
+    assert.equal(t, theme); assert.deepEqual(rest, same);
     assert.equal(score(build(close(d))).total, score(LEVELS[0]).total); assert.ok(TUNES[theme]);
   }
 });
 
-// Kitchen 2 and a room with a pair, as the studio kept them when boxes were yarn and set pieces were 3 x 3
+// The second room, with a pair in it, as the studio kept them when boxes were yarn and set pieces were 3 x 3
 const YARN = `Changed rooms from the level studio, for ROOMS in public/src/levels.js:
 
   { name: 'Room 2, garden', theme: 'garden', max: 3, par: 65,
@@ -1009,7 +1009,7 @@ const YARN = `Changed rooms from the level studio, for ROOMS in public/src/level
           'f   # M #   f'] },
 `;
 test('a room planned with yarn and small set pieces is carried over, pasted or kept in the browser', () => {
-  const [[i, d], ...more] = read(YARN), L = build(close(d)); assert.deepEqual([i, more.length, d.name], [1, 0, 'Room 2, garden']);
+  const [[i, d], ...more] = read(YARN), L = build(close(d)); assert.deepEqual([i, more.length, d.name], [1, 0, 'Level 2']);
   assert.deepEqual(d.pieces.map(p => [p.kind, p.x, p.y]).sort(), [['couch', 0, 3], ['couch', 9, 3], ['table', 5, 3]]);
   assert.deepEqual([L.boxes.length, L.dogs.length, L.waves.map(w => w.n)], [5, 2, [11, 2]]); assert.match(d.news, /couch 4 × 2.*to hide in/);
   const kept = { name: 'Living room 1', theme: 'living', max: 3, par: 75, bowl: false, nip: false, mimi: [6, 10], blocks: [], yarn: [[1, 1], [8, 5]], boxes: [], dogs: [['pug', 0, 0]], waves: [{ kind: 'bell', at: [[4, 5]] }] };
@@ -1024,7 +1024,7 @@ test('a room planned with yarn and small set pieces is carried over, pasted or k
 test('what the studio copies out can be pasted back in, and any other text is refused', () => {
   const all = ROOMS.map(r => open(r)); place(all[3], 'arrowLeft', 5, 6); place(all[3], 'vent', 6, 6); all[3].waves[1] = { kind: 'chick', at: [[2, 6]] };
   assert.deepEqual(read(`Some words\n\n${all.map(text).join('\n')}\n`).map(([i, d]) => [i, close(d)]), all.map((d, i) => [i, close(d)]));
-  for (const no of ['', 'hello', '{ name: 1 }', text(open(PLAIN)).replace('Kitchen 1', 'Attic'), text(open(PLAIN)).replace("'ff ", "'f "), text(open(PLAIN)).replace('TTTT', 'TTT '), text(open(PLAIN)).replace(' M ', '   '), 'alert(1)']) assert.throws(() => read(no), no);
+  for (const no of ['', 'hello', '{ name: 1 }', text(open(PLAIN)).replace('Level 1', 'Attic'), text(open(PLAIN)).replace("'ff ", "'f "), text(open(PLAIN)).replace('TTTT', 'TTT '), text(open(PLAIN)).replace(' M ', '   '), 'alert(1)']) assert.throws(() => read(no), no);
 });
 
 test('a room can be an even number of tiles wide, and it makes no difference in how many steps it gets there', () => {
@@ -1039,25 +1039,38 @@ test('a room can be an even number of tiles wide, and it makes no difference in 
 test('the studio can add rooms: a new one is empty, comes after those of the game, and is copied and pasted like any other', () => {
   const n = ROOMS.length;
   for (const theme of Object.keys(PLACES)) {
-    const d = blank(theme, n), L = build(close(d)); assert.deepEqual([d.name, L.theme, L.w, L.h], [`Room ${n + 1}, ${PLACES[theme].toLowerCase()}`, theme, W, H]);
+    const d = blank(theme, n), L = build(close(d)); assert.deepEqual([d.name, L.theme, L.w, L.h], [`Level ${n + 1}`, theme, W, H]);
     assert.deepEqual(check(L).filter(f => f.bad).map(f => f.text), ['There is nothing to catch yet.']); assert.deepEqual(read(text(d)), [[n, d]]);
     place(d, 'catch', 3, 3); assert.ok(!check(build(close(d))).some(f => f.bad)); new Game(n, Math.random, build(close(d)));
   }
   const all = [...ROOMS.map(r => open(r)), blank('garden', n), blank('party', n + 1)]; all.splice(n, 1); number(all);
-  assert.deepEqual(all.map(d => d.name), [...ROOMS.map(r => r.name), `Room ${n + 1}, party`]); // it is called by its new place
+  assert.deepEqual(all.map(d => d.name), [...ROOMS.map(r => r.name), `Level ${n + 1}`]); // it is called by its new place
   assert.deepEqual(read([blank('garden', n), open(ROOMS[1])].map(text).join('\n')).map(([i]) => i), [1, n]);
 });
 
 test('the browser keeps new and changed rooms only, and a plan is still there when its room comes into the game or leaves it', () => {
   const n = ROOMS.length, fine = d => { build(close(d)); }, kept = all => JSON.parse(JSON.stringify(pack(all))), names = all => all.map(d => d.name);
   const all = ROOMS.map(r => open(r)); assert.deepEqual(pack(all), {}); assert.deepEqual(unpack({}, fine), all);
-  settle(all[1], 'garden', ROOMS[1], 1); all.push(blank('garden', n), blank('party', n + 1));
+  all[1].theme = 'garden'; all.push(blank('garden', n), blank('party', n + 1));
   assert.deepEqual(Object.keys(kept(all)), [ROOMS[1].name, ...names(all).slice(n)]); assert.deepEqual(unpack(kept(all), fine), all);
   assert.deepEqual(unpack({ [all[n].name]: { pieces: 1 } }, fine), ROOMS.map(r => open(r)), 'a damaged one is dropped');
   const gone = unpack({ 'Attic 1': { ...blank('living', 0), name: 'Attic 1' } }, fine); // no longer in the game
-  assert.deepEqual([gone.length, gone[n].name], [n + 1, `Room ${n + 1}, living room`]); assert.match(gone[n].news, /^This was Attic 1/);
+  assert.deepEqual([gone.length, gone[n].name], [n + 1, `Level ${n + 1}`]); assert.match(gone[n].news, /^This was Attic 1/);
   ROOMS.push(close(all[n])); // now Claude puts the first new one into the game
   try { const now = unpack(kept(all), fine); assert.deepEqual(names(now), names(all)); assert.equal(now.length, n + 2); } finally { ROOMS.pop(); }
+});
+
+test('a room is called by its place, and plans and texts from when it was called by its setting still find it', () => {
+  assert.deepEqual(ROOMS.map(r => r.name), ROOMS.map((_, i) => called(i)));
+  const n = ROOMS.length, fine = d => { build(close(d)); }, former = ['Kitchen 1', 'Kitchen 2', 'Living room 1', 'Living room 2', 'Bedroom 1', 'Bedroom 2', 'Garden 1', 'Garden 2', 'Party 1', 'Party 2'];
+  const plan = i => { const d = open(ROOMS[i]); d.par = 90 + i; return d; };
+  for (const names of [former, former.map((_, i) => `Room ${i + 1}, garden`)]) { // the second as they were once their setting had changed
+    const kept = Object.fromEntries(former.map((key, i) => [key, { ...plan(i), name: names[i] }])); kept[`Room ${n + 1}, party`] = { ...blank('party', n), name: `Room ${n + 1}, party` };
+    const got = unpack(kept, fine); assert.deepEqual(got, [...former.map((_, i) => plan(i)), blank('party', n)]); assert.ok(got.every(d => !d.news)); // all there, each in its place
+    assert.deepEqual(unpack(JSON.parse(JSON.stringify(pack(got))), fine), got);
+    assert.deepEqual(read(Object.values(kept).map(text).join('\n')), got.map((d, i) => [i, d]));
+  }
+  assert.deepEqual(pack(unpack({ 'Living room 1': { ...open(ROOMS[2]), name: 'Room 3, kitchen' } }, fine)), {}); // a plan that is in the game by now is no longer a change
 });
 
 test('a hidden room keeps its place and its stars, and the next one opens after the last room that is shown', () => {

@@ -23,7 +23,7 @@ See README.md for controls and what each file does.
   Order, easiest first (`KINDS` in `levels.js`): bagged fish, bell ball, wind-up chick, pigeon, frog, laser dot, mouse.
   Each is as hard as one of the fruits in Bad Ice Cream: fish and bell balls lie still (bananas, lemons), the chick is the strawberry, pigeon the pineapple,
   frog the kiwi, laser dot the cherry, mouse the pear. The mouse comes last because it can't be caught by chasing alone.
-  At most three kinds a room, so no room gets too long. The kitchens are the exception, by the user's own layouts: two waves each of the same kind in two colours, and nothing that moves. Fish, first orange, then red (Kitchen 1) or violet (Kitchen 2), and bell balls, first blue, then purple (Room 3).
+  At most three kinds a room, so no room gets too long. The kitchens are the exception, by the user's own layouts: two waves each of the same kind in two colours, and nothing that moves. Fish, first orange, then red (level 1) or violet (level 2), and bell balls, first blue, then purple (level 3).
   Later rooms swap easy kinds for harder ones: chicks and pigeons come in the
   living room, laser dots and mice in the bedroom, frogs in the garden, and the party rooms have the three hardest.
 - Eleven breeds, each after one enemy of Bad Ice Cream, from the user's own table (`DOGS` in `levels.js`, one brain each in `game.js`).
@@ -35,20 +35,20 @@ See README.md for controls and what each file does.
   - Poodle (duck): 0.5, and jumps single boxes at 1.25.
   - Jack Russell (jumping ball tower): hops at 0.65, and tunnels under boxes at 0.7 when shut off.
 - Only the first five breeds are in the rooms so far; the user will redo the rooms. `?dogs=pug,terrier` in the address puts any breeds in every room, to try them out.
-- Ten rooms: three kitchens, one living room (still called Living room 2), and two each for the bedroom, garden and party. As in Bad Ice Cream, a new dog comes alone, and the next room has one dog more.
-  At most two dogs a room, except where the user chose more: three bulldogs in Kitchen 2, four puppies in Room 3. That makes both harder than Living room 2 after them.
-- Party 2 is hidden for now, by the user, so players see nine rooms.
+- Ten rooms, called "Level 1" to "Level 10" by their place in `ROOMS`, never by their setting, which can change (the user's own wish; they were "Kitchen 1" and so on before). For now levels 1 to 3 are kitchens, 4 is a living room, 5 and 6 bedrooms, 7 and 8 gardens, 9 and 10 party rooms. As in Bad Ice Cream, a new dog comes alone, and the next room has one dog more.
+  At most two dogs a room, except where the user chose more: three bulldogs in level 2, four puppies in level 3. That makes both harder than level 4 after them.
+- Level 10 is hidden for now, by the user, so players see nine rooms.
 - Every room before the party rooms is kept open, with at most 11 blocks, so there is space for long rows of boxes and they are what stops the dogs.
   They start with a few boxes already standing there (`o` in the map) in place of furniture, never right above a block, which would hide them. They are ordinary boxes: Mimi can take them back, and dogs treat them like any other.
   The party rooms are fuller and start without boxes. The tests check this.
-- Kitchen 1 is the user's own layout from the studio, 16 x 16: a ring of boxes along the wall and four corners of boxes round the table. It has 78 boxes, but Mimi does not start shut in.
-- Kitchen 2 is the user's own layout too, 16 x 16 and packed with boxes. Mimi starts in a short lane of her own, each bulldog is shut in another, and fish lie in single gaps. No dog there gets through boxes: they come out only where Mimi clears a way.
+- Level 1 is the user's own layout from the studio, 16 x 16: a ring of boxes along the wall and four corners of boxes round the table. It has 78 boxes, but Mimi does not start shut in.
+- Level 2 is the user's own layout too, 16 x 16 and packed with boxes. Mimi starts in a short lane of her own, each bulldog is shut in another, and fish lie in single gaps. No dog there gets through boxes: they come out only where Mimi clears a way.
   It is not the same on the left and the right, and has boxes right above the table.
-- Room 3 ("Room 3, kitchen" in `ROOMS`) is the user's own layout, 14 x 13, and took the place of Living room 1: a ring of boxes along the wall, single boxes round the table, and a puppy in each corner.
+- Level 3 is the user's own layout, 14 x 13, and took the place of a living room: a ring of boxes along the wall, single boxes round the table, and a puppy in each corner.
   One puppy starts 3 steps from Mimi, but she starts in a gap between two boxes and it runs past the end of it. Two balls of the second wave lie right above the table, half behind its chairs.
-- Bedroom 2 and Garden 2 are packed with boxes too, after the ice-filled levels of Bad Ice Cream: Mimi starts shut in and has to clear her way.
-  Each is the second room of its place, so a new dog is met in an open room first. The dachshunds dig straight for her, and the shepherd smashes its way to her.
-  Pack a room only if it has a dog that gets through boxes, or no dog will reach her (Kitchen 2 is the user's exception).
+- Levels 6 and 8 are packed with boxes too, after the ice-filled levels of Bad Ice Cream: Mimi starts shut in and has to clear her way.
+  Each comes second with its dog, so a new dog is met in an open room first. The dachshunds dig straight for her, and the shepherd smashes its way to her.
+  Pack a room only if it has a dog that gets through boxes, or no dog will reach her (level 2 is the user's exception).
 - Set pieces follow those of Bad Ice Cream, sizes included, from the user's own table (`PIECES` in `levels.js`, the table is in README.md). The user plans each room, and its size, later.
   - Blockers (`block`) can't be broken by anyone. They must look as heavy as bricks: a wicker hamper, cubby shelf, pouffe and scratching post were turned down as too light.
     Every 1x1 blocker fills its tile edge to edge, so a few along the edge of a room look like an even wall.
@@ -63,14 +63,14 @@ See README.md for controls and what each file does.
   It waits there, laser dot included, until Mimi or a dog has got rid of the box. No moving catch starts under a box Mimi laid. Fish and bell balls of a later wave can: their places are fixed.
 - The old cardboard box that Mimi could hide in was removed: a box always means "blocks the way".
 - A room's dogs are there from the start and stay the same through all its waves. They belong to the room, never to a wave: nothing about them can be set for one wave, and in the studio a catch that is put on a dog's tile shares it.
-- No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi (at least 6 steps, but not in Room 3), and none may reach her in the first 2 s if she sits still. None of them rests between chases.
+- No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi (at least 6 steps, but not in level 3), and none may reach her in the first 2 s if she sits still. None of them rests between chases.
 - Waves go from easy to hard, and there is more prey from room to room. The tests check this.
 - Every kind of catch has one pace and one behaviour in all rooms (`PACE` in `levels.js`). Never make the same kind faster or sharper in later rooms.
   The same goes for dogs. A room differs only in which pieces it has, how many, and where they start.
 - Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor
   (a food bowl), never loose fish. The treats are goldfish in knotted plastic bags of water, one bag filling one tile,
   and never on a tile right above a block, which would hide the fish. The fish are orange, red and white, or violet (black was too dull).
-  In Room 3 and the living room striped bell balls take their place: yellow with blue, pink or purple, a bit smaller than a tile, hollow, after the cat toy in the user's picture:
+  In levels 3 and 4 striped bell balls take their place: yellow with blue, pink or purple, a bit smaller than a tile, hollow, after the cat toy in the user's picture:
   dark slots cut along the stripes, with a glint of the bell in one of them. One bell in the middle of one round slot looks like an eye.
   A wave of fish or bell balls has one colour if the user chose one (`colour` on the wave, from `COLOURS` in `levels.js`). Otherwise the three are mixed, the same on the left as on the right.
 - Style: cosy cottage pixel art, as in the user's reference pictures (laid dining table, wooden furniture,
@@ -132,15 +132,15 @@ See README.md for controls and what each file does.
 - `/studio.html`: the user lays out rooms there, sees how hard they are, and pastes the copied text into the chat. Put that text into `ROOMS` as it is, then change the tests and
   these notes where the new layout breaks an old rule: the user's layout wins, but say which rule it broke.
 - It never offers speeds or behaviour, only which pieces there are and where they start. Rooms are chosen in a dropdown, not tabs, as there will be more of them. Nothing in it may assume ten rooms.
-- A room's setting (`theme`, a dropdown in the studio: a row of pictures was tried and turned down) is its floor, walls, blocks and music, always all four together. A room whose setting no longer fits its name is called "Room 1, garden"; players never see the name.
+- A room's setting (`theme`, a dropdown in the studio: a row of pictures was tried and turned down) is its floor, walls, blocks and music, always all four together. It has nothing to do with the room's name. Players never see the name.
 - The Select tool is the one that is on at first: a click only selects a piece, a second click goes on to what else is on that tile, and dragging or the arrow keys move that one piece, also with the mirror on. Every other tool puts pieces down or takes them away.
 - A tile holds one piece, but a catch can share it with a box or a dog (`layers` in `draft.js`). In Edit a small picture in the corner of the tile shows it. On the map a tile has one character, so such a wave lists its places in `at`.
 - Placed catches (`at` on a wave) are all there when the wave starts. Rooms the user has not laid out yet still have moving catches at random places (`n`, `max`).
 - It must always show what the game has. Its lists of pieces and dogs come from `PIECES` and `DOGS`, its pictures from the game's own art. Whoever adds or changes a piece, dog or catch also gives it its words
   in `studio.js`, and adds what it means for Mimi to the score and the check in `rules.js`.
-- The user can add rooms there. New ones come after those of the game, start empty, and are called by their place ("Room 11, garden"). The copied text says which are new: put them at the end of `ROOMS`, under that name, so that the studio finds the user's plan for them again (`unpack` in `draft.js`).
+- The user can add rooms there. New ones come after those of the game, start empty, and are called by their place ("Level 11"). The copied text says which are new: put them at the end of `ROOMS`, under that name, so that the studio finds the user's plan for them again (`unpack` in `draft.js`). Plans and copied texts from before may still have the old names: `FORMER` and `placeOf` there find their place.
   Only new rooms can be removed. Stars are saved by a room's place in `ROOMS`, so never take a room out of the list or put one in between without carrying the stars over in `save.js`.
-- To take a room out of the game for a while, set `hidden: true` on it ("Show in the game" in the studio). It stays in `ROOMS` and the studio. In the game the levels after it move up, without a gap in the numbers (`LIST` in `main.js`). At least one room must be shown.
+- To take a room out of the game for a while, set `hidden: true` on it ("Show in the game" in the studio). It stays in `ROOMS` and the studio. In the game the levels after it move up, without a gap in the numbers (`LIST` in `main.js`), but the names stay with the place: with level 4 hidden, "Level 5" is the player's level 4. The studio says so ("as level 4"). At least one room must be shown.
 - The user's plans are kept in their browser (`mimi-studio`), for one address only. If the format of a room changes, `renew` in `draft.js` must carry old plans over, and say in `news` what changed in them. Never let a plan be dropped or changed silently.
 - The difficulty score (`score` in `rules.js`) is an estimate by plain arithmetic, no simulation. When it feels wrong to the user in play, change `WEIGHTS`, nothing else.
 
@@ -213,13 +213,13 @@ See README.md for controls and what each file does.
 
 - A room is 13 x 11 tiles of 32 px unless the user gives it another size (`SIZE` in `levels.js`: 7 to 16 both ways), plus a one-tile wall ring.
   Its size is the size of its map. Never use `W` and `H` for a room's edges, only `w` and `h` of the level or game, and number tiles with `ROW`. Rooms are text maps in `public/src/levels.js`.
-- Blocks and critters fill one tile; items sit inside it. Block layouts, boxes and fish are left-right symmetrical, except in Kitchen 2.
+- Blocks and critters fill one tile; items sit inside it. Block layouts, boxes and fish are left-right symmetrical, except in level 2.
 - The sizes of set pieces are in `PIECES`: table, fountain and bed 4 x 4, couch 4 x 2, cat tree 2 x 3, well and washing machine 2 x 2. A piece with an even width in an odd room, or the other way round, stands half a tile off the middle, and that counts as centred.
   A room can have none, one or several, of any kind and in any setting. Never write code that counts on exactly one, or on a kind going with a setting.
 - Dogs are drawn bulkier than Mimi.
 - A dog's collar is only as wide as its neck, never a band across the whole chest: 7 pixels for the bulldog, 5 for the others from the front (from the side 7 for the shepherd and pug too).
 - Rooms with a bulldog need blocks on the outer edge, or its squares go round the edge for ever and never through the middle. The tests check this.
-  Only in Kitchen 1, by the user's own layout, the bulldog keeps to the lane round the outside until Mimi's boxes turn it. Kitchen 2 has no such blocks either, but its bulldogs start shut in.
+  Only in level 1, by the user's own layout, the bulldog keeps to the lane round the outside until Mimi's boxes turn it. Level 2 has no such blocks either, but its bulldogs start shut in.
 - No dead ends: every tile Mimi can walk on needs at least two such neighbours, or a dog can trap her. Arrow tiles must never carry her somewhere she can't get away from. The tests check this.
 
 ## Code notes

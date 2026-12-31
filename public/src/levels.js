@@ -5,7 +5,7 @@
 //   any other character: a set piece, by its key in PIECES. A large one is written on every tile it covers.
 // Difficulty comes from two sides. Inside a room, each wave holds one kind of catch and starts when the last is cleared.
 // Kinds come in the order of KINDS, easiest first, at most three a room (the kitchens have fish or bell balls twice, in two colours). From room to room there is more prey, and harder kinds.
-// The dogs do it by breed: every two rooms bring a new one, first alone and then with one dog more. Kitchen 2 and Room 3 have more, by the user's own layouts.
+// The dogs do it by breed: every two rooms bring a new one, first alone and then with one dog more. Levels 2 and 3 have more, by the user's own layouts.
 // max: critters out at once. par: seconds for the speed star.
 // at: on a wave, the tiles its catches start on, as [x, y]. They are all there when the wave starts. Without it, still catches fill every f,
 // and n of a moving kind turn up at random places, at most max at once. Rooms are easiest to lay out in the level studio, studio.html.
@@ -71,8 +71,9 @@ export const PACE = {
   dot: { rest: 2.4 }, // cherry. rest: how long it holds still
   mouse: { speed: 1.9, sense: 3.1 }, // pear. This is its walk: it always runs exactly as fast as Mimi, so only a box or a corner stops it
 };
+// A room is called by its place in this list, never by its setting, which can change.
 export const ROOMS = [
-  { name: 'Kitchen 1', theme: 'kitchen', max: 2, par: 60,
+  { name: 'Level 1', theme: 'kitchen', max: 2, par: 60,
     waves: [
       { kind: 'fish', colour: 'orange' },
       { kind: 'fish', colour: 'red', at: [[7, 3], [8, 3], [3, 7], [12, 7], [3, 8], [12, 8], [7, 12], [8, 12]] }],
@@ -92,7 +93,7 @@ export const ROOMS = [
           'of            fo',
           'off          ffo',
           'oooooooooooooooo'] },
-  { name: 'Kitchen 2', theme: 'kitchen', max: 3, par: 65,
+  { name: 'Level 2', theme: 'kitchen', max: 3, par: 65,
     waves: [
       { kind: 'fish', colour: 'orange' },
       { kind: 'fish', colour: 'violet', at: [[1, 2], [6, 2], [10, 2], [1, 4], [14, 7], [14, 9], [3, 13], [4, 13], [7, 13], [8, 13]] }],
@@ -112,7 +113,7 @@ export const ROOMS = [
           'ooo1     ooooooo',
           'oooooooooooooooo',
           'fooooooofooooooo'] },
-  { name: 'Room 3, kitchen', theme: 'kitchen', max: 3, par: 75,
+  { name: 'Level 3', theme: 'kitchen', max: 3, par: 75,
     waves: [
       { kind: 'bell', colour: 'blue' },
       { kind: 'bell', colour: 'purple', at: [[6, 1], [7, 1], [1, 3], [3, 3], [6, 3], [7, 3], [10, 3], [12, 3], [1, 5], [3, 5], [10, 5], [12, 5], [1, 7], [3, 7], [10, 7], [12, 7], [1, 9], [3, 9], [6, 9], [7, 9], [10, 9], [12, 9], [6, 11], [7, 11]] }],
@@ -129,7 +130,7 @@ export const ROOMS = [
           'o o o ff o o o',
           'o2          2o',
           'oooooooooooooo'] },
-  { name: 'Living room 2', theme: 'living', max: 3, par: 80,
+  { name: 'Level 4', theme: 'living', max: 3, par: 80,
     waves: [
       { kind: 'bell' },
       { kind: 'chick', n: 3 },
@@ -145,7 +146,7 @@ export const ROOMS = [
           '             ',
           ' ##f     f## ',
           'f     M     f'] },
-  { name: 'Bedroom 1', theme: 'bedroom', max: 4, par: 100,
+  { name: 'Level 5', theme: 'bedroom', max: 4, par: 100,
     waves: [
       { kind: 'fish' },
       { kind: 'dot', n: 4 },
@@ -161,7 +162,7 @@ export const ROOMS = [
           ' oo f   f oo ',
           'ff         ff',
           '      M      '] },
-  { name: 'Bedroom 2', theme: 'bedroom', max: 4, par: 105,
+  { name: 'Level 6', theme: 'bedroom', max: 4, par: 105,
     waves: [
       { kind: 'fish' },
       { kind: 'dot', n: 5 },
@@ -177,7 +178,7 @@ export const ROOMS = [
           'f oo ofo oo f',
           'ooo #ooo# ooo',
           ' f   oMo   f '] },
-  { name: 'Garden 1', theme: 'garden', max: 4, par: 110,
+  { name: 'Level 7', theme: 'garden', max: 4, par: 110,
     waves: [
       { kind: 'pigeon', n: 3 },
       { kind: 'frog', n: 3 },
@@ -193,7 +194,7 @@ export const ROOMS = [
           '             ',
           '  ##o   o##  ',
           '      M      '] },
-  { name: 'Garden 2', theme: 'garden', max: 4, par: 115,
+  { name: 'Level 8', theme: 'garden', max: 4, par: 115,
     waves: [
       { kind: 'pigeon', n: 4 },
       { kind: 'frog', n: 3 },
@@ -209,7 +210,7 @@ export const ROOMS = [
           'ooo oo oo ooo',
           ' oo#ooooo#oo ',
           '     oMo     '] },
-  { name: 'Party 1', theme: 'party', max: 5, par: 125,
+  { name: 'Level 9', theme: 'party', max: 5, par: 125,
     waves: [
       { kind: 'frog', n: 4 },
       { kind: 'dot', n: 4 },
@@ -225,7 +226,7 @@ export const ROOMS = [
           ' #         # ',
           ' ## ## ## ## ',
           '      M      '] },
-  { name: 'Party 2', theme: 'party', max: 5, par: 135, hidden: true,
+  { name: 'Level 10', theme: 'party', max: 5, par: 135, hidden: true,
     waves: [
       { kind: 'frog', n: 4 },
       { kind: 'dot', n: 4 },
