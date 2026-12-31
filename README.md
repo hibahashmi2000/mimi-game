@@ -70,7 +70,7 @@ A piece larger than one tile is written on every tile it covers: a couch is two 
 | Couch | `C` | 4 x 2 | Cabin | Blocks the way. |
 | Cat tree | `K` | 2 x 3 | Snowman | Blocks the way. |
 
-The ten rooms only use boxes, `#` and the five largest so far.
+The ten rooms only use boxes, `#`, cut logs, the table, the fountain, the bed and the cat tree so far.
 
 ## Things to find
 
@@ -107,14 +107,14 @@ A swish and catnip work on every dog that is above ground. All dogs are up and m
 
 The rooms use the first five breeds so far.
 
-There are ten rooms: three kitchens, one living room, and two each for the bedroom, garden and party. Every two rooms bring one new dog, first alone and then with one dog more. Levels 2 and 3 have more.
+There are ten rooms: three kitchens, a garden, two bedrooms, two more gardens and two party rooms. From level 5 on, every two rooms have a dog of their own, first alone and then with one dog more.
 Level 10 is hidden from the game for now (`hidden` in `levels.js`), so players see nine rooms.
 In the code and the studio every room is called by its place in `ROOMS`, "Level 1" to "Level 10", whatever its setting.
 
 | Levels | Dogs in the first | Dogs in the second |
 |---|---|---|
 | 1 and 2, kitchen | bulldog | 3 bulldogs |
-| 3, kitchen, and 4, living room | 4 puppies | 2 puppies |
+| 3, kitchen, and 4, garden | 4 puppies | dachshund |
 | 5 and 6, bedroom | dachshund | 2 dachshunds |
 | 7 and 8, garden | shepherd | shepherd, bulldog |
 | 9 and 10, party | collie | collie, puppy |
@@ -148,9 +148,9 @@ Changes stay in the browser and don't touch the game. *Copy changes* gives the c
 
 All of it is set in `public/src/levels.js`:
 
-- **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchens have two waves, every other room three. The kitchens have the same kind twice, in two colours: fish in the first two, bell balls in the third.
-- **From room to room**, there is more prey (the kitchens have none, only fish and bell balls), and each new place has harder kinds. How fast each kind is stays the same everywhere (`PACE`).
-- **From place to place**, there is a new dog (`DOGS`).
+- **Within a room**, each wave is one kind of catch, from the easiest to the hardest. Levels 1 to 4 have two waves, every other room three. Those four have the same kind twice, in two colours: bell balls in level 3, fish in the others.
+- **From room to room**, there is more prey from level 5 on (the first four have none, only fish and bell balls), and harder kinds. The wind-up chick is in no room for now. How fast each kind is stays the same everywhere (`PACE`).
+- **Every two rooms**, there is a new dog (`DOGS`), except that levels 4 to 6 all have dachshunds.
 
 ## Stars
 
