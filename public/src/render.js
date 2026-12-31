@@ -197,7 +197,7 @@ export class View {
     }
     this.show();
   }
-  // A ring opens on the floor where Mimi has just caught something, with a sparkle in the middle and tiny glints round it. It lies under all that stands there, and never on the walls.
+  // A ring opens on the floor where Mimi has just caught something, with a sparkle in the middle and tiny glints that move in to it. It lies under all that stands there, and never on the walls.
   // Its pixels are half as large as those of the art, or its line would be too bold
   pops(g) {
     const ring = this.fx.filter(f => f.k === 'catch' && f.t >= 0); if (!ring.length) return;
@@ -207,11 +207,12 @@ export class View {
       const all = (a, b) => { for (const [i, j] of [[a, b], [b, a]]) for (const p of [i, -1 - i]) for (const q of [j, -1 - j]) g.rect(x + p, y + q, 1, 1); }; // the same pixel in all eight directions, counted from the middle
       g.fillStyle = POP[f.kind][f.hue] || POP[f.kind][0]; g.globalAlpha = .7 * (1 - t ** 3); g.beginPath();
       for (let a = 0, b; (b = Math.round(Math.sqrt(far ** 2 - (a + .5) ** 2) - .5)) >= a; a++) all(a, b);
-      for (let i = 0, n = Math.ceil(4 * (1 - t)), a = Math.round((far + 3) * Math.SQRT1_2); i < n; i++) all(a + i, a + i); // glints: short lines that shrink into dots
+      g.fill(); g.globalAlpha = .85; g.beginPath();
+      for (let i = 0, n = Math.ceil(4 * (1 - t)), a = Math.round(14 * (1 - t ** 1.5)); i < n; i++) all(a + i, a + i); // glints: four short lines that start just outside the ring, move in through it to the middle, and are gone with the sparkle
       g.fill();
       if (f.t < FLASH) continue;
       const size = 1 - ((f.t - FLASH) / (POPS - FLASH)) ** 1.3; // the sparkle, a round middle with four long points and four short ones between them: at its largest at once, then smaller and smaller until it is gone
-      g.globalAlpha = .85; g.beginPath();
+      g.beginPath();
       for (let a = 0; a < 11 * size; a++) for (let b = 0; b <= a; b++) if (!b || (a === b && a < 6 * size) || Math.hypot(a + .5, b + .5) < 4 * size) all(a, b);
       g.fill();
     }
