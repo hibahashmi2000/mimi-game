@@ -28,8 +28,9 @@ const PLAIN = { name: 'Level 1', theme: 'kitchen', max: 2, par: 60, waves: [{ ki
 const BROKEN = { 'Level 1': ['with a new kind each time', 'may circle it for ever', 'very small'],
   'Level 2': ['with a new kind each time', 'none will reach Mimi', 'left and the right', 'hides what lies here', '3 dogs', 'may circle it for ever', 'very small'],
   'Level 3': ['with a new kind each time', 'hides what lies here', 'less than 6 steps', '4 dogs'],
-  'Level 4': ['with a new kind each time', 'hides what lies here'] };
-const OWN = ['Level 1', 'Level 2', 'Level 3', 'Level 4'], theirs = L => OWN.includes(L.name); // laid out by the user, who also chose what is in them: the plan of which kinds, dogs and how much prey come when holds for the other rooms only
+  'Level 4': ['with a new kind each time', 'hides what lies here'],
+  'Level 5': ['with a new kind each time', 'make a dead end here'] };
+const OWN = ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'], theirs = L => OWN.includes(L.name); // laid out by the user, who also chose what is in them: the plan of which kinds, dogs and how much prey come when holds for the other rooms only
 const breaks = (L, words) => !!BROKEN[L.name]?.includes(words);
 const quiet = (L = HALL) => { const g = new Game(0, rng(7), L); g.dogs = []; g.critters = []; g.treats = []; g.boxes = []; g.spawnIn = g.bowlIn = 1e9; return g; };
 const walk = (g, path) => { for (const v of path) { const m = g.mimi, to = [m.x + v.x, m.y + v.y]; for (let i = 0; i < 60 && (m.x !== to[0] || m.y !== to[1] || m.mv); i++) g.update(1 / 60, { dirs: m.mv ? [] : [v] }); } };
@@ -86,7 +87,7 @@ test('every room is fully reachable with no dead ends, and everything starts on 
   const quarters = L => L.name === 'Level 4'; // logs and boxes part it in four, and she has to clear a way from one to the next. The fish lie in two of them, corner to corner
   [...LEVELS, ...SAMPLES].forEach(L => {
     const g = new Game(0, rng(5), L), { w: W, h: H } = L, laid = g.boxes, even = !SAMPLES.includes(L) && !breaks(L, 'left and the right'); // the sample rooms only show the pieces, so they need not be symmetrical
-    for (const boxes of packed(L) || quarters(L) ? [[]] : [laid, []]) { // with the boxes it starts with, unless those are there to be cleared, and once they are gone
+    for (const boxes of packed(L) || quarters(L) || breaks(L, 'make a dead end here') ? [[]] : [laid, []]) { // with the boxes it starts with, unless those are there to be cleared, and once they are gone
       g.boxes = boxes;
       const all = Array.from({ length: W * H }, (_, k) => [k % W, Math.floor(k / W)]).filter(([x, y]) => g.walk(x, y)), start = L.mimi[1] * W + L.mimi[0];
       const ways = (x, y) => Object.values(DIRS).filter(v => g.walk(x + v.x, y + v.y)), steps = (x, y) => { const v = g.carried(Object.assign(g.mimi, { x, y })); return v ? [v] : ways(x, y); }; // from an arrow there is one way on

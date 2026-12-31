@@ -4,8 +4,8 @@
 //   o  a cardboard box that is there from the start, just like one Mimi laid down
 //   any other character: a set piece, by its key in PIECES. A large one is written on every tile it covers.
 // Difficulty comes from two sides. Inside a room, each wave holds one kind of catch and starts when the last is cleared.
-// Kinds come in the order of KINDS, easiest first, at most three a room (levels 1 to 4 have fish or bell balls twice, in two colours). From room to room there is more prey, and harder kinds.
-// The dogs do it by breed: every two rooms bring a new one, first alone and then with one dog more. Levels 1 to 4 are the user's own layouts and go their own way.
+// Kinds come in the order of KINDS, easiest first, at most three a room (levels 1 to 5 have only fish or only bell balls, in another colour each wave). From room to room there is more prey, and harder kinds.
+// The dogs do it by breed: every two rooms bring a new one, first alone and then with one dog more. Levels 1 to 5 are the user's own layouts and go their own way.
 // max: critters out at once. par: seconds for the speed star.
 // at: on a wave, the tiles its catches start on, as [x, y]. They are all there when the wave starts. Without it, still catches fill every f,
 // and n of a moving kind turn up at random places, at most max at once. Rooms are easiest to lay out in the level studio, studio.html.
@@ -149,21 +149,22 @@ export const ROOMS = [
           'f f f g      '] },
   { name: 'Level 5', theme: 'bedroom', max: 4, par: 100,
     waves: [
-      { kind: 'fish' },
-      { kind: 'dot', n: 4 },
-      { kind: 'mouse', n: 3 }],
-    map: ['  ff  3  ff  ',
-          '  o  DDDD o  ',
-          ' oo  DDDD oo ',
-          '  f  DDDD f  ',
-          'f    DDDD   f',
-          'f ## f f ## f',
-          '             ',
-          '    oo oo    ',
-          ' oo f   f oo ',
-          'ff         ff',
-          '      M      '] },
-  { name: 'Level 6', theme: 'bedroom', max: 4, par: 105,
+      { kind: 'fish', colour: 'red' },
+      { kind: 'fish', colour: 'violet', at: [[3, 1], [10, 1], [1, 3], [5, 3], [8, 3], [12, 3], [3, 5], [10, 5], [3, 6], [10, 6], [1, 8], [5, 8], [8, 8], [12, 8], [3, 10], [10, 10]] },
+      { kind: 'fish', colour: 'orange', at: [[3, 3], [10, 3], [3, 8], [10, 8]] }],
+    map: ['ff    M     ff',
+          'ff          ff',
+          '  ooo    ooo  ',
+          '  o o    o o  ',
+          '  ooo    ooo  ',
+          '      LL      ',
+          '      LL      ',
+          '  ooo    ooo  ',
+          '  o o    o o  ',
+          '  ooo   8ooo  ',
+          'ff          ff',
+          'ff          ff'] },
+  { name: 'Level 6', theme: 'bedroom', max: 4, par: 105, hidden: true,
     waves: [
       { kind: 'fish' },
       { kind: 'dot', n: 5 },
@@ -179,7 +180,7 @@ export const ROOMS = [
           'f oo ofo oo f',
           'ooo #ooo# ooo',
           ' f   oMo   f '] },
-  { name: 'Level 7', theme: 'garden', max: 4, par: 110,
+  { name: 'Level 7', theme: 'garden', max: 4, par: 110, hidden: true,
     waves: [
       { kind: 'pigeon', n: 3 },
       { kind: 'frog', n: 3 },
@@ -195,7 +196,7 @@ export const ROOMS = [
           '             ',
           '  ##o   o##  ',
           '      M      '] },
-  { name: 'Level 8', theme: 'garden', max: 4, par: 115,
+  { name: 'Level 8', theme: 'garden', max: 4, par: 115, hidden: true,
     waves: [
       { kind: 'pigeon', n: 4 },
       { kind: 'frog', n: 3 },
@@ -211,7 +212,7 @@ export const ROOMS = [
           'ooo oo oo ooo',
           ' oo#ooooo#oo ',
           '     oMo     '] },
-  { name: 'Level 9', theme: 'party', max: 5, par: 125,
+  { name: 'Level 9', theme: 'party', max: 5, par: 125, hidden: true,
     waves: [
       { kind: 'frog', n: 4 },
       { kind: 'dot', n: 4 },
