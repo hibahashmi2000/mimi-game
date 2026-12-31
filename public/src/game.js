@@ -229,7 +229,7 @@ export class Game {
   // a treat is worth a few points
   eat(f) {
     this.treats.splice(this.treats.indexOf(f), 1); this.left--;
-    this.score += 5; this.emit('treat', { x: f.x, y: f.y, kind: f.kind });
+    this.score += 5; this.emit('treat', { x: f.x, y: f.y, kind: f.kind, hue: f.hue });
   }
   take(c) { this.critters.splice(this.critters.indexOf(c), 1); this.left--; this.spawnIn = Math.max(this.spawnIn, 1); }
 
@@ -463,7 +463,7 @@ export class Game {
     const m = this.mimi;
     // out of reach: a pigeon in the air, and a laser dot that is nowhere just now
     for (const c of [...this.critters]) if (!c.fly && !(c.gone > 0) && this.gap(c, m) < .55) {
-      this.take(c); this.score += 10; this.emit('pounce', { ...this.pos(c), kind: c.kind });
+      this.take(c); this.score += 10; this.emit('pounce', { ...this.pos(c), kind: c.kind, hue: c.hue, flip: !!c.flip });
     }
     for (const d of this.dogs) {
       if (d.wait > 0 || d.stun || this.below(d) || this.gap(d, m) > .55) continue;

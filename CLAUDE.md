@@ -110,6 +110,8 @@ See README.md for controls and what each file does.
 - The chick is a clockwork toy, so it never notices Mimi. The pigeon doesn't mind her either. Frogs flee a little slower than she runs, mice exactly as fast, without ever tiring:
   a mouse has to be cut off with boxes or cornered.
 - A pigeon in the air is out of reach. It lands and pecks on open floor only, never right above a block, which would hide it. The same goes for where the laser dot turns up.
+- When Mimi catches something it swells a little and shrinks away, while one thin, round ring in its own colour opens round it and fades, in 0.4 s (`pops`, `POP` in `render.js`), the user's choice.
+  The ring is smooth on purpose, drawn on the screen itself and not in the room's pixels. The catch shrinks behind Mimi: in front it covered her face. Square bits flying off were used before and not liked.
 - The laser dot holds still for a few seconds, blinks slowly, then turns up somewhere else. It is light, so it alone has a soft glow in place of an outline, and no shadow.
 - Losing a life is a short, gentle scene, not a jolt: a cat's yowl and an arched, bristling Mimi (body smaller than her head),
   then she turns into a pale angel ghost with a halo that floats up while the room and its clock wait, then she blinks back to normal
@@ -168,7 +170,7 @@ See README.md for controls and what each file does.
   - The floor is dark, so the switches there are white, the keyboard's ring is cream, and a star not won yet is a dark one with a light outline (`unlit` in `tiles.js`).
 - The title screen is one picture (`title.js`), the user's own idea: a lamp somewhere behind us throws the shadow of Mimi on the wall. She sits on a plain, closed cardboard box, without flaps (they were tried and removed). No solid cat or box is in the room.
   - The box's closed, flat top must show on both sides of her, or it looks open, and nobody can sit on an open box. So her tail curls up beside her and never lies along the box. It is long and thick with loose fur along its edges, as in her photo.
-  - It is the only art that is not pixel art, its floor in the level menu included, and it must look like a real shadow, not a cartoon. The rules for pixels, tones and see-through things above are for the rooms. Its buttons keep their pixel frames.
+  - It is the only picture that is not pixel art, its floor in the level menu included (besides it, only the ring round a catch is smooth), and it must look like a real shadow, not a cartoon. The rules for pixels, tones and see-through things above are for the rooms. Its buttons keep their pixel frames.
   - The shadow never just ends: from the wall it bends over the skirting onto the floor and runs towards us, off the bottom edge of the screen, so that it clearly has a source. Its edges are blurred (`cast`), more so higher up on the wall, and it is multiplied with the room, so stripes and floor show through.
   - Nothing shows inside it: face details, outlines, a rim of light and a warm light behind her were all tried and removed. So was licking a raised paw, which looked unnatural.
   - Her outline is the real Mimi's (`MIMI`), traced from a photo the user gave: seen from behind, looking back over her shoulder. The photo cut off the edge of one ear, which is filled in, and the tail is drawn to match. Cartoon and made-up cats were tried and changed.

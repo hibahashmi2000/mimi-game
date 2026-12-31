@@ -69,6 +69,15 @@ function mark(g, text, x, y, c, k = 2) {
 // The round shadow under an animal or a thing on the floor, as under everybody in Bad Ice Cream
 const oval = w => memo('s' + w, () => { const a = w / 2, d = Math.round(w * .21), r = new Pix(a, d); r.ell((a - 1) / 2, (d - 1) / 2, (a - 1) / 2, (d - 1) / 2, SHADE); return big(r); });
 
+// A catch: its picture, drawn large so that it stays sharp while it shrinks, and the colour of the ring that opens round it
+const SHARP = 8;
+const POP = {
+  fish: [e => bagSprite(0, e.hue, SHARP), ['#f08a3c', '#dc4436', '#8f5fd0']], bell: [e => bellSprite(e.hue, SHARP), ['#4a92cc', '#f27cae', '#9a68d4']],
+  chick: [e => chickSprite(e.flip, 0, SHARP), ['#e8a020']], pigeon: [e => pigeonSprite(e.hue, e.flip, 'stand', SHARP), ['#6b7690', '#a07cb8', '#b57f5c']], frog: [e => frogSprite(e.flip, 0, SHARP), [C.teal[1]]],
+  dot: [() => dotSprite(0, SHARP), ['#ff3040']], mouse: [e => mouseSprite(e.flip, 0, SHARP), ['#dd7f86']],
+};
+const SWELL = .08, GONE = .25; // seconds until a catch is at its largest, and until it has shrunk away
+
 export class View {
   // crop: the part of the room to show, in the room's own pixels, or all of it. vw, vh: the size of the whole room
   constructor(canvas, crop) {
@@ -86,7 +95,7 @@ export class View {
     this.cam = f === 1 ? to : { x: this.cam.x + (to.x - this.cam.x) * f, y: this.cam.y + (to.y - this.cam.y) * f };
   }
   show() {
-    if (!this.win) return this.og.drawImage(this.low, ...this.crop, 0, 0, this.out.width, this.out.height);
+    if (!this.win) { this.og.drawImage(this.low, ...this.crop, 0, 0, this.out.width, this.out.height); return this.pops(this.og, -this.crop[0] * this.n, -this.crop[1] * this.n, this.n); }
     if (!this.cam) this.follow();
     const { w, h, k } = this.win, g = this.og, W = Math.round(this.vw * k), H = Math.round(this.vh * k), off = (v, all, part) => -Math.max(0, Math.min(all - part, Math.round(v * k))); // whole screen pixels, or the art would shimmer as the camera moves
     let from = this.low;
@@ -95,8 +104,18 @@ export class View {
       if (b.width !== this.vw * n || b.height !== this.vh * n) { b.width = this.vw * n; b.height = this.vh * n; }
       const q = b.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(this.low, 0, 0, b.width, b.height);
     }
-    g.imageSmoothingEnabled = from !== this.low; g.drawImage(from, off(this.cam.x, W, w), off(this.cam.y, H, h), W, H);
+    const x = off(this.cam.x, W, w), y = off(this.cam.y, H, h);
+    g.imageSmoothingEnabled = from !== this.low; g.drawImage(from, x, y, W, H); this.pops(g, x, y, k);
     const l = Math.max(1, Math.round(2 * k)); g.fillStyle = INK; for (const q of [[0, 0, w, l], [0, h - l, w, l], [0, 0, l, h], [w - l, 0, l, h]]) g.fillRect(...q); // the line round the walls, also where the room goes on
+  }
+  // A thin ring opens round what Mimi has just caught. It is drawn smooth, straight on the screen, as the room's own pixels are too large for a round line. x, y, k: where the room is on it, and how large
+  pops(g, x, y, k) {
+    for (const f of this.fx) if (f.k === 'catch') {
+      const c = POP[f.kind][1], t = f.t / f.life, open = 1 - (1 - t) ** 3;
+      g.save(); g.translate(x + (X(f.x) + T / 2) * k, y + (Y(f.y) + T / 2) * k); g.scale(k, k);
+      g.globalAlpha = 1 - t ** 2; g.strokeStyle = c[f.hue] || c[0]; g.lineWidth = 3.5 - 2.5 * t; g.beginPath(); g.arc(0, 0, 15 + 15 * open, 0, Math.PI * 2); g.stroke();
+      g.restore();
+    }
   }
   start(game) { this.game = game; this.cam = null; this.fx = []; this.room(game.level); this.bg = document.createElement('canvas'); this.bg.width = this.vw; this.bg.height = this.vh; room(this.bg.getContext('2d'), game.level); this.still = document.createElement('canvas'); this.still.width = this.vw; this.still.height = this.vh; shades(this.still.getContext('2d'), game.level); this.blocks = look(game.level); }
   event(e) {
@@ -105,8 +124,9 @@ export class View {
     if (e.type === 'blast') for (const q of e.boxes) this.fx.push({ k: 'blast', x: q.x, y: q.y, t: 0, life: .75 });
     if (e.type === 'scorch') { this.fx.push({ k: 'scorch', x: e.x, y: e.y, t: 0, life: .35 }); for (let i = 0; i < 12; i++) this.bit(e.x, e.y, [INK, C.card[2], C.honey[1]][i % 3]); }
     if (e.type === 'swish') this.fx.push({ k: 'ring', t: 0, life: .4 });
-    const c = { pounce: '#fff', bowl: '#ffd25e', treat: C.sky[0], bonk: '#fff', dive: '#95683f', pop: '#95683f' }[e.type];
-    if (c) for (let i = 0; i < (e.type === 'treat' ? 4 : 7); i++) this.bit(e.x, e.y, c);
+    if (e.type === 'treat' || e.type === 'pounce') this.fx.push({ k: 'catch', x: e.x, y: e.y, kind: e.kind, hue: e.hue, flip: !!e.flip, t: 0, life: .4 });
+    const c = { bowl: '#ffd25e', bonk: '#fff', dive: '#95683f', pop: '#95683f' }[e.type];
+    if (c) for (let i = 0; i < 7; i++) this.bit(e.x, e.y, c);
   }
   bit(x, y, c) { const a = Math.random() * 7; this.fx.push({ k: 'bit', x: X(x) + 16, y: Y(y) + 14, vx: Math.cos(a) * 66, vy: Math.sin(a) * 50 - 40, c, t: 0, life: .5 + Math.random() * .3 }); }
   tick(dt) {
@@ -141,6 +161,10 @@ export class View {
     }
     for (const f of this.fx) {
       if (f.k === 'scorch') add(f.y + .002, () => { const s = boxSprite(), h = Math.max(2, Math.round((1 - f.t / f.life) * 20) * 2); g.drawImage(s, 0, 0, T, h, X(f.x), Y(f.y) + T - h, T, h); put(charred(7), X(f.x), Y(f.y) + T - 18); }); // the box sinks into the flames
+      if (f.k === 'catch' && f.t < GONE) add(f.y - .3, () => { // it swells a little and shrinks away, behind Mimi, so that it never covers her face
+        const size = T * (f.t < SWELL ? 1 + .15 * Math.sin(f.t / SWELL * Math.PI / 2) : 1.15 * (1 - ((f.t - SWELL) / (GONE - SWELL)) ** 2)), at = (T - size) / 2;
+        g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(POP[f.kind][0](f), X(f.x) + at, Y(f.y) + at, size, size); g.restore();
+      });
       if (f.k === 'blast') cast(f.x, f.y, 28);
       if (f.k === 'blast') add(f.y + G.h, () => { // the box shoots up, opens and falls down flat
         const t = f.t / f.life, up = t < .3 ? 12 + Math.sin(t / .3 * Math.PI / 2) * 34 : 46 * (1 - ((t - .3) / .7) ** 2);

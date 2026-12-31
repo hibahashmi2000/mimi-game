@@ -22,7 +22,7 @@ export const LESSONS = [
     room: { mimi: [10, 7], dogs: [['bulldog', 6, 4]], blocks: [[2, 4], [10, 4], [2, 9], [10, 9], [2, 7]] }, script: 'w.5 l1 w.3 B w2.6 B w.6 l4 w.8', set: g => awake(g, { wait: 1.5, dir: DIRS.down }) },
   { title: 'Avoid the dogs', still: 2, text: 'If a dog touches Mimi, you lose a heart.',
     room: { mimi: [8, 7], dogs: [['dachshund', 2, 7]] }, script: 'w1.9 u2 r2 d3 w.3', set: g => awake(g, { wait: .5 }) },
-  { title: 'Catch them all', still: 1.2, text: 'Catch all the prey to win the room.',
+  { title: 'Catch them all', still: 1.02, text: 'Catch all the prey to win the room.',
     room: { mimi: [3, 8], treats: [[5, 8], [7, 5]] }, script: 'w.6 r2 w.2 u3 w.2 r2 w.2 d3 w.2 r2 w1.6',
     set(g) { prey(g, 'mouse', 5, 5); prey(g, 'pigeon', 7, 8); prey(g, 'frog', 9, 8); g.stepCritter = () => {}; g.left = 5; } },
 ];

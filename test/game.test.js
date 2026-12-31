@@ -650,6 +650,11 @@ test('every kind of catch has a sound of its own, and a catch says which kind it
     const g = empty(); g.critters.push(Object.assign(g.actor(4, 4, kind), { rest: 9 })); g.contacts();
     assert.equal(g.events.find(e => e.type === 'pounce').kind, kind);
   }
+  // and its colour, for the ring that opens round it
+  const g = empty(); prey(g, 'pigeon', 4, 4, { hue: 2, flip: true }); g.contacts();
+  const pounce = g.events.find(e => e.type === 'pounce'); assert.equal(pounce.hue, 2); assert.equal(pounce.flip, true);
+  const f = { x: 4, y: 4, kind: 'bell', hue: 1 }; g.treats.push(f); g.eat(f);
+  const treat = g.events.find(e => e.type === 'treat'); assert.equal(treat.kind, 'bell'); assert.equal(treat.hue, 1);
 });
 
 // presses a direction and holds it for s seconds, as the keyboard does
