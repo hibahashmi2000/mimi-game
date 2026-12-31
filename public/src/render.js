@@ -210,9 +210,9 @@ export class View {
       for (let i = 0, n = Math.ceil(4 * (1 - t)), a = Math.round((far + 3) * Math.SQRT1_2); i < n; i++) all(a + i, a + i); // glints: short lines that shrink into dots
       g.fill();
       if (f.t < FLASH) continue;
-      const size = 14 * (1 - ((f.t - FLASH) / (POPS - FLASH)) ** 1.3); // the sparkle, a star with four points: at its largest at once, then smaller and smaller until it is gone
+      const size = 1 - ((f.t - FLASH) / (POPS - FLASH)) ** 1.3; // the sparkle, a round middle with four long points and four short ones between them: at its largest at once, then smaller and smaller until it is gone
       g.globalAlpha = .85; g.beginPath();
-      for (let a = 0; a < size; a++) for (let b = 0; b <= a; b++) if (Math.sqrt(a + .5) + Math.sqrt(b + .5) <= Math.sqrt(size) + .1) all(a, b);
+      for (let a = 0; a < 11 * size; a++) for (let b = 0; b <= a; b++) if (!b || (a === b && a < 6 * size) || Math.hypot(a + .5, b + .5) < 4 * size) all(a, b);
       g.fill();
     }
     g.restore();
