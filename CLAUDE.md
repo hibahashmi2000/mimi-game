@@ -123,8 +123,8 @@ See README.md for controls and what each file does.
 - The chick is a clockwork toy, so it never notices Mimi. The pigeon doesn't mind her either. Frogs flee a little slower than she runs, mice exactly as fast, without ever tiring:
   a mouse has to be cut off with boxes or cornered.
 - A pigeon in the air is out of reach. It lands and pecks on open floor only, never right above a block, which would hide it. The same goes for where the laser dot turns up.
-- When Mimi catches something it swells a little and shrinks away, while one hair-thin, soft gold ring (paler on grass) opens on the floor and fades, in 0.4 s (`pops`, `POP` in `render.js`), the user's choice.
-  It must stay subtle: it lies behind Mimi, boxes and furniture and never on the walls. A thicker ring in the colour of the catch, in front of everything, took too much attention.
+- When Mimi catches something it swells a little and shrinks away, while one hair-thin ring opens on the floor and fades, with a small four-pointed sparkle in the middle and tiny glints round it, all in the main colour of the catch, in 0.45 s (`pops`, `POP` in `render.js`), the user's choice.
+  It must stay subtle: it lies behind Mimi, boxes and furniture and never on the walls. A thicker ring, in front of everything, took too much attention.
   The ring is smooth on purpose, drawn on the screen itself and not in the room's pixels. The catch shrinks behind Mimi: in front it covered her face. Square bits flying off were used before and not liked.
 - The laser dot holds still for a few seconds, blinks slowly, then turns up somewhere else. It is light, so it alone has a soft glow in place of an outline, and no shadow.
 - Losing a life is a short, gentle scene, not a jolt: a cat's yowl and an arched, bristling Mimi (body smaller than her head),
