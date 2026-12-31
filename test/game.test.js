@@ -6,7 +6,7 @@ import { LESSONS, Lesson } from '../public/src/lessons.js';
 import { upgrade, isOpen } from '../public/src/save.js';
 import { TUNES, band, chord } from '../public/src/music.js';
 import { CATCH } from '../public/src/audio.js';
-import { open, close, text, read, put as place, find, layers, take, shift, resize, renew, move, click, settle, isLarge, flip, PLACES } from '../public/src/draft.js';
+import { open, close, text, read, put as place, find, layers, take, shift, resize, renew, move, click, settle, isLarge, flip, PLACES, blank, number, pack, unpack } from '../public/src/draft.js';
 import { score, check, threat } from '../public/src/rules.js';
 
 const { up, down, left, right } = DIRS;
@@ -1028,4 +1028,37 @@ test('a room can be an even number of tiles wide, and it makes no difference in 
   assert.deepEqual(to(14).map, PLAIN.map.map(r => r + ' ')); assert.deepEqual(to(15).map, PLAIN.map.map(r => ` ${r} `));
   const uneven = (x, w) => { const d = bare(['bed', x, 0]); d.w = w; return check(build(close(d))).some(f => /left and the right/.test(f.text)); };
   assert.deepEqual([4, 5, 6].map(x => uneven(x, 14)), [true, false, true]); assert.deepEqual([3, 4, 5, 6].map(x => uneven(x, 13)), [true, false, false, true]);
+});
+
+test('the studio can add rooms: a new one is empty, comes after those of the game, and is copied and pasted like any other', () => {
+  const n = ROOMS.length;
+  for (const theme of Object.keys(PLACES)) {
+    const d = blank(theme, n), L = build(close(d)); assert.deepEqual([d.name, L.theme, L.w, L.h], [`Room ${n + 1}, ${PLACES[theme].toLowerCase()}`, theme, W, H]);
+    assert.deepEqual(check(L).filter(f => f.bad).map(f => f.text), ['There is nothing to catch yet.']); assert.deepEqual(read(text(d)), [[n, d]]);
+    place(d, 'catch', 3, 3); assert.ok(!check(build(close(d))).some(f => f.bad)); new Game(n, Math.random, build(close(d)));
+  }
+  const all = [...ROOMS.map(r => open(r)), blank('garden', n), blank('party', n + 1)]; all.splice(n, 1); number(all);
+  assert.deepEqual(all.map(d => d.name), [...ROOMS.map(r => r.name), `Room ${n + 1}, party`]); // it is called by its new place
+  assert.deepEqual(read([blank('garden', n), open(ROOMS[1])].map(text).join('\n')).map(([i]) => i), [1, n]);
+});
+
+test('the browser keeps new and changed rooms only, and a plan is still there when its room comes into the game or leaves it', () => {
+  const n = ROOMS.length, fine = d => { build(close(d)); }, kept = all => JSON.parse(JSON.stringify(pack(all))), names = all => all.map(d => d.name);
+  const all = ROOMS.map(r => open(r)); assert.deepEqual(pack(all), {}); assert.deepEqual(unpack({}, fine), all);
+  settle(all[1], 'garden', ROOMS[1], 1); all.push(blank('garden', n), blank('party', n + 1));
+  assert.deepEqual(Object.keys(kept(all)), [ROOMS[1].name, ...names(all).slice(n)]); assert.deepEqual(unpack(kept(all), fine), all);
+  assert.deepEqual(unpack({ [all[n].name]: { pieces: 1 } }, fine), ROOMS.map(r => open(r)), 'a damaged one is dropped');
+  const gone = unpack({ 'Attic 1': { ...blank('living', 0), name: 'Attic 1' } }, fine); // no longer in the game
+  assert.deepEqual([gone.length, gone[n].name], [n + 1, `Room ${n + 1}, living room`]); assert.match(gone[n].news, /^This was Attic 1/);
+  ROOMS.push(close(all[n])); // now Claude puts the first new one into the game
+  try { const now = unpack(kept(all), fine); assert.deepEqual(names(now), names(all)); assert.equal(now.length, n + 2); } finally { ROOMS.pop(); }
+});
+
+test('a hidden room keeps its place and its stars, and the next one opens after the last room that is shown', () => {
+  assert.ok(LEVELS.some(L => !L.hidden), 'the game needs at least one room');
+  const d = open(ROOMS[1]), was = close(d); d.hidden = true; const r = close(d);
+  assert.deepEqual(r, { ...was, hidden: true }); assert.ok(build(r).hidden); assert.deepEqual(read(text(d)), [[1, d]]);
+  const { hidden, ...old } = open(ROOMS[1]); old.par = 90; // a plan from before rooms could be hidden takes over what the game says
+  ROOMS[1].hidden = true; try { assert.equal(unpack({ [ROOMS[1].name]: old }, () => {})[1].hidden, true); } finally { delete ROOMS[1].hidden; if (was.hidden) ROOMS[1].hidden = true; }
+  const save = { stars: { 0: 2 } }; assert.ok(!isOpen(save, 2)); assert.ok(isOpen(save, 2, 0)); assert.ok(isOpen({ stars: {} }, 1, -1));
 });

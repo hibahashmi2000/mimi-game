@@ -127,12 +127,15 @@ See README.md for controls and what each file does.
 - `/studio.html`: the user lays out rooms there, sees how hard they are, and pastes the copied text into the chat. Put that text into `ROOMS` as it is, then change the tests and
   these notes where the new layout breaks an old rule: the user's layout wins, but say which rule it broke.
 - It never offers speeds or behaviour, only which pieces there are and where they start. Rooms are chosen in a dropdown, not tabs, as there will be more of them. Nothing in it may assume ten rooms.
-- A room's setting (`theme`) is its floor, walls, blocks and music, always all four together. A room whose setting no longer fits its name is called "Room 1, garden"; players never see the name.
+- A room's setting (`theme`, a dropdown in the studio: a row of pictures was tried and turned down) is its floor, walls, blocks and music, always all four together. A room whose setting no longer fits its name is called "Room 1, garden"; players never see the name.
 - The Select tool is the one that is on at first: a click only selects a piece, a second click goes on to what else is on that tile, and dragging or the arrow keys move that one piece, also with the mirror on. Every other tool puts pieces down or takes them away.
 - A tile holds one piece, but a catch can share it with a box or a dog (`layers` in `draft.js`). In Edit a small picture in the corner of the tile shows it. On the map a tile has one character, so such a wave lists its places in `at`.
 - Placed catches (`at` on a wave) are all there when the wave starts. Rooms the user has not laid out yet still have moving catches at random places (`n`, `max`).
 - It must always show what the game has. Its lists of pieces and dogs come from `PIECES` and `DOGS`, its pictures from the game's own art. Whoever adds or changes a piece, dog or catch also gives it its words
   in `studio.js`, and adds what it means for Mimi to the score and the check in `rules.js`.
+- The user can add rooms there. New ones come after those of the game, start empty, and are called by their place ("Room 11, garden"). The copied text says which are new: put them at the end of `ROOMS`, under that name, so that the studio finds the user's plan for them again (`unpack` in `draft.js`).
+  Only new rooms can be removed. Stars are saved by a room's place in `ROOMS`, so never take a room out of the list or put one in between without carrying the stars over in `save.js`.
+- To take a room out of the game for a while, set `hidden: true` on it ("Show in the game" in the studio). It stays in `ROOMS` and the studio. In the game the levels after it move up, without a gap in the numbers (`LIST` in `main.js`). At least one room must be shown.
 - The user's plans are kept in their browser (`mimi-studio`), for one address only. If the format of a room changes, `renew` in `draft.js` must carry old plans over, and say in `news` what changed in them. Never let a plan be dropped or changed silently.
 - The difficulty score (`score` in `rules.js`) is an estimate by plain arithmetic, no simulation. When it feels wrong to the user in play, change `WEIGHTS`, nothing else.
 

@@ -20,6 +20,7 @@ try { const old = localStorage.getItem(KEY); if (old) Object.assign(save, upgrad
 const unlocked = new URLSearchParams(location.search).has('unlock'); // for testing: every room is open, and nothing about that is saved
 const kennel = (new URLSearchParams(location.search).get('dogs') || '').split(',').filter(k => Object.hasOwn(DOGS, k)); // for testing: ?dogs=pug,terrier puts these in every room, and nothing is saved
 const showroom = new URLSearchParams(location.search).has('pieces'), LEVELS = showroom ? SAMPLES : ROOMS; // for testing: ?pieces swaps the rooms for three that show every set piece, and nothing is saved
+const LIST = LEVELS.flatMap((L, i) => L.hidden ? [] : [i]); // the places of the rooms that are not hidden. Level 1 is the first of them, but stars stay with the place
 if (showroom) Object.assign(save, { stars: {}, best: {} });
 const store = () => { if (!kennel.length && !showroom) try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* storage is optional */ } };
 
@@ -130,9 +131,9 @@ function title() {
 }
 function levels() {
   leave();
-  const open = LEVELS.map((_, i) => unlocked || kennel.length || showroom || isOpen(save, i)), next = LEVELS.findIndex((_, i) => open[i] && !save.stars[i]);
-  show('levels', `<div class="floor"><h1>select level</h1><div class="rooms">${LEVELS.map((_, i) => `<div><button class="room" data-level="${i}" aria-label="Level ${i + 1}, ${open[i] ? `${save.stars[i] || 0} of 3 stars` : 'locked'}" ${open[i] ? '' : 'disabled'} ${i === Math.max(0, next) ? 'data-first' : ''}>
-    ${open[i] ? `<b>${i + 1}</b>` : '<i class="lock"></i>'}</button>${open[i] ? `<div aria-hidden="true">${starRow(save.stars[i] || 0)}</div>` : ''}</div>`).join('')}</div><div class="row"><button data-do="title" data-back>Back</button></div></div>`);
+  const open = LIST.map((i, n) => unlocked || kennel.length || showroom || isOpen(save, i, LIST[n - 1] ?? -1)), next = LIST.findIndex((i, n) => open[n] && !save.stars[i]);
+  show('levels', `<div class="floor"><h1>select level</h1><div class="rooms">${LIST.map((i, n) => `<div><button class="room" data-level="${i}" aria-label="Level ${n + 1}, ${open[n] ? `${save.stars[i] || 0} of 3 stars` : 'locked'}" ${open[n] ? '' : 'disabled'} ${n === Math.max(0, next) ? 'data-first' : ''}>
+    ${open[n] ? `<b>${n + 1}</b>` : '<i class="lock"></i>'}</button>${open[n] ? `<div aria-hidden="true">${starRow(save.stars[i] || 0)}</div>` : ''}</div>`).join('')}</div><div class="row"><button data-do="title" data-back>Back</button></div></div>`);
 }
 // How to play: one step at a time, a few words above a scene played by the real game.
 const WORDS = touch ? { move: '<b>pad</b>', box: 'Tap <b>Box</b>', swish: 'Tap <b>Swish</b>' } : { move: '<b>arrow keys</b> or <b>WASD</b>', box: 'Press <b>Space</b>', swish: 'Press <b>X</b>' };
@@ -174,10 +175,10 @@ function pause() {
 function resume() { mode = 'play'; scene = null; menu.innerHTML = ''; music(game.level.theme); }
 function finish() {
   mode = 'over'; music(null); letGo();
-  const i = game.index, won = game.state === 'won', more = i + 1 < LEVELS.length;
+  const i = game.index, won = game.state === 'won', after = LIST[LIST.indexOf(i) + 1], more = after !== undefined;
   if (won) save.stars[i] = Math.max(save.stars[i] || 0, game.stars);
   save.best[i] = Math.max(save.best[i] || 0, game.score); store();
-  const name = won ? (more ? 'Level cleared!' : 'The house is yours!') : 'The dogs win this time', [next, label] = won ? [i + 1, 'Next level'] : [i, 'Try again'];
+  const name = won ? (more ? 'Level cleared!' : 'The house is yours!') : 'The dogs win this time', [next, label] = won ? [after, 'Next level'] : [i, 'Try again'];
   setTimeout(() => { if (mode !== 'over') return; show('over', `<div class="card result ${won ? 'won' : 'lost'}" role="dialog" aria-label="${name}"><h2>${name}</h2>
     <div class="sum"><i class="face"></i>${won ? starRow(game.stars) : ''}<dl class="scores"><dt>Total score</dt><dd>${game.score}</dd><dt>Best score</dt><dd>${save.best[i]}</dd></dl></div>
     <div class="row"><button data-do="levels">Back to menu</button>${won && !more ? '' : `<button class="go" data-level="${next}" data-first>${label}</button>`}</div></div>`); }, 900);

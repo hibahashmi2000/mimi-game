@@ -133,12 +133,14 @@ There are five places with two rooms each. The first room of a place brings one 
 - **Large pieces**: table, fountain, bed, couch, cat tree, well and washing machine, each at its real size. A room can have none, one or several, in any setting. Click to place one,
   drag it to move it, click it to take it away, or click it with another kind chosen to swap it.
 - **Small blocks and special tiles**: stoves, toy bricks and logs, and campfires, vents, puddles and arrow tiles. They are painted like blocks. In the mirror an arrow to the left becomes one to the right.
+- **Add room**: puts a new, empty room after the last one, in the theme of the room you are in. It is called by its place, like "Room 11, garden". *Remove room* takes a new room away again, and Undo brings it back.
+- **Show in the game**: untick it to keep a room out of the game, for instance until it has been redesigned. The levels after it move up, stars stay with their rooms, and the room stays in the studio.
 - **Paste rooms**: takes a text from *Copy changes* back in, for instance from another browser or address. It also reads rooms planned when boxes were still yarn and set pieces 3 x 3 tiles,
   gives the pieces their real size and says what had to make way. Rooms kept in the browser from then are carried over in the same way.
 - **Size**: a room is 7 to 16 tiles wide and 7 to 16 high. 13 x 11 is the usual size. An even width has no middle column, so there Mimi or a set piece stands half a tile off the centre.
 
 Dogs and catches behave the same in every room, so the studio can't change how they move, only which there are and where they start.
-Changes stay in the browser and don't touch the game. *Copy changes* gives the changed rooms as text that goes into `ROOMS` in `levels.js` as it is.
+Changes stay in the browser and don't touch the game. *Copy changes* gives the changed and new rooms as text that goes into `ROOMS` in `levels.js` as it is.
 
 ## Difficulty
 
