@@ -63,8 +63,19 @@ function legs(r, xs, y, w, f, coat, sock, pal) { xs.forEach((x, i) => { const up
 // two straight legs seen from the front or the back, from row y down to the floor, lifted one at a time
 function stand(r, xs, y, w, f, coat, sock, pal) { xs.forEach((x, i) => { const end = f === 1 + i * 2 ? 23 : 25; r.rect(x, y, w + 2, end - y + 1, pal['#']); r.rect(x + 1, y, w, end - y, pal[coat]); r.rect(x + 1, end - 1, w, 1, pal[sock]); }); }
 
-function mimi(dir, step, sway, mood) {
+// Her paw as she lays a row of boxes ('push', then 'ease') or takes one back ('reach', then 'pull'), seen from the side, the front and behind. Each: x, y and the drawing.
+// From the side and the front y counts from the top of her head, and from behind the paw shows between her ears.
+const PAW = {
+  side: { push: [16, 9, ['.######.', '#mmmmww#', '#mmmmwc#', '.######.']], ease: [15, 9, ['.####..', '#mmmm#.', '#dmmww#', '.##mwc#', '...###.']],
+    reach: [16, 7, ['....###.', '..##www#', '.#mmmwc#', '#mmmm##.', '#dm##...', '.##.....']], pull: [14, 9, ['.####.', '#mmmm#', '#dmww#', '.#wwc#', '..###.']] },
+  down: { push: [6, 8, ['.###.###.', '#www#www#', '#wcw#wcw#', '#www#www#', '.###.###.']], ease: [7, 9, ['.##.##.', '#ww#ww#', '#wc#cw#', '.##.##.']],
+    reach: [5, 6, ['.###.', '#www#', '#wcw#', '#mmm#', '#dmm#', '.###.']], pull: [6, 9, ['.###.', '#www#', '#wcw#', '.###.']] },
+  up: { push: [8, -4, ['.#####.', '#ww#ww#', '#wc#cw#', '#mm#mm#', '#mm#mm#']], ease: [8, -2, ['.#####.', '#ww#ww#', '#mm#mm#']],
+    reach: [9, -5, ['.###.', '#www#', '#wcw#', '#mmm#', '#mmm#', '#dmd#']], pull: [9, -2, ['.###.', '#www#', '#mmm#']] },
+};
+function mimi(dir, step, sway, mood, paw) {
   const sit = step === 'sit', f = sit ? 0 : step, r = new Pix(24, 28), puff = mood === 'puff', bob = f % 2, sw = [0, 0, 1][sway];
+  const reach = y => { if (paw) { const [a, b, art] = PAW[dir][paw]; r.art(a, y + b, art, M); } }; // y: the top of her head
   const face = (x, y) => { // x, y: left eye
     if (mood === 'blink') for (const a of [x, x + 4]) { r.px(a, y, M.m); r.rect(a - 1, y + 1, 2, 1, M.k); }
     if (puff) { for (const a of [x, x + 4]) { r.rect(a, y, 1, 2, M.e); r.px(a, y - 1, M.k); } r.px(x + 2, y + 3, M.k); r.px(x + 2, y + 2, M.n); }
@@ -72,8 +83,8 @@ function mimi(dir, step, sway, mood) {
   if (dir === 'side') {
     const t = puff ? PUFF : TAIL;
     r.art(puff ? 1 : 2 + sw, 11 - bob, t, M); r.art(puff ? 2 : 3, 17 - bob, ['#mm#.', '.#dd#', '..#mm'], M);
-    legs(r, [5, 8, 12, 15], 22, 2, f, 'm', 'w', M);
-    r.art(3, 10 - bob, SIDE, M); face(14, 15 - bob);
+    legs(r, paw ? [5, 8, 12] : [5, 8, 12, 15], 22, 2, f, 'm', 'w', M);
+    r.art(3, 10 - bob, SIDE, M); face(14, 15 - bob); reach(10 - bob);
     return r;
   }
   if (!sit) {
@@ -82,20 +93,21 @@ function mimi(dir, step, sway, mood) {
       if (up) { r.art(puff ? 14 : 15 + sw, y - 1, puff ? PUFF : TAIL, M); r.art(12, y + 6, ['...#dd#', '..#mmm#', '.#ddd#.', '.#mm#..', '..##...'], M); } // raised from her rump, up beside her head
       else { r.art(puff ? 7 : 8 + sw, y - 5, puff ? PUFF : TAIL, M); r.art(7, y - 1, ['.#mmm#.', '#mdmdm#'], M); } // raised behind her head, over the top of her back
     };
-    if (!up) tail();
+    if (up) reach(y); else tail();
     r.art(4, y, art, M);
     stand(r, [8, 11], y + art.length, 2, f, 'm', 'w', M); if (!bob) r.px(11, 25, null);
-    if (up) tail(); else face(9, y + 5);
+    if (up) tail(); else { face(9, y + 5); reach(y); }
     return r;
   }
   if (puff) r.art(16, 13, PUFF, M); else r.art(17 + sw, 17, TAIL.slice(0, 4), M);
   r.art(15, 20, ['..#dd#', '.#mm#.', '#mmm#.', '#ss#..', '##....'], M);
+  if (dir === 'up') reach(10);
   r.art(4, 10, dir === 'up' ? BACK : SIT, M);
-  if (dir !== 'up') face(9, 15);
+  if (dir !== 'up') { face(9, 15); reach(10); }
   return r;
 }
-// step: 0-3 while walking, 'sit' when still (facing left or right she stands still instead)
-export const mimiSprite = (dir, step, sway, mood, k = 2) => memo(`m${dir}${step}${sway}${mood}${k}`, () => big(mimi(dir === 'left' || dir === 'right' ? 'side' : dir, step, sway, mood), dir === 'left', k));
+// step: 0-3 while walking, 'sit' when still (facing left or right she stands still instead). paw: one of PAW, or nothing
+export const mimiSprite = (dir, step, sway, mood, k = 2, paw = '') => memo(`m${dir}${step}${sway}${mood}${k}${paw}`, () => big(mimi(dir === 'left' || dir === 'right' ? 'side' : dir, step, sway, mood, paw), dir === 'left', k));
 
 // Caught: back arched, fur and tail on end, ears flat, yowling. Her body stays smaller than her head. She faces right, or left when flipped.
 const ARCH = [
@@ -192,10 +204,22 @@ const DOG_TAIL = {
   stub: [1, -2, ['.#..', '#a#.', '#aa#']],
   flag: [0, -8, ['.#...', '#a#..', '#a#..', '#a#..', '#a#..', '#a#..', '#a#..', '#aa#.', '.#aa#']], // the beagle's, once it has picked up a scent
 };
+// The beagle's own moods. Wandering, its nose is on the floor: a bowed head (BOWED), which is behind its back when seen from behind (RUMP).
+const BOWED = whole(['....#####', '..##lllaw', '.#b#laaaw', '#bb#aaaaw', '#bb#aaaaw', '#bb#aaaaw', '#bb#aaaaw', '#bb#aakaw', '#bb#aakaw', '#bb#awwww', '#bb#cwwkk', '.##.#cwwk', '....#####']);
+const RUMP = whole(['......###', '....##ddd', '...#ddddd', '...#ddddd', '...#ddddd', '...#ddddd', '...#ddddd', '...#adddd', '...#aaddd', '...#aaadd', '...#aaaaa', '...#saaaa']);
+// Chasing, its ears fly: the near one from the side, and the left one from the front
+const STREAM = ['.###...', '#bbb##.', '#bbbbb#', '.#bbbb#', '..##bb#', '....##.'], FLAP = ['.###...', '#bbb#..', '#bbbb#.', '.#bbbb#', '..#bbb#', '...###.'];
+// Between the two it sits and howls, seen from the side
+const HOWL = [
+  '.............###....', '............#kkk#...', '............#wkw#...', '...........#www##...', '...........#wwRR##..', '..........#wwwR#w#..', '.......####wwwRww#..', '.....##lllaawwwww#..', '....#llaaa##aawww#..',
+  '...##aaaaaaaaawwc#..', '..#bb##aaaaaaawc#...', '.#bbbb#aaaaaaac#....', '.#bbbb#saaaaaa#.....', '.#bbbb#ssaaas#......', '..#bb##rrrrrr#......', '...##.#rrrryr#......', '....##dddaaww#......', '...#dddddaawww#.....',
+  '...#ddddaaawww#.....', '..#dddaaaaawww#.....', '..#dda###aawww#.....', '..#da#aaa#awww#.....', '..#aa#aaaa#waw#.....', '..#aa#wwww#www##....', '..##############....'];
 function dog(kind, dir, step, mood) {
-  const { pal, art, eye, ey, neck, collar, cut, tail, tip = 0, wag = 'up', slim, back, cross = '#', side = [], face = [], rear = [] } = DOGS[kind], { w: wide, at, body } = DOG_STAND[kind], sit = step === 'sit', f = sit ? 0 : step, r = new Pix(24, 28), line = pal['#'];
-  const flag = mood === 'scent', brush = q => q.map((v, i) => v.replace(/a/g, tip && i && (flag ? i < 5 : wag === 'low' ? i > tip : i <= tip) ? 'w' : tail)); // a tail that hangs has its tip at the bottom
+  const { pal, art: pose, eye, ey, neck, collar, cut, tail, tip = 0, wag = 'up', slim, back, cross = '#', side = [], face = [], rear = [] } = DOGS[kind], { w: wide, at, body } = DOG_STAND[kind], sit = step === 'sit', f = sit ? 0 : step, r = new Pix(24, 28), line = pal['#'];
+  const flag = mood === 'scent', low = mood === 'sniff' && !sit, fly = flag && !sit, art = fly ? pose.map((q, i) => i < neck ? '...' + q.slice(3, 14) + '...' : q) : pose; // flying ears are drawn apart from the head
+  const brush = (q, up = flag) => q.map((v, i) => v.replace(/a/g, tip && i && (up ? i < 5 : wag === 'low' ? i > tip : i <= tip) ? 'w' : tail)); // a tail that hangs has its tip at the bottom
   const rows = sit ? art : [...art.slice(0, neck), ...body], top = sit ? 26 - art.length : 23 - rows.length - f % 2, feet = sit ? art.length - 2 : rows.length;
+  if (mood === 'howl') { const [, , q] = DOG_TAIL.flag; r.art(2, 13, brush(q, true), pal); r.art(4, 1, HOWL, { ...pal, R: '#b8453f' }); return r; }
   const patch = (x, y, list) => { for (const [i, j, w, h, c, on = 'a'] of list) for (let n = j; n < j + h; n++) for (let m = i; m < i + w; m++) { const v = r.d[(y + n) * 24 + x + m]; if (v === pal[on] || (on === 'a' && v === pal.l)) r.px(x + m, y + n, pal[c]); } };
   const head = (x, y) => {
     r.art(x, y, art.slice(0, neck), pal); patch(x, y, face);
@@ -207,9 +231,18 @@ function dog(kind, dir, step, mood) {
     r.art(x, y, (slim ? SLIM_BODY : DOG_BODY).map(q => q.slice(0, 7) + q.slice(7 + cut)), pal);
     for (const [i, j, w, h, c] of side) r.rect(x + i, y + j, w, h, pal[c]);
     if (f % 2) for (const a of f === 1 ? [1, 11 - cut] : [4, 14 - cut]) { r.rect(x + a, 25, 2, 1, null); r.rect(x + a, 24, 2, 1, line); } // alternate feet up
+    if (low) { r.art(7 - bob, 13, BOWED, pal); return r; }
     head(7, hy);
+    if (fly) { r.art(14, hy - 3 + bob, ['.##...', '#bb##.', '#bbbb#', '.##bb#'], pal); r.art(4, hy - bob, STREAM, pal); }
     for (let i = 8; i < 23; i++) if (r.d[(18 - bob) * 24 + i] !== line && /[^.#]/.test(art[neck - 1][i - 7])) r.px(i, 19 - bob, line); // the chin, where it is wider than the collar
     const c = 15 - (collar >> 1); r.rect(c - 1, 19 - bob, collar + 2, 3, line); r.rect(c, 19 - bob, collar, 2, pal.r); r.px(15, 20 - bob, pal.y); if (!tail) for (const a of [13, 17]) r.px(a, 20 - bob, pal.y);
+    return r;
+  }
+  if (low) {
+    const w = [0, 1, 0, -1][f];
+    if (dir === 'up') { r.art(3, 11, BOWED.slice(0, 12).map(q => q.replace(/[kwc]/g, 'a')), pal); r.art(3, 11, RUMP, pal); }
+    stand(r, [3 + at, 18 - at - wide], 22, wide, f, 'a', 'w', pal);
+    if (dir === 'up') r.art(10 + w, 13, brush(['#a#', '#a#', '#a#', '#a#', '#a#', '#a#', '.#.']), pal); else r.art(3, 10 + f % 2, BOWED, pal); // the nose dips when the legs change
     return r;
   }
   if (dir === 'up') {
@@ -226,6 +259,7 @@ function dog(kind, dir, step, mood) {
     if (flag) r.art(13 + [0, 1, 0, -1][f], top - 5, brush(['.#.', ...Array(7).fill('#a#')]), pal); // it shows over the head
     r.art(3, top, rows, pal); head(3, top);
   }
+  if (fly) for (const x of [0, 1]) FLAP.forEach((q, j) => [...q].forEach((c, i) => { if (pal[c]) r.px(x ? 22 - i : i, top - 1 + f % 2 + j, pal[c]); }));
   if (!sit) stand(r, [3 + at, 18 - at - wide], top + rows.length, wide, f, 'a', 'w', pal);
   return r;
 }

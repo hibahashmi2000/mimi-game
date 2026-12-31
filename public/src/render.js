@@ -56,6 +56,7 @@ function room(g, L) {
 }
 
 const GLIDE = 9; // how closely the camera keeps up with Mimi: higher is closer
+const ACT = .24; // seconds Mimi's own movement takes when she lays a row of boxes or takes one back. It is only a picture: she can walk on at once
 const STIR = 4; // seconds from one shake of a box with a catch under it to the next
 const shout = () => memo('shout', () => { const r = new Pix(4, 9); r.art(0, 0, ['.##.', '#ww#', '#ww#', '#ww#', '#ww#', '#ww#', '.##.', '#ww#', '.##.'], { '#': INK, w: UI.name }); return big(r); }); // the ! over such a box
 const GLYPH = { '!': [2, 2, 2, 0, 2], '?': [7, 1, 3, 0, 2] };
@@ -120,8 +121,9 @@ export class View {
       g.drawImage(c, l, u);
     }
   }
-  start(game) { this.game = game; this.cam = null; this.fx = []; this.room(game.level); this.bg = document.createElement('canvas'); this.bg.width = this.vw; this.bg.height = this.vh; room(this.bg.getContext('2d'), game.level); this.still = document.createElement('canvas'); this.still.width = this.vw; this.still.height = this.vh; shades(this.still.getContext('2d'), game.level); this.blocks = look(game.level); }
+  start(game) { this.game = game; this.cam = null; this.act = null; this.fx = []; this.room(game.level); this.bg = document.createElement('canvas'); this.bg.width = this.vw; this.bg.height = this.vh; room(this.bg.getContext('2d'), game.level); this.still = document.createElement('canvas'); this.still.width = this.vw; this.still.height = this.vh; shades(this.still.getContext('2d'), game.level); this.blocks = look(game.level); }
   event(e) {
+    if (e.type === 'wind' || (e.type === 'lay' && e.n === 1)) this.act = { back: e.type === 'wind', from: e.from, dir: e.dir, t: 0 };
     if (e.type === 'home') e.boxes.forEach((q, i) => this.fx.push({ k: 'home', x: q.x, y: q.y, t: -.02 * i, life: .22 }));
     if (['burst', 'rip', 'smash', 'scratch', 'blast'].includes(e.type)) for (const q of e.boxes) for (let i = 0; i < (e.type === 'scratch' ? 3 : 7); i++) this.bit(q.x, q.y, [C.card[0], C.card[1], C.tape[0]][i % 3]);
     if (e.type === 'blast') for (const q of e.boxes) this.fx.push({ k: 'blast', x: q.x, y: q.y, t: 0, life: .75 });
@@ -133,6 +135,8 @@ export class View {
   }
   bit(x, y, c) { const a = Math.random() * 7; this.fx.push({ k: 'bit', x: X(x) + 16, y: Y(y) + 14, vx: Math.cos(a) * 66, vy: Math.sin(a) * 50 - 40, c, t: 0, life: .5 + Math.random() * .3 }); }
   tick(dt) {
+    const a = this.act, m = this.game?.mimi;
+    if (a && ((a.t += dt) >= ACT || (m.x === a.from.x && m.y === a.from.y && m.dir !== a.dir))) this.act = null; // over, or she has turned to go another way
     if (this.win) this.follow(dt);
     for (const f of this.game?.fires || []) if (Math.random() < dt * (f.state === 'burn' ? 3 : f.t < .8 ? 14 : 0)) this.spark(f.x, f.y);
     for (const f of this.fx) { f.t += dt; if (f.k === 'bit') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 210 * dt; } } this.fx = this.fx.filter(f => f.t < f.life);
@@ -193,7 +197,7 @@ export class View {
     for (const d of G.dogs) { const p = G.pos(d); if (!d.under && !this.jumps(d)) cast(p.x, p.y, 36); add(p.y + (d.under ? .03 : .01), () => this.dog(b, put, d, p, now)); } // the bump shows in front of Mimi, so she can see it come up under her
     const m = G.mimi, p = G.pos(m), ghost = G.caught?.t >= SCARE, blink = !G.caught && G.safe > .5 && Math.floor((2.2 - G.safe) * 6) % 3 === 2; // blink: back with a new life, slowly, while she is safe
     if (!ghost && !blink) cast(p.x, p.y, 32);
-    if (!blink) add(G.caught ? G.h : p.y + .02, () => this.mimi(b, put, m, p, now));
+    if (!blink) add(G.caught ? G.h : p.y + (this.act?.dir.n === 'down' && !this.act.back ? 1.005 : .02), () => this.mimi(b, put, m, p, now));
     list.sort((a, c) => a[0] - c[0]);
     const rings = this.fx.some(f => f.k === 'catch'); // then all that stands on the floor is drawn by itself first, to know what is in front of a ring
     if (rings) {
@@ -246,11 +250,12 @@ export class View {
     const mound = () => put(moundSprite(Math.floor(now * (u.at === 'run' ? 7 : 12)) % 2), X(p.x) + (u.at === 'up' ? Math.floor(now * 16) % 2 * 2 - 1 : 0), Y(p.y) + 4);
     if (this.game.below(d)) { mound(); if (u.at === 'up') mark(this.g, '!', x + 24, y - 6, '#ffd25e', 3); return; }
     if (!u && this.jumps(d)) this.shadow(p.x, p.y, 28);
-    const s = dogSprite(d.kind, d.dir.n, still ? 'sit' : Math.floor(digs || u ? now * 8 : d.walk * 3) % 4, d.stun && d.why !== 'proud' ? 'out' : d.chasing ? 'scent' : 'on');
+    const howls = B.howl && d.alert > 0, mood = d.stun && d.why !== 'proud' ? 'out' : howls ? 'howl' : d.chasing ? 'scent' : B.mood ? 'sniff' : 'on';
+    const s = dogSprite(d.kind, howls ? (this.game.mimi.x < d.x ? 'left' : 'right') : d.dir.n, still ? 'sit' : Math.floor(digs || u ? now * 8 : d.walk * 3) % 4, mood);
     if (u) { const sunk = Math.round((1 - u.t / B.down) * 20) * 2, h = Math.max(0, 46 - sunk); if (h) this.g.drawImage(s, 0, 0, s.width, h, Math.round(x), Math.round(y) + sunk, s.width, h); mound(); return; } // it sinks behind the earth it throws up
     put(s, x, y);
     if (d.why === 'dizzy') for (let i = 0; i < 3; i++) { const a = now * 5 + i * 2.1, sx = x + 22 + Math.cos(a) * 17, sy = y + 6 + Math.sin(a) * 4; b(sx - 1, sy - 1, 6, 6, LINE); b(sx, sy, 4, 4, '#ffd25e'); }
-    if (d.alert > 0 || (d.dig && B.tears)) mark(this.g, '!', x + 24, y - 4, '#ffd25e', 3);
+    if ((d.alert > 0 && !howls) || (d.dig && B.tears)) mark(this.g, '!', x + 24, y - 4, '#ffd25e', 3);
     else if (!d.stun && d.wait <= 0 && d.pause > 0 && d.kind === 'shepherd') mark(this.g, '?', x + 44, y + 4 + Math.sin(now * 4) * 2, '#fff', 3);
   }
   // A lost life: Mimi bristles, then turns into an angel ghost that drifts up. Always solid, so she is easy to see.
@@ -265,6 +270,9 @@ export class View {
     const near = Math.min(9, ...G.dogs.filter(d => !d.stun && d.under?.at !== 'run').map(d => G.gap(d, m)));
     const mood = near < 2 || G.safe > 1.2 ? 'puff' : !m.mv && Math.floor(now * 5) % 17 === 0 ? 'blink' : 'calm';
     if (G.zoom) for (let i = 1; i < 5; i++) { const c = ['#ea86ac', '#ffd25e', '#8cc63e', '#5cb3d9'][i - 1]; b(x + 21 - m.dir.x * i * 9, y + 30 - m.dir.y * i * 9, 6, 6, LINE); b(x + 22 - m.dir.x * i * 9, y + 31 - m.dir.y * i * 9, 4, 4, c); }
-    put(mimiSprite(m.dir.n, m.mv ? Math.floor(m.walk * 2.4) % 4 : 'sit', [0, 1, 2, 1][Math.floor(now * (near < 4 ? 14 : 4)) % 4], mood), x, y);
+    // With boxes she leans into the row and pushes it out with her paws, or reaches out for it and pulls it in. While she walks only her paw moves, so that her pace stays even.
+    const a = this.act, first = a && a.t < (a.back ? .08 : .15), paw = !a ? '' : a.back ? (first ? 'reach' : 'pull') : first ? 'push' : 'ease';
+    const lean = !a || m.mv ? 0 : a.back ? (first ? 2 : a.t < .18 ? -4 : -2) : first ? 4 : 2, dir = a ? a.dir : m.dir;
+    put(mimiSprite(dir.n, m.mv ? Math.floor(m.walk * 2.4) % 4 : 'sit', [0, 1, 2, 1][Math.floor(now * (near < 4 ? 14 : 4)) % 4], mood, 2, paw), x + dir.x * lean, y + dir.y * lean);
   }
 }

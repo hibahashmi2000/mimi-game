@@ -4,8 +4,8 @@
 //   o  a cardboard box that is there from the start, just like one Mimi laid down
 //   any other character: a set piece, by its key in PIECES. A large one is written on every tile it covers.
 // Difficulty comes from two sides. Inside a room, each wave holds one kind of catch and starts when the last is cleared.
-// Kinds come in the order of KINDS, easiest first, at most three a room (Kitchen 1 has fish twice, in two colours). From room to room there is more prey, and harder kinds.
-// The dogs do it by breed: each place has two rooms, the first with one new dog, the second with one dog more.
+// Kinds come in the order of KINDS, easiest first, at most three a room (levels 1 to 5 have only fish or only bell balls, in another colour each wave). From room to room there is more prey, and harder kinds.
+// The dogs do it by breed: every two rooms bring a new one, first alone and then with one dog more. Levels 1 to 5 are the user's own layouts and go their own way.
 // max: critters out at once. par: seconds for the speed star.
 // at: on a wave, the tiles its catches start on, as [x, y]. They are all there when the wave starts. Without it, still catches fill every f,
 // and n of a moving kind turn up at random places, at most max at once. Rooms are easiest to lay out in the level studio, studio.html.
@@ -32,7 +32,7 @@ export const DOGS = {
   dachshund: { key: '3', brain: 'barge', speed: .6, tear: 1.5, digs: 3 },
   shepherd: { key: '4', brain: 'chase', speed: .7, tear: 1, tears: 'around', pause: 1 },
   collie: { key: '5', brain: 'barge', speed: .85, tear: 1.5, tears: 'row', pause: .5 },
-  beagle: { key: '8', brain: 'moods', speed: .6, chase: .9, mood: 6 }, // mood: how long it wanders, and then how long it chases
+  beagle: { key: '8', brain: 'moods', speed: .6, chase: .9, mood: 6, howl: .6 }, // mood: how long it wanders, and then how long it chases, howl: how long it stops to howl before a chase
   greyhound: { key: '9', brain: 'spot', speed: .7, charge: 1.5, alert: .4, pause: .45 },
   poodle: { key: 'a', brain: 'leap', speed: .5, jump: 1.25 },
   // down: digging in, up: the warning before it comes out, again: until it can dig once more, sat: Mimi still for this long is found right where she is
@@ -71,8 +71,9 @@ export const PACE = {
   dot: { rest: 2.4 }, // cherry. rest: how long it holds still
   mouse: { speed: 1.9, sense: 3.1 }, // pear. This is its walk: it always runs exactly as fast as Mimi, so only a box or a corner stops it
 };
+// A room is called by its place in this list, never by its setting, which can change.
 export const ROOMS = [
-  { name: 'Kitchen 1', theme: 'kitchen', max: 2, par: 60,
+  { name: 'Level 1', theme: 'kitchen', max: 2, par: 60,
     waves: [
       { kind: 'fish', colour: 'orange' },
       { kind: 'fish', colour: 'red', at: [[7, 3], [8, 3], [3, 7], [12, 7], [3, 8], [12, 8], [7, 12], [8, 12]] }],
@@ -92,70 +93,78 @@ export const ROOMS = [
           'of            fo',
           'off          ffo',
           'oooooooooooooooo'] },
-  { name: 'Kitchen 2', theme: 'kitchen', max: 3, par: 65,
+  { name: 'Level 2', theme: 'kitchen', max: 3, par: 65,
     waves: [
-      { kind: 'fish' },
-      { kind: 'chick', n: 4 }],
-    map: ['1    ###    1',
-          '             ',
-          ' ff  TTTT ff ',
-          '     TTTT    ',
-          '#    TTTT   #',
-          '     TTTT    ',
-          ' f         f ',
-          '  oo  f  oo  ',
-          '#  f     f  #',
-          '      o      ',
-          'f   # M #   f'] },
-  { name: 'Living room 1', theme: 'living', max: 3, par: 75,
+      { kind: 'fish', colour: 'orange' },
+      { kind: 'fish', colour: 'violet', at: [[1, 2], [6, 2], [10, 2], [1, 4], [14, 7], [14, 9], [3, 13], [4, 13], [7, 13], [8, 13]] }],
+    map: ['foooooooooooooof',
+          'oooooooooooooooo',
+          'o1oooo  M  ooooo',
+          'o oooooooooooooo',
+          'o ooooooooooofoo',
+          'oooooooooooooooo',
+          'ooooooTTTToooooo',
+          'ooooooTTTToooo1o',
+          'ooooooTTTToooo o',
+          'oofoooTTTToooo o',
+          'oooooooooooooooo',
+          'oooooooooooooooo',
+          'oooooooooooooofo',
+          'ooo1     ooooooo',
+          'oooooooooooooooo',
+          'fooooooofooooooo'] },
+  { name: 'Level 3', theme: 'kitchen', max: 3, par: 75,
     waves: [
-      { kind: 'bell' },
-      { kind: 'chick', n: 3 },
-      { kind: 'pigeon', n: 2 }],
-    map: ['f  f  2  f  f',
-          ' ## f   f ## ',
-          '             ',
-          'f    CCCC   f',
-          'f    CCCC   f',
-          '    ff ff    ',
-          '    f   f    ',
-          ' ooo     ooo ',
-          '      f      ',
-          ' ff #   # ff ',
-          '      M      '] },
-  { name: 'Living room 2', theme: 'living', max: 3, par: 80,
+      { kind: 'bell', colour: 'blue' },
+      { kind: 'bell', colour: 'purple', at: [[6, 1], [7, 1], [1, 3], [3, 3], [6, 3], [7, 3], [10, 3], [12, 3], [1, 5], [3, 5], [10, 5], [12, 5], [1, 7], [3, 7], [10, 7], [12, 7], [1, 9], [3, 9], [6, 9], [7, 9], [10, 9], [12, 9], [6, 11], [7, 11]] }],
+    map: ['oooooooooooooo',
+          'o2          2o',
+          'o oMo ff o o o',
+          'o f        f o',
+          'ofof TTTT fofo',
+          'o f  TTTT  f o',
+          'ofof TTTT fofo',
+          'o f  TTTT  f o',
+          'ofof      fofo',
+          'o f        f o',
+          'o o o ff o o o',
+          'o2          2o',
+          'oooooooooooooo'] },
+  { name: 'Level 4', theme: 'garden', max: 3, par: 80,
     waves: [
-      { kind: 'bell' },
-      { kind: 'chick', n: 3 },
-      { kind: 'pigeon', n: 3 }],
-    map: ['2     f     2',
-          '   ##   ##   ',
-          ' o         o ',
-          ' o f CCCCf o ',
-          ' o   CCCC  o ',
-          'f           f',
-          '             ',
-          '   o  f  o   ',
-          '             ',
-          ' ##f     f## ',
-          'f     M     f'] },
-  { name: 'Bedroom 1', theme: 'bedroom', max: 4, par: 100,
+      { kind: 'fish', colour: 'red' },
+      { kind: 'fish', colour: 'violet', at: [[1, 0], [3, 0], [5, 0], [0, 1], [2, 1], [4, 1], [1, 2], [0, 3], [2, 3], [1, 4], [0, 5], [2, 5], [10, 7], [12, 7], [11, 8], [10, 9], [12, 9], [11, 10], [8, 11], [10, 11], [12, 11], [7, 12], [9, 12], [11, 12]] }],
+    map: ['  M   g f f f',
+          '      gf f f ',
+          '      g f f f',
+          '   ooooooo f ',
+          '   ooooooof f',
+          '   ooooooo   ',
+          'gggooo3oooggg',
+          ' f ooooooo   ',
+          'f fooooooo   ',
+          ' f ooooooo   ',
+          'f f f g      ',
+          ' f f fg      ',
+          'f f f g      '] },
+  { name: 'Level 5', theme: 'bedroom', max: 4, par: 100,
     waves: [
-      { kind: 'fish' },
-      { kind: 'dot', n: 4 },
-      { kind: 'mouse', n: 3 }],
-    map: ['  ff  3  ff  ',
-          '  o  DDDD o  ',
-          ' oo  DDDD oo ',
-          '  f  DDDD f  ',
-          'f    DDDD   f',
-          'f ## f f ## f',
-          '             ',
-          '    oo oo    ',
-          ' oo f   f oo ',
-          'ff         ff',
-          '      M      '] },
-  { name: 'Bedroom 2', theme: 'bedroom', max: 4, par: 105,
+      { kind: 'fish', colour: 'red' },
+      { kind: 'fish', colour: 'violet', at: [[3, 1], [10, 1], [1, 3], [5, 3], [8, 3], [12, 3], [3, 5], [10, 5], [3, 6], [10, 6], [1, 8], [5, 8], [8, 8], [12, 8], [3, 10], [10, 10]] },
+      { kind: 'fish', colour: 'orange', at: [[3, 3], [10, 3], [3, 8], [10, 8]] }],
+    map: ['ff    M     ff',
+          'ff          ff',
+          '  ooo    ooo  ',
+          '  o o    o o  ',
+          '  ooo    ooo  ',
+          '      LL      ',
+          '      LL      ',
+          '  ooo    ooo  ',
+          '  o o    o o  ',
+          '  ooo   8ooo  ',
+          'ff          ff',
+          'ff          ff'] },
+  { name: 'Level 6', theme: 'bedroom', max: 4, par: 105, hidden: true,
     waves: [
       { kind: 'fish' },
       { kind: 'dot', n: 5 },
@@ -171,7 +180,7 @@ export const ROOMS = [
           'f oo ofo oo f',
           'ooo #ooo# ooo',
           ' f   oMo   f '] },
-  { name: 'Garden 1', theme: 'garden', max: 4, par: 110,
+  { name: 'Level 7', theme: 'garden', max: 4, par: 110, hidden: true,
     waves: [
       { kind: 'pigeon', n: 3 },
       { kind: 'frog', n: 3 },
@@ -187,7 +196,7 @@ export const ROOMS = [
           '             ',
           '  ##o   o##  ',
           '      M      '] },
-  { name: 'Garden 2', theme: 'garden', max: 4, par: 115,
+  { name: 'Level 8', theme: 'garden', max: 4, par: 115, hidden: true,
     waves: [
       { kind: 'pigeon', n: 4 },
       { kind: 'frog', n: 3 },
@@ -203,7 +212,7 @@ export const ROOMS = [
           'ooo oo oo ooo',
           ' oo#ooooo#oo ',
           '     oMo     '] },
-  { name: 'Party 1', theme: 'party', max: 5, par: 125,
+  { name: 'Level 9', theme: 'party', max: 5, par: 125, hidden: true,
     waves: [
       { kind: 'frog', n: 4 },
       { kind: 'dot', n: 4 },
@@ -219,7 +228,7 @@ export const ROOMS = [
           ' #         # ',
           ' ## ## ## ## ',
           '      M      '] },
-  { name: 'Party 2', theme: 'party', max: 5, par: 135,
+  { name: 'Level 10', theme: 'party', max: 5, par: 135, hidden: true,
     waves: [
       { kind: 'frog', n: 4 },
       { kind: 'dot', n: 4 },
@@ -301,8 +310,8 @@ export function build(r) {
   return L;
 }
 export const LEVELS = ROOMS.map(build), SAMPLES = SHOWROOM.map(build);
-// The same room with other dogs, to try a breed out: they start where its own dogs do, then on the other side of the room.
+// The same room with other dogs, to try a breed out: they start where its own dogs do, then on the other side of the room, if there is open floor there.
 export const swapDogs = (L, kinds) => {
-  const spots = L.dogs.flatMap(([, x, y]) => [[x, y], [L.w - 1 - x, y]]).filter(([x, y], i, l) => l.findIndex(q => q[0] === x && q[1] === y) === i);
+  const spots = L.dogs.flatMap(([, x, y]) => [[x, y], [L.w - 1 - x, y]]).filter(([x, y], i, l) => (' f'.includes(L.map[y][x]) || BREED[L.map[y][x]]) && l.findIndex(q => q[0] === x && q[1] === y) === i);
   return { ...L, dogs: kinds.map((kind, i) => [kind, ...spots[i % spots.length]]) };
 };

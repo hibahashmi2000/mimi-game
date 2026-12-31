@@ -2,7 +2,7 @@
 // It never changes how a dog or a catch behaves, only which there are and where they start. Changes stay in this browser until they are copied out.
 import { Game, DIRS } from './game.js';
 import { ROOMS, DOGS, KINDS, STILL, SIZE, PIECES, COLOURS, hueOf, build } from './levels.js';
-import { open, close, text, read, put, find, layers, take, shift, resize, pieceAt, middle, isLarge, flip, twins, move, click, settle, blank, isNew, number, changed as differs, pack, unpack, PLACES } from './draft.js';
+import { open, close, text, read, put, find, layers, take, shift, resize, pieceAt, middle, isLarge, flip, twins, move, click, blank, isNew, number, changed as differs, pack, unpack, PLACES } from './draft.js';
 import { score, check, small as smallBlocks, WEIGHTS } from './rules.js';
 import { View } from './render.js';
 import { boxSprite, dogSprite, mimiSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite } from './sprites.js';
@@ -23,7 +23,7 @@ const DOG = {
   dachshund: ['Dachshund', 'Goes straight for Mimi and digs through boxes, one in 1.5 seconds.'],
   shepherd: ['Shepherd', 'Chases Mimi. When boxes shut it off, it growls for a second and smashes all those around it.'],
   collie: ['Collie', 'Goes straight for Mimi, fast, and destroys a whole row of boxes at once after 1.5 seconds.'],
-  beagle: ['Beagle', 'Wanders for 6 seconds, then chases Mimi for 6 seconds. Boxes stop it.'],
+  beagle: ['Beagle', 'Wanders with its nose down for 6 seconds, howls, then chases Mimi for 6 seconds. Boxes stop it.'],
   greyhound: ['Greyhound', 'Wanders until it sees Mimi in a clear line, then charges faster than she runs. Boxes stop it.'],
   poodle: ['Poodle', 'Chases Mimi and jumps over single boxes. Two in a row stop it.'],
   terrier: ['Terrier', 'Chases Mimi, and tunnels under boxes when it is shut off.'],
@@ -256,7 +256,7 @@ function waves() {
 }
 $('addWave').onclick = () => { const used = room().waves.map(w => KINDS.indexOf(w.kind)), kind = KINDS[Math.min(KINDS.length - 1, Math.max(...used) + 1)]; wave = room().waves.length; tool = 'catch'; change(d => { d.waves.push({ kind, at: [] }); }); };
 $('theme').append(...Object.entries(PLACES).map(([k, name]) => el('option', { value: k, textContent: name })));
-$('theme').onchange = () => change(d => settle(d, $('theme').value, ROOMS[now], now));
+$('theme').onchange = () => change(d => { d.theme = $('theme').value; });
 for (const k of ['w', 'h']) { $(k).onchange = () => { shown = null; change(d => resize(d, +$('w').value, +$('h').value)); }; }
 $('par').onchange = () => change(d => { d.par = Math.max(5, Math.min(600, Math.round(+$('par').value) || d.par)); });
 for (const k of ['bowl', 'nip']) $(k).onchange = () => change(d => { d[k] = $(k).checked; });
@@ -274,13 +274,13 @@ function summary() { // score, findings and the list of rooms
     b.onclick = () => { shown = shown === f ? null : f; if (mode !== 'edit') mode = 'edit'; refresh(); }; li.append(b); return li;
   }) : [el('li', { textContent: 'Everything fits the rules.' })]));
   $('news').hidden = !room().news; $('newsText').textContent = room().news || '';
-  $('which').replaceChildren(...all.map(([l, s], i) => el('option', { value: i, selected: i === now, textContent: `${l.name.startsWith('Room ') ? '' : `${i + 1}. `}${l.name}: ${s.total}/100${state(i) && ` (${state(i)})`}` })));
+  $('which').replaceChildren(...all.map(([l, s], i) => el('option', { value: i, selected: i === now, textContent: `${l.name}: ${s.total}/100${state(i) && ` (${state(i)})`}` })));
   const bad = list.some(f => f.bad), n = drafts.filter((_, i) => changed(i)).length;
   const b = document.querySelector('[data-mode=play]'); b.disabled = bad; b.title = bad ? 'The room can’t be played yet. See Check.' : '';
   $('copy').disabled = !n; $('copy').textContent = n ? `Copy changes (${n})` : 'No changes yet';
   $('undo').disabled = !past.length; $('redo').disabled = !future.length; $('reset').disabled = !changed(now); $('reset').hidden = isNew(now); $('drop').hidden = !isNew(now);
   const place = seen().indexOf(now); $('shown').checked = place >= 0; $('shown').disabled = place >= 0 && seen().length < 2; // the game needs at least one
-  $('level').textContent = place >= 0 ? `(level ${place + 1})` : '(hidden)'; $('prev').disabled = !now; $('next').disabled = now === drafts.length - 1;
+  $('level').textContent = place >= 0 ? `(as level ${place + 1})` : '(hidden)'; $('prev').disabled = !now; $('next').disabled = now === drafts.length - 1;
   return { all, bad };
 }
 function hint() {
@@ -324,7 +324,7 @@ $('drop').onclick = () => rearrange(() => { drafts.splice(now, 1); now = Math.mi
 $('endless').onchange = e => e.target.blur(); // so that Space lays boxes
 $('again').onclick = e => { restart(); e.target.blur(); };
 $('copy').onclick = async () => {
-  const some = drafts.filter((_, i) => changed(i)), fresh = drafts.filter((_, i) => isNew(i)).map(d => d.name.split(',')[0]);
+  const some = drafts.filter((_, i) => changed(i)), fresh = drafts.filter((_, i) => isNew(i)).map(d => d.name);
   const all = `Changed rooms from the level studio, for ROOMS in public/src/levels.js${fresh.length ? `. New, to go after the last one there: ${fresh.join(', ')}` : ''}:\n\n${some.map(text).join('\n')}\n`, area = $('out').querySelector('textarea');
   let ok = true; try { await navigator.clipboard.writeText(all); } catch { ok = false; }
   $('outTitle').textContent = ok ? 'Copied' : 'Copy this text'; $('outText').textContent = `${ok ? 'Paste it' : 'Select it all, copy it and paste it'} into your chat with Claude, who puts it into the game.`;

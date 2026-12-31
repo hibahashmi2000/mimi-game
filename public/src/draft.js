@@ -118,17 +118,17 @@ export function resize(d, w, h) {
   d.mimi = free.reduce((a, b) => far(b) < far(a) ? b : a); clear(d, ...d.mimi); forget(d, ...d.mimi);
 }
 
-// Another setting: other floor, walls, blocks and music. Nothing moves. room: the same room in the game, undefined for a new one. i: its place in the list.
-export function settle(d, theme, room, i) { d.theme = theme; d.name = theme === room?.theme ? room.name : `Room ${i + 1}, ${PLACES[theme].toLowerCase()}`; }
-
+// A room is called by its place in the list, whatever its setting.
+export const called = i => `Level ${i + 1}`;
 // A new room, not in the game yet: the usual size, with nothing in it but Mimi and a first wave that is still empty. i: its place, after the rooms of the game.
 export function blank(theme, i) {
-  const d = { w: W, h: H, max: 3, par: 60, bowl: false, nip: false, hidden: false, pieces: [], mimi: [mid(W), H - 1], blocks: [], boxes: [], dogs: [], waves: [{ kind: 'fish', at: [] }] };
-  settle(d, theme, undefined, i); return d;
+  return { name: called(i), theme, w: W, h: H, max: 3, par: 60, bowl: false, nip: false, hidden: false, pieces: [], mimi: [mid(W), H - 1], blocks: [], boxes: [], dogs: [], waves: [{ kind: 'fish', at: [] }] };
 }
 export const isNew = i => i >= ROOMS.length;
-export const number = drafts => drafts.forEach((d, i) => { if (isNew(i)) settle(d, d.theme, undefined, i); }); // new rooms are called by their place, so this follows whenever one comes or goes
-const placeOf = name => { const i = ROOMS.findIndex(r => r.name === name); return i < 0 ? ROOMS.findIndex((_, i) => name.startsWith(`Room ${i + 1},`)) : i; };
+export const number = drafts => drafts.forEach((d, i) => { if (isNew(i)) d.name = called(i); }); // the names of new rooms follow whenever one comes or goes
+// Rooms were once called by their setting, and "Room 2, garden" once that had changed or if they were new. Plans in a browser and texts copied before still have those names
+const FORMER = ['Kitchen 1', 'Kitchen 2', 'Living room 1', 'Living room 2', 'Bedroom 1', 'Bedroom 2', 'Garden 1', 'Garden 2', 'Party 1', 'Party 2'];
+const placeOf = name => { const n = /^(?:Level (\d+)$|Room (\d+),)/.exec(name); return n ? (n[1] || n[2]) - 1 : FORMER.indexOf(name); }; // from its name, -1 if there is no such place. It can be past the last room of the game
 
 // Back to a room as levels.js has it. The first wave of still catches goes on the map as f, unless one of them is under a box or a dog, as a tile has only one character.
 export function close(d) {
@@ -157,10 +157,10 @@ export function read(words) {
   const from = words.indexOf('{'), plain = words.slice(Math.max(0, from), words.lastIndexOf('}') + 1).replace(/'([^']*)'|(\w+)\s*:/g, (_, s, k) => k ? `"${k}":` : JSON.stringify(s)).replace(/,(\s*[\]}])/g, '$1');
   const list = from < 0 ? [] : JSON.parse(`[${plain}]`); if (!list.length) throw new Error('There is no room in this text');
   return list.map(r => {
-    const known = placeOf(r.name), i = known < 0 ? (/^Room (\d+),/.exec(r.name)?.[1] ?? 0) - 1 : known; if (i < 0) throw new Error(`There is no room called ${r.name}`);
+    const i = placeOf(r.name); if (i < 0) throw new Error(`There is no room called ${r.name}`);
     let d; try { d = open(r); } catch { d = renew(relic(r)); }
     if (!d.mimi || !PLACES[d.theme] || r.map.some(m => m.length !== d.w)) throw new Error(`${r.name} is not complete`);
-    text(d); return [i, d];
+    d.name = called(i); text(d); return [i, d];
   }).sort((a, b) => a[0] - b[0]);
 }
 
@@ -172,11 +172,10 @@ export const pack = drafts => Object.fromEntries(drafts.flatMap((d, i) => change
 export function unpack(kept, sound) {
   const drafts = ROOMS.map(r => open(r)), used = new Set(), fresh = [];
   const all = Object.entries(kept).flatMap(([key, d]) => { try { const k = renew(d); sound(k); return [[key, k]]; } catch { return []; } });
-  for (const exact of [true, false]) for (const [key, d] of all) {
-    if (ROOMS.some(r => r.name === key) !== exact) continue;
-    const i = exact ? placeOf(key) : placeOf(d.name);
-    if (i >= 0 && !used.has(i)) { used.add(i); d.hidden ??= !!ROOMS[i].hidden; drafts[i] = d; continue; }
-    if (!/^Room \d+,/.test(key)) d.news = [`This was ${key}, which is no longer in the game. Your plan for it is kept here as a new room.`, d.news].filter(Boolean).join(' ');
+  for (const [key, d] of all) {
+    const i = placeOf(key);
+    if (ROOMS[i] && !used.has(i)) { used.add(i); d.hidden ??= !!ROOMS[i].hidden; d.name = ROOMS[i].name; drafts[i] = d; continue; }
+    if (i < 0) d.news = [`This was ${key}, which is no longer in the game. Your plan for it is kept here as a new room.`, d.news].filter(Boolean).join(' ');
     fresh.push(d);
   }
   drafts.push(...fresh); number(drafts); return drafts;
