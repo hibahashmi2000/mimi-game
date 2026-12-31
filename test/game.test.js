@@ -26,7 +26,8 @@ const PLAIN = { name: 'Kitchen 1', theme: 'kitchen', max: 2, par: 60, waves: [{ 
         '    # M #    '] }, HALL = build(PLAIN);
 // The rules that the user's own layouts break on purpose, in the words of the check
 const BROKEN = { 'Kitchen 1': ['with a new kind each time', 'may circle it for ever', 'very small'],
-  'Kitchen 2': ['with a new kind each time', 'none will reach Mimi', 'left and the right', 'hides what lies here', '3 dogs', 'may circle it for ever', 'very small'] };
+  'Kitchen 2': ['with a new kind each time', 'none will reach Mimi', 'left and the right', 'hides what lies here', '3 dogs', 'may circle it for ever', 'very small'],
+  'Room 3, kitchen': ['with a new kind each time', 'hides what lies here', 'less than 6 steps', '4 dogs'] };
 const breaks = (L, words) => !!BROKEN[L.name]?.includes(words);
 const quiet = (L = HALL) => { const g = new Game(0, rng(7), L); g.dogs = []; g.critters = []; g.treats = []; g.boxes = []; g.spawnIn = g.bowlIn = 1e9; return g; };
 const walk = (g, path) => { for (const v of path) { const m = g.mimi, to = [m.x + v.x, m.y + v.y]; for (let i = 0; i < 60 && (m.x !== to[0] || m.y !== to[1] || m.mv); i++) g.update(1 / 60, { dirs: m.mv ? [] : [v] }); } };
@@ -139,9 +140,10 @@ test('a still catch scores 5 and prey 10', () => {
 test('every dog gets going at once, but starts well away from Mimi', () => {
   LEVELS.forEach((L, i) => {
     const g = new Game(i, rng(9)), far = g.distances(...L.mimi);
-    for (const { x, y } of g.dogs) assert.ok(far[y * ROW + x] >= 6, `${L.name} has a dog ${far[y * ROW + x]} steps from Mimi`);
+    for (const { x, y } of g.dogs) assert.ok(far[y * ROW + x] >= 6 || breaks(L, 'less than 6 steps'), `${L.name} has a dog ${far[y * ROW + x]} steps from Mimi`);
     run(g, .1);
     assert.ok(g.dogs.every(d => d.mv || d.alert > 0 || d.under), `${L.name} has a dog that does not get going`);
+    for (let n = 1; n < 40; n++) { const h = new Game(i, rng(n * 7654321)); run(h, 2); assert.equal(h.hits, 0, `${L.name} has a dog that is on Mimi before she can move`); } // however near it starts
   });
 });
 
@@ -162,7 +164,7 @@ test('there is more prey from room to room, of harder kinds, and each kind has o
     if (!i) return;
     const P = LEVELS[i - 1];
     const mix = R => R.waves.reduce((t, w) => t + KINDS.indexOf(w.kind), 0) / R.waves.length;
-    assert.ok(i % 2 ? mix(L) === mix(P) : mix(L) > mix(P), `${L.name} has the wrong mix after ${P.name}`); // new kinds come with a new place
+    assert.ok(i % 2 ? mix(L) >= mix(P) : mix(L) > mix(P), `${L.name} has the wrong mix after ${P.name}`); // new kinds come with a new place
     assert.ok(L.theme === 'kitchen' ? !prey(L) : prey(L) > prey(P), `${L.name} is no harder than ${P.name}`);
   });
   assert.deepEqual(new Set(LEVELS.flatMap(L => L.waves.map(w => w.kind))), new Set(KINDS));
@@ -221,11 +223,11 @@ test('the laser dot is caught while it is there, not while it is gone', () => {
   c.gone = 0; g.contacts(); assert.equal(g.left, 8);
 });
 
-test('each place brings one new dog, then one dog more', () => {
+test('every two rooms bring one new dog, first alone and then with one dog more, unless the user chose another number', () => {
   const lead = ['bulldog', 'puppy', 'dachshund', 'shepherd', 'collie'];
   LEVELS.forEach((L, i) => {
     assert.ok(L.dogs.some(([k]) => k === lead[i >> 1]), `${L.name} has the wrong lead dog`);
-    assert.equal(L.dogs.length, breaks(L, '3 dogs') ? 3 : 1 + i % 2, `${L.name} has the wrong number of dogs`);
+    assert.equal(L.dogs.length, parseInt(BROKEN[L.name]?.find(w => w.endsWith(' dogs'))) || 1 + i % 2, `${L.name} has the wrong number of dogs`);
   });
 });
 
@@ -883,7 +885,7 @@ test('in the studio a tile holds one piece, and nothing covers Mimi or a large p
 test('the difficulty score rises with every catch and dog, and with harder ones', () => {
   LEVELS.forEach(L => { const s = score(L); assert.ok(s.total >= 1 && s.total <= 100 && s.total === s.parts.catches + s.parts.dogs + s.parts.layout, L.name); });
   assert.ok(score(LEVELS[9]).total > score(LEVELS[0]).total * 2 - 10);
-  for (let i = 0; i < 8; i++) if (LEVELS[i].name !== 'Kitchen 2') assert.ok(score(LEVELS[i + 2]).total >= score(LEVELS[i]).total, `${LEVELS[i + 2].name} is easier than ${LEVELS[i].name}`); // the user made Kitchen 2 harder than the living rooms, with three bulldogs
+  for (let i = 0; i < 8; i++) if (LEVELS[i].name !== 'Kitchen 2') assert.ok(score(LEVELS[i + 2]).total >= score(LEVELS[i]).total, `${LEVELS[i + 2].name} is easier than ${LEVELS[i].name}`); // the user made Kitchen 2 harder than Living room 2, with three bulldogs
   const L = HALL, wave = (kind, n) => score({ ...L, waves: [{ kind, n }] }).parts.catches, dogs = (...l) => score({ ...L, dogs: l.map((k, i) => [k, i, 0]) }).parts.dogs;
   assert.ok(wave('mouse', 4) > wave('mouse', 2)); KINDS.slice(1).forEach((k, i) => assert.ok(wave(k, 20) > wave(KINDS[i], 20), k));
   assert.ok(dogs('pug', 'pug') > dogs('pug') && dogs('dalmatian') > dogs('pug') && dogs('pug') > dogs('puppy') && !dogs());

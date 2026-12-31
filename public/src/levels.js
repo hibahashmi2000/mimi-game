@@ -4,8 +4,8 @@
 //   o  a cardboard box that is there from the start, just like one Mimi laid down
 //   any other character: a set piece, by its key in PIECES. A large one is written on every tile it covers.
 // Difficulty comes from two sides. Inside a room, each wave holds one kind of catch and starts when the last is cleared.
-// Kinds come in the order of KINDS, easiest first, at most three a room (the kitchens have fish twice, in two colours). From room to room there is more prey, and harder kinds.
-// The dogs do it by breed: each place has two rooms, the first with one new dog, the second with one dog more (Kitchen 2 with two more).
+// Kinds come in the order of KINDS, easiest first, at most three a room (the kitchens have fish or bell balls twice, in two colours). From room to room there is more prey, and harder kinds.
+// The dogs do it by breed: every two rooms bring a new one, first alone and then with one dog more. Kitchen 2 and Room 3 have more, by the user's own layouts.
 // max: critters out at once. par: seconds for the speed star.
 // at: on a wave, the tiles its catches start on, as [x, y]. They are all there when the wave starts. Without it, still catches fill every f,
 // and n of a moving kind turn up at random places, at most max at once. Rooms are easiest to lay out in the level studio, studio.html.
@@ -112,22 +112,23 @@ export const ROOMS = [
           'ooo1     ooooooo',
           'oooooooooooooooo',
           'fooooooofooooooo'] },
-  { name: 'Living room 1', theme: 'living', max: 3, par: 75,
+  { name: 'Room 3, kitchen', theme: 'kitchen', max: 3, par: 75,
     waves: [
-      { kind: 'bell' },
-      { kind: 'chick', n: 3 },
-      { kind: 'pigeon', n: 2 }],
-    map: ['f  f  2  f  f',
-          ' ## f   f ## ',
-          '             ',
-          'f    CCCC   f',
-          'f    CCCC   f',
-          '    ff ff    ',
-          '    f   f    ',
-          ' ooo     ooo ',
-          '      f      ',
-          ' ff #   # ff ',
-          '      M      '] },
+      { kind: 'bell', colour: 'blue' },
+      { kind: 'bell', colour: 'purple', at: [[6, 1], [7, 1], [1, 3], [3, 3], [6, 3], [7, 3], [10, 3], [12, 3], [1, 5], [3, 5], [10, 5], [12, 5], [1, 7], [3, 7], [10, 7], [12, 7], [1, 9], [3, 9], [6, 9], [7, 9], [10, 9], [12, 9], [6, 11], [7, 11]] }],
+    map: ['oooooooooooooo',
+          'o2          2o',
+          'o oMo ff o o o',
+          'o f        f o',
+          'ofof TTTT fofo',
+          'o f  TTTT  f o',
+          'ofof TTTT fofo',
+          'o f  TTTT  f o',
+          'ofof      fofo',
+          'o f        f o',
+          'o o o ff o o o',
+          'o2          2o',
+          'oooooooooooooo'] },
   { name: 'Living room 2', theme: 'living', max: 3, par: 80,
     waves: [
       { kind: 'bell' },

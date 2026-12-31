@@ -23,7 +23,7 @@ See README.md for controls and what each file does.
   Order, easiest first (`KINDS` in `levels.js`): bagged fish, bell ball, wind-up chick, pigeon, frog, laser dot, mouse.
   Each is as hard as one of the fruits in Bad Ice Cream: fish and bell balls lie still (bananas, lemons), the chick is the strawberry, pigeon the pineapple,
   frog the kiwi, laser dot the cherry, mouse the pear. The mouse comes last because it can't be caught by chasing alone.
-  At most three kinds a room, so no room gets too long. The kitchens are the exception, by the user's own layouts: two waves of fish each, first orange, then red (Kitchen 1) or violet (Kitchen 2), and nothing that moves.
+  At most three kinds a room, so no room gets too long. The kitchens are the exception, by the user's own layouts: two waves each of the same kind in two colours, and nothing that moves. Fish, first orange, then red (Kitchen 1) or violet (Kitchen 2), and bell balls, first blue, then purple (Room 3).
   Later rooms swap easy kinds for harder ones: chicks and pigeons come in the
   living room, laser dots and mice in the bedroom, frogs in the garden, and the party rooms have the three hardest.
 - Eleven breeds, each after one enemy of Bad Ice Cream, from the user's own table (`DOGS` in `levels.js`, one brain each in `game.js`).
@@ -35,8 +35,8 @@ See README.md for controls and what each file does.
   - Poodle (duck): 0.5, and jumps single boxes at 1.25.
   - Jack Russell (jumping ball tower): hops at 0.65, and tunnels under boxes at 0.7 when shut off.
 - Only the first five breeds are in the rooms so far; the user will redo the rooms. `?dogs=pug,terrier` in the address puts any breeds in every room, to try them out.
-- Ten rooms, two for each place. As in Bad Ice Cream, a new dog comes alone, and the next room has one dog more.
-  At most two dogs a room, except Kitchen 2, where the user put three bulldogs. That makes it harder than the living rooms after it.
+- Ten rooms: three kitchens, one living room (still called Living room 2), and two each for the bedroom, garden and party. As in Bad Ice Cream, a new dog comes alone, and the next room has one dog more.
+  At most two dogs a room, except where the user chose more: three bulldogs in Kitchen 2, four puppies in Room 3. That makes both harder than Living room 2 after them.
 - Party 2 is hidden for now, by the user, so players see nine rooms.
 - Every room before the party rooms is kept open, with at most 11 blocks, so there is space for long rows of boxes and they are what stops the dogs.
   They start with a few boxes already standing there (`o` in the map) in place of furniture, never right above a block, which would hide them. They are ordinary boxes: Mimi can take them back, and dogs treat them like any other.
@@ -44,6 +44,8 @@ See README.md for controls and what each file does.
 - Kitchen 1 is the user's own layout from the studio, 16 x 16: a ring of boxes along the wall and four corners of boxes round the table. It has 78 boxes, but Mimi does not start shut in.
 - Kitchen 2 is the user's own layout too, 16 x 16 and packed with boxes. Mimi starts in a short lane of her own, each bulldog is shut in another, and fish lie in single gaps. No dog there gets through boxes: they come out only where Mimi clears a way.
   It is not the same on the left and the right, and has boxes right above the table.
+- Room 3 ("Room 3, kitchen" in `ROOMS`) is the user's own layout, 14 x 13, and took the place of Living room 1: a ring of boxes along the wall, single boxes round the table, and a puppy in each corner.
+  One puppy starts 3 steps from Mimi, but she starts in a gap between two boxes and it runs past the end of it. Two balls of the second wave lie right above the table, half behind its chairs.
 - Bedroom 2 and Garden 2 are packed with boxes too, after the ice-filled levels of Bad Ice Cream: Mimi starts shut in and has to clear her way.
   Each is the second room of its place, so a new dog is met in an open room first. The dachshunds dig straight for her, and the shepherd smashes its way to her.
   Pack a room only if it has a dog that gets through boxes, or no dog will reach her (Kitchen 2 is the user's exception).
@@ -61,14 +63,14 @@ See README.md for controls and what each file does.
   It waits there, laser dot included, until Mimi or a dog has got rid of the box. No moving catch starts under a box Mimi laid. Fish and bell balls of a later wave can: their places are fixed.
 - The old cardboard box that Mimi could hide in was removed: a box always means "blocks the way".
 - A room's dogs are there from the start and stay the same through all its waves. They belong to the room, never to a wave: nothing about them can be set for one wave, and in the studio a catch that is put on a dog's tile shares it.
-- No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi. None of them rests between chases.
+- No sleeping dogs: all are up and moving from the first moment. In return they start far from Mimi (at least 6 steps, but not in Room 3), and none may reach her in the first 2 s if she sits still. None of them rests between chases.
 - Waves go from easy to hard, and there is more prey from room to room. The tests check this.
 - Every kind of catch has one pace and one behaviour in all rooms (`PACE` in `levels.js`). Never make the same kind faster or sharper in later rooms.
   The same goes for dogs. A room differs only in which pieces it has, how many, and where they start.
 - Things on the floor must look like they lie on it: no bobbing, no gap to the shadow, and only things that belong on a floor
   (a food bowl), never loose fish. The treats are goldfish in knotted plastic bags of water, one bag filling one tile,
   and never on a tile right above a block, which would hide the fish. The fish are orange, red and white, or violet (black was too dull).
-  In the living rooms striped bell balls take their place: yellow with blue, pink or purple, a bit smaller than a tile, hollow, after the cat toy in the user's picture:
+  In Room 3 and the living room striped bell balls take their place: yellow with blue, pink or purple, a bit smaller than a tile, hollow, after the cat toy in the user's picture:
   dark slots cut along the stripes, with a glint of the bell in one of them. One bell in the middle of one round slot looks like an eye.
   A wave of fish or bell balls has one colour if the user chose one (`colour` on the wave, from `COLOURS` in `levels.js`). Otherwise the three are mixed, the same on the left as on the right.
 - Style: cosy cottage pixel art, as in the user's reference pictures (laid dining table, wooden furniture,

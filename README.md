@@ -107,16 +107,16 @@ A swish and catnip work on every dog that is above ground. All dogs are up and m
 
 The rooms use the first five breeds so far.
 
-There are five places with two rooms each. The first room of a place brings one new dog, alone. The second adds one more dog, or two in Kitchen 2.
+There are ten rooms: three kitchens, one living room, and two each for the bedroom, garden and party. Every two rooms bring one new dog, first alone and then with one dog more. Kitchen 2 and Room 3 have more.
 Party 2 is hidden from the game for now (`hidden` in `levels.js`), so players see nine rooms.
 
 | Rooms | Dogs in the first | Dogs in the second |
 |---|---|---|
-| Kitchen | bulldog | 3 bulldogs |
-| Living room | puppy | 2 puppies |
-| Bedroom | dachshund | 2 dachshunds |
-| Garden | shepherd | shepherd, bulldog |
-| Party | collie | collie, puppy |
+| 1 and 2, kitchen | bulldog | 3 bulldogs |
+| 3, kitchen, and 4, living room | 4 puppies | 2 puppies |
+| 5 and 6, bedroom | dachshund | 2 dachshunds |
+| 7 and 8, garden | shepherd | shepherd, bulldog |
+| 9 and 10, party | collie | collie, puppy |
 
 ## Level studio
 
@@ -147,8 +147,8 @@ Changes stay in the browser and don't touch the game. *Copy changes* gives the c
 
 All of it is set in `public/src/levels.js`:
 
-- **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchens have two waves, every other room three. Both kitchens have fish twice: first orange, then red in Kitchen 1 and violet in Kitchen 2.
-- **From room to room**, there is more prey (the kitchens have none, only fish), and each new place has harder kinds. How fast each kind is stays the same everywhere (`PACE`).
+- **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchens have two waves, every other room three. The kitchens have the same kind twice, in two colours: fish in the first two, bell balls in the third.
+- **From room to room**, there is more prey (the kitchens have none, only fish and bell balls), and each new place has harder kinds. How fast each kind is stays the same everywhere (`PACE`).
 - **From place to place**, there is a new dog (`DOGS`).
 
 ## Stars
