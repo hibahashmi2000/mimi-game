@@ -177,7 +177,7 @@ export class Game {
     if (this.box(from.x + dir.x, from.y + dir.y)) {
       const row = [];
       for (let x = from.x + dir.x, y = from.y + dir.y, b; (b = this.box(x, y)); x += dir.x, y += dir.y) row.push(b);
-      this.lay = null; this.home(row); this.emit('wind');
+      this.lay = null; this.home(row); this.emit('wind', { from, dir });
     } else {
       if (!this.vacant(from.x + dir.x, from.y + dir.y)) { this.lay = null; return this.emit('dud'); }
       this.lay = { from, dir, n: 0, wait: 0 };
@@ -209,7 +209,7 @@ export class Game {
       if (!this.vacant(x, y)) { this.lay = null; return; }
       this.boxes.push({ x, y, at: this.time });
       this.trap(x, y);
-      this.emit('lay', { n: r.n });
+      this.emit('lay', { n: r.n, from: r.from, dir: r.dir });
     }
   }
   // A box on a vent is blown away. A box on a campfire puts it out: left there it is burned, and taken off sooner it leaves the fire smouldering,

@@ -106,6 +106,8 @@ See README.md for controls and what each file does.
   Only the lowest box of a column shows its side, a low strip under its full top (`SIDE_ROWS`). The strip ends level with the bottom of its tile, as furniture does, and never hangs below it or over the room's edge, so the tops stand 8 pixels up into the tile above.
   Wooden furniture is deep brown (`oak`, `walnut`, `gold` in `C`), so that it never looks like a box: keep cardboard the only light brown thing that blocks the way.
   A box lands with one small hop and then stands still. Taken back, the boxes fold flat and slide to Mimi.
+- Mimi moves along with her boxes, the user's own wish (`ACT` in `render.js`, `PAW` in `sprites.js`): she leans into a row and pushes it out with her paws, or reaches out for it and pulls it in. It takes 0.24 s, however long the row is.
+  It is only a picture: the rules don't wait for it, so she can walk on at once. While she walks only her paw moves, never her whole body, or her pace would look uneven.
 - What dogs do about boxes, after the ice breakers in Bad Ice Cream (`tear`, `digs`, `tears`, `pause` in `DOGS`):
   the dachshund has one box in 1.5 s, in three goes of 0.5 s;
   the shepherd growls for 1 s, barks and smashes all eight tiles around itself, then sits for 1 s with a "?" to find Mimi again;
