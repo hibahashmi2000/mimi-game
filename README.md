@@ -171,7 +171,7 @@ To see every set piece, add `?pieces`: three test rooms take the place of the te
 - `public/src/rules.js`: the difficulty score and the check of a room.
 - `public/src/sprites.js`: characters and items.
 - `public/src/tiles.js`: the colour palette, blocks, walls, floors, set pieces and interface frames.
-- `public/src/render.js`: draws the room and characters, on a desktop through a camera that follows Mimi.
+- `public/src/render.js`: draws the room and characters, through a camera that follows Mimi.
 - `public/src/title.js`: the title picture, Mimi's shadow on the wall. The only smooth, non-pixel art.
 - `public/src/lessons.js`: the How to play steps: their words, and a small scripted scene for each that runs on the real rules.
 - `public/src/main.js`: input, menus and the game loop.

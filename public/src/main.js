@@ -195,7 +195,7 @@ function set(k, v) { save[k] = v; turn(k, v); $(k).replaceChildren(icon(k === 'm
 function flip(k) { set(k, !save[k]); store(); play({ type: 'tick' }); }
 for (const k of ['music', 'sound']) { $(k).addEventListener('mousedown', e => e.preventDefault()); $(k).addEventListener('click', () => flip(k)); }
 
-const ZOOM = 1.15; // on a desktop the room is this much larger than its window, and a camera follows Mimi
+const ZOOM = 1.15; // the room is this much larger than its window, and a camera follows Mimi
 function fit() {
   if ($('stage').hidden) return;
   const main = $('stage').parentElement, css = e => getComputedStyle(e), px = parseFloat, dpr = devicePixelRatio || 1;
@@ -208,18 +208,12 @@ function fit() {
   main.classList.toggle('tall', slim); // a row more over the room, if even a square room as wide as the phone leaves space for it. So it is the same in every room
   if (slim && high() < wide()) main.classList.remove('tall');
   const k = Math.max(.4, Math.min(wide() / view.vw, high() / view.vh));
-  const least = (id, w, wide) => { $(id).style.maxWidth = Math.max(w, wide) + 'px'; }; // as wide as the room, but never too narrow for what they hold
-  if (!side && !slim && $('touch').hidden) { // as large a window as fits, of the room's shape
-    const w = Math.floor(view.vw * k * dpr), h = Math.floor(view.vh * k * dpr), z = k * dpr * ZOOM, near = Math.round(z * 2) / 2; // near: the zoom at which the art's pixels fill whole screen pixels, if it is about the same
-    view.window(w, h, Math.abs(near / z - 1) < .07 ? near : z);
-    $('game').style.width = w / dpr + 'px'; $('game').style.height = h / dpr + 'px';
-    least('hud', 464, w / dpr); least('tray', 464, w / dpr); return;
-  }
-  const even = Math.floor(k * dpr * 2 + .02) / 2 / dpr, s = even / k > .85 ? even : k; // the art's pixels are two wide, so in half steps each fills whole screen pixels and all lines are equally thick. Worth a slightly smaller room
-  view.size(Math.ceil(s * dpr));
-  $('game').style.width = view.vw * s + 'px'; $('game').style.height = view.vh * s + 'px'; $('game').style.imageRendering = 'auto';
+  const w = Math.floor(view.vw * k * dpr), h = Math.floor(view.vh * k * dpr), z = k * dpr * ZOOM, near = Math.round(z * 2) / 2; // as large a window as fits, of the room's shape. near: the zoom at which the art's pixels fill whole screen pixels, if it is about the same
+  view.window(w, h, Math.abs(near / z - 1) < .07 ? near : z);
+  $('game').style.width = w / dpr + 'px'; $('game').style.height = h / dpr + 'px';
   if (side) return;
-  least('hud', slim ? 330 : 464, view.vw * s); least('tray', slim ? 330 : 464, view.vw * s); least('touch', slim ? 350 : 464, view.vw * s);
+  const least = (id, n) => { $(id).style.maxWidth = Math.max(n, w / dpr) + 'px'; }; // as wide as the room, but never too narrow for what they hold
+  least('hud', slim ? 330 : 464); least('tray', slim ? 330 : 464); least('touch', slim ? 350 : 464);
 }
 addEventListener('resize', fit);
 
