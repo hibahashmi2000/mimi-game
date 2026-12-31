@@ -93,7 +93,7 @@ The key is the character that puts the dog on a room's map in `levels.js`.
 | Dachshund | `3` | Orange squid | 0.6 | Goes straight for her. | One box at a time, in three goes of 0.5 s |
 | German shepherd | `4` | Green squid | 0.7 | Chases her by the shortest open way. | If there is no open way, growls for 1 s, smashes every box around it, and needs 1 s to find her again |
 | Border collie | `5` | Blue squid | 0.85 | Goes straight for her. | Winds up for 1.5 s, destroys the whole row, recovers for 0.5 s |
-| Beagle | `8` | Pot creature | 0.6 and 0.9 | Wanders for 6 s, then its tail goes up and it chases for 6 s, over and over. | Can't break them |
+| Beagle | `8` | Pot creature | 0.6 and 0.9 | Wanders for 6 s with its nose on the floor, stops to howl for 0.6 s, and chases for 6 s with its ears flying and its tail up, over and over. | Can't break them |
 | Greyhound | `9` | Log man | 0.7 and 1.5 | Wanders until it sees her down a clear row or column, yips, and charges until something is in the way. Then it stands still for 0.45 s. | Can't break them or see through them |
 | Poodle | `a` | Duck | 0.5 and 1.25 | Chases her by the shortest way, jumps included. | Jumps over single boxes. Two thick stops it |
 | Jack Russell | `b` | Jumping ball tower | 0.65 and 0.7 | Hops after her by the shortest open way. | If there is no open way, tunnels under them |

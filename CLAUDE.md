@@ -29,7 +29,7 @@ See README.md for controls and what each file does.
 - Eleven breeds, each after one enemy of Bad Ice Cream, from the user's own table (`DOGS` in `levels.js`, one brain each in `game.js`).
   Speeds are shares of Mimi's, who runs at 5 tiles a second (`MIMI`).
   - Never look for her: bulldog (troll, 0.85) goes straight on and always turns right when blocked, so it walks squares; puppy (black and white cow, 0.6) turns any way.
-  - Chase by the open way and can't break boxes: pug (blue cow, 0.65), dalmatian (yellow cow, 0.9), and the beagle (pot creature), which wanders 6 s at 0.6 and then chases 6 s at 0.9 with its tail up.
+  - Chase by the open way and can't break boxes: pug (blue cow, 0.65), dalmatian (yellow cow, 0.9), and the beagle (pot creature), which wanders 6 s at 0.6, howls for 0.6 s, and then chases 6 s at 0.9.
   - Go straight for her, through boxes: dachshund (orange squid, 0.6), collie (blue squid, 0.85). Goes round, and breaks boxes only when shut off: German shepherd (green squid, 0.7).
   - Greyhound (log man): wanders at 0.7, and when she is in a clear line it yips and charges at 1.5 until something is in the way. The impact stops it for 0.45 s, and it walks on a tile before it looks again.
   - Poodle (duck): 0.5, and jumps single boxes at 1.25.
@@ -76,6 +76,8 @@ See README.md for controls and what each file does.
 - Mimi and the dogs sit (facing forward or backward) only when they are still, on a body no wider than the head. Walking up or down they stand, with the head
   clearly bigger than the small body and the legs side by side, with at most a sliver of floor between them. The tail is raised
   (the bulldog only has a stub, the greyhound's hangs, and the beagle's hangs until it chases).
+- The beagle shows its mood with its whole body, the user's choice (a raised tail alone was too easy to miss): wandering, its nose is on the floor and its tail hangs; chasing, its head is high, its ears fly and its tail is up.
+  Between the two it sits and howls, muzzle to the sky, facing Mimi's side (`howl` in `DOGS`). This is the warning, so there is no "!", and it is the only time a dog sits in profile. Going back to wandering has no pause and no sound.
 - Furniture has the animals' level of detail, never more: drawn at half size and shown at 2x, flat surfaces, three tones,
   and one feature that says what it is (cupboard doors, books, a drawer handle). No wood grain, carving, fine patterns or trim.
 - The large pieces (table, couch, bed, stone fountain, cat tree) and the armchairs are the exception: same pixel size, but softer and more detailed, after the cottage furniture sheet the user gave.
