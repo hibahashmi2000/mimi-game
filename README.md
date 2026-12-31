@@ -22,7 +22,7 @@ The title screen leads to How to play and to select level, where each cleared ro
 One tap lays a row of cardboard boxes straight ahead until something stops it. The row blocks the way, for Mimi too. Face it and tap again to take it back.
 There is no limit to how many boxes are out, and they stay until Mimi takes them back or a dog breaks them.
 Every room except the two party rooms starts with some boxes already on the floor. They work just the same.
-Bedroom 2 and Garden 2 are packed with them, so Mimi has to clear her way through.
+Levels 2, 6 and 8 are packed with them, so Mimi has to clear her way through.
 
 Boxes never catch anything by themselves: use them to cut off a mouse or slow a dog down, then touch the prey to catch it.
 A box laid right on a chick, pigeon, frog or mouse traps it. It can't move until the box is taken back or a dog breaks it, and the box shakes now and then with a "!" above it. The laser dot slips out, and so does a pigeon in the air.
@@ -70,7 +70,7 @@ A piece larger than one tile is written on every tile it covers: a couch is two 
 | Couch | `C` | 4 x 2 | Cabin | Blocks the way. |
 | Cat tree | `K` | 2 x 3 | Snowman | Blocks the way. |
 
-The ten rooms only use boxes, `#` and the five largest so far.
+The ten rooms only use boxes, `#`, cut logs, the washing machine, the table, the fountain, the bed and the cat tree so far.
 
 ## Things to find
 
@@ -105,17 +105,19 @@ A swish and catnip work on every dog that is above ground. All dogs are up and m
 
 ## Rooms
 
-The rooms use the first five breeds so far.
+The rooms use the first five breeds and the beagle so far.
 
-There are five places with two rooms each. The first room of a place brings one new dog, alone. The second adds one more dog.
+There are ten rooms: three kitchens, a garden, two bedrooms, two more gardens and two party rooms. The user has laid out levels 1 to 5.
+Levels 6 to 10 are hidden from the game for now (`hidden` in `levels.js`), so players see five rooms.
+In the code and the studio every room is called by its place in `ROOMS`, "Level 1" to "Level 10", whatever its setting.
 
-| Rooms | Dogs in the first | Dogs in the second |
+| Levels | Dogs in the first | Dogs in the second |
 |---|---|---|
-| Kitchen | bulldog | 2 bulldogs |
-| Living room | puppy | 2 puppies |
-| Bedroom | dachshund | 2 dachshunds |
-| Garden | shepherd | shepherd, bulldog |
-| Party | collie | collie, puppy |
+| 1 and 2, kitchen | bulldog | 3 bulldogs |
+| 3, kitchen, and 4, garden | 4 puppies | dachshund |
+| 5 and 6, bedroom | beagle | 2 dachshunds |
+| 7 and 8, garden | shepherd | shepherd, bulldog |
+| 9 and 10, party | collie | collie, puppy |
 
 ## Level studio
 
@@ -133,7 +135,7 @@ There are five places with two rooms each. The first room of a place brings one 
 - **Large pieces**: table, fountain, bed, couch, cat tree, well and washing machine, each at its real size. A room can have none, one or several, in any setting. Click to place one,
   drag it to move it, click it to take it away, or click it with another kind chosen to swap it.
 - **Small blocks and special tiles**: stoves, toy bricks and logs, and campfires, vents, puddles and arrow tiles. They are painted like blocks. In the mirror an arrow to the left becomes one to the right.
-- **Add room**: puts a new, empty room after the last one, in the theme of the room you are in. It is called by its place, like "Room 11, garden". *Remove room* takes a new room away again, and Undo brings it back.
+- **Add room**: puts a new, empty room after the last one, in the theme of the room you are in. It is called by its place, like "Level 11". *Remove room* takes a new room away again, and Undo brings it back.
 - **Show in the game**: untick it to keep a room out of the game, for instance until it has been redesigned. The levels after it move up, stars stay with their rooms, and the room stays in the studio.
 - **Paste rooms**: takes a text from *Copy changes* back in, for instance from another browser or address. It also reads rooms planned when boxes were still yarn and set pieces 3 x 3 tiles,
   gives the pieces their real size and says what had to make way. Rooms kept in the browser from then are carried over in the same way.
@@ -146,9 +148,9 @@ Changes stay in the browser and don't touch the game. *Copy changes* gives the c
 
 All of it is set in `public/src/levels.js`:
 
-- **Within a room**, each wave is one kind of catch, from the easiest to the hardest. The kitchens have two waves, every other room three. Kitchen 1 has fish twice, first orange, then red.
-- **From room to room**, there is more prey, and each new place has harder kinds. How fast each kind is stays the same everywhere (`PACE`).
-- **From place to place**, there is a new dog (`DOGS`).
+- **Within a room**, each wave is one kind of catch, from the easiest to the hardest. Levels 1 to 4 have two waves, every other room three. Levels 1 to 5 have the same kind in every wave, each time in another colour: bell balls in level 3, fish in the others.
+- **From room to room**, there is more prey from level 6 on (the first five have none, only fish and bell balls), and harder kinds. The wind-up chick is in no room for now. How fast each kind is stays the same everywhere (`PACE`).
+- **The dogs** change every room or two (`DOGS`).
 
 ## Stars
 
