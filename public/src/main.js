@@ -195,7 +195,7 @@ function set(k, v) { save[k] = v; turn(k, v); $(k).replaceChildren(icon(k === 'm
 function flip(k) { set(k, !save[k]); store(); play({ type: 'tick' }); }
 for (const k of ['music', 'sound']) { $(k).addEventListener('mousedown', e => e.preventDefault()); $(k).addEventListener('click', () => flip(k)); }
 
-const ZOOM = 1.15; // the room is this much larger than its window, and a camera follows Mimi
+const ZOOM = 1.15, WHOLE = 15; // a room with more than WHOLE tiles in a row or a column is this much larger than its window, and a camera follows Mimi. Smaller ones are shown whole
 function fit() {
   if ($('stage').hidden) return;
   const main = $('stage').parentElement, css = e => getComputedStyle(e), px = parseFloat, dpr = devicePixelRatio || 1;
@@ -208,8 +208,10 @@ function fit() {
   main.classList.toggle('tall', slim); // a row more over the room, if even a square room as wide as the phone leaves space for it. So it is the same in every room
   if (slim && high() < wide()) main.classList.remove('tall');
   const k = Math.max(.4, Math.min(wide() / view.vw, high() / view.vh));
-  const w = Math.floor(view.vw * k * dpr), h = Math.floor(view.vh * k * dpr), z = k * dpr * ZOOM, near = Math.round(z * 2) / 2; // as large a window as fits, of the room's shape. near: the zoom at which the art's pixels fill whole screen pixels, if it is about the same
-  view.window(w, h, Math.abs(near / z - 1) < .07 ? near : z);
+  const { level } = game, zoom = level.w > WHOLE || level.h > WHOLE, z = k * dpr * (zoom ? ZOOM : 1); // screen pixels for one pixel of the room
+  const even = (zoom ? Math.round : Math.floor)(z * 2) / 2, near = Math.abs(even / z - 1) < .07 ? even : z; // the art's pixels fill whole screen pixels at even, so take that if it is about the same
+  const w = Math.floor(view.vw * (zoom ? k * dpr : near)), h = Math.floor(view.vh * (zoom ? k * dpr : near)); // the window has the room's shape, and is as large as fits
+  view.window(w, h, zoom ? near : w / view.vw);
   $('game').style.width = w / dpr + 'px'; $('game').style.height = h / dpr + 'px';
   if (side) return;
   const least = (id, n) => { $(id).style.maxWidth = Math.max(n, w / dpr) + 'px'; }; // as wide as the room, but never too narrow for what they hold

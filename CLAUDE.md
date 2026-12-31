@@ -143,9 +143,9 @@ See README.md for controls and what each file does.
   Both have a single weight, so nothing is bold: a word that must stand out gets the interface's brown (`--key`). Dekko is thin and small, so `size-adjust` in `style.css` shows it larger than its font-size says, and a thin line round its letters makes all of it a bit heavier (`--heft`), never the name on the title screen.
   Dekko's digits differ in width, so the score and the clock give each digit a cell (`digits` in `main.js`).
   The title of every panel (Paused, won, lost, each How to play step) is in capitals; buttons and other text are not. The level menu is no panel: its "select level" is written like the game's name, smaller.
-- On every screen the room is seen through a window, as in Bad Ice Cream, the user's own wish: the window is as large as the screen allows, the room 15% larger than that (`ZOOM` in `main.js`), and a camera follows Mimi (`follow` in `render.js`).
+- A room with more than 15 tiles in a row or a column (`WHOLE` in `main.js`) is seen through a window, as in Bad Ice Cream, on every screen, the user's own wish: the window is as large as the screen allows, the room 15% larger than that (`ZOOM` in `main.js`), and a camera follows Mimi (`follow` in `render.js`).
   It keeps her in the middle but never looks past the walls, so it stands still while she is near a wall, and it glides (`GLIDE`). It moves by whole screen pixels, or the art would shimmer. A thin line in `INK`, the same as round the walls, goes round the window.
-  Every room is zoomed the same, whatever its size. How to play and the studio have no camera: they show their own part of a room, or all of it.
+  All smaller rooms are shown whole, as large as fits, and nothing moves (zooming them too was tried and changed). How to play and the studio have no camera: they show their own part of a room, or all of it.
 - No frame round the room: its own walls are its edge. Only the bar below it, the menus and the buttons have frames. The hearts, score, clock and icons over the room lie straight on the paw prints, without a frame (they had one before).
   This bar and the one below are exactly as wide as the room, unless a narrow room leaves too little space for what they hold.
 - The screen round a room is the user's own layout, drawn screen by screen. Keep its order, sizes and gaps (`#hud`, `#tray`, `#touch` in `style.css`; `fit` in `main.js` counts their margins):
@@ -219,5 +219,5 @@ See README.md for controls and what each file does.
 - `game.js` holds rules only and never draws, so it can be tested without a browser.
 - Tests of the rules use a plain room of their own (`PLAIN` in the tests), never one of the game's rooms, as the user changes those. Where a layout of the user breaks a design rule on purpose, `BROKEN` in the tests says so.
 - All art is drawn in code (`pix.js`, `sprites.js`, `tiles.js`, `title.js`). There are no image files. The two fonts are the only assets.
-- The zoom gives way by up to 7% so that each of the art's pixels fills whole screen pixels. Otherwise the room is enlarged first and then shrunk softly (`show` in `render.js`), or equal lines come out unequal.
+- The size of the room gives way by up to 7% so that each of the art's pixels fills whole screen pixels. Otherwise the room is enlarged first and then shrunk softly (`show` in `render.js`), or equal lines come out unequal.
 - Check interface changes on desktop, a portrait phone and a landscape phone; each has its own layout in `style.css`.
