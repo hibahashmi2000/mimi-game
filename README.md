@@ -129,11 +129,12 @@ There are five places with two rooms each. The first room of a place brings one 
 - **Colour**: a wave of fish or bell balls can have one colour, or all three mixed. The bar under the room shows the wave in its colour.
 - **Difficulty**: an estimate from 1 to 100, made of catches, dogs and layout. It is plain arithmetic in `rules.js`, with every weight in `WEIGHTS`.
 - **Check**: what breaks a design rule. That is allowed. Only a room that can't be played is refused in Play.
-- **Room theme**: kitchen, living room, bedroom, garden or party, at the top left. It changes the floor, the walls, the look of the blocks and the music, and nothing moves.
+- **Setting**: kitchen, living room, bedroom, garden or party. It changes the floor, the walls, the look of the blocks and the music, and nothing moves.
 - **Large pieces**: table, fountain, bed, couch, cat tree, well and washing machine, each at its real size. A room can have none, one or several, in any setting. Click to place one,
   drag it to move it, click it to take it away, or click it with another kind chosen to swap it.
 - **Small blocks and special tiles**: stoves, toy bricks and logs, and campfires, vents, puddles and arrow tiles. They are painted like blocks. In the mirror an arrow to the left becomes one to the right.
 - **Add room**: puts a new, empty room after the last one, in the theme of the room you are in. It is called by its place, like "Room 11, garden". *Remove room* takes a new room away again, and Undo brings it back.
+- **Show in the game**: untick it to keep a room out of the game, for instance until it has been redesigned. The levels after it move up, stars stay with their rooms, and the room stays in the studio.
 - **Paste rooms**: takes a text from *Copy changes* back in, for instance from another browser or address. It also reads rooms planned when boxes were still yarn and set pieces 3 x 3 tiles,
   gives the pieces their real size and says what had to make way. Rooms kept in the browser from then are carried over in the same way.
 - **Size**: a room is 7 to 16 tiles wide and 7 to 16 high. 13 x 11 is the usual size. An even width has no middle column, so there Mimi or a set piece stands half a tile off the centre.

@@ -58,7 +58,8 @@ const past = [], future = [];
 try {
   drafts = unpack(JSON.parse(localStorage.getItem(KEY) || '{}'), d => { score(build(close(d))); text(d); });
 } catch { /* storage is optional */ }
-const changed = i => differs(drafts[i], i), state = i => isNew(i) ? 'new' : changed(i) ? 'changed' : '';
+const changed = i => differs(drafts[i], i), state = i => [drafts[i].hidden && 'hidden', isNew(i) ? 'new' : changed(i) && 'changed'].filter(Boolean).join(', ');
+const seen = () => drafts.flatMap((d, i) => d.hidden ? [] : [i]); // the rooms that players see, in order
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(pack(drafts))); } catch { /* storage is optional */ } };
 const room = () => drafts[now], level = i => build(close(drafts[i]));
 // Runs one change and remembers how the room was before it.
@@ -254,12 +255,8 @@ function waves() {
   $('addWave').disabled = all.length >= 6;
 }
 $('addWave').onclick = () => { const used = room().waves.map(w => KINDS.indexOf(w.kind)), kind = KINDS[Math.min(KINDS.length - 1, Math.max(...used) + 1)]; wave = room().waves.length; tool = 'catch'; change(d => { d.waves.push({ kind, at: [] }); }); };
-// Each theme with a corner of such a room, drawn by the game itself: its wall, its floor and one of its blocks
-$('theme').append(...Object.entries(PLACES).map(([k, name]) => {
-  const c = el('canvas'), v = new View(c, [T, 0, 2 * T, 2 * T]), b = el('button', {}, c, name); b.dataset.theme = k;
-  v.size(1); v.start(new Game(0, () => .5, build({ name, theme: k, max: 0, par: 60, waves: [{ kind: 'fish', at: [] }], map: ['#  ', '   ', '  M'] }))); v.draw(0);
-  b.onclick = () => change(d => settle(d, k, ROOMS[now], now)); return b;
-}));
+$('theme').append(...Object.entries(PLACES).map(([k, name]) => el('option', { value: k, textContent: name })));
+$('theme').onchange = () => change(d => settle(d, $('theme').value, ROOMS[now], now));
 for (const k of ['w', 'h']) { $(k).onchange = () => { shown = null; change(d => resize(d, +$('w').value, +$('h').value)); }; }
 $('par').onchange = () => change(d => { d.par = Math.max(5, Math.min(600, Math.round(+$('par').value) || d.par)); });
 for (const k of ['bowl', 'nip']) $(k).onchange = () => change(d => { d[k] = $(k).checked; });
@@ -270,7 +267,7 @@ function summary() { // score, findings and the list of rooms
   const all = drafts.map((_, i) => { const l = level(i); return [l, score(l)]; }), [l, s] = all[now], was = isNew(now) ? 0 : score(build(ROOMS[now])).total;
   $('score').replaceChildren(el('h2', { textContent: 'Difficulty' }), el('div', { className: 'total' }, el('b', { textContent: s.total }), 'of 100'), ...(changed(now) ? [el('p', { className: 'was', textContent: isNew(now) ? 'A new room, not in the game yet' : `${was} in the game now` })] : []),
     ...Object.entries(PARTS).map(([k, name]) => el('div', { className: 'part' }, el('span', { textContent: name }), el('span', { textContent: `${s.parts[k]} of ${WEIGHTS.most[k]}` }), meter(s.parts[k], WEIGHTS.most[k]))));
-  const list = check(l, all[now - 1]?.[0]); shown = list.find(f => f.text === shown?.text && f.at.length) || null;
+  const list = check(l, all[seen().filter(i => i < now).pop()]?.[0]); shown = list.find(f => f.text === shown?.text && f.at.length) || null;
   $('found').replaceChildren(...(list.length ? list.map(f => {
     const li = el('li', { className: f.bad ? 'bad' : '' }); if (!f.at.length) { li.textContent = f.text; return li; }
     const b = el('button', {}, f.text, el('span', { textContent: shown === f ? 'Hide where' : 'Show where' })); pressed(b, shown === f);
@@ -281,7 +278,9 @@ function summary() { // score, findings and the list of rooms
   const bad = list.some(f => f.bad), n = drafts.filter((_, i) => changed(i)).length;
   const b = document.querySelector('[data-mode=play]'); b.disabled = bad; b.title = bad ? 'The room can’t be played yet. See Check.' : '';
   $('copy').disabled = !n; $('copy').textContent = n ? `Copy changes (${n})` : 'No changes yet';
-  $('undo').disabled = !past.length; $('redo').disabled = !future.length; $('reset').disabled = !changed(now); $('reset').hidden = isNew(now); $('drop').hidden = !isNew(now); $('prev').disabled = !now; $('next').disabled = now === drafts.length - 1;
+  $('undo').disabled = !past.length; $('redo').disabled = !future.length; $('reset').disabled = !changed(now); $('reset').hidden = isNew(now); $('drop').hidden = !isNew(now);
+  const place = seen().indexOf(now); $('shown').checked = place >= 0; $('shown').disabled = place >= 0 && seen().length < 2; // the game needs at least one
+  $('level').textContent = place >= 0 ? `(level ${place + 1})` : '(hidden)'; $('prev').disabled = !now; $('next').disabled = now === drafts.length - 1;
   return { all, bad };
 }
 function hint() {
@@ -308,8 +307,7 @@ function refresh() {
   for (const b of $('modes').children) pressed(b, b.dataset.mode === mode);
   for (const b of document.querySelectorAll('[data-for]')) b.hidden = !b.dataset.for.split(' ').includes(mode);
   for (const k of ['w', 'h']) $(k).replaceChildren(...[...new Set([...SIZE, room()[k]])].map(n => el('option', { value: n, textContent: n }))); // a kept room can have a size that is no longer offered
-  for (const k of ['w', 'h']) $(k).value = room()[k];
-  for (const b of $('theme').children) pressed(b, b.dataset.theme === room().theme);
+  for (const k of ['w', 'h', 'theme']) $(k).value = room()[k];
   $('par').value = room().par; for (const k of ['bowl', 'nip']) $(k).checked = room()[k];
   palette(); waves(); hint(); chosen();
   if (mode === 'compare') compare(all); else { restart(); fit(); }
@@ -321,6 +319,7 @@ $('prev').onclick = () => visit(now - 1); $('next').onclick = () => visit(now + 
 $('undo').onclick = () => travel(past, future); $('redo').onclick = () => travel(future, past);
 $('reset').onclick = () => change(() => { drafts[now] = open(ROOMS[now]); });
 $('add').onclick = () => { rearrange(() => { drafts.push(blank(room().theme, drafts.length)); now = drafts.length - 1; mode = 'edit'; }); };
+$('shown').onchange = () => change(d => { d.hidden = !$('shown').checked; });
 $('drop').onclick = () => rearrange(() => { drafts.splice(now, 1); now = Math.min(now, drafts.length - 1); });
 $('endless').onchange = e => e.target.blur(); // so that Space lays boxes
 $('again').onclick = e => { restart(); e.target.blur(); };

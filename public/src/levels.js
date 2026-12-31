@@ -11,6 +11,7 @@
 // and n of a moving kind turn up at random places, at most max at once. Rooms are easiest to lay out in the level studio, studio.html.
 // colour: on a wave of still catches, the one colour they all have, from COLOURS. Without it the three are mixed.
 // bowl: true and nip: true make food bowls and catnip turn up now and then. No room has them for now.
+// hidden: true keeps a room out of the game, for instance until it has been redesigned. It stays in this list, as stars are saved by a room's place in it, and in the level studio.
 export const W = 13, H = 11; // the usual size of a room
 export const SIZE = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16]; // how many tiles a room can have, across and down. Larger, and they get too small on a phone. An even width has no middle column
 export const ROW = 32; // tiles are numbered y * ROW + x, whatever the size of the room

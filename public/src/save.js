@@ -7,5 +7,5 @@ export function upgrade({ muted, ...save }) {
   const move = list => Object.fromEntries(Object.entries(list || {}).map(([i, v]) => [i * 2, v]));
   return { ...save, stars: move(save.stars), best: move(save.best), rooms: 10 };
 }
-// A room is open once the one before it is cleared, or if it was cleared itself.
-export const isOpen = (save, i) => !i || !!save.stars[i - 1] || !!save.stars[i];
+// A room is open once the one before it is cleared, or if it was cleared itself. before: the place of the last room before it that is not hidden, -1 if there is none
+export const isOpen = (save, i, before = i - 1) => before < 0 || !!save.stars[before] || !!save.stars[i];

@@ -11,9 +11,7 @@
 <body>
 <aside id="pieces" aria-label="What is in the room">
   <h1>Level studio</h1>
-  <section><h2 id="themeName">Room theme</h2><div class="grid" id="theme" role="group" aria-labelledby="themeName"></div>
-    <p class="tip">Sets the floor, the walls, the look of the blocks and the music. Nothing in the room moves.</p></section>
-  <section><h2>Room size</h2><div class="size"><label>Wide <select id="w"></select></label><label>High <select id="h"></select></label></div>
+  <section><h2>Setting and size</h2><div class="size"><label class="all"><select id="theme" aria-label="Setting"></select></label><label>Wide <select id="w"></select></label><label>High <select id="h"></select></label></div>
     <p class="tip">A smaller room loses its outer pieces. Undo brings them back.</p></section>
   <section><h2>Tools</h2><div class="grid" id="tools"></div></section>
   <section><h2>Room</h2><div class="grid" id="room"></div></section>
@@ -38,7 +36,7 @@
   </header>
   <div id="work">
     <div id="left">
-      <div class="bar" data-for="edit"><button id="undo" title="Undo (Ctrl Z)">Undo</button><button id="redo" title="Redo (Ctrl Shift Z)">Redo</button><button id="reset">Reset room</button><button id="drop">Remove room</button><label><input id="mirror" type="checkbox" checked> Mirror left and right</label></div>
+      <div class="bar" data-for="edit"><button id="undo" title="Undo (Ctrl Z)">Undo</button><button id="redo" title="Redo (Ctrl Shift Z)">Redo</button><button id="reset">Reset room</button><button id="drop">Remove room</button><label><input id="mirror" type="checkbox" checked> Mirror left and right</label><label><input id="shown" type="checkbox"> Show in the game <span id="level"></span></label></div>
       <div class="bar" data-for="watch play"><button id="again">Start again</button><label data-for="play"><input id="endless" type="checkbox"> Never lose a life</label><span id="status" role="status"></span></div>
       <div id="stage"><div id="board"><canvas id="game" aria-label="The room"></canvas><canvas id="marks"></canvas></div></div>
       <p id="hint"></p>

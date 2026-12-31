@@ -35,8 +35,7 @@ label{cursor:pointer}
 #waves .colours{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#waves .colours button{display:grid;place-items:center;padding:2px 0}
 #waves p{grid-column:1/-1;font-size:13px;color:var(--soft)}
 .line{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:38px}
-.size{display:flex;flex-wrap:wrap;gap:8px 12px}.size select{padding:0 6px;margin-left:4px}#theme{grid-template-columns:repeat(5,1fr)}#theme button{justify-content:flex-start}#theme canvas{width:48px;height:48px;border:2px solid var(--ink);border-radius:4px;margin-bottom:2px}
-.tip{color:var(--soft);font-size:13px;margin-top:6px}
+.size{display:flex;flex-wrap:wrap;gap:8px 12px}.size select{padding:0 6px;margin-left:4px}.size .all{flex:0 0 100%}.size #theme{width:100%;margin:0}.tip{color:var(--soft);font-size:13px;margin-top:6px}
 input[type=number]{width:84px;background:#fff;cursor:text}
 
 /* Right: the room */
@@ -49,6 +48,7 @@ header .set:first-child{flex:1 1 380px;max-width:480px}.set>button{flex:none}#wh
 #work{flex:1;min-height:0;display:grid;grid-template-columns:1fr 250px;gap:16px}
 #left{display:flex;flex-direction:column;gap:8px;min-height:0}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:36px}
+#level{color:var(--soft)}
 #status{font-variant-numeric:tabular-nums}
 #stage{flex:1;min-height:0;display:flex;justify-content:center;overflow:hidden}
 #board{position:relative;align-self:flex-start;outline:2px solid var(--ink)}

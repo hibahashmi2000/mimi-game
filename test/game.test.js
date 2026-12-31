@@ -1053,3 +1053,12 @@ test('the browser keeps new and changed rooms only, and a plan is still there wh
   ROOMS.push(close(all[n])); // now Claude puts the first new one into the game
   try { const now = unpack(kept(all), fine); assert.deepEqual(names(now), names(all)); assert.equal(now.length, n + 2); } finally { ROOMS.pop(); }
 });
+
+test('a hidden room keeps its place and its stars, and the next one opens after the last room that is shown', () => {
+  assert.ok(LEVELS.some(L => !L.hidden), 'the game needs at least one room');
+  const d = open(ROOMS[1]), was = close(d); d.hidden = true; const r = close(d);
+  assert.deepEqual(r, { ...was, hidden: true }); assert.ok(build(r).hidden); assert.deepEqual(read(text(d)), [[1, d]]);
+  const { hidden, ...old } = open(ROOMS[1]); old.par = 90; // a plan from before rooms could be hidden takes over what the game says
+  ROOMS[1].hidden = true; try { assert.equal(unpack({ [ROOMS[1].name]: old }, () => {})[1].hidden, true); } finally { delete ROOMS[1].hidden; if (was.hidden) ROOMS[1].hidden = true; }
+  const save = { stars: { 0: 2 } }; assert.ok(!isOpen(save, 2)); assert.ok(isOpen(save, 2, 0)); assert.ok(isOpen({ stars: {} }, 1, -1));
+});

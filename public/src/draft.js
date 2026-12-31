@@ -13,7 +13,7 @@ const tint = w => ({ kind: w.kind, ...(w.colour && { colour: w.colour }) });
 
 export function open(room) {
   const L = build(room), { name, theme, max, par } = room, copy = l => l.map(t => [...t]);
-  return { name, theme, w: L.w, h: L.h, max, par, bowl: !!room.bowl, nip: !!room.nip, pieces: L.pieces.map(({ kind, x, y }) => ({ kind, x, y })),
+  return { name, theme, w: L.w, h: L.h, max, par, bowl: !!room.bowl, nip: !!room.nip, hidden: !!room.hidden, pieces: L.pieces.map(({ kind, x, y }) => ({ kind, x, y })),
     mimi: [...L.mimi], blocks: copy(L.blocks), boxes: copy(L.boxes), dogs: copy(L.dogs),
     waves: room.waves.map(w => w.at || STILL.includes(w.kind) ? { ...tint(w), at: copy(w.at || L.treats) } : { kind: w.kind, n: w.n }) }; // n without at: at random places
 }
@@ -123,7 +123,7 @@ export function settle(d, theme, room, i) { d.theme = theme; d.name = theme === 
 
 // A new room, not in the game yet: the usual size, with nothing in it but Mimi and a first wave that is still empty. i: its place, after the rooms of the game.
 export function blank(theme, i) {
-  const d = { w: W, h: H, max: 3, par: 60, bowl: false, nip: false, pieces: [], mimi: [mid(W), H - 1], blocks: [], boxes: [], dogs: [], waves: [{ kind: 'fish', at: [] }] };
+  const d = { w: W, h: H, max: 3, par: 60, bowl: false, nip: false, hidden: false, pieces: [], mimi: [mid(W), H - 1], blocks: [], boxes: [], dogs: [], waves: [{ kind: 'fish', at: [] }] };
   settle(d, theme, undefined, i); return d;
 }
 export const isNew = i => i >= ROOMS.length;
@@ -138,7 +138,7 @@ export function close(d) {
   set(d.blocks, '#'); set(d.boxes, 'o'); set([d.mimi], 'M');
   for (const [kind, x, y] of d.dogs) grid[y][x] = DOGS[kind].key;
   for (const p of d.pieces) set(under(p), PIECES[p.kind].key);
-  return { name: d.name, theme: d.theme, max: d.max, par: d.par, ...(d.bowl && { bowl: true }), ...(d.nip && { nip: true }),
+  return { name: d.name, theme: d.theme, max: d.max, par: d.par, ...(d.bowl && { bowl: true }), ...(d.nip && { nip: true }), ...(d.hidden && { hidden: true }),
     waves: d.waves.map(w => w === first ? tint(w) : w.at ? { ...tint(w), at: order(w.at) } : { kind: w.kind, n: w.n }), map: grid.map(r => r.join('')) };
 }
 
@@ -146,7 +146,7 @@ export function close(d) {
 export function text(d) {
   const r = close(d), q = s => `'${s}'`;
   const wave = w => `{ kind: ${q(w.kind)}${w.colour ? `, colour: ${q(w.colour)}` : ''}${w.at ? `, at: [${w.at.map(t => `[${t.join(', ')}]`).join(', ')}]` : w.n === undefined ? '' : `, n: ${w.n}`} }`;
-  return `  { name: ${q(r.name)}, theme: ${q(r.theme)}, max: ${r.max}, par: ${r.par}${r.bowl ? ', bowl: true' : ''}${r.nip ? ', nip: true' : ''},
+  return `  { name: ${q(r.name)}, theme: ${q(r.theme)}, max: ${r.max}, par: ${r.par}${r.bowl ? ', bowl: true' : ''}${r.nip ? ', nip: true' : ''}${r.hidden ? ', hidden: true' : ''},
     waves: [
       ${r.waves.map(wave).join(',\n      ')}],
     map: [${r.map.map(q).join(',\n          ')}] },`;
@@ -175,7 +175,7 @@ export function unpack(kept, sound) {
   for (const exact of [true, false]) for (const [key, d] of all) {
     if (ROOMS.some(r => r.name === key) !== exact) continue;
     const i = exact ? placeOf(key) : placeOf(d.name);
-    if (i >= 0 && !used.has(i)) { used.add(i); drafts[i] = d; continue; }
+    if (i >= 0 && !used.has(i)) { used.add(i); d.hidden ??= !!ROOMS[i].hidden; drafts[i] = d; continue; }
     if (!/^Room \d+,/.test(key)) d.news = [`This was ${key}, which is no longer in the game. Your plan for it is kept here as a new room.`, d.news].filter(Boolean).join(' ');
     fresh.push(d);
   }
