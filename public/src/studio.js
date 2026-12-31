@@ -2,7 +2,7 @@
 // It never changes how a dog or a catch behaves, only which there are and where they start. Changes stay in this browser until they are copied out.
 import { Game, DIRS } from './game.js';
 import { ROOMS, DOGS, KINDS, STILL, SIZE, PIECES, COLOURS, hueOf, build } from './levels.js';
-import { open, close, text, read, put, find, layers, take, shift, resize, renew, pieceAt, middle, isLarge, flip, twins, move, click, settle, PLACES } from './draft.js';
+import { open, close, text, read, put, find, layers, take, shift, resize, pieceAt, middle, isLarge, flip, twins, move, click, settle, blank, isNew, number, changed as differs, pack, unpack, PLACES } from './draft.js';
 import { score, check, small as smallBlocks, WEIGHTS } from './rules.js';
 import { View } from './render.js';
 import { boxSprite, dogSprite, mimiSprite, mouseSprite, pigeonSprite, frogSprite, dotSprite, bagSprite, bellSprite, chickSprite } from './sprites.js';
@@ -52,15 +52,14 @@ const about = k => PIECE[k]?.[1] || 'Blocks the way for everyone, and nothing br
 const drawn = kind => { const { w, h, rule, dir } = PIECES[kind]; return rule === 'block' ? piece(kind, w, h) : rule === 'fire' ? fire(1) : flatPiece(rule === 'wet' ? 'puddle' : rule, {}, dir); };
 
 // ---- What has been changed, and what it was before ----
-const KEY = 'mimi-studio', base = ROOMS.map(r => text(open(r)));
-let drafts = ROOMS.map(open), now = 0, wave = 0, tool = 'select', sel = null, mode = 'edit', shown = null;
+const KEY = 'mimi-studio';
+let drafts = ROOMS.map(r => open(r)), now = 0, wave = 0, tool = 'select', sel = null, mode = 'edit', shown = null;
 const past = [], future = [];
 try {
-  const kept = JSON.parse(localStorage.getItem(KEY) || '{}');
-  drafts = drafts.map((d, i) => { try { if (!kept[d.name]) return d; const k = renew(kept[d.name]); score(build(close(k))); text(k); return k; } catch { return drafts[i]; } }); // a damaged one is dropped
+  drafts = unpack(JSON.parse(localStorage.getItem(KEY) || '{}'), d => { score(build(close(d))); text(d); });
 } catch { /* storage is optional */ }
-const changed = i => text(drafts[i]) !== base[i];
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(drafts.flatMap((d, i) => changed(i) ? [[ROOMS[i].name, d]] : [])))); } catch { /* storage is optional */ } };
+const changed = i => differs(drafts[i], i), state = i => isNew(i) ? 'new' : changed(i) ? 'changed' : '';
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(pack(drafts))); } catch { /* storage is optional */ } };
 const room = () => drafts[now], level = i => build(close(drafts[i]));
 // Runs one change and remembers how the room was before it.
 function change(f) { const was = JSON.stringify(room()); f(room()); done(was); }
@@ -68,9 +67,13 @@ function done(was) {
   if (JSON.stringify(room()) !== was) { past.push([now, was]); if (past.length > 300) past.shift(); future.length = 0; store(); }
   refresh();
 }
+// The same for a change to the list of rooms itself, which remembers all of them.
+function rearrange(f) { past.push([now, JSON.stringify(drafts), true]); future.length = 0; f(); number(drafts); wave = 0; shown = sel = null; store(); refresh(); }
 function travel(from, to) {
   const step = from.pop(); if (!step) return;
-  const [i, was] = step; to.push([i, JSON.stringify(drafts[i])]); drafts[i] = JSON.parse(was); now = i; store(); refresh();
+  const [i, was, all] = step; to.push(all ? [now, JSON.stringify(drafts), true] : [i, JSON.stringify(drafts[i])]);
+  if (all) { drafts = JSON.parse(was); shown = sel = null; } else drafts[i] = JSON.parse(was);
+  now = i; store(); refresh();
 }
 
 // ---- The room on the right ----
@@ -251,8 +254,12 @@ function waves() {
   $('addWave').disabled = all.length >= 6;
 }
 $('addWave').onclick = () => { const used = room().waves.map(w => KINDS.indexOf(w.kind)), kind = KINDS[Math.min(KINDS.length - 1, Math.max(...used) + 1)]; wave = room().waves.length; tool = 'catch'; change(d => { d.waves.push({ kind, at: [] }); }); };
-$('theme').append(...Object.entries(PLACES).map(([k, name]) => el('option', { value: k, textContent: name })));
-$('theme').onchange = () => change(d => settle(d, $('theme').value, ROOMS[now], now));
+// Each theme with a corner of such a room, drawn by the game itself: its wall, its floor and one of its blocks
+$('theme').append(...Object.entries(PLACES).map(([k, name]) => {
+  const c = el('canvas'), v = new View(c, [T, 0, 2 * T, 2 * T]), b = el('button', {}, c, name); b.dataset.theme = k;
+  v.size(1); v.start(new Game(0, () => .5, build({ name, theme: k, max: 0, par: 60, waves: [{ kind: 'fish', at: [] }], map: ['#  ', '   ', '  M'] }))); v.draw(0);
+  b.onclick = () => change(d => settle(d, k, ROOMS[now], now)); return b;
+}));
 for (const k of ['w', 'h']) { $(k).onchange = () => { shown = null; change(d => resize(d, +$('w').value, +$('h').value)); }; }
 $('par').onchange = () => change(d => { d.par = Math.max(5, Math.min(600, Math.round(+$('par').value) || d.par)); });
 for (const k of ['bowl', 'nip']) $(k).onchange = () => change(d => { d[k] = $(k).checked; });
@@ -260,8 +267,8 @@ for (const k of ['bowl', 'nip']) $(k).onchange = () => change(d => { d[k] = $(k)
 const PARTS = { catches: 'Catches', dogs: 'Dogs', layout: 'Layout' };
 const meter = (n, most) => { const m = el('div', { className: 'meter' }), i = el('i'); i.style.width = `${100 * n / most}%`; m.append(i); return m; };
 function summary() { // score, findings and the list of rooms
-  const all = drafts.map((_, i) => { const l = level(i); return [l, score(l)]; }), [l, s] = all[now], was = score(build(ROOMS[now])).total;
-  $('score').replaceChildren(el('h2', { textContent: 'Difficulty' }), el('div', { className: 'total' }, el('b', { textContent: s.total }), 'of 100'), ...(changed(now) ? [el('p', { className: 'was', textContent: `${was} in the game now` })] : []),
+  const all = drafts.map((_, i) => { const l = level(i); return [l, score(l)]; }), [l, s] = all[now], was = isNew(now) ? 0 : score(build(ROOMS[now])).total;
+  $('score').replaceChildren(el('h2', { textContent: 'Difficulty' }), el('div', { className: 'total' }, el('b', { textContent: s.total }), 'of 100'), ...(changed(now) ? [el('p', { className: 'was', textContent: isNew(now) ? 'A new room, not in the game yet' : `${was} in the game now` })] : []),
     ...Object.entries(PARTS).map(([k, name]) => el('div', { className: 'part' }, el('span', { textContent: name }), el('span', { textContent: `${s.parts[k]} of ${WEIGHTS.most[k]}` }), meter(s.parts[k], WEIGHTS.most[k]))));
   const list = check(l, all[now - 1]?.[0]); shown = list.find(f => f.text === shown?.text && f.at.length) || null;
   $('found').replaceChildren(...(list.length ? list.map(f => {
@@ -270,11 +277,11 @@ function summary() { // score, findings and the list of rooms
     b.onclick = () => { shown = shown === f ? null : f; if (mode !== 'edit') mode = 'edit'; refresh(); }; li.append(b); return li;
   }) : [el('li', { textContent: 'Everything fits the rules.' })]));
   $('news').hidden = !room().news; $('newsText').textContent = room().news || '';
-  $('which').replaceChildren(...all.map(([l, s], i) => el('option', { value: i, selected: i === now, textContent: `${l.name.startsWith('Room ') ? '' : `${i + 1}. `}${l.name}: ${s.total}/100${changed(i) ? ' (changed)' : ''}` })));
+  $('which').replaceChildren(...all.map(([l, s], i) => el('option', { value: i, selected: i === now, textContent: `${l.name.startsWith('Room ') ? '' : `${i + 1}. `}${l.name}: ${s.total}/100${state(i) && ` (${state(i)})`}` })));
   const bad = list.some(f => f.bad), n = drafts.filter((_, i) => changed(i)).length;
   const b = document.querySelector('[data-mode=play]'); b.disabled = bad; b.title = bad ? 'The room can’t be played yet. See Check.' : '';
   $('copy').disabled = !n; $('copy').textContent = n ? `Copy changes (${n})` : 'No changes yet';
-  $('undo').disabled = !past.length; $('redo').disabled = !future.length; $('reset').disabled = !changed(now); $('prev').disabled = !now; $('next').disabled = now === drafts.length - 1;
+  $('undo').disabled = !past.length; $('redo').disabled = !future.length; $('reset').disabled = !changed(now); $('reset').hidden = isNew(now); $('drop').hidden = !isNew(now); $('prev').disabled = !now; $('next').disabled = now === drafts.length - 1;
   return { all, bad };
 }
 function hint() {
@@ -287,7 +294,7 @@ function compare(all) {
     const c = el('canvas', { className: 'room' }), v = new View(c), g = new Game(i, () => .5, quiet(l)); v.size(1); v.start(g); v.draw(0);
     const b = el('button', { textContent: l.name }); b.onclick = () => { visit(i); go('edit'); };
     const many = l => { const d = el('div', { className: 'many' }); d.append(...l); return d; }, num = n => el('td', { className: 'num', textContent: n });
-    return el('tr', {}, el('td', {}, b, el('div', { className: 'small-text', textContent: `${PLACES[l.theme]}${changed(i) ? ', changed' : ''}` })), el('td', {}, c),
+    return el('tr', {}, el('td', {}, b, el('div', { className: 'small-text', textContent: `${PLACES[l.theme]}${state(i) && `, ${state(i)}`}` })), el('td', {}, c),
       el('td', {}, el('b', { textContent: s.total }), meter(s.total, 100), el('div', { className: 'small-text', textContent: Object.keys(PARTS).map(k => `${k} ${s.parts[k]}`).join(', ') })),
       el('td', {}, many(l.waves.map(w => el('span', { title: CATCH[w.kind][0] }, copy(picture(w), 24), ` × ${w.n}`)))), el('td', {}, many(l.dogs.map(([k]) => el('span', { textContent: DOG[k][0] })))), num(`${l.w} × ${l.h}`), num(l.blocks.length + smallBlocks(l).length), num(l.pieces.filter(p => PIECES[p.kind].rule !== 'block').length), num(l.boxes.length), num(time(l.par)));
   });
@@ -301,7 +308,8 @@ function refresh() {
   for (const b of $('modes').children) pressed(b, b.dataset.mode === mode);
   for (const b of document.querySelectorAll('[data-for]')) b.hidden = !b.dataset.for.split(' ').includes(mode);
   for (const k of ['w', 'h']) $(k).replaceChildren(...[...new Set([...SIZE, room()[k]])].map(n => el('option', { value: n, textContent: n }))); // a kept room can have a size that is no longer offered
-  for (const k of ['w', 'h', 'theme']) $(k).value = room()[k];
+  for (const k of ['w', 'h']) $(k).value = room()[k];
+  for (const b of $('theme').children) pressed(b, b.dataset.theme === room().theme);
   $('par').value = room().par; for (const k of ['bowl', 'nip']) $(k).checked = room()[k];
   palette(); waves(); hint(); chosen();
   if (mode === 'compare') compare(all); else { restart(); fit(); }
@@ -312,20 +320,23 @@ $('which').onchange = () => visit(+$('which').value);
 $('prev').onclick = () => visit(now - 1); $('next').onclick = () => visit(now + 1);
 $('undo').onclick = () => travel(past, future); $('redo').onclick = () => travel(future, past);
 $('reset').onclick = () => change(() => { drafts[now] = open(ROOMS[now]); });
+$('add').onclick = () => { rearrange(() => { drafts.push(blank(room().theme, drafts.length)); now = drafts.length - 1; mode = 'edit'; }); };
+$('drop').onclick = () => rearrange(() => { drafts.splice(now, 1); now = Math.min(now, drafts.length - 1); });
 $('endless').onchange = e => e.target.blur(); // so that Space lays boxes
 $('again').onclick = e => { restart(); e.target.blur(); };
 $('copy').onclick = async () => {
-  const some = drafts.filter((_, i) => changed(i)), all = `Changed rooms from the level studio, for ROOMS in public/src/levels.js:\n\n${some.map(text).join('\n')}\n`, area = $('out').querySelector('textarea');
+  const some = drafts.filter((_, i) => changed(i)), fresh = drafts.filter((_, i) => isNew(i)).map(d => d.name.split(',')[0]);
+  const all = `Changed rooms from the level studio, for ROOMS in public/src/levels.js${fresh.length ? `. New, to go after the last one there: ${fresh.join(', ')}` : ''}:\n\n${some.map(text).join('\n')}\n`, area = $('out').querySelector('textarea');
   let ok = true; try { await navigator.clipboard.writeText(all); } catch { ok = false; }
   $('outTitle').textContent = ok ? 'Copied' : 'Copy this text'; $('outText').textContent = `${ok ? 'Paste it' : 'Select it all, copy it and paste it'} into your chat with Claude, who puts it into the game.`;
   area.value = all; $('out').showModal(); if (!ok) { area.focus(); area.select(); }
 };
 $('seen').onclick = () => { delete room().news; store(); summary(); };
 $('paste').onclick = () => { $('in').querySelector('textarea').value = ''; $('wrong').textContent = ''; $('in').showModal(); };
-$('take').onclick = () => { // rooms copied out of the studio before, in this browser or another one. Each can be undone
+$('take').onclick = () => { // rooms copied out of the studio before, in this browser or another one. One Undo brings back what was there
   let got; try { got = read($('in').querySelector('textarea').value); for (const [, d] of got) { score(build(close(d))); } } catch (e) { $('wrong').textContent = `${e instanceof SyntaxError ? 'This is not a text from Copy changes' : e.message}. Nothing has changed.`; return; }
-  for (const [i, d] of got) { past.push([i, JSON.stringify(drafts[i])]); drafts[i] = d; } future.length = 0;
-  now = got[0][0]; wave = 0; shown = null; if (mode !== 'compare') mode = 'edit'; $('in').close(); store(); refresh();
+  $('in').close(); if (mode !== 'compare') mode = 'edit';
+  rearrange(() => got.forEach(([i, d], n) => { const at = Math.min(i, drafts.length); drafts[at] = d; if (!n) now = at; }));
 };
 $('leave').onclick = () => $('in').close();
 

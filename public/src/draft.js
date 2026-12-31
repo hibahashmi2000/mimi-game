@@ -118,8 +118,17 @@ export function resize(d, w, h) {
   d.mimi = free.reduce((a, b) => far(b) < far(a) ? b : a); clear(d, ...d.mimi); forget(d, ...d.mimi);
 }
 
-// Another setting: other floor, walls, blocks and music. Nothing moves. room: the same room in the game, i: its place in the list.
-export function settle(d, theme, room, i) { d.theme = theme; d.name = theme === room.theme ? room.name : `Room ${i + 1}, ${PLACES[theme].toLowerCase()}`; }
+// Another setting: other floor, walls, blocks and music. Nothing moves. room: the same room in the game, undefined for a new one. i: its place in the list.
+export function settle(d, theme, room, i) { d.theme = theme; d.name = theme === room?.theme ? room.name : `Room ${i + 1}, ${PLACES[theme].toLowerCase()}`; }
+
+// A new room, not in the game yet: the usual size, with nothing in it but Mimi and a first wave that is still empty. i: its place, after the rooms of the game.
+export function blank(theme, i) {
+  const d = { w: W, h: H, max: 3, par: 60, bowl: false, nip: false, pieces: [], mimi: [mid(W), H - 1], blocks: [], boxes: [], dogs: [], waves: [{ kind: 'fish', at: [] }] };
+  settle(d, theme, undefined, i); return d;
+}
+export const isNew = i => i >= ROOMS.length;
+export const number = drafts => drafts.forEach((d, i) => { if (isNew(i)) settle(d, d.theme, undefined, i); }); // new rooms are called by their place, so this follows whenever one comes or goes
+const placeOf = name => { const i = ROOMS.findIndex(r => r.name === name); return i < 0 ? ROOMS.findIndex((_, i) => name.startsWith(`Room ${i + 1},`)) : i; };
 
 // Back to a room as levels.js has it. The first wave of still catches goes on the map as f, unless one of them is under a box or a dog, as a tile has only one character.
 export function close(d) {
@@ -143,16 +152,34 @@ export function text(d) {
     map: [${r.map.map(q).join(',\n          ')}] },`;
 }
 
-// The other way round: the rooms in a text that was copied out of the studio, as [place in ROOMS, draft] each. The text is only read, never run. Fails if there is no room in it.
+// The other way round: the rooms in a text that was copied out of the studio, as [place in ROOMS, draft] each, in that order. New rooms have a place after the last one. The text is only read, never run. Fails if there is no room in it.
 export function read(words) {
   const from = words.indexOf('{'), plain = words.slice(Math.max(0, from), words.lastIndexOf('}') + 1).replace(/'([^']*)'|(\w+)\s*:/g, (_, s, k) => k ? `"${k}":` : JSON.stringify(s)).replace(/,(\s*[\]}])/g, '$1');
   const list = from < 0 ? [] : JSON.parse(`[${plain}]`); if (!list.length) throw new Error('There is no room in this text');
   return list.map(r => {
-    const i = ROOMS.findIndex((o, i) => o.name === r.name || r.name.startsWith(`Room ${i + 1},`)); if (i < 0) throw new Error(`There is no room called ${r.name}`);
+    const known = placeOf(r.name), i = known < 0 ? (/^Room (\d+),/.exec(r.name)?.[1] ?? 0) - 1 : known; if (i < 0) throw new Error(`There is no room called ${r.name}`);
     let d; try { d = open(r); } catch { d = renew(relic(r)); }
     if (!d.mimi || !PLACES[d.theme] || r.map.some(m => m.length !== d.w)) throw new Error(`${r.name} is not complete`);
     text(d); return [i, d];
-  });
+  }).sort((a, b) => a[0] - b[0]);
+}
+
+// What the browser keeps: every room that is new or not as it is in the game, by the name it has there.
+let BASE; // the rooms of the game as text
+export const changed = (d, i) => isNew(i) || text(d) !== (BASE ??= ROOMS.map(r => text(open(r))))[i];
+export const pack = drafts => Object.fromEntries(drafts.flatMap((d, i) => changed(d, i) ? [[ROOMS[i]?.name || d.name, d]] : []));
+// And back to the drafts of all rooms. A new room that has come into the game since is found there by its name. A plan for a room that has left the game becomes a new room. sound: fails for a draft that is damaged, which is then dropped.
+export function unpack(kept, sound) {
+  const drafts = ROOMS.map(r => open(r)), used = new Set(), fresh = [];
+  const all = Object.entries(kept).flatMap(([key, d]) => { try { const k = renew(d); sound(k); return [[key, k]]; } catch { return []; } });
+  for (const exact of [true, false]) for (const [key, d] of all) {
+    if (ROOMS.some(r => r.name === key) !== exact) continue;
+    const i = exact ? placeOf(key) : placeOf(d.name);
+    if (i >= 0 && !used.has(i)) { used.add(i); drafts[i] = d; continue; }
+    if (!/^Room \d+,/.test(key)) d.news = [`This was ${key}, which is no longer in the game. Your plan for it is kept here as a new room.`, d.news].filter(Boolean).join(' ');
+    fresh.push(d);
+  }
+  drafts.push(...fresh); number(drafts); return drafts;
 }
 
 // ---- Rooms from before cardboard boxes and the final sizes of the set pieces ----
